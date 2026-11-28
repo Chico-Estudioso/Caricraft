@@ -16,6 +16,8 @@ import java.util.UUID;
  * paga (CobbleDollars a cada miembro y Carins a la cartera del dúo).
  */
 public final class HuntService {
+    /** Cazas del día completadas (estadística del grupo). */
+    public static final String STAT_CLEARED = "hunts_cleared";
     public static final int TARGETS = 3;
 
     public enum Kind { SPECIES, TYPE, ANY }
@@ -175,6 +177,7 @@ public final class HuntService {
         if (!s.huntCleared && allPaid(s)) {
             s.huntCleared = true;
             cleared = true;
+            party.incrementStat(STAT_CLEARED, 1);
             payout = payout.plus(CLEAR_REWARD);
             duo = duoBonusEarned(party, s);
             s.huntDuoBonus = duo;

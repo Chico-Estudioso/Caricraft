@@ -37,6 +37,7 @@ Cliente (CariPhone)                       Servidor
 - `MissionCatalog` + `MissionService`: definiciones declarativas (JSON) y máquina de estados.
 - `ProgressEvent`: evento neutral (tipo, objetivo, cantidad, jugador) que alimentan Minecraft y Cobblemon.
 - `Clock`: abstracción de tiempo para tests y caducidad diaria/semanal.
+- `quests`: libro de misiones para FTB Quests (ver `QUESTS.md`). Modelo del libro, escritor SNBT, ids estables, estadísticas del grupo (`QuestStats`) y premios en Carins una vez por grupo (`QuestRewardService`). El contenido vive en `quests/content`. En el servidor, `server/quests` lo instala en `config/ftbquests/quests`, copia las estadísticas `caricraft:*` y registra `/caricraft misiones`; no hay dependencia de FTB Quests.
 - `PhonePolicy`: reglas del CariPhone personal. Hay uno válido por jugador según su número de serie; se retiran duplicados, ajenos y viejos, se vinculan los que no tienen dueño y se repone si falta. Lo aplica `server/phone/PhoneGuard`.
 
 ## Concurrencia

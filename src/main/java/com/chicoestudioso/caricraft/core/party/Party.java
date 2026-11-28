@@ -29,6 +29,8 @@ public final class Party {
     private final Map<String, MissionState> missions = new LinkedHashMap<>();
     /** Misiones reclamadas alguna vez (mismas claves que {@link #missions}). */
     private final Set<String> claimedEver = new LinkedHashSet<>();
+    /** Misiones del libro de FTB Quests cuyos Carins ya ha cobrado el grupo. */
+    private final Set<String> questRewards = new LinkedHashSet<>();
     /** Del más reciente al más antiguo. */
     private final Deque<ChronicleEntry> chronicle = new ArrayDeque<>();
     private final Set<String> discoveredBiomes = new LinkedHashSet<>();
@@ -89,6 +91,10 @@ public final class Party {
 
     public Set<String> claimedEver() {
         return claimedEver;
+    }
+
+    public Set<String> questRewards() {
+        return questRewards;
     }
 
     public Deque<ChronicleEntry> chronicle() {

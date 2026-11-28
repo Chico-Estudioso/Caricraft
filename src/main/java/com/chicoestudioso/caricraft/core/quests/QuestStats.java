@@ -1,0 +1,107 @@
+package com.chicoestudioso.caricraft.core.quests;
+
+import com.chicoestudioso.caricraft.core.party.Party;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.ToIntFunction;
+import java.util.function.ToLongFunction;
+
+/**
+ * Progreso del grupo que el servidor copia a estadísticas personalizadas {@code caricraft:<clave>} de
+ * cada miembro. Las tareas {@code stat} del libro de FTB Quests las leen sin depender de su API. Son
+ * valores absolutos (no sumas), así que copiarlos una y otra vez no duplica nada y el progreso de antes
+ * de instalar el libro también cuenta.
+ */
+public final class QuestStats {
+    public static final String NAMESPACE = "caricraft";
+
+    /** Una estadística: clave, nombre en los dos idiomas y cómo se calcula. */
+    public record Stat(String key, String es, String en, ToLongFunction<Party> source) {
+        public String id() {
+            return NAMESPACE + ":" + key;
+        }
+    }
+
+    private QuestStats() {
+    }
+
+    private static Stat of(String key, String es, String en, ToLongFunction<Party> source) {
+        return new Stat(key, es, en, source);
+    }
+
+    private static Stat counter(String key, String es, String en) {
+        return of(key, es, en, party -> party.stat(key));
+    }
+
+    /** Todas, salvo el nivel del desafío (que depende de la configuración y se calcula aparte). */
+    public static final List<Stat> STATS = List.of(
+            of("duo_linked", "Dúo vinculado", "Duo linked", party -> party.isDuo() ? 1 : 0),
+            of("apps_owned", "Apps del CariPhone", "CariPhone apps", party -> party.ownedApps().size()),
+            of("carins", "Carins en el monedero", "Carins in the wallet", party -> party.wallet().balance()),
+            of("savings", "Carins en la hucha", "Carins in the piggy bank", party -> party.savings().balance()),
+            of("savings_interest", "Intereses de la hucha", "Piggy bank interest", party -> party.savings().totalInterest()),
+            of("upgrades", "Mejoras compradas", "Upgrades bought",
+                    party -> party.upgradeLevels().values().stream().mapToLong(Integer::longValue).sum()),
+            of("camp_set", "Campamento montado", "Camp set up", party -> party.camp() == null ? 0 : 1),
+            of("biomes", "Biomas descubiertos", "Biomes discovered", party -> party.discoveredBiomes().size()),
+            counter("blocks_mined", "Bloques picados", "Blocks mined"),
+            counter("items_crafted", "Objetos fabricados", "Items crafted"),
+            counter("distance_m", "Metros recorridos", "Metres travelled"),
+            counter("mobs_defeated", "Monstruos derrotados", "Mobs defeated"),
+            counter("missions_claimed", "Misiones del CariPhone", "CariPhone missions"),
+            counter("photos", "Fotos de CariLens", "CariLens photos"),
+            counter("travels", "Viajes del dúo", "Duo trips"),
+            counter("notes", "Notas en las crónicas", "Chronicle notes"),
+            counter("purchases", "Compras en la tienda", "Shop purchases"),
+            counter("market_purchases", "Compras en el Mercado", "Market purchases"),
+            counter("challenge_nights", "Noches de desafío superadas", "Challenge nights survived"),
+            counter("challenge_kills", "Mobs del desafío", "Challenge mobs defeated"),
+            counter("challenge_bosses", "Jefes del desafío", "Challenge bosses defeated"),
+            counter("challenge_squads", "Escuadrones derrotados", "Squads defeated"),
+            counter("challenge_elites", "Élites derrotados", "Elites defeated"),
+            counter("challenge_chests", "Cofres del desafío", "Challenge chests"),
+            of("streak_best", "Mejor racha diaria", "Best daily streak", party -> party.routine().streakBest()),
+            counter("weekly_events", "Eventos semanales", "Weekly events"),
+            of("medals", "Tramos de medalla", "Medal tiers",
+                    party -> party.routine().medals().values().stream().mapToLong(Integer::longValue).sum()),
+            counter("mystery_gifts", "Regalos misteriosos", "Mystery gifts"),
+            counter("wonder_trades", "Intercambios prodigiosos", "Wonder trades"),
+            counter("pokemon_sold", "Pokémon vendidos", "Pokémon sold"),
+            counter("pokemon_trained", "Niveles con el entrenador", "Trainer levels"),
+            counter("pocket_heals", "Curas del Centro de bolsillo", "Pocket Center heals"),
+            counter("expeditions", "Expediciones", "Expeditions"),
+            counter("shiny_caught", "Variocolores del dúo", "Duo shinies"),
+            counter("hunts_cleared", "Cazas del día completadas", "Daily hunts cleared"),
+            of("duo_species", "Especies en la Pokédex del dúo", "Duo Pokédex species", party -> party.pokemon().species().size()),
+            of("duo_legends", "Legendarios del dúo", "Duo legendaries", party -> party.pokemon().legends().size()));
+
+    /** Estadística del nivel del desafío. */
+    public static final Stat CHALLENGE_LEVEL = of("challenge_level", "Nivel del desafío", "Challenge level", party -> 0);
+
+    public static List<Stat> all() {
+        List<Stat> all = new java.util.ArrayList<>(STATS);
+        all.add(CHALLENGE_LEVEL);
+        return all;
+    }
+
+    /** Valores actuales del grupo, limitados al rango de una estadística de Minecraft. */
+    public static Map<String, Integer> values(Party party, ToIntFunction<Party> challengeLevel) {
+        Map<String, Integer> values = new LinkedHashMap<>();
+        for (Stat stat : STATS) {
+            values.put(stat.id(), clamp(stat.source().applyAsLong(party)));
+        }
+        values.put(CHALLENGE_LEVEL.id(), clamp(challengeLevel.applyAsInt(party)));
+        return values;
+    }
+
+    static int clamp(long value) {
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, value));
+    }
+
+    /** Id de la estadística para una tarea del libro. */
+    public static String id(String key) {
+        return NAMESPACE + ":" + key;
+    }
+}

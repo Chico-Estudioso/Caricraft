@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Libro de misiones para FTB Quests + Cobblemon Quests** (ver `docs/QUESTS.md`): **68 capítulos y 1.361 misiones en 12 grupos**: Primeros pasos; Cobbleverse · Liga Pokémon (Kanto, Johto, Hoenn y Sinnoh con sus medallas y trofeos, entrenadores); Cobbleverse · Coleccionista (capturas, Pokédex, tipos, variocolores, legendarios, iniciales, los Pokémon de cada región, formas regionales, bebés); Cobbleverse · Combate y evolución; Cobbleverse · Vida Pokémon (crianza, fósiles, bayas, cocina, MT, muebles); Desafío Dúo (noches, monstruos, escuadrones, cofres, jefes); Caricraft · CariPhone, · Vida en dúo y · CobbleCentro; Aventura; Vida en el mundo (granja, herrería, redstone, transporte, colores, música, comercio) y Hogar y utilidades. En español, con el inglés de respaldo.
+  - Se instala solo en `config/ftbquests/quests` si FTB Quests está presente, y se actualiza solo si nadie lo ha editado (con copia de seguridad). Nunca pisa un libro ajeno. `/caricraft misiones [estado|instalar]`.
+  - Los Carins de las misiones van al monedero del dúo y se cobran **una sola vez por dúo** (`/caricraft misiones premio`). Multiplicador `quests.rewardMultiplier`.
+  - Estadísticas nuevas `caricraft:*` con el progreso del dúo (también en la pantalla de Estadísticas), que leen las tareas del libro.
+  - FTB Quests, FTB Library, FTB Teams y Cobblemon Quests Reloaded son opcionales y se instalan aparte: COBBLEVERSE 1.8.0 no trae sistema de misiones.
 - **Hucha del dúo** (app de 300 Carins, ver `docs/ECONOMY.md`): se meten y sacan Carins cuando se quiera, y cada día crecen un 2 % de lo que hubo todo el día (como mucho 40). Protocolo de red 12.
 - **Taller del CobbleCentro** (ver `docs/COBBLEVERSE.md`):
   - **Entrenador personal:** sube un nivel a un Pokémon con experiencia de verdad por 10 + su nivel en Carins, hasta 5 al día y nunca por encima del level cap de RCT.

@@ -87,6 +87,17 @@ public final class CaricraftConfig {
     public CleanerConfig cleaner = new CleanerConfig();
     /** Hucha del dúo (app de pago). */
     public SavingsConfig savings = new SavingsConfig();
+    /** Libro de misiones para FTB Quests + Cobblemon Quests (mods opcionales). */
+    public QuestsConfig quests = new QuestsConfig();
+
+    public static final class QuestsConfig {
+        /** Instala el libro en config/ftbquests/quests al arrancar si no hay ninguno (o si es una versión anterior sin tocar). */
+        public boolean autoInstall = true;
+        /** Copia el progreso del dúo a estadísticas caricraft:* que leen las tareas del libro. */
+        public boolean statsMirror = true;
+        /** Multiplicador de los Carins que dan las misiones del libro. */
+        public double rewardMultiplier = 1.0;
+    }
 
     public static final class SavingsConfig {
         public boolean enabled = true;
@@ -601,6 +612,11 @@ public final class CaricraftConfig {
             savings = new SavingsConfig();
         }
         savings.validate();
+        if (quests == null) {
+            quests = new QuestsConfig();
+        }
+        quests.rewardMultiplier = Double.isFinite(quests.rewardMultiplier)
+                ? Math.max(0, Math.min(10, quests.rewardMultiplier)) : 1.0;
         return this;
     }
 

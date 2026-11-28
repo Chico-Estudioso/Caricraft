@@ -23,6 +23,11 @@ public final class CaricraftMod implements ModInitializer {
         ServerEvents.register();
         CaricraftCommands.register();
         CobblemonCompat.init();
+        com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.register();
+        // Antes de que arranque ningún servidor: FTB Quests lee el libro al arrancar el mundo.
+        com.chicoestudioso.caricraft.server.quests.QuestBookInstaller.autoInstall(
+                com.chicoestudioso.caricraft.config.CaricraftConfig.loadOrCreate(
+                        net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()).quests.autoInstall);
         LOGGER.info("{} inicializado (protocolo {}).", CaricraftConstants.MOD_NAME, CaricraftConstants.PROTOCOL_VERSION);
     }
 }

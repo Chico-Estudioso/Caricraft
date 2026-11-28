@@ -9,6 +9,7 @@
 | Eventos de Cobblemon con jugador real (captura, evolución, combate) | Sin probar |
 | Sin Cobblemon | **Probado** (13 misiones; las de Cobblemon se ocultan) |
 | Java 25 | No soportado por COBBLEVERSE (Cobblemon exige 21) |
+| FTB Quests 2101.1.39 + Cobblemon Quests Reloaded 2.0.2 (libro de misiones) | **Probado** (instalación automática, carga del libro, capítulos, premio en Carins; ver `QA_REPORT.md`) |
 
 Solo se declara "probado" lo que aparece en `docs/QA_REPORT.md`.
 
@@ -16,6 +17,7 @@ Solo se declara "probado" lo que aparece en `docs/QA_REPORT.md`.
 - Cobblemon: MPL-2.0. Se compila contra su API publicada; no se incluye en el JAR.
 - Fabric API: Apache-2.0.
 - Radical Cobblemon Trainers (RCT, gimnasios de COBBLEVERSE): LGPL-3.0. Solo se lee el level cap por reflexión (`RctBridge`); no se compila contra él ni se incluye nada suyo. Sin RCT, esa parte no hace nada.
+- FTB Quests, FTB Library y FTB Teams: todos los derechos reservados. Cobblemon Quests Reloaded: CC-BY-NC-4.0. Son opcionales: no se incluyen, no se compila contra ellos y no se redistribuye nada suyo. El libro de misiones (`docs/QUESTS.md`) es contenido propio que el mod escribe en `config/ftbquests/quests`.
 - COBBLEVERSE: todos los derechos reservados. No se copia ni redistribuye nada del modpack.
 - Caricraft Mod: privado, todos los derechos reservados salvo que el autor decida otra licencia.
 - Iconos de apps: se dibujan con ítems vanilla renderizados por el propio juego; textura del CariPhone propia.

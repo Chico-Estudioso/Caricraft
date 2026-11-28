@@ -1,0 +1,51 @@
+package com.chicoestudioso.caricraft.core.quests.content;
+
+import com.chicoestudioso.caricraft.core.quests.QuestBook;
+import com.chicoestudioso.caricraft.core.quests.QuestText;
+
+/**
+ * El libro de misiones de Caricraft para FTB Quests + Cobblemon Quests: capítulos de Cobbleverse
+ * (Liga, Pokémon y mecánicas de sus mods) y capítulos propios de Caricraft.
+ *
+ * <p>Sube {@link #VERSION} cada vez que cambie el contenido: así el servidor actualiza solo los libros
+ * instalados que nadie ha editado. Las claves de las misiones no deben cambiar (de ellas salen los ids
+ * y, por tanto, el progreso guardado de los jugadores).
+ */
+public final class CaricraftQuestBook {
+    public static final int VERSION = 1;
+
+    private CaricraftQuestBook() {
+    }
+
+    public static QuestBook build() {
+        QuestBook book = new QuestBook(QuestText.of("Misiones de Caricraft", "Caricraft Quests"), VERSION);
+        QuestBook.Group start = book.group("inicio", "Primeros pasos", "First steps");
+        QuestBook.Group league = book.group("liga", "Cobbleverse · Liga Pokémon", "Cobbleverse · Pokémon League");
+        QuestBook.Group collector = book.group("coleccion", "Cobbleverse · Coleccionista", "Cobbleverse · Collector");
+        QuestBook.Group battle = book.group("combate", "Cobbleverse · Combate y evolución", "Cobbleverse · Battle & evolution");
+        QuestBook.Group life = book.group("vida_pokemon", "Cobbleverse · Vida Pokémon", "Cobbleverse · Pokémon life");
+        QuestBook.Group challenge = book.group("desafio", "Desafío Dúo", "Duo Challenge");
+        QuestBook.Group phone = book.group("cariphone", "Caricraft · CariPhone", "Caricraft · CariPhone");
+        QuestBook.Group duo = book.group("duo", "Caricraft · Vida en dúo", "Caricraft · Duo life");
+        QuestBook.Group centro = book.group("cobblecentro", "Caricraft · CobbleCentro", "Caricraft · CobbleCentro");
+        QuestBook.Group adventure = book.group("aventura", "Aventura", "Adventure");
+        QuestBook.Group world = book.group("mundo", "Vida en el mundo", "Life in the world");
+        QuestBook.Group home = book.group("hogar", "Hogar y utilidades", "Home & utilities");
+
+        Anchors anchors = StartChapters.add(book, start);
+        LeagueChapters.add(book, league, anchors);
+        PokemonChapters.addCollection(book, collector, anchors);
+        CollectorChapters.add(book, collector, anchors);
+        PokemonChapters.addBattle(book, battle, anchors);
+        PokemonExtraChapters.addBattle(book, battle, anchors);
+        PokemonExtraChapters.addLife(book, life, anchors);
+        ChallengeChapters.add(book, challenge, anchors);
+        CaricraftChapters.addPhone(book, phone, anchors);
+        CaricraftChapters.addDuo(book, duo, anchors);
+        CaricraftChapters.addCobblecentro(book, centro, anchors);
+        AdventureChapters.add(book, adventure, anchors);
+        WorldChapters.add(book, world, anchors);
+        HomeChapters.add(book, home, anchors);
+        return book;
+    }
+}
