@@ -40,11 +40,16 @@ class QuestBookTest {
     @Test
     void theBookIsHugeAndValid() {
         assertEquals(List.of(), BOOK.validate());
-        assertTrue(BOOK.allQuests().size() >= 450, "misiones: " + BOOK.allQuests().size());
-        assertTrue(BOOK.chapters().size() >= 25, "capítulos: " + BOOK.chapters().size());
+        assertTrue(BOOK.allQuests().size() >= 1000, "misiones: " + BOOK.allQuests().size());
+        assertTrue(BOOK.chapters().size() >= 60, "capítulos: " + BOOK.chapters().size());
         Set<String> groups = new HashSet<>();
         BOOK.chapters().forEach(chapter -> groups.add(chapter.group()));
-        assertEquals(Set.of("inicio", "liga", "pokemon", "caricraft", "aventura"), groups);
+        assertEquals(Set.of("inicio", "liga", "coleccion", "combate", "vida_pokemon", "desafio", "cariphone", "duo",
+                "cobblecentro", "aventura", "mundo", "hogar"), groups);
+        // Cada grupo tiene varios capítulos.
+        for (String group : groups) {
+            assertTrue(BOOK.chapters().stream().filter(chapter -> group.equals(chapter.group())).count() >= 2, group);
+        }
     }
 
     @Test

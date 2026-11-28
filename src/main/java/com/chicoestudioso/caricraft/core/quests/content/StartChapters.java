@@ -8,6 +8,9 @@ import com.chicoestudioso.caricraft.core.quests.QuestReward;
 import com.chicoestudioso.caricraft.core.quests.QuestStats;
 import com.chicoestudioso.caricraft.core.quests.QuestTask;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Grupo «Primeros pasos»: la bienvenida al libro, al CariPhone, al dúo y a Cobblemon. */
 final class StartChapters {
     private StartChapters() {
@@ -107,12 +110,6 @@ final class StartChapters {
                 .task(QuestTask.item("cobblemon:pc"))
                 .carins(40);
 
-        c.quest("pokenav").at(8, 4.5).after(pc).optional()
-                .title("PokeNav", "PokeNav")
-                .line("El PokeNav ayuda a encontrar Pokémon cercanos.", "The PokeNav helps you find nearby Pokémon.")
-                .task(QuestTask.item("cobblenav:pokenav_item"))
-                .carins(40);
-
         c.quest("bolas").at(4, 6).after(firstCatch)
                 .title("Bolsillos llenos", "Full pockets")
                 .line("Lleva 16 Poké Balls encima. Se fabrican con bonguris.", "Carry 16 Poké Balls. They are crafted from apricorns.")
@@ -126,6 +123,53 @@ final class StartChapters {
                 .task(QuestTask.checkmark().withTitle("¡Vamos!", "Let's go!"))
                 .carins(100).reward(QuestReward.item("cobblemon:exp_candy_s", 3));
 
-        return new Anchors(welcome, firstCatch, duo, phone);
+        Anchors anchors = new Anchors(welcome, firstCatch, duo, phone);
+        equipment(book, group, anchors);
+        return anchors;
+    }
+
+    /** Equipo básico de entrenador que dan los mods de COBBLEVERSE. */
+    private static void equipment(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("equipo", group, "cobblenav:pokenav_item_base", "Equipo de entrenador", "Trainer gear")
+                .subtitle("Los aparatos que hacen la vida de un entrenador más fácil.", "The gadgets that make a trainer's life easier.");
+        QuestDef bag = c.quest("mochila").at(0, 0).after(anchors.welcome()).shape("diamond")
+                .title("Bolsa de entrenador", "Trainer bag")
+                .line("Una mochila amplía tu inventario: imprescindible para llevar Poké Balls, bayas y botín.",
+                        "A backpack expands your inventory: essential for carrying Poké Balls, berries and loot.")
+                .task(QuestTask.item("sophisticatedbackpacks:backpack"))
+                .carins(30);
+        String[][] gear = {
+                {"pokenav", "cobblenav:pokenav_item_base", "PokeNav", "PokeNav", "Muestra los Pokémon que aparecen cerca y sus detalles.",
+                        "Shows nearby Pokémon and their details."},
+                {"fishingnav", "cobblenav:fishingnav_item", "FishingNav", "FishingNav", "Dice qué Pokémon se pueden pescar donde estás.",
+                        "Tells which Pokémon can be fished where you are."},
+                {"pokefinder", "cobblenav:pokefinder_item_red", "Pokébuscador", "PokeFinder", "Detecta Pokémon escondidos a tu alrededor.",
+                        "Detects hidden Pokémon around you."},
+                {"pokedex", "cobblemon:pokedex_red", "Pokédex", "Pokédex", "La Pokédex de Cobblemon registra todo lo que ves y capturas.",
+                        "The Cobblemon Pokédex records everything you see and catch."},
+                {"tarjeta", "rctmod:trainer_card", "Tarjeta de entrenador", "Trainer card", "Muestra tus combates de entrenador y tu level cap.",
+                        "Shows your trainer battles and level cap."},
+                {"repartir", "cobblemon:exp_share", "Repartir experiencia", "Exp. Share", "Reparte la experiencia de los combates con todo el equipo.",
+                        "Shares battle experience with the whole team."},
+                {"cana", "cobblemon:poke_rod", "Poké Caña", "Poké Rod", "Para pescar Pokémon con un cebo de bayas.", "To fish Pokémon with berry bait."},
+                {"pasto", "cobblemon:pasture", "Pasto", "Pasture", "Deja que tus Pokémon descansen fuera del PC (y críen).",
+                        "Lets your Pokémon rest outside the PC (and breed)."},
+                {"vitrina", "cobblemon:display_case", "Expositor", "Display case", "Para lucir objetos en tu base.", "To show off items in your base."},
+                {"caja_medallas", "cobbleversebadges:kanto_badge_box", "Caja de medallas", "Badge box", "Guarda las medallas de los gimnasios.",
+                        "Keeps your gym badges."}};
+        List<QuestDef> all = new ArrayList<>();
+        for (int i = 0; i < gear.length; i++) {
+            String[] g = gear[i];
+            all.add(c.quest(g[0]).at(1.5 + 1.5 * (i % 5), 1.5 * (i / 5)).after(i < 5 ? anchors.welcome() : anchors.firstCatch())
+                    .hideDependencyLines()
+                    .title(g[2], g[3])
+                    .line(g[4], g[5])
+                    .task(QuestTask.item(g[1]))
+                    .carins(30));
+        }
+        c.quest("equipado").at(9.5, 0.75).milestone().after(all.toArray(QuestDef[]::new)).icon("cobblenav:pokenav_item_base")
+                .title("Entrenador equipado", "Fully equipped trainer")
+                .task(QuestTask.checkmark().withTitle("¡Todo el equipo!", "All the gear!"))
+                .carins(250);
     }
 }

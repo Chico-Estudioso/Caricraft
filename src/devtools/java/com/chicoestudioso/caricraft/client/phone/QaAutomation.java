@@ -1496,12 +1496,12 @@ public final class QaAutomation implements ClientModInitializer {
         });
         openBook("bienvenida/ahorro", "q03_progreso");
         openBook("chapter/kanto", "q04_kanto");
-        openBook("chapter/tipos", "q05_tipos");
-        openBook("chapter/evolucion", "q06_evolucion");
-        openBook("chapter/capturas", "q07_capturas");
-        openBook("chapter/desafio", "q08_desafio");
-        openBook("chapter/explorador", "q09_explorador");
-        openBook("chapter/legendarios", "q10_legendarios");
+        openBook("chapter/pokemon_kanto", "q05_pokemon_kanto");
+        openBook("chapter/iniciales", "q06_iniciales");
+        openBook("chapter/piedras", "q07_piedras");
+        openBook("chapter/monstruos", "q08_monstruos");
+        openBook("chapter/granja", "q09_granja");
+        openBook("chapter/muebles", "q10_muebles");
         // FTB Quests reescribe el libro con su formato al guardar el mundo: debe seguir «al día».
         then(10, () -> {
             Minecraft.getInstance().setScreen(null);

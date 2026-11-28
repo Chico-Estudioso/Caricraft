@@ -24,6 +24,7 @@ public final class PokeGoal {
     private final List<String> dimensions = new ArrayList<>();
     private final List<String> biomes = new ArrayList<>();
     private final List<String> raidTiers = new ArrayList<>();
+    private final List<String> aspects = new ArrayList<>();
     private boolean shiny;
     private long timeMin = 0;
     private long timeMax = 24000;
@@ -99,6 +100,12 @@ public final class PokeGoal {
         return this;
     }
 
+    /** Aspectos de Cobblemon (p. ej. {@code alolan}, {@code galarian}, {@code hisuian}, {@code paldean}). */
+    public PokeGoal aspects(String... values) {
+        aspects.addAll(List.of(values));
+        return this;
+    }
+
     public PokeGoal shiny() {
         this.shiny = true;
         return this;
@@ -127,7 +134,7 @@ public final class PokeGoal {
         data.put("dimension", String.join(",", dimensions));
         data.put("pokemon", String.join(",", pokemon));
         data.put("form", "");
-        data.put("aspects", "");
+        data.put("aspects", String.join(",", aspects));
         data.put("gender", "");
         data.put("poke_ball_used", String.join(",", balls));
         data.put("pokemon_type", String.join(",", types));

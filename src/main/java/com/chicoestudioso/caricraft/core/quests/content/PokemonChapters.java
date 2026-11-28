@@ -9,19 +9,118 @@ import com.chicoestudioso.caricraft.core.quests.QuestTask;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Grupo «Pokémon» (parte 1): capturas, Pokédex, tipos, evoluciones, combates, variocolores y legendarios. */
+/**
+ * Capítulos Pokémon de Cobbleverse: los de coleccionista (capturas, Pokédex, tipos, variocolores y
+ * legendarios) y los de combate y evolución (combate, dominio de tipos, evolución y piedras).
+ */
 final class PokemonChapters {
     private PokemonChapters() {
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    static void addCollection(QuestBook book, QuestBook.Group group, Anchors anchors) {
         captures(book, group, anchors);
         pokedex(book, group, anchors);
         types(book, group, anchors);
-        evolution(book, group, anchors);
-        battles(book, group, anchors);
         shinies(book, group, anchors);
         legends(book, group, anchors);
+    }
+
+    static void addBattle(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        battles(book, group, anchors);
+        domination(book, group, anchors);
+        evolution(book, group, anchors);
+        stones(book, group, anchors);
+    }
+
+    /** Nombre para mostrar de una especie de Cobblemon. */
+    static String display(String species) {
+        return switch (species) {
+            case "hooh" -> "Ho-Oh";
+            case "kommoo" -> "Kommo-o";
+            case "jangmoo" -> "Jangmo-o";
+            case "mimejr" -> "Mime Jr.";
+            case "mrmime" -> "Mr. Mime";
+            case "flabebe" -> "Flabébé";
+            case "farfetchd" -> "Farfetch'd";
+            default -> Character.toUpperCase(species.charAt(0)) + species.substring(1);
+        };
+    }
+
+    // ------------------------------------------------------------------ dominio de tipos
+
+    private static void domination(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("dominio_tipos", group, "minecraft:diamond_sword", "Dominio de tipos", "Type mastery")
+                .subtitle("Derrota Pokémon de cada tipo: conoce sus debilidades.", "Defeat Pokémon of every type: learn their weaknesses.");
+        List<QuestDef> all = new ArrayList<>();
+        for (int i = 0; i < Kit.TYPES.length; i++) {
+            String[] t = Kit.TYPES[i];
+            double x = 2 * (i % 6);
+            double y = 1.5 * (i / 6);
+            QuestDef a = c.quest(t[0]).at(x, y).after(anchors.firstCatch()).icon(t[3])
+                    .title("Contra el tipo " + t[1], "Against " + t[2])
+                    .task(PokeGoal.defeat(25).types(t[0]).task()
+                            .withTitle("Derrota 25 Pokémon de tipo " + t[1], "Defeat 25 " + t[2] + "-type Pokémon"))
+                    .carins(50);
+            c.quest(t[0] + "_veterano").at(x, y + 5).after(a).optional().shape("hexagon").icon(t[3])
+                    .title("Veterano contra " + t[1], t[2] + " veteran")
+                    .task(PokeGoal.defeat(150).types(t[0]).task()
+                            .withTitle("Derrota 150 Pokémon de tipo " + t[1], "Defeat 150 " + t[2] + "-type Pokémon"))
+                    .carins(150);
+            all.add(a);
+        }
+        c.quest("estratega").at(12.5, 1.5).milestone().size(2).after(all.toArray(QuestDef[]::new)).icon("minecraft:netherite_sword")
+                .title("Estratega", "Strategist")
+                .line("Has derrotado Pokémon de los 18 tipos.", "You have defeated Pokémon of all 18 types.")
+                .task(QuestTask.checkmark().withTitle("¡Los 18!", "All 18!"))
+                .carins(800).item("cobblemon:exp_candy_l", 3);
+    }
+
+    // ------------------------------------------------------------------ piedras evolutivas
+
+    /** Evolución por piedra: especie resultante, piedra (id corto) y su nombre en los dos idiomas. */
+    private static final String[][] STONE_EVOLUTIONS = {
+            {"raichu", "thunder_stone"}, {"ninetales", "fire_stone"}, {"arcanine", "fire_stone"}, {"poliwrath", "water_stone"},
+            {"cloyster", "water_stone"}, {"starmie", "water_stone"}, {"exeggutor", "leaf_stone"}, {"vileplume", "leaf_stone"},
+            {"victreebel", "leaf_stone"}, {"clefable", "moon_stone"}, {"wigglytuff", "moon_stone"}, {"nidoking", "moon_stone"},
+            {"nidoqueen", "moon_stone"}, {"ludicolo", "water_stone"}, {"shiftry", "leaf_stone"}, {"bellossom", "sun_stone"},
+            {"sunflora", "sun_stone"}, {"delcatty", "moon_stone"}, {"roserade", "shiny_stone"}, {"togekiss", "shiny_stone"},
+            {"froslass", "dawn_stone"}, {"gallade", "dawn_stone"}, {"honchkrow", "dusk_stone"}, {"mismagius", "dusk_stone"},
+            {"chandelure", "dusk_stone"}, {"lilligant", "sun_stone"}, {"whimsicott", "sun_stone"}, {"musharna", "moon_stone"},
+            {"eelektross", "thunder_stone"}, {"florges", "shiny_stone"}};
+    private static final String[][] STONES = {
+            {"fire_stone", "Piedra Fuego", "Fire Stone"}, {"water_stone", "Piedra Agua", "Water Stone"},
+            {"thunder_stone", "Piedra Trueno", "Thunder Stone"}, {"leaf_stone", "Piedra Hoja", "Leaf Stone"},
+            {"moon_stone", "Piedra Lunar", "Moon Stone"}, {"sun_stone", "Piedra Solar", "Sun Stone"},
+            {"shiny_stone", "Piedra Día", "Shiny Stone"}, {"dusk_stone", "Piedra Noche", "Dusk Stone"},
+            {"dawn_stone", "Piedra Alba", "Dawn Stone"}, {"ice_stone", "Piedra Hielo", "Ice Stone"}};
+
+    private static void stones(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("piedras", group, "cobblemon:moon_stone", "Piedras evolutivas", "Evolution stones")
+                .subtitle("Consigue cada piedra y úsala para evolucionar.", "Get every stone and use it to evolve.");
+        java.util.Map<String, QuestDef> stoneQuests = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < STONES.length; i++) {
+            String[] st = STONES[i];
+            stoneQuests.put(st[0], c.quest(st[0]).at(1.5 * i, 0).after(anchors.firstCatch()).shape("diamond")
+                    .title(st[1], st[2])
+                    .task(QuestTask.item("cobblemon:" + st[0]))
+                    .carins(30));
+        }
+        stoneQuests.get("fire_stone").line("Las piedras salen de menas, de botín y de algunos Pokémon.",
+                "Stones come from ores, loot and some Pokémon.");
+        List<QuestDef> evolved = new ArrayList<>();
+        for (int i = 0; i < STONE_EVOLUTIONS.length; i++) {
+            String species = STONE_EVOLUTIONS[i][0];
+            String name = display(species);
+            evolved.add(c.quest("evo_" + species).at(1.5 * (i % 10), 2 + 1.5 * (i / 10)).after(stoneQuests.get(STONE_EVOLUTIONS[i][1]))
+                    .hideDependencyLines()
+                    .title(name, name)
+                    .task(PokeGoal.evolve(1).pokemon(species).task().withTitle("Evoluciona a " + name, "Evolve into " + name))
+                    .carins(40));
+        }
+        c.quest("geologo").at(15, 3.5).milestone().size(2).after(evolved.toArray(QuestDef[]::new)).icon("cobblemon:shiny_stone")
+                .title("Geólogo Pokémon", "Pokémon geologist")
+                .task(QuestTask.checkmark().withTitle("¡Las 30 evoluciones por piedra!", "All 30 stone evolutions!"))
+                .carins(1000).item("cobblemon:rare_candy", 5);
     }
 
     // ------------------------------------------------------------------ capturas

@@ -3,6 +3,7 @@ package com.chicoestudioso.caricraft.core.quests.content;
 import com.chicoestudioso.caricraft.core.quests.ChapterDef;
 import com.chicoestudioso.caricraft.core.quests.QuestBook;
 import com.chicoestudioso.caricraft.core.quests.QuestDef;
+import com.chicoestudioso.caricraft.core.quests.QuestStats;
 import com.chicoestudioso.caricraft.core.quests.QuestTask;
 
 import java.util.ArrayList;
@@ -21,13 +22,90 @@ final class AdventureChapters {
     private AdventureChapters() {
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors, QuestDef challenge) {
+    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
         survival(book, group, anchors);
+        mining(book, group, anchors);
         QuestDef portal = nether(book, group);
         end(book, group, portal);
         explorer(book, group, anchors);
-        hunter(book, group, challenge);
-        utilities(book, group, anchors);
+        archaeology(book, group, anchors);
+    }
+
+    private static void mining(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("mineria", group, "minecraft:iron_pickaxe", "Minería", "Mining")
+                .subtitle("Menas, bloques de mineral y las profundidades.", "Ores, mineral blocks and the depths.");
+        List<QuestDef> ores = chain(c, anchors.welcome(), 0, 0,
+                step("carbon", "coal", 32, "Carbón", "Coal", 15),
+                step("hierro_crudo", "raw_iron", 32, "Hierro en bruto", "Raw iron", 20),
+                step("cobre_crudo", "raw_copper", 32, "Cobre en bruto", "Raw copper", 15),
+                step("oro_crudo", "raw_gold", 16, "Oro en bruto", "Raw gold", 25),
+                step("redstone", "redstone", 32, "Redstone", "Redstone", 20),
+                step("lapislazuli", "lapis_lazuli", 32, "Lapislázuli", "Lapis lazuli", 20),
+                step("diamantes", "diamond", 8, "Ocho diamantes", "Eight diamonds", 60),
+                step("esmeralda", "emerald", 3, "Esmeraldas de la montaña", "Mountain emeralds", 50));
+        ores.get(7).line("Las menas de esmeralda solo aparecen en las montañas.", "Emerald ores only appear in mountains.");
+        chain(c, ores.get(1), 0, 2,
+                step("bloque_carbon", "coal_block", "Bloque de carbón", "Block of coal", 20),
+                step("bloque_hierro", "iron_block", 4, "Bloques de hierro", "Blocks of iron", 40),
+                step("bloque_cobre", "copper_block", 4, "Bloques de cobre", "Blocks of copper", 25),
+                step("bloque_oro", "gold_block", 2, "Bloques de oro", "Blocks of gold", 50),
+                step("bloque_redstone", "redstone_block", 2, "Bloques de redstone", "Blocks of redstone", 30),
+                step("bloque_lapis", "lapis_block", 2, "Bloques de lapislázuli", "Blocks of lapis", 30),
+                step("bloque_diamante", "diamond_block", "Bloque de diamante", "Block of diamond", 120),
+                step("bloque_esmeralda", "emerald_block", "Bloque de esmeralda", "Block of emerald", 120));
+        chain(c, ores.get(0), 0, 4,
+                step("pizarra", "cobbled_deepslate", 64, "Pizarra profunda", "Deepslate", 15),
+                step("toba", "tuff", 32, "Toba", "Tuff", 15),
+                step("calcita", "calcite", 16, "Calcita", "Calcite", 15),
+                step("espeleotema", "pointed_dripstone", 8, "Espeleotemas", "Pointed dripstone", 20),
+                step("brote", "amethyst_shard", 16, "Fragmentos de amatista", "Amethyst shards", 25),
+                step("obsidiana_llorona", "crying_obsidian", 4, "Obsidiana llorona", "Crying obsidian", 40));
+        c.quest("pico_eficiente").at(0, 6).after(ores.get(6)).icon("minecraft:diamond_pickaxe")
+                .title("Herramientas de diamante", "Diamond tools")
+                .task(QuestTask.item("minecraft:diamond_pickaxe"))
+                .task(QuestTask.item("minecraft:diamond_axe"))
+                .task(QuestTask.item("minecraft:diamond_shovel"))
+                .carins(120);
+        Kit.ladder(c, new Kit.Ladder("picados", Kit.of(500, 2500, 10000, 50000, 100000),
+                n -> QuestTask.stat(QuestStats.id("blocks_mined"), (int) n), "{n} bloques picados", "{n} blocks mined",
+                Kit.scale(20, 0.004, 600), "minecraft:stone_pickaxe"), ores.get(0), 1.5, 6, 1.5, 0);
+    }
+
+    private static void archaeology(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("arqueologia", group, "minecraft:brush", "Arqueología", "Archaeology")
+                .subtitle("Pinceles, arena sospechosa y vasijas decoradas.", "Brushes, suspicious sand and decorated pots.");
+        QuestDef brush = c.quest("pincel").at(0, 0).after(anchors.welcome()).shape("diamond")
+                .title("Pincel", "Brush")
+                .line("Con el pincel se limpia la arena y la grava sospechosa de pirámides, ruinas y ruinas de senderos.",
+                        "Use the brush on suspicious sand and gravel in pyramids, ocean ruins and trail ruins.")
+                .task(QuestTask.item("minecraft:brush"))
+                .carins(25);
+        String[][] sherds = {{"archer_pottery_sherd", "Fragmento de arquero", "Archer sherd"},
+                {"arms_up_pottery_sherd", "Fragmento de brazos en alto", "Arms Up sherd"},
+                {"prize_pottery_sherd", "Fragmento de premio", "Prize sherd"},
+                {"skull_pottery_sherd", "Fragmento de calavera", "Skull sherd"},
+                {"angler_pottery_sherd", "Fragmento de pescador", "Angler sherd"},
+                {"shelter_pottery_sherd", "Fragmento de refugio", "Shelter sherd"},
+                {"snort_pottery_sherd", "Fragmento de resoplido", "Snort sherd"}};
+        for (int i = 0; i < sherds.length; i++) {
+            String[] sh = sherds[i];
+            c.quest(sh[0]).at(1.5 + 1.5 * i, 0).after(brush).optional().hideDependencyLines()
+                    .title(sh[1], sh[2])
+                    .task(QuestTask.item("minecraft:" + sh[0]))
+                    .carins(40);
+        }
+        c.quest("vasija").at(0, 2).after(brush).icon("minecraft:decorated_pot")
+                .title("Vasija decorada", "Decorated pot")
+                .task(QuestTask.item("minecraft:decorated_pot"))
+                .carins(25);
+        c.quest("arcilla").at(1.5, 2).after(brush)
+                .title("Arcilla", "Clay")
+                .task(QuestTask.item("minecraft:clay_ball", 32))
+                .carins(15);
+        c.quest("ladrillos").at(3, 2).after(brush)
+                .title("Ladrillos", "Bricks")
+                .task(QuestTask.item("minecraft:bricks", 32))
+                .carins(20);
     }
 
     private record Step(String key, String item, int count, String es, String en, long carins) {
@@ -276,77 +354,4 @@ final class AdventureChapters {
                 .carins(300);
     }
 
-    private static void hunter(QuestBook book, QuestBook.Group group, QuestDef challenge) {
-        ChapterDef c = book.chapter("cazador", group, "minecraft:bow", "Cazador", "Hunter")
-                .subtitle("En Cobbleverse los monstruos solo salen en las noches del Desafío Dúo.",
-                        "In Cobbleverse monsters only come out on Duo Challenge nights.");
-        String[][] mobs = {
-                {"zombie", "Zombis", "Zombies", "50", "minecraft:rotten_flesh"},
-                {"skeleton", "Esqueletos", "Skeletons", "50", "minecraft:bone"},
-                {"spider", "Arañas", "Spiders", "50", "minecraft:string"},
-                {"cave_spider", "Arañas de cueva", "Cave spiders", "20", "minecraft:fermented_spider_eye"},
-                {"husk", "Zombis momificados", "Husks", "25", "minecraft:sand"},
-                {"stray", "Esqueletos glaciales", "Strays", "25", "minecraft:tipped_arrow"},
-                {"drowned", "Ahogados", "Drowned", "25", "minecraft:nautilus_shell"},
-                {"enderman", "Endermans", "Endermen", "25", "minecraft:ender_pearl"},
-                {"witch", "Brujas", "Witches", "10", "minecraft:glass_bottle"},
-                {"slime", "Slimes", "Slimes", "25", "minecraft:slime_ball"}};
-        QuestDef sword = c.quest("espada").at(0, 0).after(challenge).shape("diamond")
-                .title("Espada de hierro", "Iron sword")
-                .line("Cobbleverse quita los monstruos vanilla del mundo. Estos vuelven solo en las noches de desafío y en las emboscadas de sus cofres.",
-                        "Cobbleverse removes vanilla monsters from the world. These come back only on challenge nights and chest ambushes.")
-                .task(QuestTask.item("minecraft:iron_sword"))
-                .carins(15);
-        for (int i = 0; i < mobs.length; i++) {
-            String[] m = mobs[i];
-            long n = Long.parseLong(m[3]);
-            c.quest("mata_" + m[0]).at(1.5 + 1.5 * (i % 5), 1.5 * (i / 5)).after(sword).hideDependencyLines().icon(m[4])
-                    .title(m[1], m[2])
-                    .task(QuestTask.kill("minecraft:" + m[0], n).withTitle("Derrota " + n + " " + m[1].toLowerCase(java.util.Locale.ROOT),
-                            "Defeat " + n + " " + m[2].toLowerCase(java.util.Locale.ROOT)))
-                    .carins(Math.max(20, n));
-        }
-        QuestDef kills = c.quest("mobs_500").at(0, 3).after(sword).icon("minecraft:iron_sword")
-                .title("Exterminador", "Exterminator")
-                .task(QuestTask.stat("minecraft:mob_kills", 500).withTitle("Derrota 500 monstruos", "Defeat 500 mobs"))
-                .carins(150);
-        c.quest("mobs_2500").at(1.5, 3).after(kills).shape("hexagon").icon("minecraft:diamond_sword")
-                .title("Leyenda de la noche", "Legend of the night")
-                .task(QuestTask.stat("minecraft:mob_kills", 2500).withTitle("Derrota 2.500 monstruos", "Defeat 2,500 mobs"))
-                .carins(500);
-        c.quest("tridente").at(3, 3).after(sword).optional()
-                .title("Tridente", "Trident")
-                .line("Algunos ahogados llevan un tridente. ¡Consíguelo!", "Some drowned carry a trident. Get it!")
-                .task(QuestTask.item("minecraft:trident"))
-                .carins(250);
-    }
-
-    private static void utilities(QuestBook book, QuestBook.Group group, Anchors anchors) {
-        ChapterDef c = book.chapter("utilidades", group, "sophisticatedbackpacks:backpack", "Utilidades del pack", "Pack utilities")
-                .subtitle("Mochilas, waystones y almacenamiento.", "Backpacks, waystones and storage.");
-        List<QuestDef> bags = chain(c, anchors.welcome(), 0, 0,
-                new Step("mochila", "sophisticatedbackpacks:backpack", 1, "Mochila", "Backpack", 30),
-                new Step("mochila_hierro", "sophisticatedbackpacks:iron_backpack", 1, "Mochila de hierro", "Iron backpack", 40),
-                new Step("mochila_oro", "sophisticatedbackpacks:gold_backpack", 1, "Mochila de oro", "Gold backpack", 60),
-                new Step("mochila_diamante", "sophisticatedbackpacks:diamond_backpack", 1, "Mochila de diamante", "Diamond backpack", 100),
-                new Step("mochila_netherita", "sophisticatedbackpacks:netherite_backpack", 1, "Mochila de netherita", "Netherite backpack", 200));
-        bags.get(4).shape("hexagon");
-        QuestDef waystone = c.quest("waystone").at(0, 2).after(anchors.welcome()).shape("diamond")
-                .title("Waystone", "Waystone")
-                .line("Las waystones conectan lugares del mundo. Encuentra o fabrica una.", "Waystones connect places in the world. Find or craft one.")
-                .task(QuestTask.item("waystones:waystone"))
-                .carins(40);
-        c.quest("piedra_teletransporte").at(1.5, 2).after(waystone)
-                .title("Piedra de teletransporte", "Warp stone")
-                .task(QuestTask.item("waystones:warp_stone"))
-                .carins(60);
-        c.quest("pergamino").at(3, 2).after(waystone)
-                .title("Pergamino de regreso", "Return scroll")
-                .task(QuestTask.item("waystones:return_scroll"))
-                .carins(30);
-        chain(c, anchors.welcome(), 0, 4,
-                new Step("terminal", "toms_storage:storage_terminal", 1, "Terminal de almacenamiento", "Storage terminal", 50),
-                new Step("terminal_crafteo", "toms_storage:crafting_terminal", 1, "Terminal de fabricación", "Crafting terminal", 60),
-                new Step("terminal_inalambrico", "toms_storage:wireless_terminal", 1, "Terminal inalámbrico", "Wireless terminal", 80));
-    }
 }

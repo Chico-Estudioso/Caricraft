@@ -9,7 +9,7 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 | Servidor dedicado Fabric + 2 clientes reales (Xvfb) | Guion completo OK |
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
-| Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo, FTB Quests carga 30 capítulos y 615 misiones, premio en Carins una vez por dúo, sigue «al día» tras el guardado de FTB |
+| Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo, FTB Quests carga 12 grupos, 68 capítulos y 1.361 misiones, premio en Carins una vez por dúo, sigue «al día» tras el guardado de FTB |
 | Cliente con el modpack completo | Sin probar (sin GPU) |
 | Eventos de Cobblemon con jugador real | Sin probar |
 
@@ -256,15 +256,15 @@ Por defecto `levelCapSpawns` está desactivado y los niveles de los salvajes son
 
 | Paso | Resultado |
 |---|---|
-| Arrancar el servidor sin libro | «Libro de misiones de Caricraft v1 instalado en ./config/ftbquests/quests»; FTB Quests: «Loaded 6 chapter groups, 30 chapters, 615 quests» |
-| `/caricraft misiones estado` | «30 capítulos, 615 misiones», «FTB Quests: instalado · Cobblemon Quests: instalado», «instalado y al día» |
-| `/ftbquests open_book <id>` en ¡Bienvenidos!, Kanto, Tipos, Evolución, Capturas, Desafío, Explorador y Legendarios | Libro en español con sus formas, iconos (las 20 Poké Balls, piedras evolutivas, cables…) y dependencias; las líneas largas quedan ocultas |
+| Arrancar el servidor sin libro | «Libro de misiones de Caricraft v1 instalado en ./config/ftbquests/quests»; FTB Quests: «Loaded 13 chapter groups, 68 chapters, 1361 quests» (los 12 grupos más el de por defecto) |
+| `/caricraft misiones estado` | «68 capítulos, 1361 misiones», «FTB Quests: instalado · Cobblemon Quests: instalado», «instalado y al día» |
+| `/ftbquests open_book <id>` en ¡Bienvenidos!, Liga Kanto, Pokémon de Kanto, Iniciales, Piedras evolutivas, Monstruos del desafío, Granja y Muebles (y, en una pasada anterior, Tipos, Evolución, Capturas, Explorador y Legendarios) | Libro en español con sus formas, iconos (las 20 Poké Balls, cultivos, el icono del tipo de cada especie…) y dependencias; las líneas largas quedan ocultas |
 | Completar la bienvenida con `/ftbquests change_progress` | Recompensas pendientes de reclamar (marca roja) y la siguiente misión desbloqueada |
 | `/caricraft misiones premio Dev1 bienvenida.hola 25` dos veces y `/carins give @s 200` | Saldo 225: el segundo premio no paga («Tu dúo ya cobró…») |
 | «Los primeros Carins» | Tarea de estadística `caricraft:carins` con su icono; la recompensa de Carins con pepita de oro |
-| `save-all` (FTB reescribe los 30 capítulos con su formato) | Las 287 tareas de Pokémon siguen siendo `cobblemon_tasks:cobblemon_task` y el estado sigue «instalado y al día» |
+| `save-all` (FTB reescribe los capítulos con su formato) | Las tareas de Pokémon siguen siendo `cobblemon_tasks:cobblemon_task` y el estado sigue «instalado y al día» |
 
-En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, mochilas y otros mods: sus objetos salen como «?» (FTB los envuelve en `ftbquests:missing_item`). Todos los objetos de Minecraft y Cobblemon del libro existen en el registro, y los de esos mods se comprobaron en sus JAR de COBBLEVERSE 1.8.0.
+En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, mochilas, muebles y otros mods: sus objetos salen como «?» (FTB los envuelve en `ftbquests:missing_item`). Los 254 objetos de Minecraft y todos los de Cobblemon del libro existen en el registro real (ningún aviso de objeto desconocido de esos espacios de nombres). Los de los demás mods aparecen en recetas, botines o etiquetas de los datos de su mod o de los datapacks de COBBLEVERSE 1.8.0.
 
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
@@ -292,6 +292,8 @@ En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, moch
 22. **Cobblemon Quests «no instalado» (bajo):** su id de mod es `cobblemon_quests-reloaded`. Corregido.
 23. **Objeto inexistente (bajo):** `cobblemon:poke_puff` tiene traducción pero no existe en Cobblemon 1.8.4. Misión quitada.
 24. **Misión imposible (bajo):** la llave de desafío sale de los generadores de las cámaras, que en Cobbleverse no sacan mobs. Sustituida por un mapa.
+25. **PokeNav inexistente (bajo):** `cobblenav:pokenav_item` solo es una clave de traducción; el objeto fabricable es `cobblenav:pokenav_item_base`. Corregido, y ahora cada objeto de mod se comprueba contra los datos (recetas, botines, etiquetas) y no solo contra las traducciones.
+26. **Todas las especies con el mismo icono (bajo):** Cobblemon Quests muestra una Poké Ball en las tareas de especie. Cada misión de especie lleva ahora el icono de su tipo principal.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.

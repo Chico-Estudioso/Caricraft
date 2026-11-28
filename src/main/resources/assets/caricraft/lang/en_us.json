@@ -1099,5 +1099,9 @@
   "stat.caricraft.duo_legends": "Duo legendaries",
   "stat.caricraft.challenge_level": "Challenge level",
   "caricraft.quests.reward": "+%1$s Carins from a quest book quest (%2$s)",
-  "caricraft.quests.reward_claimed": "Your duo already claimed the Carins for this book quest."
+  "caricraft.quests.reward_claimed": "Your duo already claimed the Carins for this book quest.",
+  "stat.caricraft.blocks_mined": "Blocks mined",
+  "stat.caricraft.items_crafted": "Items crafted",
+  "stat.caricraft.distance_m": "Metres travelled",
+  "stat.caricraft.mobs_defeated": "Mobs defeated"
 }

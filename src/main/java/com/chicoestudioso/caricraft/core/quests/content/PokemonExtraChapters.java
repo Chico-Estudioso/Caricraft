@@ -17,13 +17,127 @@ final class PokemonExtraChapters {
     private PokemonExtraChapters() {
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
-        breeding(book, group, anchors);
-        fossils(book, group, anchors);
+    static void addBattle(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        training(book, group, anchors);
         gimmicks(book, group, anchors);
         raids(book, group, anchors);
-        training(book, group, anchors);
+    }
+
+    static void addLife(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        breeding(book, group, anchors);
+        fossils(book, group, anchors);
         berries(book, group, anchors);
+        cooking(book, group, anchors);
+        tms(book, group, anchors);
+        furniture(book, group, anchors);
+    }
+
+    // ------------------------------------------------------------------ cocina (CobbleCuisine)
+
+    /** Plato: id, nombre y si se hace en la olla de Cobblemon (si no, en la batidora de CobbleCuisine). */
+    private static final String[][] DISHES = {
+            {"roasted_oran_berry", "Baya Aranja asada", "Roasted Oran Berry", "horno"},
+            {"sweet_pokepuff", "Pokélito dulce", "Sweet Poké Puff", "olla"},
+            {"mint_pokepuff", "Pokélito de menta", "Mint Poké Puff", "olla"},
+            {"dry_curry", "Curry seco", "Dry curry", "olla"},
+            {"mild_honey_curry", "Curry suave con miel", "Mild honey curry", "olla"},
+            {"sweet_jam_sandwich", "Bocadillo de mermelada", "Sweet jam sandwich", "olla"},
+            {"berry_grain_cake", "Pastel de bayas y grano", "Berry grain cake", "olla"},
+            {"fruity_flan", "Flan afrutado", "Fruity flan", "olla"},
+            {"eclair", "Pepito de crema", "Éclair", "olla"},
+            {"coffee", "Café", "Coffee", "batidora"},
+            {"lemon_soda", "Refresco de limón", "Lemon soda", "batidora"},
+            {"fruit_punch", "Ponche de frutas", "Fruit punch", "batidora"},
+            {"protein_smoothie", "Batido de proteínas", "Protein smoothie", "batidora"}};
+
+    private static void cooking(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("cocina", group, "cobblecuisine:sweet_pokepuff", "Cocina Pokémon", "Pokémon cooking")
+                .subtitle("Platos de CobbleCuisine en la olla de Cobblemon y en la batidora.",
+                        "CobbleCuisine dishes in the Cobblemon cooking pot and the mixer.");
+        QuestDef intro = c.quest("chef").at(0, 0).after(anchors.welcome()).shape("diamond").icon("cobblecuisine:sweet_pokepuff")
+                .title("Chef Pokémon", "Pokémon chef")
+                .line("CobbleCuisine añade platos que se cocinan con bayas en la olla de Cobblemon y bebidas que se hacen en su batidora.",
+                        "CobbleCuisine adds dishes cooked with berries in the Cobblemon cooking pot and drinks made in its mixer.")
+                .line("Muchos dan ventajas a tus Pokémon. ¡Cocina para el dúo!", "Many give your Pokémon perks. Cook for the duo!")
+                .task(QuestTask.checkmark().withTitle("¡A cocinar!", "Let's cook!"))
+                .carins(15);
+        List<QuestDef> dishes = new ArrayList<>();
+        for (int i = 0; i < DISHES.length; i++) {
+            String[] d = DISHES[i];
+            QuestDef dish = c.quest(d[0]).at(1.5 + 1.5 * (i % 7), 1.5 * (i / 7)).after(intro).hideDependencyLines()
+                    .title(d[1], d[2])
+                    .task(QuestTask.item("cobblecuisine:" + d[0]))
+                    .carins(30);
+            if (d[3].equals("batidora")) {
+                dish.subtitle("Batidora de CobbleCuisine", "CobbleCuisine mixer");
+            } else if (d[3].equals("olla")) {
+                dish.subtitle("Olla de Cobblemon", "Cobblemon cooking pot");
+            } else {
+                dish.subtitle("Horno", "Furnace");
+            }
+            dishes.add(dish);
+        }
+        c.quest("menu").at(12.5, 0.75).milestone().after(dishes.toArray(QuestDef[]::new)).icon("cobblecuisine:berry_grain_cake")
+                .title("Menú degustación", "Tasting menu")
+                .task(QuestTask.checkmark().withTitle("¡Los 13 platos!", "All 13 dishes!"))
+                .carins(400);
+    }
+
+    // ------------------------------------------------------------------ MT (TMCraft)
+
+    private static void tms(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("mt", group, "tmcraft:copper_blank_disc", "Máquinas técnicas", "Technical machines")
+                .subtitle("Graba movimientos en discos con TMCraft y enséñaselos a tus Pokémon.",
+                        "Record moves on discs with TMCraft and teach them to your Pokémon.");
+        String[][] discs = {{"copper", "cobre", "Copper"}, {"iron", "hierro", "Iron"}, {"gold", "oro", "Gold"},
+                {"emerald", "esmeralda", "Emerald"}, {"diamond", "diamante", "Diamond"}, {"netherite", "netherita", "Netherite"}};
+        QuestDef previous = anchors.firstCatch();
+        for (int i = 0; i < discs.length; i++) {
+            String[] d = discs[i];
+            previous = c.quest("disco_" + d[0]).at(1.5 * i, 0).after(previous)
+                    .title("Disco de " + d[1], d[2] + " disc")
+                    .task(QuestTask.item("tmcraft:" + d[0] + "_blank_disc"))
+                    .carins(25L + 25L * i);
+        }
+        c.quest("tutor").at(0, 2).after(anchors.firstCatch()).shape("diamond")
+                .title("Mesa de tutor", "Move tutor table")
+                .line("Enseña movimientos de tutor a tus Pokémon.", "Teach tutor moves to your Pokémon.")
+                .task(QuestTask.item("tmcraft:move_tutor_table"))
+                .carins(60);
+        c.quest("criador").at(1.5, 2).after(anchors.firstCatch()).shape("diamond")
+                .title("Mesa del criador", "Breeder table")
+                .line("Recupera movimientos huevo para tus Pokémon.", "Recover egg moves for your Pokémon.")
+                .task(QuestTask.item("tmcraft:pokemon_breeder_table"))
+                .carins(60);
+    }
+
+    // ------------------------------------------------------------------ muebles Pokémon (CobbleFurnies)
+
+    private static void furniture(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("muebles_pokemon", group, "cobblefurnies:poke_ball_chair", "Hogar Pokémon", "Pokémon home")
+                .subtitle("Muebles de CobbleFurnies para una casa digna de entrenadores.", "CobbleFurnies furniture for a home worthy of trainers.");
+        String[][] items = {{"poke_ball_chair", "Silla Poké Ball", "Poké Ball chair"}, {"poke_ball_desk", "Escritorio Poké Ball", "Poké Ball desk"},
+                {"apricorn_table", "Mesa de bonguri", "Apricorn table"}, {"apricorn_chair", "Silla de bonguri", "Apricorn chair"},
+                {"red_sofa", "Sofá rojo", "Red sofa"}, {"red_armchair", "Butaca roja", "Red armchair"}, {"red_lamp", "Lámpara roja", "Red lamp"},
+                {"red_curtain", "Cortina roja", "Red curtain"}, {"red_sink", "Fregadero rojo", "Red sink"}, {"red_stool", "Taburete rojo", "Red stool"},
+                {"red_poke_wool", "Lana Poké roja", "Red Poké wool"}};
+        QuestDef intro = c.quest("casa").at(0, 0).after(anchors.welcome()).shape("diamond").icon("cobblefurnies:poke_ball_chair")
+                .title("Casa de entrenador", "Trainer house")
+                .line("CobbleFurnies tiene su propia mesa de fabricación de muebles.", "CobbleFurnies has its own furniture crafting table.")
+                .task(QuestTask.checkmark().withTitle("¡A decorar!", "Let's decorate!"))
+                .carins(15);
+        List<QuestDef> all = new ArrayList<>();
+        for (int i = 0; i < items.length; i++) {
+            String[] it = items[i];
+            all.add(c.quest(it[0]).at(1.5 + 1.5 * (i % 6), 1.5 * (i / 6)).after(intro).hideDependencyLines()
+                    .title(it[1], it[2])
+                    .task(QuestTask.item("cobblefurnies:" + it[0]))
+                    .carins(20));
+        }
+        c.quest("decorador").at(11, 0.75).milestone().after(all.toArray(QuestDef[]::new)).icon("cobblefurnies:poke_ball_desk")
+                .title("Decorador Pokémon", "Pokémon decorator")
+                .task(QuestTask.checkmark().withTitle("¡Casa amueblada!", "House furnished!"))
+                .carins(250);
     }
 
     private static String cap(String id) {
@@ -174,7 +288,7 @@ final class PokemonExtraChapters {
         wins.get(3).item("cobblemon:master_ball", 1);
         Kit.ladder(c, new Kit.Ladder("botin", Kit.of(1, 10),
                 n -> PokeGoal.of("open_raid_pouch", n).task(), "Abre {n} bolsas de incursión", "Open {n} raid pouches",
-                Kit.scale(30, 6, 200), "cobblemonraiddens:raid_pouch"), wins.get(0), 0, 4, 1.5, 0);
+                Kit.scale(30, 6, 200), "cobblemonraiddens:raid_shard"), wins.get(0), 0, 4, 1.5, 0);
         c.quest("amuleto").at(3, 4).after(wins.get(2)).optional()
                 .title("Amuleto captura", "Catching charm")
                 .task(QuestTask.item("cobblemonraiddens:catching_charm"))

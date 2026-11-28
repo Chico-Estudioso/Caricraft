@@ -37,27 +37,38 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 
 ## Contenido (versión 1)
 
-**30 capítulos y 615 misiones** (124 opcionales), en cinco grupos:
+**68 capítulos y 1.361 misiones** (168 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
-| Primeros pasos | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) |
-| Cobbleverse · Liga Pokémon | Liga Kanto, Johto, Hoenn y Sinnoh (8 medallas de `cobbleversebadges` y el trofeo de campeón cada una, en cadena), Entrenadores (RCT y duelos contra tu dúo) |
-| Cobbleverse · Pokémon | Capturas (20 Poké Balls, noche/día, niveles, dimensiones), Pokédex (hasta 800 especies y cada generación), Los 18 tipos (premio: teselas teracristal), Evolución (Eevee, intercambio, iniciales, pseudolegendarios), Combate, Variocolores, Legendarios, Crianza (Cobbreeding), Fósiles y pesca, Megas/tera/dinamax/Z (Mega Showdown), Incursiones (Raid Dens), Entrenamiento, Bonguris y bayas |
-| Caricraft | CariPhone, Vida en dúo, Desafío Dúo, Rutina y medallas, CobbleCentro |
-| Aventura | Supervivencia, El Nether, El End, Explorador, Cazador, Utilidades del pack |
+| **Primeros pasos** | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) · Equipo de entrenador (PokeNav, FishingNav, Pokébuscador, Pokédex, tarjeta de entrenador, mochila…) |
+| **Cobbleverse · Liga Pokémon** | Liga Kanto, Johto, Hoenn y Sinnoh (8 medallas de `cobbleversebadges` y el trofeo de campeón cada una, en cadena) · Entrenadores (RCT y duelos contra tu dúo) |
+| **Cobbleverse · Coleccionista** | Capturas (20 Poké Balls, noche/día, niveles, dimensiones) · Pokédex (hasta 800 especies y cada generación) · Los 18 tipos (premio: teselas teracristal) · Variocolores · Legendarios · Iniciales (los 27) · Pokémon de Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar y Paldea (18 conocidos por región) · Formas regionales (Alola, Galar, Hisui, Paldea) · Pokémon bebé |
+| **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
+| **Cobbleverse · Vida Pokémon** | Crianza (Cobbreeding) · Fósiles y pesca · Bonguris y bayas · Cocina Pokémon (CobbleCuisine) · Máquinas técnicas (TMCraft) · Hogar Pokémon (CobbleFurnies) |
+| **Desafío Dúo** | Noches de desafío (noches y nivel) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
+| **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Rutina y medallas |
+| **Caricraft · Vida en dúo** | Viajes y campamento · Recuerdos del dúo (fotos y crónicas) · Hucha del dúo |
+| **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo |
+| **Aventura** | Supervivencia · Minería · El Nether · El End · Explorador (estructuras y biomas) · Arqueología |
+| **Vida en el mundo** | Granja y pesca · Herrería y mesas de trabajo · Redstone · Transporte · Colores · Música · Comercio con aldeanos |
+| **Hogar y utilidades** | Mochilas y waystones · Almacenamiento (Sophisticated Storage, Tom's Storage) · Muebles (Handcrafted, Cozy Home, Beautify, Comforts) · Bloques decorativos (Rechiseled, Moar Concrete, Carved Wood) |
 
-Los capítulos de aventura están adaptados a Cobbleverse: MobsBeGone quita todos los monstruos vanilla, el datapack «No Ender Dragon» mata al dragón al aparecer (el End y sus ciudades siguen abiertos) y no hay hambre. Por eso no hay misiones de varas de blaze, pociones, tótems ni cajas de shulker. El polvo de blaze y las perlas de Ender salen de Pokémon (Charmander, Ponyta, Kirlia…), y el libro lo explica. El capítulo **Cazador** cuelga del Desafío Dúo, porque sus diez monstruos solo salen en las noches de desafío y en las emboscadas.
+Los capítulos normales están adaptados a Cobbleverse: MobsBeGone quita todos los monstruos y animales vanilla (los aldeanos sí están), el datapack «No Ender Dragon» mata al dragón al aparecer (el End y sus ciudades siguen abiertos) y no hay hambre. Por eso no hay misiones de varas de blaze, pociones, tótems, cajas de shulker, huevos, leche ni miel. El polvo de blaze, las perlas de Ender, el cuero, la tinta, el slime y la pólvora salen de Pokémon (Charmander, Kirlia, Ponyta, Octillery, Goomy, Voltorb…), y el libro lo explica. **Monstruos del desafío** está en el grupo del Desafío Dúo, porque sus diez monstruos solo salen en las noches de desafío y en las emboscadas.
+
+Las especies de los capítulos de coleccionista se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: todas están implementadas y aparecen en el mundo (o, los bebés, salen de huevos). Cuentan por la Pokédex de Cobblemon, así que vale capturarlas, eclosionarlas, evolucionarlas o recibirlas en un intercambio. Cada objeto de un mod aparece en recetas, botines o etiquetas de los datos de su mod o de los datapacks de COBBLEVERSE 1.8.0.
 
 Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: Cobbleverse implementa casi todos los legendarios, salvo el trío del lago y Shaymin, que no salen en el libro. Los objetos se comprobaron en los JAR de los mods del modpack.
 
 ![Capítulo Evolución en el libro](img/misiones_evolucion.png)
 
+![Capítulo Granja y pesca](img/misiones_granja.png)
+
 ## Recompensas
 
 - **Carins:** son una recompensa de comando que llama a `/caricraft misiones premio {p} <capitulo.mision> <cantidad>` con permiso 2. El servidor los abona al monedero del dúo **una sola vez por dúo**: si los dos completáis la misma misión, la segunda vez avisa «Tu dúo ya cobró los Carins de esta misión del libro». Se guarda en el grupo (`questRewards`), se une al vincular el dúo y se conserva al separarlo, así que no se puede cobrar dos veces desvinculándose.
 - `quests.rewardMultiplier` (por defecto `1.0`, de 0 a 10) escala lo que paga el servidor. El libro sigue mostrando la cifra base.
-- Tope de 10.000 Carins por misión. En total el libro reparte unos 146.500 Carins, la mayor parte en las misiones largas y opcionales.
+- Tope de 10.000 Carins por misión. En total el libro reparte unos 206.000 Carins, la mayor parte en las misiones largas y opcionales; si os parece mucho, bajad el multiplicador (por ejemplo, a `0.5`).
 - También hay objetos (Poké Balls, caramelos, teselas, Master Balls en hitos) y experiencia. Esos los recibe cada jugador.
 
 ![Misión con tarea de estadística y premio en Carins](img/misiones_carins.png)
@@ -72,6 +83,7 @@ Las tareas de los capítulos de Caricraft son de tipo **estadística**. El servi
 | `carins`, `savings`, `savings_interest` | Carins en el monedero, en la hucha e intereses ganados |
 | `missions_claimed`, `market_purchases`, `purchases` | Misiones del CariPhone, compras en el Mercado y en la tienda |
 | `photos`, `travels`, `notes`, `biomes` | Fotos, viajes, notas de las crónicas, biomas descubiertos |
+| `blocks_mined`, `items_crafted`, `distance_m`, `mobs_defeated` | Bloques picados, objetos fabricados, metros recorridos y monstruos derrotados por el dúo |
 | `challenge_nights`, `challenge_kills`, `challenge_level`, `challenge_squads`, `challenge_elites`, `challenge_chests`, `challenge_bosses` | Desafío Dúo |
 | `streak_best`, `weekly_events`, `medals` | Rutina y Vitrina (tramos de medalla) |
 | `mystery_gifts`, `wonder_trades`, `pokemon_sold`, `pokemon_trained`, `pocket_heals`, `expeditions`, `hunts_cleared`, `shiny_caught`, `duo_species`, `duo_legends` | CobbleCentro y Pokédex del dúo |
