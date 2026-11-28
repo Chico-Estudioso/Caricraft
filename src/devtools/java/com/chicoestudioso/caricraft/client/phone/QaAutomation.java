@@ -70,6 +70,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptSavingsTrainer();
         } else if ("Q".equals(role)) {
             scriptQuests();
+        } else if ("X".equals(role)) {
+            scriptElite();
         } else {
             scriptB();
         }
@@ -1468,6 +1470,94 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     // ------------------------------------------------------------------ libro de misiones de FTB Quests (rol Q)
+
+    private void scriptElite() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("clear @s");
+            cmd("carins give Dev1 2500");
+        });
+        // Sin la app: se ve bloqueada y la compra se rechaza.
+        then(60, () -> {
+            log("ELITE inicio: " + snap().elite() + " monedero=" + snap().balance());
+            act(PhoneAction.ELITE_BUY, "granel_hierro");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.BUY_ITEM, "elite");
+        });
+        then(30, () -> logRecentNotices(1));
+        lockedPage("elite");
+        shot("e01_bloqueada");
+        closePhone();
+        then(10, () -> cmd("carins give Dev1 40000"));
+        then(30, () -> act(PhoneAction.BUY_ITEM, "elite"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("ELITE tras comprar la app: owned=" + snap().elite().owned() + " artículos=" + snap().elite().offers().size()
+                    + " monedero=" + snap().balance());
+        });
+        then(10, () -> {
+            PhoneScreen phone = phone();
+            phone.navigate(PhonePage.ELITE);
+            phone.eliteTab = 0;
+        });
+        shot("e02_equipo");
+        then(10, () -> act(PhoneAction.ELITE_BUY, "espada_netherita"));
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "espada_netherita");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "libro_reparacion");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "granel_diamantes");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "especial_faro");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "granel_troncos");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.ELITE_BUY, "granel_troncos");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("ELITE monedero final=" + snap().balance());
+            var inv = Minecraft.getInstance().player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                var stack = inv.getItem(i);
+                if (!stack.isEmpty()) {
+                    log("ELITE inventario: " + stack.getCount() + " x " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+                            + " encantamientos=" + stack.getEnchantments() + " libro="
+                            + stack.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS));
+                }
+            }
+        });
+        shot("e03_equipo_agotado");
+        then(10, () -> phone().eliteTab = 1);
+        shot("e04_libros");
+        then(10, () -> phone().eliteTab = 2);
+        shot("e05_recursos");
+        then(10, () -> phone().eliteTab = 3);
+        shot("e06_especiales");
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        shot("e07_inventario");
+        then(20, () -> Minecraft.getInstance().stop());
+    }
 
     private void scriptQuests() {
         then(0, () -> {

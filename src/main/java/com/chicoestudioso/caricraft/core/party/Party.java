@@ -55,6 +55,8 @@ public final class Party {
     private final Map<UUID, Long> travelCooldowns = new LinkedHashMap<>();
     /** Compras del Mercado: clave {@code dia:oferta} → unidades compradas. */
     private final Map<String, Integer> marketPurchases = new LinkedHashMap<>();
+    /** Compras limitadas de la Tienda Élite: clave {@code semana:artículo} → unidades compradas. */
+    private final Map<String, Integer> elitePurchases = new LinkedHashMap<>();
 
     public Party(UUID id, long createdAt) {
         this.id = id;
@@ -131,6 +133,10 @@ public final class Party {
 
     public Map<UUID, Long> travelCooldowns() {
         return travelCooldowns;
+    }
+
+    public Map<String, Integer> elitePurchases() {
+        return elitePurchases;
     }
 
     public Map<String, Integer> marketPurchases() {

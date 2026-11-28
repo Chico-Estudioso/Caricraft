@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Tienda Élite** (ver `docs/ELITE_SHOP.md`): app de 3.000 Carins para gastar lo que sobra. Catálogo fijo de 82 artículos en cuatro pestañas:
+  - **Equipo** encantado al máximo, con Reparación: netherita, diamante, élitros, tridente, arco…
+  - **Libros encantados** al nivel máximo.
+  - **Recursos a granel:** 64 diamantes, hierro, esmeraldas, frascos de experiencia, netherita…
+  - **Especiales** que en Cobbleverse no se consiguen de otra forma: tótems, cajas de shulker, estrella del Nether, faro, varas de blaze, esponjas, miel, huevos, leche…
+  - Algunos con límite semanal por dúo. Precios configurables (`elite.priceMultiplier`) y catálogo sustituible (`config/caricraft_elite.json`). Protocolo de red 13.
+- Libro de misiones v2: capítulo **Tienda Élite** (ahorrar, abrirla, compras, Carins gastados y objetivos como el faro o el soporte para pociones). Se actualiza solo en los libros sin editar.
 - **Libro de misiones para FTB Quests + Cobblemon Quests** (ver `docs/QUESTS.md`): **68 capítulos y 1.361 misiones en 12 grupos**: Primeros pasos; Cobbleverse · Liga Pokémon (Kanto, Johto, Hoenn y Sinnoh con sus medallas y trofeos, entrenadores); Cobbleverse · Coleccionista (capturas, Pokédex, tipos, variocolores, legendarios, iniciales, los Pokémon de cada región, formas regionales, bebés); Cobbleverse · Combate y evolución; Cobbleverse · Vida Pokémon (crianza, fósiles, bayas, cocina, MT, muebles); Desafío Dúo (noches, monstruos, escuadrones, cofres, jefes); Caricraft · CariPhone, · Vida en dúo y · CobbleCentro; Aventura; Vida en el mundo (granja, herrería, redstone, transporte, colores, música, comercio) y Hogar y utilidades. En español, con el inglés de respaldo.
   - Se instala solo en `config/ftbquests/quests` si FTB Quests está presente, y se actualiza solo si nadie lo ha editado (con copia de seguridad). Nunca pisa un libro ajeno. `/caricraft misiones [estado|instalar]`.
   - Los Carins de las misiones van al monedero del dúo y se cobran **una sola vez por dúo** (`/caricraft misiones premio`). Multiplicador `quests.rewardMultiplier`.

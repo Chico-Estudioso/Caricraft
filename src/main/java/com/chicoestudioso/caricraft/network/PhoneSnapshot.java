@@ -37,7 +37,8 @@ public record PhoneSnapshot(
         LensView lens,
         BoxView box,
         RoutineView routine,
-        SavingsView savings) {
+        SavingsView savings,
+        EliteView elite) {
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 
@@ -47,6 +48,24 @@ public record PhoneSnapshot(
 
     public static PhoneSnapshot fromJson(String json) {
         return GSON.fromJson(json, PhoneSnapshot.class);
+    }
+
+    /**
+     * Tienda Élite. {@code offers} solo se envía si el grupo tiene la app.
+     *
+     * @param resetAt momento en que se renuevan los límites semanales
+     */
+    public record EliteView(boolean enabled, boolean owned, long resetAt, List<EliteOfferView> offers) {
+    }
+
+    /**
+     * Artículo de la Tienda Élite.
+     *
+     * @param stockLeft    compras que quedan esta semana, o -1 si no tiene límite
+     * @param enchantments {@code id=nivel} de cada encantamiento
+     */
+    public record EliteOfferView(String id, String category, String item, int count, long price, int weeklyStock,
+                                 int stockLeft, List<String> enchantments) {
     }
 
     /** Grupo del jugador. {@code duo} es verdadero si hay más de un miembro. */

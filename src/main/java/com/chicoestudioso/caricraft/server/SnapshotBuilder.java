@@ -111,7 +111,8 @@ public final class SnapshotBuilder {
                 new PhoneSnapshot.BoxView(core.box().hasApp(party), core.box().rows(party),
                         com.chicoestudioso.caricraft.server.box.CariBoxManager.usedSlots(mod, party)),
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.view(mod, party, viewer),
-                com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party));
+                com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party),
+                eliteView(core, party));
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */
@@ -177,6 +178,23 @@ public final class SnapshotBuilder {
                 config.partnerTravelCost, config.blockDuringChallenge && ChallengeManager.challengeTonight(viewer),
                 incoming, outgoing, toPartner ? TravelManager.warmupSecondsLeft(viewer.getUUID()) : 0,
                 config.requestSeconds, config.warmupSeconds);
+    }
+
+    private static PhoneSnapshot.EliteView eliteView(CaricraftCore core, Party party) {
+        var elite = core.elite();
+        if (!elite.enabled()) {
+            return new PhoneSnapshot.EliteView(false, false, 0, List.of());
+        }
+        if (!elite.hasApp(party)) {
+            return new PhoneSnapshot.EliteView(true, false, elite.nextReset(), List.of());
+        }
+        long week = elite.week();
+        List<PhoneSnapshot.EliteOfferView> offers = elite.catalog().offers().stream()
+                .map(o -> new PhoneSnapshot.EliteOfferView(o.id(), o.category(), o.item(), o.count(), elite.price(o), o.weeklyStock(),
+                        elite.stockLeft(party, week, o),
+                        o.enchantments().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList()))
+                .toList();
+        return new PhoneSnapshot.EliteView(true, true, elite.nextReset(), offers);
     }
 
     private static PhoneSnapshot.MarketView marketView(CaricraftCore core, Party party) {

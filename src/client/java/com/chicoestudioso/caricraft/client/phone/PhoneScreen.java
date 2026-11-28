@@ -40,6 +40,8 @@ public class PhoneScreen extends Screen {
     int missionTab;
     /** Mercado: 0 = vainilla (Carins), 1 = Cobbleverse (CobbleDollars). */
     int marketTab;
+    /** Pestaña de la Tienda Élite (0 equipo, 1 libros, 2 recursos, 3 especiales). */
+    int eliteTab;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
     String sellArmed;
     long sellArmedAt;

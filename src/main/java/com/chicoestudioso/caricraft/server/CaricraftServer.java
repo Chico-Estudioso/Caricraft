@@ -35,6 +35,7 @@ public final class CaricraftServer {
     public static final String MISSIONS_FILE = "caricraft_missions.json";
     public static final String MARKET_FILE = "caricraft_market.json";
     public static final String COBBLEVERSE_FILE = "caricraft_cobbleverse.json";
+    public static final String ELITE_FILE = "caricraft_elite.json";
     private static CaricraftServer instance;
 
     private final MinecraftServer server;
@@ -76,6 +77,7 @@ public final class CaricraftServer {
         com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseCatalog cobbleverse = loadCobbleverse(configDir, config);
         this.core = new CaricraftCore(savedData.state(), config, catalog, market, cobbleverse, Clock.SYSTEM);
         this.core.setAvailableFeatures(feature -> net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(feature));
+        this.core.elite().setCatalog(com.chicoestudioso.caricraft.server.elite.EliteGiver.loadCatalog(server, configDir.resolve(ELITE_FILE)));
         this.rateLimiter = new ActionRateLimiter(config.actionsPerSecond, System::currentTimeMillis);
         com.chicoestudioso.caricraft.server.phone.PhoneGuard.configure(config);
     }

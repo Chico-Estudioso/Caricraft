@@ -207,6 +207,9 @@ public final class StateCodec {
         CompoundTag market = new CompoundTag();
         party.marketPurchases().forEach(market::putInt);
         tag.put("market", market);
+        CompoundTag elite = new CompoundTag();
+        party.elitePurchases().forEach(elite::putInt);
+        tag.put("elite", elite);
         tag.put("duoPokemon", writeDuoPokemon(party.pokemon()));
 
         if (party.camp() != null) {
@@ -318,6 +321,10 @@ public final class StateCodec {
         }
         if (tag.contains("duoPokemon", Tag.TAG_COMPOUND)) {
             readDuoPokemon(tag.getCompound("duoPokemon"), party.pokemon());
+        }
+        CompoundTag elite = tag.getCompound("elite");
+        for (String key : elite.getAllKeys()) {
+            party.elitePurchases().put(key, elite.getInt(key));
         }
         CompoundTag market = tag.getCompound("market");
         for (String key : market.getAllKeys()) {

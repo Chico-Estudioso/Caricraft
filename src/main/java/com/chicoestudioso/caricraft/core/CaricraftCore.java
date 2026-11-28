@@ -55,6 +55,7 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.routine.MedalService medals;
     private final com.chicoestudioso.caricraft.core.savings.SavingsService savings;
     private final com.chicoestudioso.caricraft.core.quests.QuestRewardService questRewards;
+    private final com.chicoestudioso.caricraft.core.elite.EliteShopService elite;
 
     public CaricraftCore(CaricraftState state, CaricraftConfig config, MissionCatalog missionCatalog, Clock clock) {
         this(state, config, missionCatalog, MarketCatalog.of(java.util.List.of(), source -> true, item -> true), clock);
@@ -92,10 +93,15 @@ public final class CaricraftCore {
         this.medals = new com.chicoestudioso.caricraft.core.routine.MedalService(config, economy, challenge);
         this.savings = new com.chicoestudioso.caricraft.core.savings.SavingsService(config, economy, shop);
         this.questRewards = new com.chicoestudioso.caricraft.core.quests.QuestRewardService(config, economy);
+        this.elite = new com.chicoestudioso.caricraft.core.elite.EliteShopService(config, economy, shop, clock);
         // Ventajas del evento semanal
         missions.setRewardBonus(def -> weekly.missionMultiplier(def, week()));
         challenge.setXpMultiplier(() -> weekly.challengeXpMultiplier(week()));
         hunt.setBonus(() -> weekly.huntMultiplier(week()));
+    }
+
+    public com.chicoestudioso.caricraft.core.elite.EliteShopService elite() {
+        return elite;
     }
 
     public com.chicoestudioso.caricraft.core.quests.QuestRewardService questRewards() {
