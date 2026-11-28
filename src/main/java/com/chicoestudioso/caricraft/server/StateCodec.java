@@ -129,6 +129,7 @@ public final class StateCodec {
         tag.put("keys", strings(party.wallet().processedKeys()));
         tag.put("apps", strings(party.ownedApps()));
         tag.put("claimed", strings(party.claimedEver()));
+        tag.put("questRewards", strings(party.questRewards()));
         tag.put("biomes", strings(party.discoveredBiomes()));
 
         ListTag missions = new ListTag();
@@ -255,6 +256,7 @@ public final class StateCodec {
         party.wallet().restore(Math.max(0, tag.getLong("balance")), ledger, readStrings(tag.getList("keys", Tag.TAG_STRING)));
         party.ownedApps().addAll(readStrings(tag.getList("apps", Tag.TAG_STRING)));
         party.claimedEver().addAll(readStrings(tag.getList("claimed", Tag.TAG_STRING)));
+        party.questRewards().addAll(readStrings(tag.getList("questRewards", Tag.TAG_STRING)));
         party.discoveredBiomes().addAll(readStrings(tag.getList("biomes", Tag.TAG_STRING)));
 
         ListTag missions = tag.getList("missions", Tag.TAG_COMPOUND);

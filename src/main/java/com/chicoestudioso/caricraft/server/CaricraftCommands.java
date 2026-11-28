@@ -109,6 +109,7 @@ public final class CaricraftCommands {
                         .then(Commands.literal("nivel").requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("nivel", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100))
                                         .executes(CaricraftCommands::challengeLevel))))
+                .then(com.chicoestudioso.caricraft.server.quests.QuestCommands.node())
                 .then(Commands.literal("limpieza").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::cleanerStatus)
                         .then(Commands.literal("ahora").executes(CaricraftCommands::cleanerNow)))

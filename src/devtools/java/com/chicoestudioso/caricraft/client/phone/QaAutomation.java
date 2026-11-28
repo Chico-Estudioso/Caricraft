@@ -1,5 +1,6 @@
 package com.chicoestudioso.caricraft.client.phone;
 
+import com.chicoestudioso.caricraft.core.quests.QuestIds;
 import com.chicoestudioso.caricraft.client.ClientPhoneState;
 import com.chicoestudioso.caricraft.network.PhoneAction;
 import com.chicoestudioso.caricraft.network.PhoneActionPayload;
@@ -1469,7 +1470,6 @@ public final class QaAutomation implements ClientModInitializer {
     // ------------------------------------------------------------------ libro de misiones de FTB Quests (rol Q)
 
     private void scriptQuests() {
-        String mode = System.getProperty("caricraft.qa.quests", "reference");
         then(0, () -> {
             cmd("gamemode creative");
             cmd("time set 6000");
@@ -1477,25 +1477,47 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("tp @s 0 -60 0 0 10");
             cmd("clear @s");
         });
-        if ("reference".equals(mode)) {
-            then(40, () -> {
-                cmd("give @s minecraft:diamond 3");
-                cmd("give @s cobblemon:poke_ball 5");
-                cmd("give @s minecraft:oak_log 16");
-            });
-            then(40, () -> cmd("ftbquests generate_chapter from_inventory"));
-            then(60, () -> cmd("ftbquests open_book"));
-            then(60, () -> {
-            });
-            shot("q00_referencia");
-            then(20, () -> Minecraft.getInstance().stop());
-            return;
-        }
-        then(60, () -> cmd("ftbquests open_book"));
-        then(80, () -> {
+        // El mod ha instalado el libro al arrancar: el estado debe decir «instalado y al día».
+        then(40, () -> cmd("caricraft misiones estado"));
+        then(40, () -> {
         });
-        shot("q01_libro");
+        shot("q01_estado");
+        openBook("chapter/bienvenida", "q02_bienvenida");
+        // Completa la bienvenida, cobra su premio dos veces (la segunda no paga) y llena el monedero.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("ftbquests change_progress @s complete " + QuestIds.hex("bienvenida/hola"));
+        });
+        then(20, () -> cmd("caricraft misiones premio Dev1 bienvenida.hola 25"));
+        then(20, () -> cmd("caricraft misiones premio Dev1 bienvenida.hola 25"));
+        then(10, () -> cmd("carins give @s 200"));
+        // El espejo de estadísticas copia cada 5 s: tras él, «Los primeros Carins» ya cuenta 100.
+        then(140, () -> {
+        });
+        openBook("bienvenida/ahorro", "q03_progreso");
+        openBook("chapter/kanto", "q04_kanto");
+        openBook("chapter/tipos", "q05_tipos");
+        openBook("chapter/evolucion", "q06_evolucion");
+        openBook("chapter/capturas", "q07_capturas");
+        openBook("chapter/desafio", "q08_desafio");
+        openBook("chapter/explorador", "q09_explorador");
+        openBook("chapter/legendarios", "q10_legendarios");
+        then(10, () -> Minecraft.getInstance().setScreen(null));
+        then(10, () -> cmd("caricraft misiones estado"));
+        then(40, () -> {
+        });
+        shot("q11_estado_final");
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void openBook(String key, String shot) {
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("ftbquests open_book " + QuestIds.hex(key));
+        });
+        then(60, () -> {
+        });
+        shot(shot);
     }
 
     private static String species(PhoneSnapshot.HuntTargetView target) {

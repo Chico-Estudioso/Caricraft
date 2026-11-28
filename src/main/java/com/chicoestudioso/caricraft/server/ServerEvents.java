@@ -82,6 +82,7 @@ public final class ServerEvents {
                 com.chicoestudioso.caricraft.server.cobbleverse.ExpeditionManager.tick(server, mod);
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.tick(server, mod);
                 com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.tick(server, mod);
+                com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.tick(server, mod);
             }
         });
 
@@ -170,6 +171,7 @@ public final class ServerEvents {
         }
         com.chicoestudioso.caricraft.server.tips.TipManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onJoin(mod, player);
+        com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.sync(player, mod);
         mod.markDirty();
         mod.sendPartySnapshots(player.getUUID());
         core.parties().incomingInvites(core.state(), player.getUUID()).forEach(invite ->

@@ -185,6 +185,7 @@ public final class PartyService {
             target.missions().putIfAbsent(entry.getKey(), entry.getValue());
         }
         target.claimedEver().addAll(source.claimedEver());
+        target.questRewards().addAll(source.questRewards());
         if (target.camp() == null) {
             target.setCamp(source.camp());
         }
@@ -241,6 +242,7 @@ public final class PartyService {
         solo.discoveredBiomes().addAll(party.discoveredBiomes());
         party.stats().forEach(solo::incrementStat);
         solo.claimedEver().addAll(party.claimedEver());
+        solo.questRewards().addAll(party.questRewards());
         solo.challenge().copyFrom(party.challenge());
         solo.setCamp(party.camp());
         solo.upgradeLevels().putAll(party.upgradeLevels());
