@@ -113,7 +113,9 @@ class PayloadCodecTest {
                         new PhoneSnapshot.WeeklyView("miners", "minecraft:diamond_pickaxe", "blocks_mined", 1500, 820, 1, 100, 300, 604_800_000L, 1.5, "MISSIONS"),
                         List.of(new PhoneSnapshot.MedalView("miner", "minecraft:iron_pickaxe", 2, 12_000, List.of(1_000L, 10_000L, 50_000L), List.of(25L, 75L, 200L))),
                         List.of(new PhoneSnapshot.BossRecordView(5, "zombie_king", 7L, "Alice & Bob"))),
-                new PhoneSnapshot.SavingsView(1_020, 0.02, 40, 20, 30, 20, 100_000));
+                new PhoneSnapshot.SavingsView(1_020, 0.02, 40, 20, 30, 20, 100_000),
+                new PhoneSnapshot.EliteView(true, true, 604_800_000L, List.of(new PhoneSnapshot.EliteOfferView("espada_netherita", "equipo",
+                        "minecraft:netherite_sword", 1, 4500, 1, 1, List.of("minecraft:sharpness=5", "minecraft:mending=1")))));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

@@ -126,6 +126,9 @@ public final class PhoneActionHandler {
                 }
                 case MARKET_BUY -> validId(payload.arg1())
                         ? core.market().buy(state, uuid, payload.arg1(), (item, count) -> giveItem(player, item, count)) : invalid();
+                case ELITE_BUY -> validId(payload.arg1())
+                        ? core.elite().buy(state, uuid, payload.arg1(), offer -> com.chicoestudioso.caricraft.server.elite.EliteGiver.give(player, offer))
+                        : invalid();
                 case PHOTO_REQUEST -> LensService.PHOTO_ID.matcher(payload.arg1()).matches()
                         ? PhotoUploads.send(mod, player, payload.arg1()) : invalid();
                 case PHOTO_DELETE -> {

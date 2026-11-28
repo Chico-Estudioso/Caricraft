@@ -21,6 +21,7 @@ public enum PhonePage {
     CARIBOX("caribox"),
     SHOWCASE("showcase"),
     SAVINGS("savings"),
+    ELITE("elite"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);
 

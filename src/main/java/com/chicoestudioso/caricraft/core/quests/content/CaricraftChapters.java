@@ -33,7 +33,50 @@ final class CaricraftChapters {
     static void addPhone(QuestBook book, QuestBook.Group group, Anchors anchors) {
         apps(book, group, anchors);
         market(book, group, anchors);
+        elite(book, group, anchors);
         routine(book, group, anchors);
+    }
+
+    private static void elite(QuestBook book, QuestBook.Group group, Anchors anchors) {
+        ChapterDef c = book.chapter("tienda_elite", group, "minecraft:netherite_sword", "Tienda Élite", "Elite Shop")
+                .subtitle("La app de lujo: equipo encantado, libros, recursos a montones y objetos imposibles.",
+                        "The luxury app: enchanted gear, books, resources by the stack and impossible items.");
+        QuestDef savings = c.quest("ahorro_elite").at(0, 0).after(anchors.phone()).shape("diamond").icon("minecraft:gold_block")
+                .title("Ahorrando para lo mejor", "Saving for the best")
+                .line("La Tienda Élite cuesta 3.000 Carins. Juntad el dinero entre los dos.",
+                        "The Elite Shop costs 3,000 Carins. Save up together.")
+                .task(QuestTask.stat(QuestStats.id("carins"), 3000).withTitle("3.000 Carins en el monedero", "3,000 Carins in the wallet"))
+                .carins(50);
+        QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings).milestone().icon("minecraft:netherite_sword")
+                .title("¡Tienda Élite abierta!", "Elite Shop open!")
+                .line("Compra la app Tienda Élite en la tienda del CariPhone.", "Buy the Elite Shop app in the CariPhone shop.")
+                .task(QuestTask.stat(QuestStats.id("elite_owned"), 1).withTitle("Tienda Élite comprada", "Elite Shop bought"))
+                .carins(150);
+        ladder(c, "elite_purchases", Kit.of(1, 5, 10, 25, 50, 100), "{n} compras en la Tienda Élite", "{n} Elite Shop purchases",
+                30, 4, 600, "minecraft:emerald", owned, 3, 0);
+        ladder(c, "elite_spent", Kit.of(5000, 25000, 50000, 100000, 250000), "{n} Carins gastados en la Tienda Élite",
+                "{n} Carins spent at the Elite Shop", 50, 0.004, 1200, "minecraft:gold_ingot", owned, 0, 2);
+        String[][] goals = {
+                {"inmortal", "minecraft:totem_of_undying", "Inmortal", "Immortal", "Un tótem de la inmortalidad: en Cobbleverse no hay evocadores.",
+                        "A totem of undying: there are no evokers in Cobbleverse."},
+                {"caja_shulker", "minecraft:shulker_box", "Caja de shulker", "Shulker box", "Un inventario que se lleva puesto.",
+                        "An inventory you can carry around."},
+                {"faro", "minecraft:beacon", "Luz del faro", "Beacon light", "Sin Wither no hay estrella del Nether… salvo en la Tienda Élite.",
+                        "No Wither means no nether star… except at the Elite Shop."},
+                {"alquimista", "minecraft:brewing_stand", "Alquimista", "Alchemist", "Con las varas de blaze de la tienda ya podéis hacer pociones.",
+                        "With the shop's blaze rods you can finally brew potions."},
+                {"conducto", "minecraft:conduit", "Conducto", "Conduit", "Respira bajo el agua y ve en la oscuridad del mar.",
+                        "Breathe underwater and see in the dark sea."},
+                {"elitros_elite", "minecraft:elytra", "Alas de lujo", "Luxury wings", "Élitros con Irrompibilidad III y Reparación.",
+                        "Elytra with Unbreaking III and Mending."}};
+        for (int i = 0; i < goals.length; i++) {
+            String[] g = goals[i];
+            c.quest(g[0]).at(1.5 * i, 4).after(owned).optional().hideDependencyLines()
+                    .title(g[2], g[3])
+                    .line(g[4], g[5])
+                    .task(QuestTask.item(g[1]))
+                    .carins(100);
+        }
     }
 
     private static void apps(QuestBook book, QuestBook.Group group, Anchors anchors) {
@@ -43,9 +86,9 @@ final class CaricraftChapters {
                 0, 40, 300, "minecraft:emerald", anchors.phone(), 0, 0);
         c.quest("todas_las_apps").at(9, 0).after(apps.get(5)).optional().milestone().icon("minecraft:emerald_block")
                 .title("Todas las apps", "Every app")
-                .line("Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox y Hucha.",
-                        "Chronicles, Explorer, Stats, CariLens, Duo TP, CariCamp, CariBox and Piggy Bank.")
-                .task(QuestTask.stat(QuestStats.id("apps_owned"), 8).withTitle("8 apps compradas", "8 apps bought"))
+                .line("Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox, Hucha y Tienda Élite.",
+                        "Chronicles, Explorer, Stats, CariLens, Duo TP, CariCamp, CariBox, Piggy Bank and Elite Shop.")
+                .task(QuestTask.stat(QuestStats.id("apps_owned"), 9).withTitle("9 apps compradas", "9 apps bought"))
                 .carins(500);
         List<QuestDef> missions = ladder(c, "missions_claimed", Kit.of(5, 10, 25, 50, 100, 150, 250, 500, 1000),
                 "{n} misiones del CariPhone", "{n} CariPhone missions", 20, 1.2, 1500, "minecraft:writable_book", anchors.phone(), 0, 2);

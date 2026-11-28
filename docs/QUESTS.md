@@ -35,9 +35,9 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones instalar` | 3 | Hace copia de seguridad del libro actual, escribe el de Caricraft y ejecuta `/ftbquests reload`. Exige FTB Quests y Cobblemon Quests. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 1)
+## Contenido (versión 2)
 
-**68 capítulos y 1.361 misiones** (168 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**69 capítulos y 1.380 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
@@ -47,7 +47,7 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
 | **Cobbleverse · Vida Pokémon** | Crianza (Cobbreeding) · Fósiles y pesca · Bonguris y bayas · Cocina Pokémon (CobbleCuisine) · Máquinas técnicas (TMCraft) · Hogar Pokémon (CobbleFurnies) |
 | **Desafío Dúo** | Noches de desafío (noches y nivel) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
-| **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Rutina y medallas |
+| **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Tienda Élite · Rutina y medallas |
 | **Caricraft · Vida en dúo** | Viajes y campamento · Recuerdos del dúo (fotos y crónicas) · Hucha del dúo |
 | **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo |
 | **Aventura** | Supervivencia · Minería · El Nether · El End · Explorador (estructuras y biomas) · Arqueología |
@@ -68,7 +68,7 @@ Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de C
 
 - **Carins:** son una recompensa de comando que llama a `/caricraft misiones premio {p} <capitulo.mision> <cantidad>` con permiso 2. El servidor los abona al monedero del dúo **una sola vez por dúo**: si los dos completáis la misma misión, la segunda vez avisa «Tu dúo ya cobró los Carins de esta misión del libro». Se guarda en el grupo (`questRewards`), se une al vincular el dúo y se conserva al separarlo, así que no se puede cobrar dos veces desvinculándose.
 - `quests.rewardMultiplier` (por defecto `1.0`, de 0 a 10) escala lo que paga el servidor. El libro sigue mostrando la cifra base.
-- Tope de 10.000 Carins por misión. En total el libro reparte unos 206.000 Carins, la mayor parte en las misiones largas y opcionales; si os parece mucho, bajad el multiplicador (por ejemplo, a `0.5`).
+- Tope de 10.000 Carins por misión. En total el libro reparte unos 210.000 Carins, la mayor parte en las misiones largas y opcionales; si os parece mucho, bajad el multiplicador (por ejemplo, a `0.5`).
 - También hay objetos (Poké Balls, caramelos, teselas, Master Balls en hitos) y experiencia. Esos los recibe cada jugador.
 
 ![Misión con tarea de estadística y premio en Carins](img/misiones_carins.png)
@@ -82,6 +82,7 @@ Las tareas de los capítulos de Caricraft son de tipo **estadística**. El servi
 | `duo_linked`, `apps_owned`, `upgrades`, `camp_set` | Dúo vinculado, apps compradas, mejoras compradas, campamento montado |
 | `carins`, `savings`, `savings_interest` | Carins en el monedero, en la hucha e intereses ganados |
 | `missions_claimed`, `market_purchases`, `purchases` | Misiones del CariPhone, compras en el Mercado y en la tienda |
+| `elite_owned`, `elite_purchases`, `elite_spent` | Tienda Élite comprada, compras en ella y Carins gastados |
 | `photos`, `travels`, `notes`, `biomes` | Fotos, viajes, notas de las crónicas, biomas descubiertos |
 | `blocks_mined`, `items_crafted`, `distance_m`, `mobs_defeated` | Bloques picados, objetos fabricados, metros recorridos y monstruos derrotados por el dúo |
 | `challenge_nights`, `challenge_kills`, `challenge_level`, `challenge_squads`, `challenge_elites`, `challenge_chests`, `challenge_bosses` | Desafío Dúo |

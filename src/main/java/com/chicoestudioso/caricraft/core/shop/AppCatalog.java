@@ -32,6 +32,8 @@ public final class AppCatalog {
     public static final String COBBLECENTRO = "cobblecentro";
     public static final String SHOWCASE = "showcase";
     public static final String SAVINGS = "savings";
+    /** Tienda Élite: objetos potentes por muchos Carins. */
+    public static final String ELITE = "elite";
     /** Mejoras del CobbleCentro (Carins). */
     public static final String CC_HEAL = "cc_heal";
     public static final String CC_EXPEDITION = "cc_expedition";
@@ -76,6 +78,9 @@ public final class AppCatalog {
         catalog.register(app(CARIBOX, 400, "minecraft:ender_chest", 0xFF3D5A80));
         if (config.savings.enabled) {
             catalog.register(app(SAVINGS, 300, "minecraft:decorated_pot", 0xFFE76F51));
+        }
+        if (config.elite.enabled) {
+            catalog.register(app(ELITE, 3000, "minecraft:netherite_sword", 0xFFD4AF37));
         }
         catalog.register(new ShopItem(CARIBOX_ROWS, Kind.UPGRADE, Ownership.PARTY, 250, false, false, List.of(CARIBOX),
                 "minecraft:chest", 0xFF5C7AA6, 3));

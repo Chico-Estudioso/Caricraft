@@ -87,6 +87,16 @@ public final class CaricraftConfig {
     public CleanerConfig cleaner = new CleanerConfig();
     /** Hucha del dúo (app de pago). */
     public SavingsConfig savings = new SavingsConfig();
+    /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
+    public EliteConfig elite = new EliteConfig();
+
+    public static final class EliteConfig {
+        /** Activa la Tienda Élite. */
+        public boolean enabled = true;
+        /** Multiplicador de todos los precios de la tienda. */
+        public double priceMultiplier = 1.0;
+    }
+
     /** Libro de misiones para FTB Quests + Cobblemon Quests (mods opcionales). */
     public QuestsConfig quests = new QuestsConfig();
 
@@ -615,6 +625,11 @@ public final class CaricraftConfig {
         if (quests == null) {
             quests = new QuestsConfig();
         }
+        if (elite == null) {
+            elite = new EliteConfig();
+        }
+        elite.priceMultiplier = Double.isFinite(elite.priceMultiplier)
+                ? Math.max(0.1, Math.min(10, elite.priceMultiplier)) : 1.0;
         quests.rewardMultiplier = Double.isFinite(quests.rewardMultiplier)
                 ? Math.max(0, Math.min(10, quests.rewardMultiplier)) : 1.0;
         return this;

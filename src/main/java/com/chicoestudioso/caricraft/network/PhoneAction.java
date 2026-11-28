@@ -87,7 +87,9 @@ public enum PhoneAction {
     /** Sacar Carins de la hucha. arg1 = cantidad o {@code all}. */
     SAVINGS_WITHDRAW,
     /** Entrenador personal: un nivel para el Pokémon arg1 (UUID). */
-    CV_TRAIN;
+    CV_TRAIN,
+    /** Comprar en la Tienda Élite: arg1 = id del artículo. */
+    ELITE_BUY;
 
     private static final PhoneAction[] VALUES = values();
 

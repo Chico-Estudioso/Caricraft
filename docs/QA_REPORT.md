@@ -10,6 +10,7 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
 | Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo, FTB Quests carga 12 grupos, 68 capítulos y 1.361 misiones, premio en Carins una vez por dúo, sigue «al día» tras el guardado de FTB |
+| Tienda Élite (cliente y servidor de producción) | App de 3.000 Carins, equipo encantado, libro, granel, faro y límite semanal correctos |
 | Cliente con el modpack completo | Sin probar (sin GPU) |
 | Eventos de Cobblemon con jugador real | Sin probar |
 
@@ -266,6 +267,18 @@ Por defecto `levelCapSpawns` está desactivado y los niveles de los salvajes son
 
 En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, mochilas, muebles y otros mods: sus objetos salen como «?» (FTB los envuelve en `ftbquests:missing_item`). Los 254 objetos de Minecraft y todos los de Cobblemon del libro existen en el registro real (ningún aviso de objeto desconocido de esos espacios de nombres). Los de los demás mods aparecen en recetas, botines o etiquetas de los datos de su mod o de los datapacks de COBBLEVERSE 1.8.0.
 
+**Tienda Élite con cliente y servidor de producción** (`tools/cobblemon_qa.py`, rol X, 2026-11-28):
+
+| Paso | Resultado |
+|---|---|
+| Comprar en la tienda sin la app (2.500 Carins) | «Necesitas la app Tienda Élite»; la app aparece bloqueada con su descripción y el precio |
+| Comprar la app con 2.500 | «Te faltan 500 Carins» |
+| Comprar la app con 42.500 | Comprada por 3.000; la tienda muestra los 82 artículos en cuatro pestañas |
+| Espada de netherita (4.500) dos veces | La primera llega con Filo V, Botín III, Aspecto ígneo II, Barrido III, Irrompibilidad III y Reparación (comprobado en el inventario del cliente); la segunda, «Ya has comprado todos los de esta semana» |
+| Libro de Reparación, 64 diamantes, faro y troncos (dos veces, sin límite) | El libro trae Reparación guardada (`stored_enchantments`); los demás llegan en pilas; los troncos se compran sin límite |
+| Saldo final | 21.700, justo lo que suman los precios |
+| Pestañas Equipo, Libros, Granel y Raros | Sin textos cortados tras los arreglos; el equipo encantado brilla en la lista |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -294,6 +307,8 @@ En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, moch
 24. **Misión imposible (bajo):** la llave de desafío sale de los generadores de las cámaras, que en Cobbleverse no sacan mobs. Sustituida por un mapa.
 25. **PokeNav inexistente (bajo):** `cobblenav:pokenav_item` solo es una clave de traducción; el objeto fabricable es `cobblenav:pokenav_item_base`. Corregido, y ahora cada objeto de mod se comprueba contra los datos (recetas, botines, etiquetas) y no solo contra las traducciones.
 26. **Todas las especies con el mismo icono (bajo):** Cobblemon Quests muestra una Poké Ball en las tareas de especie. Cada misión de especie lleva ahora el icono de su tipo principal.
+
+27. **Tienda Élite: textos cortados (bajo):** la cuenta atrás de la cabecera, las pestañas («Recu…», «Espe…»), los nombres largos y el límite semanal. Pestañas con nombres cortos (Granel, Raros), nombre a todo el ancho y límite en su propia línea.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.
