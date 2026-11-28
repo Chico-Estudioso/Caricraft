@@ -17,12 +17,14 @@ final class CaricraftChapters {
     private CaricraftChapters() {
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    /** @return la misión de inicio del Desafío Dúo (el capítulo Cazador cuelga de ella) */
+    static QuestDef add(QuestBook book, QuestBook.Group group, Anchors anchors) {
         phone(book, group, anchors);
         duo(book, group, anchors);
-        challenge(book, group, anchors);
+        QuestDef challenge = challenge(book, group, anchors);
         routine(book, group, anchors);
         cobblecentro(book, group, anchors);
+        return challenge;
     }
 
     private static LongFunction<QuestTask> stat(String key) {
@@ -94,7 +96,7 @@ final class CaricraftChapters {
                 20, 0.2, 500, "minecraft:gold_nugget", savings.get(0), 6, 8);
     }
 
-    private static void challenge(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    private static QuestDef challenge(QuestBook book, QuestBook.Group group, Anchors anchors) {
         ChapterDef c = book.chapter("desafio", group, "caricraft:challenge_trophy", "Desafío Dúo", "Duo Challenge")
                 .subtitle("Noches de desafío, escuadrones, élites, cofres y jefes.", "Challenge nights, squads, elites, chests and bosses.");
         QuestDef intro = c.quest("noche_de_desafio").at(0, 0).after(anchors.welcome()).shape("diamond").icon("minecraft:skeleton_skull")
@@ -125,6 +127,7 @@ final class CaricraftChapters {
                 .line("Los jefes del desafío sueltan un trofeo. Lúcelo en la Vitrina.", "Challenge bosses drop a trophy. Show it off in the Showcase.")
                 .task(QuestTask.item("caricraft:challenge_trophy"))
                 .carins(250);
+        return intro;
     }
 
     private static void routine(QuestBook book, QuestBook.Group group, Anchors anchors) {

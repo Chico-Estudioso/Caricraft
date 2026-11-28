@@ -3,6 +3,7 @@ package com.chicoestudioso.caricraft.core;
 import com.chicoestudioso.caricraft.core.party.Party;
 import com.chicoestudioso.caricraft.core.quests.ChapterDef;
 import com.chicoestudioso.caricraft.core.quests.QuestBook;
+import com.chicoestudioso.caricraft.core.quests.QuestBookFingerprint;
 import com.chicoestudioso.caricraft.core.quests.QuestBookWriter;
 import com.chicoestudioso.caricraft.core.quests.QuestDef;
 import com.chicoestudioso.caricraft.core.quests.QuestIds;
@@ -12,6 +13,7 @@ import com.chicoestudioso.caricraft.core.quests.QuestStats;
 import com.chicoestudioso.caricraft.core.quests.QuestTask;
 import com.chicoestudioso.caricraft.core.quests.QuestText;
 import com.chicoestudioso.caricraft.core.quests.Snbt;
+import com.chicoestudioso.caricraft.core.quests.SnbtReader;
 import com.chicoestudioso.caricraft.core.quests.content.CaricraftQuestBook;
 import com.chicoestudioso.caricraft.core.shop.AppCatalog;
 import com.chicoestudioso.caricraft.server.StateCodec;
@@ -129,7 +131,7 @@ class QuestBookTest {
             }
         }
         String types = FILES.get("chapters/tipos.snbt");
-        assertTrue(types.contains("type: \"cobblemon_quests:cobblemon_task\""));
+        assertTrue(types.contains("type: \"cobblemon_tasks:cobblemon_task\""));
         assertTrue(types.contains("pokemon_type: \"fire\""));
         assertTrue(types.contains("amount: 10L"));
     }
@@ -158,6 +160,69 @@ class QuestBookTest {
                 \tx: 1.5d
                 }
                 """, Snbt.write(root));
+    }
+
+    @Test
+    void readerParsesFtbFilesAndOurOwn() {
+        Object reference = SnbtReader.read("""
+                {
+                	default_quest_shape: "rsquare"
+                	icon: {
+                		id: "minecraft:compass"
+                	}
+                	quests: [{
+                		id: "2D639FCBDFDA2337"
+                		tasks: [{
+                			item: { components: { "minecraft:custom_data": { owner: [I; 712080527, -1137846757 ] } }, count: 1, id: "caricraft:cariphone" }
+                			type: "item"
+                		}]
+                		x: 0.0d
+                		y: 2.0d
+                	}]
+                	list: ['a', "b\\"c"]
+                	flag: 1b
+                	ok: true
+                }
+                """);
+        Map<?, ?> root = (Map<?, ?>) reference;
+        assertEquals("rsquare", root.get("default_quest_shape"));
+        assertEquals(List.of("a", "b\"c"), root.get("list"));
+        assertEquals(Boolean.TRUE, root.get("ok"));
+        Map<?, ?> quest = (Map<?, ?>) ((List<?>) root.get("quests")).get(0);
+        assertEquals(0, new java.math.BigDecimal("2.0").compareTo((java.math.BigDecimal) quest.get("y")));
+        FILES.forEach((name, content) -> SnbtReader.read(content));
+        assertThrows(IllegalArgumentException.class, () -> SnbtReader.read("{ a: 1"));
+    }
+
+    @Test
+    void fingerprintIgnoresHowFtbRewritesTheBookButNotEdits() {
+        String fingerprint = QuestBookFingerprint.of(FILES);
+        assertEquals(fingerprint, QuestBookFingerprint.of(QuestBookWriter.write(CaricraftQuestBook.build())));
+        // Así reescribe FTB Quests 2101.1.39 un capítulo al guardar (visto en la QA).
+        Map<String, String> rewritten = new LinkedHashMap<>(FILES);
+        String kanto = rewritten.get("chapters/kanto.snbt");
+        String ftbStyle = kanto
+                .replace("order_index: 1", "order_index: 0")
+                .replace("icon: { id: \"cobbleversebadges:kanto_league_trophy\" }",
+                        "icon: {\n\t\tcomponents: {\n\t\t\t\"ftbquests:missing_item\": \"cobbleversebadges:kanto_league_trophy\"\n\t\t}\n\t\tid: \"ftbquests:missing_item\"\n\t}")
+                .replace("item: { count: 3, id: \"cobblemon:exp_candy_s\" }", "count: 3\n\t\t\t\t\titem: {\n\t\t\t\t\t\tcount: 1\n\t\t\t\t\t\tid: \"cobblemon:exp_candy_s\"\n\t\t\t\t\t}")
+                .replace("silent: true", "silent: 1b");
+        assertFalse(ftbStyle.equals(kanto));
+        rewritten.put("chapters/kanto.snbt", ftbStyle);
+        // Recompensa de un mod ausente: FTB solo guarda el id y la cantidad se pierde.
+        String types = rewritten.get("chapters/tipos.snbt");
+        String missing = types.replace("item: { count: 3, id: \"mega_showdown:fire_tera_shard\" }",
+                "item: { components: { \"ftbquests:missing_item\": \"3x mega_showdown:fire_tera_shard\" }, count: 1, id: \"ftbquests:missing_item\" }");
+        assertFalse(missing.equals(types));
+        rewritten.put("chapters/tipos.snbt", missing);
+        assertEquals(fingerprint, QuestBookFingerprint.of(rewritten));
+
+        Map<String, String> edited = new LinkedHashMap<>(FILES);
+        edited.put("lang/es_es.snbt", edited.get("lang/es_es.snbt").replace("\"Liga Kanto\"", "\"Liga de Kanto\""));
+        assertFalse(fingerprint.equals(QuestBookFingerprint.of(edited)));
+        Map<String, String> added = new LinkedHashMap<>(FILES);
+        added.put("chapters/nuevo.snbt", "{ filename: \"nuevo\" }");
+        assertFalse(fingerprint.equals(QuestBookFingerprint.of(added)));
     }
 
     @Test

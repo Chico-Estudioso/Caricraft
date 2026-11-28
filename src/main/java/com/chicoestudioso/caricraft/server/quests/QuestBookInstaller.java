@@ -2,6 +2,7 @@ package com.chicoestudioso.caricraft.server.quests;
 
 import com.chicoestudioso.caricraft.CaricraftMod;
 import com.chicoestudioso.caricraft.core.quests.QuestBook;
+import com.chicoestudioso.caricraft.core.quests.QuestBookFingerprint;
 import com.chicoestudioso.caricraft.core.quests.QuestBookWriter;
 import com.chicoestudioso.caricraft.core.quests.content.CaricraftQuestBook;
 import com.google.gson.Gson;
@@ -13,12 +14,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -26,7 +24,12 @@ import java.util.TreeMap;
 /**
  * Instala el libro de misiones de Caricraft en {@code config/ftbquests/quests}. Nunca pisa un libro
  * ajeno ni uno editado: solo instala si no hay ninguno, o actualiza si el instalado es nuestro, de una
- * versión anterior y sigue tal cual se escribió. Antes de sustituir nada, hace una copia de seguridad.
+ * versión anterior y con el mismo contenido que se escribió (FTB Quests lo reescribe con su formato al
+ * guardar, por eso se compara el contenido con {@link QuestBookFingerprint}). Antes de sustituir nada,
+ * hace una copia de seguridad.
+ *
+ * <p>Exige FTB Quests <b>y</b> Cobblemon Quests: sin este último, FTB Quests convertiría las tareas de
+ * Pokémon en tareas vacías y las perdería al guardar.
  */
 public final class QuestBookInstaller {
     public static final String MARKER = "caricraft_book.json";
@@ -48,7 +51,7 @@ public final class QuestBookInstaller {
     /** Lo que guardamos junto al libro para saber si sigue tal cual. */
     private static final class Marker {
         int version;
-        String hash;
+        String fingerprint;
         List<String> files = new ArrayList<>();
     }
 
@@ -60,7 +63,13 @@ public final class QuestBookInstaller {
     }
 
     public static boolean cobblemonQuestsLoaded() {
-        return FabricLoader.getInstance().isModLoaded("cobblemon_quests");
+        return FabricLoader.getInstance().isModLoaded("cobblemon_quests-reloaded")
+                || FabricLoader.getInstance().isModLoaded("cobblemon_quests");
+    }
+
+    /** Los dos mods que necesita el libro. */
+    public static boolean requirementsMet() {
+        return ftbQuestsLoaded() && cobblemonQuestsLoaded();
     }
 
     public static Path questsDir() {
@@ -79,8 +88,8 @@ public final class QuestBookInstaller {
         if (marker == null) {
             return Status.FOREIGN;
         }
-        String onDisk = hashOnDisk(dir, marker.files);
-        if (onDisk == null || !onDisk.equals(marker.hash)) {
+        String onDisk = fingerprintOnDisk(dir);
+        if (onDisk == null || !onDisk.equals(marker.fingerprint)) {
             return Status.MODIFIED;
         }
         return marker.version >= book.version() ? Status.CURRENT : Status.OUTDATED;
@@ -89,6 +98,11 @@ public final class QuestBookInstaller {
     /** Al arrancar: instala si no hay libro o actualiza uno nuestro sin tocar. */
     public static void autoInstall(boolean enabled) {
         if (!enabled || !ftbQuestsLoaded()) {
+            return;
+        }
+        if (!cobblemonQuestsLoaded()) {
+            CaricraftMod.LOGGER.warn("FTB Quests está instalado pero Cobblemon Quests no: el libro de Caricraft no se instala "
+                    + "(sus tareas de Pokémon se perderían). Instala Cobblemon Quests Reloaded.");
             return;
         }
         try {
@@ -139,7 +153,7 @@ public final class QuestBookInstaller {
         Marker marker = new Marker();
         marker.version = book.version();
         marker.files = new ArrayList<>(new TreeMap<>(files).keySet());
-        marker.hash = hash(new TreeMap<>(files));
+        marker.fingerprint = QuestBookFingerprint.of(files);
         Files.writeString(dir.resolve(MARKER), GSON.toJson(marker), StandardCharsets.UTF_8);
         return backup;
     }
@@ -151,50 +165,22 @@ public final class QuestBookInstaller {
         }
         try {
             Marker marker = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Marker.class);
-            return marker == null || marker.hash == null || marker.files == null ? null : marker;
+            return marker == null || marker.fingerprint == null ? null : marker;
         } catch (IOException | JsonParseException e) {
             return null;
         }
     }
 
-    private static String hashOnDisk(Path dir, List<String> names) {
+    /** Huella del contenido de todos los {@code .snbt} de la carpeta, o {@code null} si alguno no se puede leer. */
+    private static String fingerprintOnDisk(Path dir) {
         Map<String, String> files = new TreeMap<>();
-        try {
-            for (String name : names) {
-                Path file = dir.resolve(name).normalize();
-                if (!file.startsWith(dir) || !Files.isRegularFile(file)) {
-                    return null;
-                }
-                files.put(name, Files.readString(file, StandardCharsets.UTF_8));
+        try (var stream = Files.walk(dir)) {
+            for (Path file : stream.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".snbt")).toList()) {
+                files.put(dir.relativize(file).toString().replace('\\', '/'), Files.readString(file, StandardCharsets.UTF_8));
             }
-            // Un capítulo nuevo creado en el editor también cuenta como cambio.
-            Path chapters = dir.resolve("chapters");
-            if (Files.isDirectory(chapters)) {
-                try (var stream = Files.list(chapters)) {
-                    if (stream.anyMatch(p -> !names.contains("chapters/" + p.getFileName()))) {
-                        return null;
-                    }
-                }
-            }
-        } catch (IOException e) {
+            return QuestBookFingerprint.of(files);
+        } catch (IOException | RuntimeException e) {
             return null;
-        }
-        return hash(files);
-    }
-
-    private static String hash(Map<String, String> files) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            for (Map.Entry<String, String> file : files.entrySet()) {
-                digest.update(file.getKey().getBytes(StandardCharsets.UTF_8));
-                digest.update((byte) 0);
-                // Sin depender de los saltos de línea (por si alguien abre los archivos en Windows).
-                digest.update(file.getValue().replace("\r\n", "\n").getBytes(StandardCharsets.UTF_8));
-                digest.update((byte) 0);
-            }
-            return HexFormat.of().formatHex(digest.digest());
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
         }
     }
 }

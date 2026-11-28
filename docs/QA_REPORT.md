@@ -5,10 +5,11 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 ## Resumen
 | Área | Resultado |
 |---|---|
-| Tests automáticos (`./gradlew test`) | 52 tests, 0 fallos |
+| Tests automáticos (`./gradlew test`) | 171 tests, 0 fallos |
 | Servidor dedicado Fabric + 2 clientes reales (Xvfb) | Guion completo OK |
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
+| Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo, FTB Quests carga 30 capítulos y 615 misiones, premio en Carins una vez por dúo, sigue «al día» tras el guardado de FTB |
 | Cliente con el modpack completo | Sin probar (sin GPU) |
 | Eventos de Cobblemon con jugador real | Sin probar |
 
@@ -251,6 +252,20 @@ Por defecto `levelCapSpawns` está desactivado y los niveles de los salvajes son
 | Mandar a Geodude y a Magikarp de expedición | Las dos a la vez («Expediciones hoy 2/4»), dos tarjetas con su cuenta atrás; recoger la segunda deja la primera en marcha |
 | Curar con Centro rápido 2/2 | «¡Equipo curado! (₽1.500)» y la siguiente cura en **5 min** (sin la mejora, 15) |
 
+**Libro de misiones de FTB Quests con cliente y servidor de producción** (`tools/cobblemon_qa.py`, rol Q, con FTB Quests 2101.1.39, FTB Library 2101.1.40, FTB Teams 2101.1.12 y Cobblemon Quests Reloaded 2.0.2, 2026-11-28):
+
+| Paso | Resultado |
+|---|---|
+| Arrancar el servidor sin libro | «Libro de misiones de Caricraft v1 instalado en ./config/ftbquests/quests»; FTB Quests: «Loaded 6 chapter groups, 30 chapters, 615 quests» |
+| `/caricraft misiones estado` | «30 capítulos, 615 misiones», «FTB Quests: instalado · Cobblemon Quests: instalado», «instalado y al día» |
+| `/ftbquests open_book <id>` en ¡Bienvenidos!, Kanto, Tipos, Evolución, Capturas, Desafío, Explorador y Legendarios | Libro en español con sus formas, iconos (las 20 Poké Balls, piedras evolutivas, cables…) y dependencias; las líneas largas quedan ocultas |
+| Completar la bienvenida con `/ftbquests change_progress` | Recompensas pendientes de reclamar (marca roja) y la siguiente misión desbloqueada |
+| `/caricraft misiones premio Dev1 bienvenida.hola 25` dos veces y `/carins give @s 200` | Saldo 225: el segundo premio no paga («Tu dúo ya cobró…») |
+| «Los primeros Carins» | Tarea de estadística `caricraft:carins` con su icono; la recompensa de Carins con pepita de oro |
+| `save-all` (FTB reescribe los 30 capítulos con su formato) | Las 287 tareas de Pokémon siguen siendo `cobblemon_tasks:cobblemon_task` y el estado sigue «instalado y al día» |
+
+En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, mochilas y otros mods: sus objetos salen como «?» (FTB los envuelve en `ftbquests:missing_item`). Todos los objetos de Minecraft y Cobblemon del libro existen en el registro, y los de esos mods se comprobaron en sus JAR de COBBLEVERSE 1.8.0.
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -271,6 +286,12 @@ Por defecto `levelCapSpawns` está desactivado y los niveles de los salvajes son
 17. **Tarjeta del evento (bajo):** el progreso y los premios se pisaban; «1 días». Corregido, y los trofeos van antes que las medallas en la Vitrina.
 18. **Jefe zombi bebé o araña con jinete (bajo):** se crean sin la aparición aleatoria de Minecraft; el equipo lo pone el desafío.
 19. **Textos de la pestaña Mejoras pisados (bajo):** al añadir el Taller se reutilizaron dos claves de texto de la pestaña Mejoras (CobbleDollars). Restauradas; el Taller usa las suyas.
+
+20. **Tareas de Pokémon destruidas (alto):** el libro usaba el tipo `cobblemon_quests:cobblemon_task`, pero Cobblemon Quests Reloaded lo registra como `cobblemon_tasks:cobblemon_task`. FTB Quests las convertía en tareas vacías y, al guardar, perdía sus datos. Corregido; además, el libro ya no se instala si falta Cobblemon Quests.
+21. **Libro «editado» sin tocarlo (medio):** FTB Quests reescribe el libro con su formato al guardar, así que la huella del texto dejaba de coincidir y no se habría actualizado nunca solo. Ahora se compara el contenido (`QuestBookFingerprint`).
+22. **Cobblemon Quests «no instalado» (bajo):** su id de mod es `cobblemon_quests-reloaded`. Corregido.
+23. **Objeto inexistente (bajo):** `cobblemon:poke_puff` tiene traducción pero no existe en Cobblemon 1.8.4. Misión quitada.
+24. **Misión imposible (bajo):** la llave de desafío sale de los generadores de las cámaras, que en Cobbleverse no sacan mobs. Sustituida por un mapa.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.

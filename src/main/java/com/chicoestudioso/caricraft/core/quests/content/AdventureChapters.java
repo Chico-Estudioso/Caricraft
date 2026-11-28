@@ -11,21 +11,22 @@ import java.util.List;
 /**
  * Grupo «Aventura»: supervivencia, Nether, End, exploración, caza y utilidades del pack.
  *
- * <p>Adaptado a Cobbleverse: MobsBeGone quita blazes, ghasts, creepers, shulkers, guardianes, piglins,
- * illagers y breezes; el datapack «No Ender Dragon» mata al dragón al instante (el End sigue abierto);
- * no hay hambre. Por eso no hay misiones de varas de blaze, pociones, totems ni cajas de shulker, y el
- * polvo de blaze y las perlas de Ender salen de Pokémon.
+ * <p>Adaptado a Cobbleverse: MobsBeGone quita todos los monstruos vanilla (los diez del Desafío Dúo solo
+ * salen en sus noches y emboscadas); el datapack «No Ender Dragon» mata al dragón al instante (el End
+ * sigue abierto); no hay hambre. Por eso no hay misiones de varas de blaze, pociones, tótems ni cajas
+ * de shulker, el polvo de blaze y las perlas de Ender salen de Pokémon, y el capítulo Cazador cuelga
+ * del Desafío Dúo.
  */
 final class AdventureChapters {
     private AdventureChapters() {
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    static void add(QuestBook book, QuestBook.Group group, Anchors anchors, QuestDef challenge) {
         survival(book, group, anchors);
         QuestDef portal = nether(book, group);
         end(book, group, portal);
         explorer(book, group, anchors);
-        hunter(book, group, anchors);
+        hunter(book, group, challenge);
         utilities(book, group, anchors);
     }
 
@@ -96,7 +97,7 @@ final class AdventureChapters {
                 step("cobre", "copper_ingot", 16, "Cobre", "Copper", 15),
                 step("amatista", "amethyst_shard", 8, "Amatista", "Amethyst", 20),
                 step("farol", "lantern", 4, "Faroles", "Lanterns", 15),
-                step("llave_prueba", "trial_key", "Llave de desafío", "Trial key", 60),
+                step("mapa", "map", "Mapa en blanco", "Empty map", 20),
                 step("manzana_dorada", "golden_apple", "Manzana dorada", "Golden apple", 40));
         c.quest("diamante_64").at(9, 4).after(armor).optional().icon("minecraft:diamond_block")
                 .title("Minero legendario", "Legendary miner")
@@ -158,13 +159,13 @@ final class AdventureChapters {
                 .subtitle("En Cobbleverse el dragón cae al instante: el End es vuestro.", "In Cobbleverse the dragon falls instantly: the End is yours.");
         QuestDef pearls = c.quest("perlas").at(0, 0).after(netherEntered).shape("diamond")
                 .title("Perlas de Ender", "Ender pearls")
-                .line("Sin endermans de sobra, las perlas también las sueltan Pokémon como Kirlia, Gardevoir o Beldum.",
-                        "Besides endermen, Pokémon like Kirlia, Gardevoir or Beldum drop pearls too.")
+                .line("Los endermans solo salen en las noches de desafío, pero Pokémon como Kirlia, Gardevoir o Beldum también sueltan perlas.",
+                        "Endermen only come out on challenge nights, but Pokémon like Kirlia, Gardevoir or Beldum drop pearls too.")
                 .task(QuestTask.item("minecraft:ender_pearl", 12))
                 .carins(60);
         QuestDef powder = c.quest("polvo_blaze").at(0, 2).after(netherEntered).shape("diamond")
                 .title("Polvo de blaze", "Blaze powder")
-                .line("No hay blazes en Cobbleverse: el polvo de blaze lo sueltan Pokémon de fuego como Charmander, Ponyta o Houndour.",
+                .line("No hay blazes en Cobbleverse: el polvo de blaze lo sueltan Pokémon de Fuego como Charmander, Ponyta o Houndour.",
                         "There are no blazes in Cobbleverse: Fire Pokémon like Charmander, Ponyta or Houndour drop blaze powder.")
                 .task(QuestTask.item("minecraft:blaze_powder", 12))
                 .carins(60);
@@ -219,7 +220,7 @@ final class AdventureChapters {
                 {"#minecraft:ocean_ruin", "Ruinas oceánicas", "Ocean ruins", "minecraft:prismarine", ""},
                 {"minecraft:monument", "Monumento oceánico", "Ocean monument", "minecraft:prismarine_bricks", "o"},
                 {"minecraft:trail_ruins", "Ruinas de senderos", "Trail ruins", "minecraft:brush", "o"},
-                {"minecraft:trial_chambers", "Cámaras de desafío", "Trial chambers", "minecraft:trial_key", ""},
+                {"minecraft:trial_chambers", "Cámaras de desafío", "Trial chambers", "minecraft:copper_bulb", ""},
                 {"minecraft:ancient_city", "Ciudad antigua", "Ancient city", "minecraft:sculk", ""},
                 {"minecraft:mansion", "Mansión del bosque", "Woodland mansion", "minecraft:dark_oak_log", "o"}};
         List<QuestDef> found = new ArrayList<>();
@@ -275,9 +276,10 @@ final class AdventureChapters {
                 .carins(300);
     }
 
-    private static void hunter(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    private static void hunter(QuestBook book, QuestBook.Group group, QuestDef challenge) {
         ChapterDef c = book.chapter("cazador", group, "minecraft:bow", "Cazador", "Hunter")
-                .subtitle("Los monstruos que siguen rondando por Cobbleverse.", "The monsters still roaming Cobbleverse.");
+                .subtitle("En Cobbleverse los monstruos solo salen en las noches del Desafío Dúo.",
+                        "In Cobbleverse monsters only come out on Duo Challenge nights.");
         String[][] mobs = {
                 {"zombie", "Zombis", "Zombies", "50", "minecraft:rotten_flesh"},
                 {"skeleton", "Esqueletos", "Skeletons", "50", "minecraft:bone"},
@@ -289,14 +291,16 @@ final class AdventureChapters {
                 {"enderman", "Endermans", "Endermen", "25", "minecraft:ender_pearl"},
                 {"witch", "Brujas", "Witches", "10", "minecraft:glass_bottle"},
                 {"slime", "Slimes", "Slimes", "25", "minecraft:slime_ball"}};
-        QuestDef sword = c.quest("espada").at(0, 0).after(anchors.welcome()).shape("diamond")
+        QuestDef sword = c.quest("espada").at(0, 0).after(challenge).shape("diamond")
                 .title("Espada de hierro", "Iron sword")
+                .line("Cobbleverse quita los monstruos vanilla del mundo. Estos vuelven solo en las noches de desafío y en las emboscadas de sus cofres.",
+                        "Cobbleverse removes vanilla monsters from the world. These come back only on challenge nights and chest ambushes.")
                 .task(QuestTask.item("minecraft:iron_sword"))
                 .carins(15);
         for (int i = 0; i < mobs.length; i++) {
             String[] m = mobs[i];
             long n = Long.parseLong(m[3]);
-            c.quest("mata_" + m[0]).at(1.5 + 1.5 * (i % 5), 1.5 * (i / 5)).after(sword).icon(m[4])
+            c.quest("mata_" + m[0]).at(1.5 + 1.5 * (i % 5), 1.5 * (i / 5)).after(sword).hideDependencyLines().icon(m[4])
                     .title(m[1], m[2])
                     .task(QuestTask.kill("minecraft:" + m[0], n).withTitle("Derrota " + n + " " + m[1].toLowerCase(java.util.Locale.ROOT),
                             "Defeat " + n + " " + m[2].toLowerCase(java.util.Locale.ROOT)))

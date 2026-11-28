@@ -21,6 +21,7 @@ public final class QuestDef {
     private final List<QuestDef> dependencies = new ArrayList<>();
     private boolean optional;
     private boolean anyDependency;
+    private boolean hideDependencyLines;
 
     QuestDef(String key, ChapterDef chapter) {
         this.key = key;
@@ -110,6 +111,12 @@ public final class QuestDef {
         return this;
     }
 
+    /** No dibuja las líneas hacia sus dependencias (para hitos que dependen de muchas misiones). */
+    public QuestDef hideDependencyLines() {
+        this.hideDependencyLines = true;
+        return this;
+    }
+
     /** No cuenta para completar el capítulo. */
     public QuestDef optional() {
         this.optional = true;
@@ -178,6 +185,18 @@ public final class QuestDef {
 
     public boolean isAnyDependency() {
         return anyDependency;
+    }
+
+    /** Distancia a partir de la cual una línea de dependencia cruza el tablero y estorba más que ayuda. */
+    static final double MAX_LINE_LENGTH = 3.2;
+
+    /**
+     * Oculta las líneas si se pidió, si depende de muchas misiones o si alguna dependencia del mismo
+     * capítulo está lejos (las de otros capítulos FTB Quests no las dibuja).
+     */
+    public boolean isHidingDependencyLines() {
+        return hideDependencyLines || dependencies.size() > 8 || dependencies.stream()
+                .anyMatch(dep -> dep.chapter == chapter && Math.hypot(dep.x - x, dep.y - y) > MAX_LINE_LENGTH);
     }
 
     public long totalCarins() {

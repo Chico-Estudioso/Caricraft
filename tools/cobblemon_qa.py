@@ -32,9 +32,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = ("Cobblemon-fabric-", "fabric-api-", "fabric-language-kotlin-", "CobbleDollars-fabric-", "architectury-")
 # Mods extra por rol: el D prueba también el level cap de los entrenadores (RCT y sus dependencias).
 ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-")}
-# Jars extra para el servidor y el cliente (p. ej. FTB Quests y Cobblemon Quests) y libro de misiones a instalar.
+# Jars extra para el servidor y el cliente (el rol Q necesita FTB Quests, FTB Library, FTB Teams y Cobblemon Quests).
 EXTRA_JARS = os.environ.get("CARICRAFT_QA_EXTRA_JARS", "")
-QUESTS_DIR = os.environ.get("CARICRAFT_QA_QUESTS", "")
 GRADLE = os.path.expanduser("~/.gradle/caches")
 MC = "1.21.1"
 PORT = 25566
@@ -126,10 +125,6 @@ def prepare(server_source, work, role=""):
     json.dump(ops, open(os.path.join(server, "ops.json"), "w"))
     extra = sorted(glob.glob(os.path.join(EXTRA_JARS, "*.jar"))) if EXTRA_JARS else []
     copy_mods(server_source, os.path.join(server, "mods"), [mod_jar] + extra, prefixes)
-    if QUESTS_DIR:
-        target = os.path.join(server, "config", "ftbquests", "quests")
-        shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(QUESTS_DIR, target)
     if role in ROLE_MODS:
         os.makedirs(os.path.join(server, "config"), exist_ok=True)
         for name in ("rctmod-server.toml",):

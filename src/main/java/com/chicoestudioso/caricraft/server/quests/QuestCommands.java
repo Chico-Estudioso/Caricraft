@@ -57,8 +57,8 @@ public final class QuestCommands {
     }
 
     private static int install(CommandContext<CommandSourceStack> ctx) {
-        if (!QuestBookInstaller.ftbQuestsLoaded()) {
-            ctx.getSource().sendFailure(Component.literal("[Misiones] FTB Quests no está instalado."));
+        if (!QuestBookInstaller.requirementsMet()) {
+            ctx.getSource().sendFailure(Component.literal("[Misiones] Faltan mods: el libro necesita FTB Quests y Cobblemon Quests Reloaded."));
             return 0;
         }
         try {

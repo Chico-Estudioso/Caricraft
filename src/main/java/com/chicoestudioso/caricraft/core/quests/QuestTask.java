@@ -7,12 +7,13 @@ import java.util.Map;
  * Tarea de una misión de FTB Quests. {@link #data()} lleva los campos propios del tipo; el id y el
  * tipo los añade {@link QuestBookWriter}.
  *
- * @param type  tipo de FTB Quests (p. ej. {@code item}, {@code stat} o {@code cobblemon_quests:cobblemon_task})
+ * @param type  tipo de FTB Quests (p. ej. {@code item}, {@code stat} o {@code cobblemon_tasks:cobblemon_task})
  * @param data  campos SNBT propios del tipo
  * @param title título opcional (si es {@code null}, FTB Quests muestra uno automático)
  */
 public record QuestTask(String type, Map<String, Object> data, QuestText title) {
-    public static final String COBBLEMON_TYPE = "cobblemon_quests:cobblemon_task";
+    /** Id con el que Cobblemon Quests Reloaded registra su tarea (espacio de nombres {@code cobblemon_tasks}). */
+    public static final String COBBLEMON_TYPE = "cobblemon_tasks:cobblemon_task";
 
     public QuestTask withTitle(String es, String en) {
         return new QuestTask(type, data, QuestText.of(es, en));

@@ -16,6 +16,8 @@ import java.util.TreeMap;
 public final class QuestBookWriter {
     public static final int FILE_VERSION = 13;
     public static final List<String> LOCALES = List.of("es_es", "en_us");
+    /** Icono de las recompensas en Carins. */
+    public static final String CARINS_ICON = "minecraft:gold_nugget";
 
     private QuestBookWriter() {
     }
@@ -121,6 +123,9 @@ public final class QuestBookWriter {
             if (quest.isAnyDependency()) {
                 out.put("dependency_requirement", "one_completed");
             }
+            if (quest.isHidingDependencyLines()) {
+                out.put("hide_dependency_lines", true);
+            }
         }
         List<Object> tasks = new ArrayList<>();
         for (int i = 0; i < quest.tasks().size(); i++) {
@@ -128,6 +133,10 @@ public final class QuestBookWriter {
             Map<String, Object> entry = new LinkedHashMap<>(task.data());
             entry.put("id", QuestIds.hex(quest.key() + "#t" + i));
             entry.put("type", task.type());
+            // Las tareas de estadística y de casilla no tienen icono propio: usan el de la misión.
+            if (quest.icon() != null && (task.type().equals("stat") || task.type().equals("checkmark"))) {
+                entry.put("icon", icon(quest.icon()));
+            }
             tasks.add(entry);
         }
         out.put("tasks", tasks);
@@ -147,6 +156,7 @@ public final class QuestBookWriter {
         entry.put("id", QuestIds.hex(quest.key() + "#r" + index));
         if (reward.isCarins()) {
             entry.put("type", "command");
+            entry.put("icon", icon(CARINS_ICON));
             entry.put("command", QuestReward.carinsCommand(quest.key(), reward.carins()));
             entry.put("permission_level", 2);
             entry.put("silent", true);

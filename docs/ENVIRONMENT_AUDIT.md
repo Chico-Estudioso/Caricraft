@@ -62,6 +62,22 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
 - [H] Caricraft Mod la usa por reflexión (`CobbleDollarsBridge`). **No hay dependencia nueva de compilación** y no se incluye nada de CobbleDollars.
 - [H] Probado en el servidor COBBLEVERSE 1.8.0 real con `/caricraft cobbleverse prueba` (ver `QA_REPORT.md`).
 
+## Mods opcionales fuera del modpack: libro de misiones
+
+COBBLEVERSE 1.8.0 **no incluye** FTB Quests, FTB Library, FTB Teams ni ningún sistema de misiones (comprobado en `modrinth.index.json`). Para el libro de misiones de Caricraft (`docs/QUESTS.md`) se recomiendan, instalados aparte en servidor y clientes:
+
+| Mod | Versión | Requisitos comprobados en su `fabric.mod.json` | Estado |
+|---|---|---|---|
+| FTB Quests (Fabric) | 2101.1.39 | ftblibrary ≥ 2101.1.40, ftbteams ≥ 2101.1.9, architectury ≥ 13.0.11, fabric ≥ 0.116.0 | [H] probado en servidor y cliente de QA |
+| FTB Library (Fabric) | 2101.1.40 | — | [H] |
+| FTB Teams (Fabric) | 2101.1.12 | — | [H] |
+| Cobblemon Quests Reloaded | 2.0.2+1.8 | cobblemon ≥ 1.8.0, ftbquests ≥ 2101.0.0 | [H] |
+
+- [H] Las versiones de FTB salen de `maven.ftb.dev` (FTB no publica en Modrinth). Architectury 13.0.11 y Fabric API 0.116.18 ya están en COBBLEVERSE.
+- [H] Caricraft Mod **no cambia sus dependencias**: no compila contra estos mods ni los incluye. Solo escribe archivos SNBT y comprueba con `FabricLoader.isModLoaded("ftbquests")`.
+- [H] Formato del libro: archivos guardados por el propio FTB Quests 2101.1.39 (`data.snbt` versión 13, `lang/<idioma>.snbt`) y campos leídos de las clases de las tareas y recompensas de FTB Quests y Cobblemon Quests Reloaded.
+- [H] Mobs de Cobbleverse (`config/mobsbegone-blacklist.json`, 84 entradas): no aparece ningún monstruo vanilla. Tras `/caricraft desafio preparar`, los diez del Desafío Dúo (zombi, husk, ahogado, esqueleto, stray, araña, araña de cueva, enderman, bruja y slime) salen solo en sus noches y emboscadas; blazes, ghasts, creepers, phantoms, shulkers, guardianes, piglins, hoglins, illagers, breezes y wardens no salen nunca. El datapack «No Ender Dragon» deja la vida del dragón a 0 al aparecer.
+
 ## Dudas abiertas
 
 - [D] Si el servidor real de Caricraft 2 añade mods fuera del modpack. Si es así, revisar conflictos de teclas y de red.

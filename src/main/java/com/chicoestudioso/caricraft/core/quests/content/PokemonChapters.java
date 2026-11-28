@@ -240,7 +240,7 @@ final class PokemonChapters {
         for (int i = 0; i < EEVEE.length; i++) {
             String name = EEVEE[i][0];
             String display = Character.toUpperCase(name.charAt(0)) + name.substring(1);
-            eeveelutions.add(c.quest(name).at(1.5 + 1.5 * i, 2.5).after(eevee).icon(EEVEE[i][1])
+            eeveelutions.add(c.quest(name).at(1.5 + 1.5 * i, 2.5).after(eevee).hideDependencyLines().icon(EEVEE[i][1])
                     .title(display, display)
                     .task(PokeGoal.evolve(1).pokemon(name).task().withTitle("Evoluciona un Eevee en " + display,
                             "Evolve an Eevee into " + display))
@@ -261,7 +261,7 @@ final class PokemonChapters {
         List<QuestDef> trades = new ArrayList<>();
         for (int i = 0; i < trade.length; i++) {
             String display = Character.toUpperCase(trade[i].charAt(0)) + trade[i].substring(1);
-            trades.add(c.quest(trade[i]).at(1.5 + 1.5 * i, 5).after(cable).icon("cobblemon:link_cable")
+            trades.add(c.quest(trade[i]).at(1.5 + 1.5 * i, 5).after(cable).hideDependencyLines().icon("cobblemon:link_cable")
                     .title(display, display)
                     .task(PokeGoal.evolve(1).pokemon(trade[i]).task().withTitle("Evoluciona a " + display, "Evolve into " + display))
                     .carins(75));

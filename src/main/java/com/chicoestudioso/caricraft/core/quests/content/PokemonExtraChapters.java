@@ -90,7 +90,7 @@ final class PokemonExtraChapters {
                 n -> PokeGoal.of("revive_fossil", n).task(), "Revive {n} fósiles", "Revive {n} fossils",
                 Kit.scale(50, 15, 400), "cobblemon:old_amber_fossil"), tank, 3, 0, 1.5, 0);
         for (int i = 0; i < FOSSILS.length; i++) {
-            c.quest(FOSSILS[i]).at(1.5 * (i % 6), 1.5 + 1.5 * (i / 6)).after(analyzer).optional()
+            c.quest(FOSSILS[i]).at(1.5 * (i % 6), 1.5 + 1.5 * (i / 6)).after(analyzer).optional().hideDependencyLines()
                     .title(FOSSIL_NAMES[i][0], FOSSIL_NAMES[i][1])
                     .task(QuestTask.item("cobblemon:" + FOSSILS[i]))
                     .carins(40);
@@ -299,9 +299,5 @@ final class PokemonExtraChapters {
                 .title("Zumo de baya", "Berry juice")
                 .task(QuestTask.item("cobblemon:berry_juice"))
                 .carins(40);
-        c.quest("poffin").at(12, 2.75).after(orchard).optional()
-                .title("Pokélito", "Poké Puff")
-                .task(QuestTask.item("cobblemon:poke_puff"))
-                .carins(60);
     }
 }

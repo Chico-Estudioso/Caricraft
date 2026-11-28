@@ -1502,11 +1502,15 @@ public final class QaAutomation implements ClientModInitializer {
         openBook("chapter/desafio", "q08_desafio");
         openBook("chapter/explorador", "q09_explorador");
         openBook("chapter/legendarios", "q10_legendarios");
-        then(10, () -> Minecraft.getInstance().setScreen(null));
-        then(10, () -> cmd("caricraft misiones estado"));
+        // FTB Quests reescribe el libro con su formato al guardar el mundo: debe seguir «al día».
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("save-all");
+        });
+        then(60, () -> cmd("caricraft misiones estado"));
         then(40, () -> {
         });
-        shot("q11_estado_final");
+        shot("q11_estado_tras_guardar");
         then(20, () -> Minecraft.getInstance().stop());
     }
 

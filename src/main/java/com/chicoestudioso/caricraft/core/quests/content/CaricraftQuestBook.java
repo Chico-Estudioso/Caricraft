@@ -29,8 +29,8 @@ public final class CaricraftQuestBook {
         LeagueChapters.add(book, league, anchors);
         PokemonChapters.add(book, pokemon, anchors);
         PokemonExtraChapters.add(book, pokemon, anchors);
-        CaricraftChapters.add(book, caricraft, anchors);
-        AdventureChapters.add(book, adventure, anchors);
+        var challenge = CaricraftChapters.add(book, caricraft, anchors);
+        AdventureChapters.add(book, adventure, anchors, challenge);
         return book;
     }
 }

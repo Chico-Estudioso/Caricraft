@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tarea de Cobblemon Quests ({@code cobblemon_quests:cobblemon_task}). Escribe todos los campos con
+ * Tarea de Cobblemon Quests ({@code cobblemon_tasks:cobblemon_task}). Escribe todos los campos con
  * los valores por defecto del propio mod, porque al leer un campo ausente lo tomaría como 0 (por
  * ejemplo, {@code time_max} a 0 no dejaría completar nada).
  *
