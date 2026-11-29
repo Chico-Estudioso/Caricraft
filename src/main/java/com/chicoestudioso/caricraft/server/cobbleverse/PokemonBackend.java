@@ -52,6 +52,12 @@ public interface PokemonBackend {
     /** Especie al azar entre las implementadas que no son legendarias, singulares, ultraentes ni paradoja. */
     String randomSpecies(java.util.Random random);
 
+    /**
+     * Especies que puede dar el intercambio prodigioso: las implementadas que no son legendarias, singulares,
+     * ultraentes ni paradoja, con sus tipos y su etapa evolutiva.
+     */
+    List<com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate> wonderCandidates();
+
     /** IV de un Pokémon del equipo en el orden PS, Ataque, Defensa, At. esp., Def. esp., Velocidad; vacío si ya no está. */
     Optional<int[]> ivs(ServerPlayer player, UUID uuid);
 

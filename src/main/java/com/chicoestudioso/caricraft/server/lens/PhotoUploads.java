@@ -48,8 +48,20 @@ public final class PhotoUploads {
         ServerPlayNetworking.registerGlobalReceiver(PhotoUploadPayload.TYPE, (payload, context) -> receive(context.player(), payload));
     }
 
+    /** Página del álbum que está viendo cada jugador. */
+    private static final Map<UUID, Integer> ALBUM_PAGE = new HashMap<>();
+
+    public static int albumPage(UUID player) {
+        return ALBUM_PAGE.getOrDefault(player, 0);
+    }
+
+    public static void setAlbumPage(UUID player, int page) {
+        ALBUM_PAGE.put(player, Math.max(0, page));
+    }
+
     public static void forget(UUID player) {
         PENDING.remove(player);
+        ALBUM_PAGE.remove(player);
     }
 
     static void receive(ServerPlayer player, PhotoUploadPayload payload) {
@@ -119,6 +131,8 @@ public final class PhotoUploads {
             return;
         }
         Photo photo = core.lens().addPhoto(party, player.getUUID(), player.getGameProfile().getName(), pending.caption, info, png.length);
+        ALBUM_PAGE.put(player.getUUID(), 0); // la foto nueva va la primera: que la vea
+
         try {
             mod.photos().write(photo.id(), png);
         } catch (IOException e) {

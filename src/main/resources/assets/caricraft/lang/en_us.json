@@ -1174,5 +1174,7 @@
   "caricraft.phone.challenge.tier_desc.end": "The hardest tier: even bigger exponential health, with effects and gear maxed out.",
   "caricraft.phone.challenge.tier_stats": "Now: health ×%s · damage ×%s · Carins ×%s",
   "caricraft.phone.challenge.grace": "Grace days: %s of %s left. Mobs stay at level %s or below.",
-  "stat.caricraft.challenge_tier": "Challenge tier"
+  "stat.caricraft.challenge_tier": "Challenge tier",
+  "caricraft.phone.lens.count_unlimited": "%s photos · no limit",
+  "caricraft.phone.lens.page": "Page %s of %s"
 }

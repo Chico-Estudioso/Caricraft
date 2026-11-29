@@ -110,7 +110,7 @@ public final class SnapshotBuilder {
                 profile.tipsEnabled(),
                 challengeView(mod, party), marketView(core, party),
                 cobbleverseView(mod, player), campView(mod, party, player),
-                duoTravelView(mod, party, player), lensView(core, party),
+                duoTravelView(mod, party, player), lensView(core, party, viewer),
                 new PhoneSnapshot.BoxView(core.box().hasApp(party), core.box().rows(party),
                         com.chicoestudioso.caricraft.server.box.CariBoxManager.usedSlots(mod, party)),
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.view(mod, party, viewer),
@@ -128,14 +128,17 @@ public final class SnapshotBuilder {
         }
     }
 
-    private static PhoneSnapshot.LensView lensView(CaricraftCore core, Party party) {
+    private static PhoneSnapshot.LensView lensView(CaricraftCore core, Party party, UUID viewer) {
         if (!core.lens().hasApp(party)) {
-            return new PhoneSnapshot.LensView(false, 0, List.of());
+            return new PhoneSnapshot.LensView(false, 0, List.of(), 0, 0, 1);
         }
-        List<PhoneSnapshot.PhotoView> photos = party.photos().stream()
+        int total = party.photos().size();
+        int pages = com.chicoestudioso.caricraft.core.lens.LensService.pages(total);
+        int page = Math.max(0, Math.min(com.chicoestudioso.caricraft.server.lens.PhotoUploads.albumPage(viewer), pages - 1));
+        List<PhoneSnapshot.PhotoView> photos = com.chicoestudioso.caricraft.core.lens.LensService.page(party, page).stream()
                 .map(p -> new PhoneSnapshot.PhotoView(p.id(), p.authorName(), p.time(), p.caption(), p.width(), p.height()))
                 .toList();
-        return new PhoneSnapshot.LensView(true, core.lens().capacity(party), photos);
+        return new PhoneSnapshot.LensView(true, core.lens().capacity(party), photos, total, page, pages);
     }
 
     private static PhoneSnapshot.CampView campView(CaricraftServer mod, Party party, ServerPlayer viewer) {

@@ -161,13 +161,23 @@ public final class PhoneActionHandler {
                 case TRAVEL_DECLINE -> TravelManager.decline(mod, player);
                 case CHALLENGE_BRING_FORWARD -> core.challenge().bringForward(core.partyOf(uuid),
                         ChallengeManager.day(mod.server()), ChallengeManager.night(mod.server()));
+                case PHOTO_PAGE -> {
+                    try {
+                        PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));
+                    } catch (NumberFormatException e) {
+                        yield invalid();
+                    }
+                    mod.sendSnapshot(player);
+                    yield null;
+                }
             };
         } catch (RuntimeException e) {
             CaricraftMod.LOGGER.error("Error procesando {} de {}", payload.action(), player.getGameProfile().getName(), e);
             result = ActionResult.fail("internal_error");
         }
 
-        if ((payload.action() == PhoneAction.PHOTO_REQUEST || payload.action() == PhoneAction.CARIBOX_OPEN) && result == null) {
+        if ((payload.action() == PhoneAction.PHOTO_REQUEST || payload.action() == PhoneAction.CARIBOX_OPEN
+                || payload.action() == PhoneAction.PHOTO_PAGE) && result == null) {
             return; // la respuesta es la foto o el propio cofre
         }
         if (result != null) {

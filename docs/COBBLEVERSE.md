@@ -22,8 +22,12 @@ La parte Cobbleverse aparece con `cobbleverse.enabled` (desactivado por defecto)
 ![Intercambio prodigioso](img/cobblecentro_prodigioso.png)
 
 - **Uno al día por jugador** (`wonderTradesPerDay`). Eliges un Pokémon de tu equipo y se va para siempre.
-- A cambio recibes uno al azar de la **bolsa de intercambios**: los Pokémon que han enviado **otros** jugadores (nunca uno tuyo). Llega tal cual lo envió su dueño: especie, nivel, IV, movimientos, mote y variocolor.
-- Si en la bolsa no hay ninguno de otro jugador, te llega uno de **«un entrenador lejano»**: una especie al azar (sin legendarios, singulares, ultraentes ni paradoja), con un nivel parecido al del Pokémon que envías (±3), 2 IV perfectos y un 2 % de ser variocolor (`wonderShinyChance`).
+- A cambio recibes uno de estos dos sitios:
+  - **De otro jugador** (nunca uno tuyo), con un **25 %** de probabilidad (`wonderPlayerChance`) si alguien dejó alguno en la bolsa de intercambios. Llega tal cual lo envió su dueño: especie, nivel, IV, movimientos, mote y variocolor.
+  - **De «un entrenador lejano»**, el resto de las veces o si la bolsa no tiene ninguno de otro jugador. Sale de la **pool grande**: todas las especies implementadas en Cobblemon (sin legendarios, singulares, ultraentes ni paradoja), con un nivel parecido al del Pokémon que envías (±3), 2 IV perfectos y un 2 % de ser variocolor (`wonderShinyChance`).
+- La pool grande reparte por **tipos**: primero se elige uno de los 18 tipos al azar y luego una especie de ese tipo, así que salen de todos los tipos por igual. Las formas básicas salen más que las evoluciones (6:3:1). A nivel bajo no salen evoluciones: hasta el nivel 15 solo formas básicas y hasta el 31 como mucho la primera evolución.
+- Antes, en un servidor de dos, en cuanto tu pareja intercambiaba una vez te tocaba siempre su descarte. Por eso ahora el Pokémon de otro jugador solo sale una de cada cuatro veces.
+- `/caricraft cobbleverse prueba` dice cuántas especies y tipos tiene la pool y pone dos ejemplos.
 - Tu Pokémon entra en la bolsa para otro jugador. Cuando alguien lo recibe, te llega un aviso: «Tu Pikachu (Nv. 24) del intercambio prodigioso le ha llegado a Dev2».
 - La bolsa guarda como mucho `wonderPoolSize` (100) Pokémon; si se llena, sale el más antiguo. Se guarda en `data/caricraft_wonder.dat` del mundo.
 - Animación: la Poké Ball se agita mientras se busca entrenador, destello y aparece el Pokémon recibido girando, con estrellas si es variocolor.
@@ -226,6 +230,7 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 | `wonderTrade` | `true` | Intercambio prodigioso |
 | `wonderTradesPerDay` | 1 | Intercambios prodigiosos por jugador y día |
 | `wonderShinyChance` | 0.02 | Probabilidad de variocolor de los Pokémon de «un entrenador lejano» |
+| `wonderPlayerChance` | 0.25 | Probabilidad de recibir el Pokémon de otro jugador (si hay alguno en la bolsa); si no, uno de la pool grande |
 | `wonderPoolSize` | 100 | Pokémon que caben en la bolsa de intercambios |
 | `crates` / `slots` / `upgrades` / `fusions` | `true` | Cajas, tragaperras, mejoras de Pokémon y fusiones de objetos |
 | `shinyAlerts` / `shinyAlertMinutes` | `true` / 5 | Aviso de variocolor con brújula y cuánto dura |

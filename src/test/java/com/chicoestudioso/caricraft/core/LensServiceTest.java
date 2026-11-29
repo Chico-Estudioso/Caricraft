@@ -58,6 +58,10 @@ class LensServiceTest {
     @Test
     void albumNeedsTheAppAndHasCapacity() {
         TestFixture f = TestFixture.withDefaultMissions();
+        // Álbum con límite (por configuración): 12 fotos y ampliaciones de 12.
+        f.config.lens.basePhotos = 12;
+        f.core = new CaricraftCore(f.state, f.config, TestFixture.defaultCatalog(false), f.clock);
+        f.core.onPlayerJoin(f.alice, "Alice");
         LensService lens = f.core.lens();
         Party party = f.state.partyOf(f.alice);
         assertEquals("caricraft.result.app_locked", lens.canUpload(party).key());
@@ -72,6 +76,33 @@ class LensServiceTest {
         f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS_ALBUM);
         assertEquals(f.config.lens.basePhotos + f.config.lens.photosPerExpansion, lens.capacity(party));
         assertTrue(lens.canUpload(party).success());
+    }
+
+    @Test
+    void albumIsUnlimitedByDefaultAndPaged() {
+        TestFixture f = TestFixture.withDefaultMissions();
+        LensService lens = f.core.lens();
+        Party party = f.state.partyOf(f.alice);
+        f.give(f.alice, 1000);
+        f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS);
+        assertTrue(lens.unlimited());
+        assertEquals(LensService.UNLIMITED, lens.capacity(party));
+        // Sin límite no se venden ampliaciones.
+        assertTrue(f.core.shop().catalog().get(AppCatalog.CARILENS_ALBUM).isEmpty());
+        PngCodec.Info info = PngCodec.readInfo(gradient(64, 36));
+        for (int i = 0; i < 100; i++) {
+            assertTrue(lens.canUpload(party).success(), "foto " + i);
+            lens.addPhoto(party, f.alice, "Alice", "Foto " + i, info, 100);
+        }
+        assertEquals(100, party.photos().size());
+        assertEquals(9, LensService.pages(100));
+        assertEquals(1, LensService.pages(0));
+        assertEquals(12, LensService.page(party, 0).size());
+        assertEquals(4, LensService.page(party, 8).size());
+        // Página fuera de rango: se ajusta a la última.
+        assertEquals(LensService.page(party, 8), LensService.page(party, 99));
+        // La más reciente va la primera.
+        assertEquals("Foto 99", LensService.page(party, 0).getFirst().caption());
     }
 
     @Test

@@ -23,6 +23,10 @@ public final class LensService {
     public static final int MAX_WIDTH = 320;
     public static final int MAX_HEIGHT = 180;
     public static final Pattern PHOTO_ID = Pattern.compile("[0-9a-f]{16}");
+    /** Fotos por página del álbum: el móvil solo recibe (y descarga) las de la página que se está viendo. */
+    public static final int PAGE_SIZE = 12;
+    /** Capacidad del álbum cuando no tiene límite. */
+    public static final int UNLIMITED = -1;
 
     private final CaricraftConfig config;
     private final ChronicleService chronicle;
@@ -49,8 +53,28 @@ public final class LensService {
         return shop.hasApp(party, AppCatalog.CARILENS);
     }
 
+    /** Fotos que caben en el álbum, o {@link #UNLIMITED} si {@code lens.basePhotos} es 0. */
     public int capacity(Party party) {
+        if (unlimited()) {
+            return UNLIMITED;
+        }
         return config.lens.basePhotos + config.lens.photosPerExpansion * party.upgradeLevel(AppCatalog.CARILENS_ALBUM);
+    }
+
+    public boolean unlimited() {
+        return config.lens.basePhotos <= 0;
+    }
+
+    /** Páginas del álbum (al menos una, aunque esté vacío). */
+    public static int pages(int photos) {
+        return Math.max(1, (photos + PAGE_SIZE - 1) / PAGE_SIZE);
+    }
+
+    /** Fotos de una página (la página se ajusta al rango válido). */
+    public static java.util.List<Photo> page(Party party, int page) {
+        java.util.List<Photo> all = new java.util.ArrayList<>(party.photos());
+        int p = Math.max(0, Math.min(page, pages(all.size()) - 1));
+        return all.subList(Math.min(all.size(), p * PAGE_SIZE), Math.min(all.size(), (p + 1) * PAGE_SIZE));
     }
 
     /** Comprueba si el grupo puede guardar otra foto (antes de recibir los datos). */
@@ -58,8 +82,9 @@ public final class LensService {
         if (!hasApp(party)) {
             return ActionResult.fail("app_locked", AppCatalog.CARILENS);
         }
-        if (party.photos().size() >= capacity(party)) {
-            return ActionResult.fail("album_full", capacity(party));
+        int capacity = capacity(party);
+        if (capacity != UNLIMITED && party.photos().size() >= capacity) {
+            return ActionResult.fail("album_full", capacity);
         }
         return ActionResult.ok("photo_upload_ok");
     }

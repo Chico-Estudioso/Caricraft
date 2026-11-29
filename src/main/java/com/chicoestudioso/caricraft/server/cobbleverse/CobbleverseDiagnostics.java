@@ -67,6 +67,11 @@ public final class CobbleverseDiagnostics {
             }
             String random = backend.randomSpecies(new java.util.Random());
             out.add((random != null ? "OK" : "FALLO") + " Especie al azar para «un entrenador lejano»: " + random + ".");
+            var pool = CobbleverseManager.wonderPool(backend);
+            out.add((pool.size() > 100 && pool.typeCount() >= 18 ? "OK" : "FALLO") + " Pool del intercambio prodigioso: "
+                    + pool.size() + " especies de " + pool.typeCount() + " tipos; ejemplo a nivel 10: "
+                    + pool.pick(10, new java.util.Random()).map(c -> c.species()).orElse("—")
+                    + ", a nivel 50: " + pool.pick(50, new java.util.Random()).map(c -> c.species()).orElse("—") + ".");
             guardianCheck(mod, backend, fake, out);
         } catch (RuntimeException e) {
             out.add("FALLO Crear el Pokémon: " + e);

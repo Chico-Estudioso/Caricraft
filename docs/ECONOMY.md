@@ -24,7 +24,7 @@ Apps del grupo, cosméticos personales y el **Mercado** (objetos por Carins con 
 | Estadísticas | App del grupo | 200 |
 | Tema Atardecer / Océano / Bosque | Cosmético personal | 150 |
 | CariLens | App del grupo | 300 |
-| Ampliación de álbum (×4) | Mejora del grupo | 200 cada una |
+| Ampliación de álbum (×4) | Mejora del grupo | 200 cada una (solo si el servidor limita el álbum; por defecto no tiene límite) |
 | TP Dúo | App del grupo | 300 |
 | CariCamp | App del grupo | 400 |
 | CariBox | App del grupo | 400 |

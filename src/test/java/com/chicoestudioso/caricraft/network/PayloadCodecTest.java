@@ -107,7 +107,7 @@ class PayloadCodecTest {
                 new PhoneSnapshot.DuoTravelView(List.of(new PhoneSnapshot.PositionView("b0b", "Bob", "minecraft:the_nether",
                         "minecraft:crimson_forest", 10, 70, -3)), 0, 50, false,
                         new PhoneSnapshot.TravelView("Bob", "GO", 99L), null, 2, 60, 3),
-                new PhoneSnapshot.LensView(true, 12, List.of(new PhoneSnapshot.PhotoView("0123456789abcdef", "Alice", 5L, "Hola", 256, 144))),
+                new PhoneSnapshot.LensView(true, -1, List.of(new PhoneSnapshot.PhotoView("0123456789abcdef", "Alice", 5L, "Hola", 256, 144)), 30, 1, 3),
                 new PhoneSnapshot.BoxView(true, 3, 2),
                 new PhoneSnapshot.RoutineView(
                         new PhoneSnapshot.StreakView(4, 9, true, true, false, true, true, false, 30, 15, 5, List.of(15L, 20L, 25L, 30L, 40L, 50L, 100L), 86_400_000L),

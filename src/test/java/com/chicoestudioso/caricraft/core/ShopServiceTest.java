@@ -58,14 +58,14 @@ class ShopServiceTest {
     void upgradesCanBeBoughtUpToTheirMaxLevel() {
         TestFixture f = TestFixture.withDefaultMissions();
         f.give(f.alice, 5000);
-        assertEquals("caricraft.result.requirements_missing", f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS_ALBUM).key());
-        assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS).success());
-        for (int i = 0; i < 4; i++) {
-            assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS_ALBUM).success());
+        assertEquals("caricraft.result.requirements_missing", f.core.shop().buy(f.state, f.alice, AppCatalog.CARIBOX_ROWS).key());
+        assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.CARIBOX).success());
+        for (int i = 0; i < 3; i++) {
+            assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.CARIBOX_ROWS).success());
         }
-        assertEquals("caricraft.result.already_owned", f.core.shop().buy(f.state, f.alice, AppCatalog.CARILENS_ALBUM).key());
-        assertEquals(4, f.state.partyOf(f.alice).upgradeLevel(AppCatalog.CARILENS_ALBUM));
-        assertEquals(5000 - 300 - 4 * 200, f.balance(f.alice));
+        assertEquals("caricraft.result.already_owned", f.core.shop().buy(f.state, f.alice, AppCatalog.CARIBOX_ROWS).key());
+        assertEquals(3, f.state.partyOf(f.alice).upgradeLevel(AppCatalog.CARIBOX_ROWS));
+        assertEquals(5000 - 400 - 3 * 250, f.balance(f.alice));
     }
 
     @Test

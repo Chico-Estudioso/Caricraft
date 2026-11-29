@@ -11,8 +11,12 @@ App de pago del dúo (300 Carins, catalejo azul): un **álbum de fotos compartid
 4. Al tocar una miniatura se abre en grande con su pie, autor y fecha. Cualquier miembro puede **borrarla** (con confirmación).
 
 ## Capacidad
-- 12 fotos de base (`lens.basePhotos`).
-- **Ampliación de álbum:** mejora de la Tienda, 200 Carins, se compra hasta 4 veces y da +12 fotos cada vez (`lens.photosPerExpansion`). Con todas, 60 fotos.
+
+![Álbum sin límite, por páginas](img/carilens_paginas.png)
+
+- **Sin límite** por defecto (`lens.basePhotos` = 0). Cada foto ocupa 40–70 KB en el mundo del servidor: 1.000 fotos son unos 50–70 MB.
+- El álbum va **por páginas de 12**, con ◀ y ▶ abajo. El móvil solo recibe los datos de la página que se está viendo y solo descarga esas fotos. Por eso el álbum puede crecer sin que el móvil vaya más lento. Al sacar una foto, el álbum vuelve a la primera página para que la veas.
+- Si el servidor prefiere un límite, `lens.basePhotos` lo fija (por ejemplo, 12) y vuelve a la Tienda la **ampliación de álbum** (200 Carins, hasta 4 veces, +`lens.photosPerExpansion` fotos cada vez). Con el álbum sin límite, la ampliación no se vende.
 
 ## Por dentro
 - **Cliente:** captura el framebuffer sin interfaz, recorta al centro a 16:9, promedia a 256×144 y codifica el PNG RGB con un codificador propio en Java puro (`PngCodec`, con tests). Pesa unos 40–70 KB.

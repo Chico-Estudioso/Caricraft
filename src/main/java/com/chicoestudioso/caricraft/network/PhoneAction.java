@@ -91,7 +91,9 @@ public enum PhoneAction {
     /** Comprar en la Tienda Élite: arg1 = id del artículo. */
     ELITE_BUY,
     /** Cambio de monedas de la Tienda Élite: arg1 = dirección (BUY_EMERALD…), arg2 = cantidad (esmeraldas o paquetes). */
-    ELITE_EXCHANGE;
+    ELITE_EXCHANGE,
+    /** Cambia la página del álbum de CariLens: arg1 = número de página (desde 0). */
+    PHOTO_PAGE;
 
     private static final PhoneAction[] VALUES = values();
 
