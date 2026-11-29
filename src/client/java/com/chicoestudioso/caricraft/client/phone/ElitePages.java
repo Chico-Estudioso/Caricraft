@@ -151,10 +151,15 @@ final class ElitePages {
         }
         String pack = "₽" + PhoneText.number(x.pack());
         y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.buy_cd", pack, x.packBuy()), PACK_AMOUNTS,
-                n -> Component.literal("+₽" + PhoneText.number(n * x.pack())), n -> snap.balance() >= n * x.packBuy(), "BUY_COBBLEDOLLARS");
+                n -> Component.literal("+₽" + compact(n * x.pack())), n -> snap.balance() >= n * x.packBuy(), "BUY_COBBLEDOLLARS");
         y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.sell_cd", pack, x.packSell()), PACK_AMOUNTS,
-                n -> Component.literal("-₽" + PhoneText.number(n * x.pack())), n -> x.cobbleDollars() >= n * x.pack() && n * x.packSell() <= remaining, "SELL_COBBLEDOLLARS");
+                n -> Component.literal("-₽" + compact(n * x.pack())), n -> x.cobbleDollars() >= n * x.pack() && n * x.packSell() <= remaining, "SELL_COBBLEDOLLARS");
         return y - top;
+    }
+
+    /** «1k», «10k», «100k» para que quepa en los botones. */
+    private static String compact(long value) {
+        return value >= 1000 && value % 1000 == 0 ? PhoneText.number(value / 1000) + "k" : PhoneText.number(value);
     }
 
     private static int section(PhoneScreen s, int x, int y, int w, String icon, Component title) {

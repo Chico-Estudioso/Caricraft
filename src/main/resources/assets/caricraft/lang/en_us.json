@@ -1136,7 +1136,7 @@
   "caricraft.phone.elite.emeralds": "Emeralds (you carry %s)",
   "caricraft.phone.elite.buy_emeralds": "Buy: 1 emerald = %s Carins",
   "caricraft.phone.elite.sell_emeralds": "Sell: 1 emerald = %s Carins",
-  "caricraft.phone.elite.cobbledollars": "CobbleDollars (you have %s)",
+  "caricraft.phone.elite.cobbledollars": "CobbleDollars: %s",
   "caricraft.phone.elite.no_cobbledollars": "CobbleDollars is not installed on this server.",
   "caricraft.phone.elite.buy_cd": "Buy: %s = %s Carins",
   "caricraft.phone.elite.sell_cd": "Sell: %s = %s Carins",

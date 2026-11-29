@@ -17,6 +17,8 @@ App de pago del CariPhone para **gastar los Carins que sobran** en objetos de Mi
 
 ## Cambio de monedas
 
+![Cambio de monedas](img/tienda_elite_cambio.png)
+
 Botón «Cambio de monedas» dentro de la Tienda Élite. Cambia Carins por **esmeraldas** y por **CobbleDollars** (la moneda de las tiendas de Cobbleverse), y al revés:
 
 | Cambio | Por defecto |
@@ -26,7 +28,7 @@ Botón «Cambio de monedas» dentro de la Tienda Élite. Cambia Carins por **esm
 | Comprar ₽1.000 | 12 Carins |
 | Vender ₽1.000 | 8 Carins |
 
-- Botones de 1, 16 y 64 esmeraldas, y de 1, 10 y 100 paquetes de ₽1.000.
+- Botones de 1, 16 y 64 esmeraldas, y de ₽1k, ₽10k y ₽100k (1, 10 y 100 paquetes de ₽1.000). Los que no se pueden usar (sin saldo, sin esmeraldas o por encima del tope) salen apagados.
 - **Comprar siempre sale más caro que vender**, así que ir y volver nunca da beneficio. La configuración no deja poner un precio de venta mayor que el de compra.
 - **Tope diario de lo que entra en Carins** al vender: 600 Carins por dúo y día (cabe una pila de 64 esmeraldas). Se renueva a las 00:00 de `timeZone`. Comprar no gasta tope. Así las granjas de esmeraldas o el dinero de Cobbleverse no inflan la economía de Carins.
 - Las esmeraldas se cogen y se dan en el inventario del jugador (si no caben, se dejan en el suelo). Los CobbleDollars se leen y se cambian en el saldo de CobbleDollars del jugador. Sin CobbleDollars instalado, solo se ven las esmeraldas.
