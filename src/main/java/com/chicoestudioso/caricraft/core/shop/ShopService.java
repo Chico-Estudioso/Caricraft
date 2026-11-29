@@ -48,7 +48,31 @@ public final class ShopService {
     }
 
     public boolean requirementsMet(Party party, ShopItem item) {
-        return item.requires().stream().allMatch(req -> hasApp(party, req));
+        return missingRequirements(party, item).isEmpty();
+    }
+
+    /**
+     * Apps que faltan para poder comprar {@code item}. La Tienda Élite pide además todas las demás apps de
+     * pago del catálogo; una vez comprada no se vuelve a bloquear aunque lleguen apps nuevas.
+     */
+    public java.util.List<String> missingRequirements(Party party, ShopItem item) {
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        item.requires().stream().filter(req -> !hasApp(party, req)).forEach(missing::add);
+        if (AppCatalog.ELITE.equals(item.id())) {
+            for (ShopItem other : catalog.all()) {
+                if (isPaidPartyApp(other) && !other.id().equals(item.id()) && !party.ownedApps().contains(other.id())
+                        && !missing.contains(other.id())) {
+                    missing.add(other.id());
+                }
+            }
+        }
+        return missing;
+    }
+
+    /** App de grupo de pago (no de serie, no mejora, no cosmético, no «próximamente»). */
+    public static boolean isPaidPartyApp(ShopItem item) {
+        return item.kind() == ShopItem.Kind.APP && item.ownership() == ShopItem.Ownership.PARTY && !item.builtin()
+                && !item.comingSoon() && !item.isUpgrade();
     }
 
     public ActionResult buy(CaricraftState state, UUID player, String itemId) {
@@ -70,8 +94,12 @@ public final class ShopService {
         if (owns(party, profile, item)) {
             return ActionResult.fail("already_owned");
         }
-        if (!requirementsMet(party, item)) {
-            return ActionResult.fail("requirements_missing");
+        java.util.List<String> missing = missingRequirements(party, item);
+        if (!missing.isEmpty()) {
+            // La Élite dice cuántas apps faltan (la ficha de la app las nombra todas).
+            return AppCatalog.ELITE.equals(item.id())
+                    ? ActionResult.fail("elite_needs_apps", missing.size())
+                    : ActionResult.fail("requirements_missing");
         }
         if (item.price() > 0) {
             EconomyService.Result result = economy.debit(party.wallet(), item.price(), "purchase", item.id());

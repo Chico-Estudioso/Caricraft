@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Tienda Élite, la última app:** solo se puede comprar cuando el dúo tiene **todas las demás apps de pago**. La ficha de la app y la tienda dicen cuáles faltan. La lista se calcula con el catálogo: si salen apps nuevas, a quien ya la tiene **no se le vuelve a bloquear**.
+- **Cambio de monedas** en la Tienda Élite (ver `docs/ELITE_SHOP.md`): Carins ↔ esmeraldas (15 / 8 Carins) y Carins ↔ CobbleDollars (12 / 8 Carins por ₽1.000), en los dos sentidos. Comprar siempre cuesta más que vender, y lo que entra en Carins vendiendo tiene un tope de 600 por dúo y día. Todo configurable en `elite.exchange`. Protocolo de red 14.
+- **Aviso de misiones por recoger** (ver `docs/QUESTS.md`): cada 10 minutos (`quests.reminderMinutes`, 0 = nunca), quien tenga misiones del libro completadas sin recoger ve un recuadro dorado en el chat con el botón **[Abrir el libro]**, un aviso en la barra de acción, un sonido y un aviso del CariPhone. `/caricraft misiones recordar` lo lanza a mano.
+- **Libro de misiones v3: guía en las 1.380 misiones.** Cada una explica qué hacer (si no traía ya su texto), de qué misión de otro capítulo depende, si es opcional y qué recompensa da (Carins del dúo, objetos, experiencia). Antes solo 204 tenían descripción. «Todas las apps» pide ahora las 8 de antes de la Élite, y «¡Tienda Élite abierta!» depende de ella. Se actualiza solo en los libros sin editar.
 - **Tienda Élite** (ver `docs/ELITE_SHOP.md`): app de 3.000 Carins para gastar lo que sobra. Catálogo fijo de 82 artículos en cuatro pestañas:
   - **Equipo** encantado al máximo, con Reparación: netherita, diamante, élitros, tridente, arco…
   - **Libros encantados** al nivel máximo.

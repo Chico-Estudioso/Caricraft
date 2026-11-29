@@ -1478,23 +1478,39 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("gamerule doDaylightCycle false");
             cmd("tp @s 0 -60 0 0 10");
             cmd("clear @s");
-            cmd("carins give Dev1 2500");
+            cmd("carins give Dev1 60000");
         });
         // Sin la app: se ve bloqueada y la compra se rechaza.
         then(60, () -> {
-            log("ELITE inicio: " + snap().elite() + " monedero=" + snap().balance());
+            log("ELITE inicio: owned=" + snap().elite().owned() + " monedero=" + snap().balance());
             act(PhoneAction.ELITE_BUY, "granel_hierro");
         });
         then(30, () -> {
             logRecentNotices(1);
             act(PhoneAction.BUY_ITEM, "elite");
         });
-        then(30, () -> logRecentNotices(1));
+        // Aunque haya Carins de sobra, faltan las demás apps.
+        then(30, () -> {
+            logRecentNotices(1);
+            snap().apps().stream().filter(app -> app.id().equals("elite"))
+                    .forEach(app -> log("ELITE requisitos: estado=" + app.state() + " faltan=" + app.requires()));
+        });
         lockedPage("elite");
-        shot("e01_bloqueada");
+        shot("e01_bloqueada_faltan_apps");
+        then(10, () -> phone().navigate(PhonePage.SHOP));
+        shot("e01b_tienda_faltan_apps");
         closePhone();
-        then(10, () -> cmd("carins give Dev1 40000"));
-        then(30, () -> act(PhoneAction.BUY_ITEM, "elite"));
+        // Compra las otras 8 apps de una en una.
+        String[] others = {"chronicles", "explorer", "stats", "carilens", "tpduo", "caricamp", "caribox", "savings"};
+        for (String app : others) {
+            then(25, () -> act(PhoneAction.BUY_ITEM, app));
+        }
+        then(30, () -> {
+            logRecentNotices(1);
+            snap().apps().stream().filter(app -> app.id().equals("elite"))
+                    .forEach(app -> log("ELITE requisitos tras las apps: estado=" + app.state() + " faltan=" + app.requires()));
+            act(PhoneAction.BUY_ITEM, "elite");
+        });
         then(30, () -> {
             logRecentNotices(1);
             log("ELITE tras comprar la app: owned=" + snap().elite().owned() + " artículos=" + snap().elite().offers().size()
@@ -1509,54 +1525,56 @@ public final class QaAutomation implements ClientModInitializer {
         then(10, () -> act(PhoneAction.ELITE_BUY, "espada_netherita"));
         then(30, () -> {
             logRecentNotices(1);
-            act(PhoneAction.ELITE_BUY, "espada_netherita");
-        });
-        then(30, () -> {
-            logRecentNotices(1);
             act(PhoneAction.ELITE_BUY, "libro_reparacion");
-        });
-        then(30, () -> {
-            logRecentNotices(1);
-            act(PhoneAction.ELITE_BUY, "granel_diamantes");
         });
         then(30, () -> {
             logRecentNotices(1);
             act(PhoneAction.ELITE_BUY, "especial_faro");
         });
-        then(30, () -> {
-            logRecentNotices(1);
-            act(PhoneAction.ELITE_BUY, "granel_troncos");
-        });
-        then(30, () -> {
-            logRecentNotices(1);
-            act(PhoneAction.ELITE_BUY, "granel_troncos");
-        });
-        then(30, () -> {
-            logRecentNotices(1);
-            log("ELITE monedero final=" + snap().balance());
-            var inv = Minecraft.getInstance().player.getInventory();
-            for (int i = 0; i < inv.getContainerSize(); i++) {
-                var stack = inv.getItem(i);
-                if (!stack.isEmpty()) {
-                    log("ELITE inventario: " + stack.getCount() + " x " + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
-                            + " encantamientos=" + stack.getEnchantments() + " libro="
-                            + stack.get(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS));
-                }
-            }
-        });
-        shot("e03_equipo_agotado");
+        then(30, () -> logRecentNotices(1));
         then(10, () -> phone().eliteTab = 1);
-        shot("e04_libros");
-        then(10, () -> phone().eliteTab = 2);
-        shot("e05_recursos");
+        shot("e03_libros");
         then(10, () -> phone().eliteTab = 3);
-        shot("e06_especiales");
-        then(10, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        shot("e04_especiales");
+
+        // Cambio de monedas: esmeraldas y CobbleDollars, en los dos sentidos.
+        then(10, () -> cmd("give @s minecraft:emerald 20"));
+        then(30, () -> {
+            phone().eliteTab = 4;
+            log("CAMBIO inicio: " + snap().elite().exchange() + " monedero=" + snap().balance());
         });
-        shot("e07_inventario");
+        shot("e05_cambio");
+        then(5, () -> phone().scrollTo(150));
+        shot("e05b_cambio_botones");
+        exchange("BUY_EMERALD", 16);
+        exchange("SELL_EMERALD", 10);
+        exchange("SELL_EMERALD", 64);
+        exchange("BUY_COBBLEDOLLARS", 50);
+        exchange("SELL_COBBLEDOLLARS", 1);
+        // 100 paquetes darían 800 Carins: más que el tope diario que queda.
+        exchange("SELL_COBBLEDOLLARS", 100);
+        then(10, () -> log("CAMBIO final: " + snap().elite().exchange() + " monedero=" + snap().balance()));
+        then(5, () -> phone().scrollTo(150));
+        shot("e06_cambio_hecho");
+        then(10, () -> {
+            var inv = Minecraft.getInstance().player.getInventory();
+            log("CAMBIO esmeraldas en el inventario=" + inv.countItem(net.minecraft.world.item.Items.EMERALD));
+        });
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void exchange(String direction, int amount) {
+        then(30, () -> {
+            long before = snap().balance();
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.ELITE_EXCHANGE, direction, String.valueOf(amount)));
+            log("CAMBIO " + direction + " " + amount + " (monedero antes=" + before + ")");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            var x = snap().elite().exchange();
+            log("CAMBIO tras " + direction + ": monedero=" + snap().balance() + " esmeraldas=" + x.emeralds() + " ₽=" + x.cobbleDollars()
+                    + " hoy=" + x.earnedToday() + "/" + x.dailyCap());
+        });
     }
 
     private void scriptQuests() {
@@ -1592,6 +1610,26 @@ public final class QaAutomation implements ClientModInitializer {
         openBook("chapter/monstruos", "q08_monstruos");
         openBook("chapter/granja", "q09_granja");
         openBook("chapter/muebles", "q10_muebles");
+        // Guía generada: escalera sin texto propio, misión de objeto y la Tienda Élite (depende de «Todas las apps»).
+        openBook("combate/derrota_100", "q12_guia_escalera");
+        openBook("piedras/water_stone", "q13_guia_objeto");
+        openBook("tienda_elite/abierta", "q14_guia_elite");
+        // Aviso de misiones completadas sin recoger: completa dos más y lo lanza a mano.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("ftbquests change_progress @s complete " + QuestIds.hex("piedras/water_stone"));
+            cmd("ftbquests change_progress @s complete " + QuestIds.hex("kanto/rumbo"));
+        });
+        then(40, () -> cmd("caricraft misiones recordar"));
+        // La barra de acción dura unos 3 s: la captura va justo después.
+        then(10, () -> Minecraft.getInstance().getToasts().clear());
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            Screenshot.grab(mc.gameDirectory, "q15_aviso_barra.png", mc.getMainRenderTarget(), msg -> System.out.println("[QA] " + msg.getString()));
+        });
+        then(20, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.ChatScreen("")));
+        shot("q16_aviso_chat");
+        closePhone();
         // FTB Quests reescribe el libro con su formato al guardar el mundo: debe seguir «al día».
         then(10, () -> {
             Minecraft.getInstance().setScreen(null);

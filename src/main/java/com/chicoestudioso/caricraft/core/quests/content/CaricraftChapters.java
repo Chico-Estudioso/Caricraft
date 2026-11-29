@@ -31,13 +31,13 @@ final class CaricraftChapters {
     // ================================================================== CariPhone
 
     static void addPhone(QuestBook book, QuestBook.Group group, Anchors anchors) {
-        apps(book, group, anchors);
+        QuestDef allApps = apps(book, group, anchors);
         market(book, group, anchors);
-        elite(book, group, anchors);
+        elite(book, group, anchors, allApps);
         routine(book, group, anchors);
     }
 
-    private static void elite(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    private static void elite(QuestBook book, QuestBook.Group group, Anchors anchors, QuestDef allApps) {
         ChapterDef c = book.chapter("tienda_elite", group, "minecraft:netherite_sword", "Tienda Élite", "Elite Shop")
                 .subtitle("La app de lujo: equipo encantado, libros, recursos a montones y objetos imposibles.",
                         "The luxury app: enchanted gear, books, resources by the stack and impossible items.");
@@ -47,9 +47,15 @@ final class CaricraftChapters {
                         "The Elite Shop costs 3,000 Carins. Save up together.")
                 .task(QuestTask.stat(QuestStats.id("carins"), 3000).withTitle("3.000 Carins en el monedero", "3,000 Carins in the wallet"))
                 .carins(50);
-        QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings).milestone().icon("minecraft:netherite_sword")
+        QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings, allApps).milestone().icon("minecraft:netherite_sword")
                 .title("¡Tienda Élite abierta!", "Elite Shop open!")
                 .line("Compra la app Tienda Élite en la tienda del CariPhone.", "Buy the Elite Shop app in the CariPhone shop.")
+                .line("Es la última app: la tienda solo la vende cuando el dúo ya tiene todas las demás. Una vez comprada, "
+                                + "no se vuelve a bloquear aunque salgan apps nuevas.",
+                        "It's the last app: the shop only sells it once your duo owns every other app. Once bought, it never "
+                                + "locks again, even if new apps come out.")
+                .line("Dentro también está el cambio de Carins por esmeraldas y CobbleDollars.",
+                        "Inside there is also the Carins exchange for emeralds and CobbleDollars.")
                 .task(QuestTask.stat(QuestStats.id("elite_owned"), 1).withTitle("Tienda Élite comprada", "Elite Shop bought"))
                 .carins(150);
         ladder(c, "elite_purchases", Kit.of(1, 5, 10, 25, 50, 100), "{n} compras en la Tienda Élite", "{n} Elite Shop purchases",
@@ -79,16 +85,19 @@ final class CaricraftChapters {
         }
     }
 
-    private static void apps(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    /** @return la misión «Todas las apps», de la que depende la Tienda Élite */
+    private static QuestDef apps(QuestBook book, QuestBook.Group group, Anchors anchors) {
         ChapterDef c = book.chapter("cariphone", group, "caricraft:cariphone", "Apps y misiones", "Apps & missions")
                 .subtitle("La tienda de apps y las misiones del CariPhone.", "The CariPhone app shop and missions.");
         List<QuestDef> apps = ladder(c, "apps_owned", Kit.of(2, 3, 4, 5, 6, 7), "{n} apps compradas", "{n} apps bought",
                 0, 40, 300, "minecraft:emerald", anchors.phone(), 0, 0);
-        c.quest("todas_las_apps").at(9, 0).after(apps.get(5)).optional().milestone().icon("minecraft:emerald_block")
+        QuestDef all = c.quest("todas_las_apps").at(9, 0).after(apps.get(5)).optional().milestone().icon("minecraft:emerald_block")
                 .title("Todas las apps", "Every app")
-                .line("Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox, Hucha y Tienda Élite.",
-                        "Chronicles, Explorer, Stats, CariLens, Duo TP, CariCamp, CariBox, Piggy Bank and Elite Shop.")
-                .task(QuestTask.stat(QuestStats.id("apps_owned"), 9).withTitle("9 apps compradas", "9 apps bought"))
+                .line("Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox y Hucha.",
+                        "Chronicles, Explorer, Stats, CariLens, Duo TP, CariCamp, CariBox and Piggy Bank.")
+                .line("Con todas ellas se puede comprar la última: la Tienda Élite.",
+                        "With all of them you can buy the last one: the Elite Shop.")
+                .task(QuestTask.stat(QuestStats.id("apps_owned"), 8).withTitle("8 apps compradas", "8 apps bought"))
                 .carins(500);
         List<QuestDef> missions = ladder(c, "missions_claimed", Kit.of(5, 10, 25, 50, 100, 150, 250, 500, 1000),
                 "{n} misiones del CariPhone", "{n} CariPhone missions", 20, 1.2, 1500, "minecraft:writable_book", anchors.phone(), 0, 2);
@@ -99,6 +108,7 @@ final class CaricraftChapters {
         upgrades.get(0).line("Ampliaciones del álbum y de CariBox, y mejoras del CobbleCentro.",
                 "Album and CariBox expansions, and CobbleCentro upgrades.");
         upgrades.get(4).optional();
+        return all;
     }
 
     private static void market(QuestBook book, QuestBook.Group group, Anchors anchors) {

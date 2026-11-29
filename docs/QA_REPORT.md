@@ -5,12 +5,12 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 ## Resumen
 | Área | Resultado |
 |---|---|
-| Tests automáticos (`./gradlew test`) | 171 tests, 0 fallos |
+| Tests automáticos (`./gradlew test`) | 188 tests, 0 fallos |
 | Servidor dedicado Fabric + 2 clientes reales (Xvfb) | Guion completo OK |
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
-| Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo, FTB Quests carga 12 grupos, 68 capítulos y 1.361 misiones, premio en Carins una vez por dúo, sigue «al día» tras el guardado de FTB |
-| Tienda Élite (cliente y servidor de producción) | App de 3.000 Carins, equipo encantado, libro, granel, faro y límite semanal correctos |
+| Libro de FTB Quests + Cobblemon Quests (servidor y cliente de producción) | Se instala solo (v3), FTB Quests carga 12 grupos, 69 capítulos y 1.380 misiones con su guía, premio en Carins una vez por dúo, aviso de misiones por recoger, sigue «al día» tras el guardado de FTB |
+| Tienda Élite (cliente y servidor de producción) | App de 3.000 Carins, equipo encantado, libro, granel, faro y límite semanal correctos. Bloqueada hasta tener las otras 8 apps. Cambio de esmeraldas y CobbleDollars reales en los dos sentidos, con su tope diario |
 | Cliente con el modpack completo | Sin probar (sin GPU) |
 | Eventos de Cobblemon con jugador real | Sin probar |
 
@@ -278,6 +278,34 @@ En el servidor mínimo de QA faltan Mega Showdown, las medallas, Raid Dens, moch
 | Libro de Reparación, 64 diamantes, faro y troncos (dos veces, sin límite) | El libro trae Reparación guardada (`stored_enchantments`); los demás llegan en pilas; los troncos se compran sin límite |
 | Saldo final | 21.700, justo lo que suman los precios |
 | Pestañas Equipo, Libros, Granel y Raros | Sin textos cortados tras los arreglos; el equipo encantado brilla en la lista |
+
+**Tienda Élite tras todas las apps y cambio de monedas** (`tools/cobblemon_qa.py`, rol X, con CobbleDollars real, 2026-11-29):
+
+| Paso | Resultado |
+|---|---|
+| Con 60.000 Carins y ninguna app, comprar en la tienda y comprar la app | «Necesitas la app Tienda Élite» y la app no se vende: faltan Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox y Hucha (estado `LOCKED`) |
+| Comprar las 8 apps de una en una | La Élite pasa a `AVAILABLE` sin requisitos; se compra por 3.000 (monedero 54.450) y muestra los 82 artículos |
+| Espada de netherita, libro de Reparación y faro | Llegan los tres |
+| Comprar 16 esmeraldas | −240 Carins, de 20 a 36 esmeraldas en el inventario |
+| Vender 10 esmeraldas | +80 Carins; tope de hoy 80/600 |
+| Vender 64 esmeraldas llevando 26 | «No llevas tantas esmeraldas»; nada cambia |
+| Comprar 50 paquetes de CobbleDollars | −600 Carins y ₽0 → ₽50.000 en el saldo real de CobbleDollars |
+| Vender 1 paquete | +8 Carins, ₽49.000; tope 88/600 |
+| Vender 100 paquetes (800 Carins) | «Hoy ya no podéis sacar tantos Carins con el cambio (quedan 512)»; ni Carins ni ₽ cambian |
+
+Tras esta pasada se movió la lista de apps que faltan al principio de la ficha bloqueada (quedaba abajo, tapada por el aviso), el aviso de compra rechazada dice cuántas faltan y el de venta dice qué se ha entregado («+80 Carins por 10 esmeraldas»).
+
+**Libro v3: guía en cada misión y aviso de misiones por recoger** (`tools/cobblemon_qa.py`, rol Q, con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2, 2026-11-29):
+
+| Paso | Resultado |
+|---|---|
+| Arrancar el servidor | «Libro de misiones de Caricraft v3 instalado»; FTB Quests: «Loaded 13 chapter groups, 69 chapters, 1380 quests» |
+| Abrir «Derrota 100 Pokémon» (escalera sin texto propio) | «Qué hacer · Derrota a 100 Pokémon en combate», «El progreso se cuenta solo mientras juegas» y «Recompensa: 45 Carins para el dúo (una vez por dúo)» |
+| Abrir «Piedra Agua» | «Ten «Piedra Agua» en el inventario», que no se gasta, y que se desbloquea con «¡Atrapado!» (¡Bienvenidos!), de otro capítulo |
+| Abrir «¡Tienda Élite abierta!» | Su texto propio (la última app, no se vuelve a bloquear, el cambio de monedas), «Se desbloquea al completar «Todas las apps» (Apps y misiones)» y la recompensa |
+| Esperar un minuto tras entrar, con la bienvenida completada | El aviso sale solo: recuadro dorado «★ ¡Tienes 2 misiones completadas por recoger!» con el botón «[Abrir el libro]» |
+| Completar dos misiones más y `/caricraft misiones recordar` | «¡Tienes 4 misiones completadas por recoger!» y, para el administrador, «Dev1: 4 por recoger» |
+| `save-all` | El libro sigue «instalado y al día» |
 
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.

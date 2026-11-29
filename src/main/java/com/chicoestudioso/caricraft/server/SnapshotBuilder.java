@@ -69,8 +69,11 @@ public final class SnapshotBuilder {
 
         List<AppView> apps = new ArrayList<>();
         for (ShopItem item : core.shop().catalog().all()) {
+            String appState = appState(core, party, profile, item);
+            // Si está bloqueada, se envían solo las apps que faltan (la Tienda Élite pide todas las demás).
+            List<String> requires = "LOCKED".equals(appState) ? core.shop().missingRequirements(party, item) : item.requires();
             apps.add(new AppView(item.id(), item.kind().name(), item.ownership().name(), item.price(),
-                    appState(core, party, profile, item), item.requires(), item.icon(), item.color(),
+                    appState, requires, item.icon(), item.color(),
                     item.isUpgrade() ? party.upgradeLevel(item.id()) : 0, item.maxLevel()));
         }
 
@@ -112,7 +115,7 @@ public final class SnapshotBuilder {
                         com.chicoestudioso.caricraft.server.box.CariBoxManager.usedSlots(mod, party)),
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.view(mod, party, viewer),
                 com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party),
-                eliteView(core, party));
+                eliteView(core, party, player));
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */
@@ -180,21 +183,28 @@ public final class SnapshotBuilder {
                 config.requestSeconds, config.warmupSeconds);
     }
 
-    private static PhoneSnapshot.EliteView eliteView(CaricraftCore core, Party party) {
+    private static PhoneSnapshot.EliteView eliteView(CaricraftCore core, Party party, net.minecraft.server.level.ServerPlayer player) {
         var elite = core.elite();
         if (!elite.enabled()) {
-            return new PhoneSnapshot.EliteView(false, false, 0, List.of());
+            return new PhoneSnapshot.EliteView(false, false, 0, List.of(), null);
         }
         if (!elite.hasApp(party)) {
-            return new PhoneSnapshot.EliteView(true, false, elite.nextReset(), List.of());
+            return new PhoneSnapshot.EliteView(true, false, elite.nextReset(), List.of(), null);
         }
+        var exchange = core.exchange();
+        var x = core.config().elite.exchange;
+        PhoneSnapshot.ExchangeView exchangeView = new PhoneSnapshot.ExchangeView(exchange.enabled(), x.emeraldBuy, x.emeraldSell,
+                x.cobbleDollarsPack, x.cobbleDollarsBuy, x.cobbleDollarsSell,
+                player.getInventory().countItem(net.minecraft.world.item.Items.EMERALD),
+                com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBridge.balance(player).orElse(-1),
+                x.dailyCarinsCap, exchange.earnedToday(party), exchange.nextReset());
         long week = elite.week();
         List<PhoneSnapshot.EliteOfferView> offers = elite.catalog().offers().stream()
                 .map(o -> new PhoneSnapshot.EliteOfferView(o.id(), o.category(), o.item(), o.count(), elite.price(o), o.weeklyStock(),
                         elite.stockLeft(party, week, o),
                         o.enchantments().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList()))
                 .toList();
-        return new PhoneSnapshot.EliteView(true, true, elite.nextReset(), offers);
+        return new PhoneSnapshot.EliteView(true, true, elite.nextReset(), offers, exchangeView);
     }
 
     private static PhoneSnapshot.MarketView marketView(CaricraftCore core, Party party) {

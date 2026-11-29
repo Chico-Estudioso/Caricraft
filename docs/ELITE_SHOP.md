@@ -7,11 +7,30 @@ App de pago del CariPhone para **gastar los Carins que sobran** en objetos de Mi
 ## Cómo funciona
 
 - Se desbloquea comprando la app **Tienda Élite** en la tienda del CariPhone por **3.000 Carins** (una vez para todo el dúo). Sale en el inicio, en «Día a día».
+- Es **la última app**: la tienda solo la vende cuando el dúo ya tiene **todas las demás apps de pago** (hoy Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox y Hucha). Mientras falte alguna, la ficha de la app y la tienda dicen cuáles faltan.
+- La lista no está escrita a mano: se calcula con el catálogo de apps. Si en el futuro se añade una app nueva, los dúos que aún no tengan la Élite también la necesitarán, pero **a quien ya la compró no se le vuelve a bloquear** (la propiedad se comprueba antes que los requisitos). Las apps desactivadas en la configuración, las gratuitas, las «próximamente» y las mejoras no cuentan.
 - Tiene un **catálogo fijo** de 82 artículos en cuatro pestañas: Equipo, Libros, Granel y Raros (especiales). A diferencia del Mercado, no rota cada día.
 - Algunos artículos tienen un **límite de compras por semana** para cada dúo. Se renueva el lunes a las 00:00 de la zona horaria del servidor (`timeZone`). Los materiales básicos no tienen límite.
 - El **servidor** decide todo: comprueba la app, el límite y el saldo, cobra, crea el objeto con sus encantamientos y lo entrega. Si no cabe en el inventario, lo deja en el suelo. Si algo falla al entregarlo, devuelve los Carins.
 - Los encantamientos son los de Minecraft 1.21.1, siempre compatibles entre sí y a su nivel máximo normal (Afilado V, Protección IV, Reparación…).
 - Cada compra suma a las estadísticas del dúo `elite_purchases` y `elite_spent`, que usa el capítulo «Tienda Élite» del libro de misiones.
+
+## Cambio de monedas
+
+Botón «Cambio de monedas» dentro de la Tienda Élite. Cambia Carins por **esmeraldas** y por **CobbleDollars** (la moneda de las tiendas de Cobbleverse), y al revés:
+
+| Cambio | Por defecto |
+|---|---|
+| Comprar 1 esmeralda | 15 Carins |
+| Vender 1 esmeralda | 8 Carins |
+| Comprar ₽1.000 | 12 Carins |
+| Vender ₽1.000 | 8 Carins |
+
+- Botones de 1, 16 y 64 esmeraldas, y de 1, 10 y 100 paquetes de ₽1.000.
+- **Comprar siempre sale más caro que vender**, así que ir y volver nunca da beneficio. La configuración no deja poner un precio de venta mayor que el de compra.
+- **Tope diario de lo que entra en Carins** al vender: 600 Carins por dúo y día (cabe una pila de 64 esmeraldas). Se renueva a las 00:00 de `timeZone`. Comprar no gasta tope. Así las granjas de esmeraldas o el dinero de Cobbleverse no inflan la economía de Carins.
+- Las esmeraldas se cogen y se dan en el inventario del jugador (si no caben, se dejan en el suelo). Los CobbleDollars se leen y se cambian en el saldo de CobbleDollars del jugador. Sin CobbleDollars instalado, solo se ven las esmeraldas.
+- El servidor decide todo. Si algo falla al entregar, devuelve los Carins. Si falla al abonar, devuelve las esmeraldas o los CobbleDollars.
 
 ## Por qué hay «especiales»
 
@@ -26,6 +45,11 @@ En `config/caricraft.json`:
 | `elite.enabled` | `true` | Activa la app y la tienda. |
 | `elite.priceMultiplier` | `1.0` | Multiplica todos los precios de la tienda (de 0,1 a 10). |
 | `prices.elite` | `3000` | Precio de la app (igual que el resto de apps). |
+| `elite.exchange.enabled` | `true` | Activa el cambio de monedas. |
+| `elite.exchange.emeraldBuy` / `emeraldSell` | `15` / `8` | Carins por esmeralda al comprar y al vender. |
+| `elite.exchange.cobbleDollarsPack` | `1000` | CobbleDollars de cada paquete. |
+| `elite.exchange.cobbleDollarsBuy` / `cobbleDollarsSell` | `12` / `8` | Carins por paquete al comprar y al vender. |
+| `elite.exchange.dailyCarinsCap` | `600` | Carins que un dúo puede sacar vendiendo cada día (0 = sin tope). |
 
 El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo formato que `caricraft/default_elite.json` del JAR:
 
@@ -149,4 +173,7 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 
 - `core/elite`: `EliteOffer`, `EliteCatalog` (lee y valida el JSON) y `EliteShopService` (app, límite semanal, cobro, reembolso, estadísticas). Java puro con tests (`EliteShopTest`).
 - `server/elite/EliteGiver`: carga el catálogo con los registros del servidor y crea los objetos encantados con `EnchantmentHelper.updateEnchantments`.
-- `PhoneAction.ELITE_BUY` y `PhoneSnapshot.EliteView` (protocolo de red 13). La página del teléfono es `ElitePages`.
+- `core/elite/ExchangeService`: el cambio de monedas (precios, tope diario por dúo, devoluciones) con un monedero abstracto (`Purse`). Tests en `ExchangeServiceTest`.
+- `server/elite/ServerPurse`: el monedero real, con el inventario del jugador y `CobbleDollarsBridge`.
+- `ShopService.missingRequirements` calcula qué apps faltan para la Élite. Tests en `EliteShopTest`.
+- `PhoneAction.ELITE_BUY`, `PhoneAction.ELITE_EXCHANGE` y `PhoneSnapshot.EliteView`/`ExchangeView` (protocolo de red 14). La página del teléfono es `ElitePages`.

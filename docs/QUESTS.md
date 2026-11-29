@@ -33,9 +33,10 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 |---|---|---|
 | `/caricraft misiones` o `… estado` | 2 | Versión del libro, capítulos y misiones, si están FTB Quests y Cobblemon Quests, y estado de la carpeta (sin libro, al día, versión anterior, editado o ajeno). |
 | `/caricraft misiones instalar` | 3 | Hace copia de seguridad del libro actual, escribe el de Caricraft y ejecuta `/ftbquests reload`. Exige FTB Quests y Cobblemon Quests. |
+| `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 2)
+## Contenido (versión 3)
 
 **69 capítulos y 1.380 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
@@ -63,6 +64,29 @@ Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de C
 ![Capítulo Evolución en el libro](img/misiones_evolucion.png)
 
 ![Capítulo Granja y pesca](img/misiones_granja.png)
+
+## Guía en cada misión
+
+Desde la versión 3, **todas** las misiones (1.380) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
+
+- **Qué hacer**, solo si la misión no trae ya su propia explicación. Una línea por tarea, sacada de la tarea misma: «Captura 50 Pokémon variocolor», «Llega a 25 en «Misiones del CariPhone» (lo cuenta Caricraft para el dúo)», «Reúne 16 × «Cobre» en el inventario», «Entra en el Nether»… Y cómo se completa: los objetos se marcan solos y no se gastan, las estadísticas se cuentan solas, las casillas se marcan a mano.
+- **De qué depende**, cuando la misión anterior está en **otro capítulo** (FTB Quests no dibuja esas líneas): «Se desbloquea al completar «Todas las apps» (Apps y misiones)».
+- Si es **opcional**.
+- **Recompensa:** los Carins del dúo («una vez por dúo»), si hay objetos o experiencia para el jugador, y que hay que pulsar las recompensas para recogerlas.
+
+![Guía de una misión de escalera](img/misiones_guia.png)
+
+## Aviso de misiones por recoger
+
+Por si a alguien se le olvida abrir el libro: cada **10 minutos** (`quests.reminderMinutes`, de 0 a 240; 0 = nunca), a cada jugador que tenga misiones **completadas con recompensas sin recoger** le sale:
+
+- En el **chat**, un recuadro dorado: «★ ¡Tienes N misiones completadas por recoger!» y un botón **[Abrir el libro]** que abre FTB Quests (`/ftbquests open_book`, que no pide permisos).
+- En la **barra de acción**, «★ N misiones completadas en el libro — ¡recógelas! ★».
+- Un **sonido** de subida de nivel y un aviso del CariPhone.
+
+El primero llega un minuto después de entrar. Si no tiene nada por recoger, no se le dice nada. Se cuentan las misiones de FTB Quests que están completas y tienen alguna recompensa sin recoger para ese jugador (`TeamData.isCompleted` y `hasUnclaimedRewards`). Sin FTB Quests no hace nada.
+
+![Aviso en el chat](img/misiones_aviso.png)
 
 ## Recompensas
 
@@ -105,5 +129,6 @@ FTB Quests guarda el progreso por **equipos de FTB Teams**. Para compartir el li
 - `core/quests` (Java puro, con tests): modelo del libro (`QuestBook`, `ChapterDef`, `QuestDef`, `QuestTask`, `PokeGoal`, `QuestReward`), escritor `QuestBookWriter` + `Snbt` con el formato de FTB Quests 2101 (archivo versión 13, traducciones en `lang/es_es.snbt` y `lang/en_us.snbt`), lector `SnbtReader` y huella de contenido `QuestBookFingerprint`, ids estables `QuestIds`, estadísticas `QuestStats` y premios `QuestRewardService`.
 - Las tareas de Pokémon son del tipo `cobblemon_tasks:cobblemon_task` (así lo registra Cobblemon Quests Reloaded; el id del mod es `cobblemon_quests-reloaded`). Se escriben todos sus campos, porque uno ausente se leería como 0 (un `time_max` a 0 no dejaría avanzar nunca la tarea).
 - `core/quests/content`: el contenido, capítulo a capítulo. **Al cambiarlo, sube `CaricraftQuestBook.VERSION`** y no cambies claves existentes.
-- `server/quests`: `QuestBookInstaller`, `QuestStatsMirror` y `QuestCommands`.
-- El formato se sacó de archivos guardados por el propio FTB Quests 2101.1.39 y de las clases de FTB Quests y Cobblemon Quests Reloaded 2.0.2 (campos de cada tarea y recompensa). Ninguna API de FTB se usa en el código.
+- `core/quests/QuestGuide`: la guía de cada misión (tests en `QuestGuideTest`).
+- `server/quests`: `QuestBookInstaller`, `QuestStatsMirror`, `QuestReminder` (el aviso) y `QuestCommands`.
+- El formato se sacó de archivos guardados por el propio FTB Quests 2101.1.39 y de las clases de FTB Quests y Cobblemon Quests Reloaded 2.0.2 (campos de cada tarea y recompensa). Caricraft no compila contra FTB Quests: el aviso de misiones por recoger lo lee por reflexión (`ServerQuestFile.INSTANCE`, `getTeamData`, `forAllQuests`, `TeamData.isCompleted` y `hasUnclaimedRewards`, comprobados en el JAR de FTB Quests 2101.1.39). Si no los encuentra, el aviso se desactiva y lo dice el registro.

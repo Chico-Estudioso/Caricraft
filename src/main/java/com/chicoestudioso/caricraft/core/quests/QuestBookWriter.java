@@ -184,9 +184,8 @@ public final class QuestBookWriter {
                 if (quest.subtitle() != null) {
                     lang.put(prefix + ".quest_subtitle", quest.subtitle().get(locale));
                 }
-                if (!quest.description().isEmpty()) {
-                    lang.put(prefix + ".quest_desc", lines(quest.description(), locale));
-                }
+                // La descripción propia más la guía (qué hacer, de qué depende y qué recompensa da).
+                lang.put(prefix + ".quest_desc", new ArrayList<Object>(QuestGuide.description(quest, locale)));
                 for (int i = 0; i < quest.tasks().size(); i++) {
                     QuestText title = quest.tasks().get(i).title();
                     if (title != null) {

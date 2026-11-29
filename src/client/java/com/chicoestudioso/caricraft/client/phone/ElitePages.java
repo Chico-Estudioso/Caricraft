@@ -35,6 +35,11 @@ final class ElitePages {
                 x + 6, y + 17, w - 12, 0xFF4A3500);
         y += 36;
 
+        // Cambio de monedas (pestaña 4) encima de las pestañas de artículos.
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.phone.elite.exchange"),
+                s.eliteTab == 4 ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY, () -> s.eliteTab = 4);
+        y += BUTTON_H + 6;
+
         // Pestañas
         int tabWidth = (w - GAP * (CATEGORIES.size() - 1)) / CATEGORIES.size();
         for (int i = 0; i < CATEGORIES.size(); i++) {
@@ -43,6 +48,9 @@ final class ElitePages {
                     s.eliteTab == i ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY, () -> s.eliteTab = tab);
         }
         y += BUTTON_H + 6;
+        if (s.eliteTab == 4) {
+            return y - top + exchange(s, snap, elite.exchange(), x, y, w);
+        }
         String category = CATEGORIES.get(Math.max(0, Math.min(CATEGORIES.size() - 1, s.eliteTab)));
         y += ui.wrapped(Component.translatable("caricraft.phone.elite.help." + category), x, y, w, t.textDim()) + 4;
 
@@ -107,6 +115,72 @@ final class ElitePages {
         ui.text(price, x + 37, by + 3, t.warn());
         ui.button(x + w - 5 - bw, by, bw, BUTTON_H, label, style, () -> s.send(PhoneAction.ELITE_BUY, offer.id()));
         return h;
+    }
+
+    private static final int[] EMERALD_AMOUNTS = {1, 16, 64};
+    private static final int[] PACK_AMOUNTS = {1, 10, 100};
+
+    private static int exchange(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.ExchangeView x, int left, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        if (x == null || !x.enabled()) {
+            return ui.wrapped(Component.translatable("caricraft.phone.elite.exchange_off"), left, y, w, t.textDim());
+        }
+        y += ui.wrapped(Component.translatable("caricraft.phone.elite.exchange_help"), left, y, w, t.textDim()) + 4;
+        // Tope diario de lo que entra en Carins
+        long remaining = x.dailyCap() > 0 ? Math.max(0, x.dailyCap() - x.earnedToday()) : Long.MAX_VALUE;
+        if (x.dailyCap() > 0) {
+            y += ui.wrapped(Component.translatable("caricraft.phone.elite.exchange_cap", PhoneText.number(remaining), PhoneText.number(x.dailyCap()),
+                    PhoneText.remaining(x.resetAt() - snap.serverTime())), left, y, w, remaining > 0 ? t.text() : t.bad()) + 6;
+        }
+
+        // Esmeraldas
+        y += section(s, left, y, w, "minecraft:emerald", Component.translatable("caricraft.phone.elite.emeralds", x.emeralds()));
+        y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.buy_emeralds", x.emeraldBuy()), EMERALD_AMOUNTS,
+                n -> Component.literal("+" + n), n -> snap.balance() >= n * x.emeraldBuy(), "BUY_EMERALD");
+        y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.sell_emeralds", x.emeraldSell()), EMERALD_AMOUNTS,
+                n -> Component.literal("-" + n), n -> x.emeralds() >= n && n * x.emeraldSell() <= remaining, "SELL_EMERALD") + 6;
+
+        // CobbleDollars
+        y += section(s, left, y, w, "cobblemon:relic_coin", Component.translatable("caricraft.phone.elite.cobbledollars",
+                x.cobbleDollars() < 0 ? "—" : "₽" + PhoneText.number(x.cobbleDollars())));
+        if (x.cobbleDollars() < 0) {
+            y += ui.wrapped(Component.translatable("caricraft.phone.elite.no_cobbledollars"), left, y, w, t.textDim());
+            return y - top;
+        }
+        String pack = "₽" + PhoneText.number(x.pack());
+        y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.buy_cd", pack, x.packBuy()), PACK_AMOUNTS,
+                n -> Component.literal("+₽" + PhoneText.number(n * x.pack())), n -> snap.balance() >= n * x.packBuy(), "BUY_COBBLEDOLLARS");
+        y += row(s, snap, left, y, w, Component.translatable("caricraft.phone.elite.sell_cd", pack, x.packSell()), PACK_AMOUNTS,
+                n -> Component.literal("-₽" + PhoneText.number(n * x.pack())), n -> x.cobbleDollars() >= n * x.pack() && n * x.packSell() <= remaining, "SELL_COBBLEDOLLARS");
+        return y - top;
+    }
+
+    private static int section(PhoneScreen s, int x, int y, int w, String icon, Component title) {
+        PhoneUi ui = s.ui;
+        ui.round(x, y, x + w, y + 20, PhoneTheme.mix(GOLD, ui.theme.card(), 0.6f));
+        ui.item(icon, x + 2, y + 2);
+        ui.textClipped(title.copy().withStyle(ChatFormatting.BOLD), x + 22, y + 6, w - 26, ui.theme.text());
+        return 24;
+    }
+
+    private static int row(PhoneScreen s, PhoneSnapshot snap, int x, int y, int w, Component label, int[] amounts,
+                           java.util.function.IntFunction<Component> text, java.util.function.IntPredicate ready, String direction) {
+        PhoneUi ui = s.ui;
+        int h = ui.wrapped(label, x, y, w, ui.theme.text()) + 2;
+        int gap = 3;
+        int bw = (w - gap * (amounts.length - 1)) / amounts.length;
+        for (int i = 0; i < amounts.length; i++) {
+            int amount = amounts[i];
+            boolean ok = ready.test(amount);
+            ui.button(x + i * (bw + gap), y + h, bw, BUTTON_H, text.apply(amount), ok ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> {
+                if (ok) {
+                    s.send(PhoneAction.ELITE_EXCHANGE, direction, String.valueOf(amount));
+                }
+            });
+        }
+        return h + BUTTON_H + 4;
     }
 
     /** «Afilado V, Botín III, Irrompibilidad III…» con los nombres del propio juego. */
