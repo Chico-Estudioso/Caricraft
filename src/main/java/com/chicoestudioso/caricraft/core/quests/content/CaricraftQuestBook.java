@@ -12,7 +12,7 @@ import com.chicoestudioso.caricraft.core.quests.QuestText;
  * y, por tanto, el progreso guardado de los jugadores).
  */
 public final class CaricraftQuestBook {
-    public static final int VERSION = 5;
+    public static final int VERSION = 6;
 
     private CaricraftQuestBook() {
     }

@@ -8,10 +8,13 @@ import com.chicoestudioso.caricraft.core.quests.QuestTask;
 /**
  * Capítulo «Guía de Cobbleverse» (grupo Primeros pasos): lo que trae el modpack explicado para quien no lo conoce.
  * Ranchos (pastos, lag, recursos y huevos), dónde consultar los recursos de cada Pokémon, la tabla de tipos en corto,
- * la Liga y el level cap, los mapas de gimnasios, el Mercader, el PC a distancia y las incursiones.
+ * la Liga y el level cap, los mapas de gimnasios, el Mercader, el PC a distancia y las incursiones. Desde la v6, también
+ * cómo capturar bien, las Poké Balls, las formas de evolucionar, la amistad, megas y compañía, los legendarios y los
+ * variocolores.
  *
  * <p>Los datos salen de la configuración de COBBLEVERSE 1.8.0 (Cobblemon, PastureLoot, SafePastures, Cobbreeding,
- * Entity Culling, LumyMon, Cobblemon Raid Dens) y de su guía oficial, comprobados en los JAR y archivos del modpack.
+ * Entity Culling, LumyMon, Cobblemon Raid Dens, Mega Showdown, Legendary Monuments) y de su guía oficial, comprobados en
+ * los JAR y archivos del modpack (fórmula de captura de Cobblemon, textos de las Poké Balls, recetas y estructuras).
  * Ver {@code docs/QUESTS.md}.
  */
 final class GuideChapters {
@@ -42,6 +45,7 @@ final class GuideChapters {
         ranches(c, intro);
         types(c, intro);
         world(c, intro);
+        trainer(c, intro);
     }
 
     // ------------------------------------------------------------------ Ranchos
@@ -198,5 +202,151 @@ final class GuideChapters {
                         "You take no damage inside the raid. The &eRaids&r chapter has goals by star level.")
                 .task(read())
                 .carins(20);
+    }
+
+    // ------------------------------------------------------------------ Entrenador: capturas, evoluciones y más
+
+    private static void trainer(ChapterDef c, QuestDef intro) {
+        QuestDef capture = c.quest("capturar").at(2, 6.5).after(intro).icon("cobblemon:great_ball")
+                .title("Capturar bien", "Catching well")
+                .line("Cuanto más débil esté, más fácil. Lo que dice la fórmula de Cobblemon:",
+                        "The weaker it is, the easier. What Cobblemon's formula says:")
+                .line("&7• &eVida baja&7: con muy poca vida, hasta &e×3&7 más fácil que con la vida llena.",
+                        "&7• &eLow HP&7: at very low HP, up to &e×3&7 easier than at full HP.")
+                .line("&7• &eDormido o congelado&7: ×2,5. &eParalizado, quemado o envenenado&7: ×1,5.",
+                        "&7• &eAsleep or frozen&7: ×2.5. &eParalysed, burned or poisoned&7: ×1.5.")
+                .line("&7• &eEn combate&7: lanzar la Poké Ball sin combatir da la &cmitad&7 de probabilidad.",
+                        "&7• &eIn battle&7: throwing a ball without battling gives &chalf&7 the chance.")
+                .line("&7• Los Pokémon de &enivel bajo&7 (menos de 13) son más fáciles de capturar.",
+                        "&7• &eLow-level&7 Pokémon (below 13) are easier to catch.")
+                .line("Lo ideal: combatid, bajadle la vida sin debilitarlo (Falso Tortazo es perfecto), dormidlo o paralizadlo y lanzad.",
+                        "Ideal: battle, bring its HP down without fainting it (False Swipe is perfect), put it to sleep or paralyse it, then throw.")
+                .task(read())
+                .carins(20);
+
+        c.quest("poke_balls").at(4, 6.5).after(capture).icon("cobblemon:quick_ball")
+                .title("¿Qué Poké Ball uso?", "Which Poké Ball?")
+                .line("&7• &eSuper Ball&7 ×1,5 y &eUltra Ball&7 ×2, siempre.", "&7• &eGreat Ball&7 ×1.5 and &eUltra Ball&7 ×2, always.")
+                .line("&7• &eVeloz Ball&7 ×5 en el primer turno. &eTurno Ball&7 hasta ×4 tras 10 turnos.",
+                        "&7• &eQuick Ball&7 ×5 on the first turn. &eTimer Ball&7 up to ×4 after 10 turns.")
+                .line("&7• &eOcaso Ball&7 ×3 a ×3,5 con poca luz (de noche, en cuevas). &eEnsueño Ball&7 ×4 si está dormido.",
+                        "&7• &eDusk Ball&7 ×3 to ×3.5 in low light (at night, in caves). &eDream Ball&7 ×4 if it is asleep.")
+                .line("&7• &eMalla Ball&7 ×3 a Agua y Bicho. &eBuceo Ball&7 ×3,5 bajo el agua. &eCebo Ball&7 ×4 a los pescados.",
+                        "&7• &eNet Ball&7 ×3 on Water and Bug. &eDive Ball&7 ×3.5 underwater. &eLure Ball&7 ×4 on fished ones.")
+                .line("&7• &eNivel Ball&7 hasta ×4 si tu Pokémon tiene más nivel. &eNido Ball&7 hasta ×4 por debajo de nivel 30. &eAcopio Ball&7 ×3,5 a especies ya capturadas.",
+                        "&7• &eLevel Ball&7 up to ×4 if your Pokémon is higher level. &eNest Ball&7 up to ×4 below level 30. &eRepeat Ball&7 ×3.5 on species already caught.")
+                .line("&7• &eLujo Ball&7: gana amistad el doble de rápido. &eAmigo Ball&7: empieza con 150 de amistad.",
+                        "&7• &eLuxury Ball&7: gains friendship twice as fast. &eFriend Ball&7: starts at 150 friendship.")
+                .line("&7• &eMaster Ball&7 y &eOrigen Ball antigua&7: captura garantizada. Guardadlas para los legendarios.",
+                        "&7• &eMaster Ball&7 and &eAncient Origin Ball&7: guaranteed catch. Save them for legendaries.")
+                .line("&8Pasa el ratón por encima de cada Poké Ball: su descripción dice su efecto.",
+                        "&8Hover over each Poké Ball: its tooltip says what it does.")
+                .task(read())
+                .carins(20);
+
+        QuestDef evolve = c.quest("evolucionar").at(2, 8.5).after(intro).icon("cobblemon:fire_stone")
+                .title("Formas de evolucionar", "Ways to evolve")
+                .line("&7• &eSubiendo de nivel&7. A veces con condiciones: de día o de noche, conociendo un movimiento de cierto tipo o en ciertos biomas (las formas regionales).",
+                        "&7• &eLevelling up&7. Sometimes with conditions: day or night, knowing a move of some type or in certain biomes (regional forms).")
+                .line("&7• &eCon una piedra&7: sacad al Pokémon y usad la piedra sobre él (clic derecho).",
+                        "&7• &eWith a stone&7: send the Pokémon out and use the stone on it (right-click).")
+                .line("&7• &ePor intercambio&7 (Kadabra, Machoke, Haunter…): intercambiadlo entre vosotros con la opción &eIntercambio&7 de Cobblemon y devolvéoslo después.",
+                        "&7• &eBy trade&7 (Kadabra, Machoke, Haunter…): trade it between you with Cobblemon's &eTrade&7 option, then trade it back.")
+                .line("&7• &ePor amistad&7 (Golbat, Pichu, Eevee en Espeon o Umbreon…): suben de nivel con &e160&7 de amistad o más.",
+                        "&7• &eBy friendship&7 (Golbat, Pichu, Eevee into Espeon or Umbreon…): they level up with &e160&7 friendship or more.")
+                .line("Cuando puede evolucionar, avisa («¡… parece listo para evolucionar!»): aceptadlo con el botón &eEvolucionar&r en su ficha. Con una &ePiedra eterna&r equipada no evoluciona.",
+                        "When it can evolve you get a notice («… seems ready to evolve!»): accept it with the &eEvolve&r button on its summary. Holding an &eEverstone&r stops it from evolving.")
+                .task(read())
+                .carins(20);
+
+        c.quest("amistad").at(4, 8.5).after(evolve).icon("cobblemon:soothe_bell")
+                .title("Subir la amistad", "Raising friendship")
+                .line("&7• Sube al ganar experiencia y subir de nivel.", "&7• It goes up when gaining experience and levelling up.")
+                .line("&7• Llevarlo &efuera de la Poké Ball&7 (o en el hombro) la sube poco a poco hasta 160: justo lo que piden las evoluciones por amistad.",
+                        "&7• Keeping it &eoutside its Poké Ball&7 (or on your shoulder) slowly raises it up to 160: exactly what friendship evolutions need.")
+                .line("&7• El &eCascabel alivio&7 equipado hace que gane más. La &eLujo Ball&7 la dobla y la &eAmigo Ball&7 empieza en 150.",
+                        "&7• A held &eSoothe Bell&7 makes it gain more. The &eLuxury Ball&7 doubles it and the &eFriend Ball&7 starts at 150.")
+                .line("&7• Algunas bayas la suben (y bajan sus estadísticas de esfuerzo).", "&7• Some berries raise it (and lower its effort values).")
+                .line("&8En la ficha del Pokémon se ve cuánta tiene.", "&8You can see it on the Pokémon's summary.")
+                .task(read())
+                .carins(20);
+
+        QuestDef megas = c.quest("megas").at(6, 8.5).after(evolve).icon("mega_showdown:mega_bracelet")
+                .title("Megaevolución", "Mega Evolution")
+                .line("Con &eMega Showdown&r, Cobbleverse trae megas, movimientos Z, Dinamax y Teracristal. Para megaevolucionar hacen falta dos cosas:",
+                        "With &eMega Showdown&r, Cobbleverse has megas, Z-Moves, Dynamax and Terastal. To Mega Evolve you need two things:")
+                .line("&7• La &eMegapulsera&7: Piedra activadora (de la mena que hay en los &eMega Meteoritos&7 caídos por el mundo) + diamante, hierro y bonguris blancos.",
+                        "&7• The &eMega Bracelet&7: a Keystone (from the ore inside the &eMega Meteorites&7 around the world) + diamond, iron and white apricorns.")
+                .line("&7• La &emegapiedra de ese Pokémon&7, equipada: se fabrica con una Megapiedra (de los Cristales de Megapiedra, en otros restos de meteorito) y objetos de su tipo. Ej.: Charizardita X = Megapiedra + Colmillo dragón + hierro + diamante.",
+                        "&7• That Pokémon's &eMega Stone&7, held: crafted from a raw Mega Stone (from Mega Stone Crystals, at other meteorite sites) and items of its type. E.g. Charizardite X = Mega Stone + Dragon Fang + iron + diamond.")
+                .line("Con las dos, puede megaevolucionar en combate. Fuera de combate también, si su amistad es alta (200).",
+                        "With both, it can Mega Evolve in battle. Outside battle too, if its friendship is high (200).")
+                .line("&8REI muestra la receta de cada megapiedra (R sobre ella).", "&8REI shows each Mega Stone's recipe (R on it).")
+                .task(read())
+                .carins(25);
+
+        c.quest("movimientos_z").at(8, 7.5).after(megas).icon("mega_showdown:z_ring")
+                .title("Movimientos Z", "Z-Moves")
+                .line("&7• &ePulsera Z&7: Piedra Brillante (en los yacimientos arqueológicos del desierto) + hierro y bonguris blancos.",
+                        "&7• &eZ-Ring&7: a Sparkling Stone (in desert archaeological sites) + iron and white apricorns.")
+                .line("&7• &eCristal Z&7 de un tipo: Cristal Z en blanco (en los observatorios de la jungla) + 4 gemas de ese tipo. Ej.: Pirostal Z = 4 Gemas fuego.",
+                        "&7• A type's &eZ-Crystal&7: a Blank Z-Crystal (in jungle observatories) + 4 gems of that type. E.g. Firium Z = 4 Fire Gems.")
+                .line("El Pokémon que lleva el cristal convierte sus movimientos de ese tipo en movimientos Z.",
+                        "The Pokémon holding the crystal turns its moves of that type into Z-Moves.")
+                .task(read())
+                .carins(20);
+
+        c.quest("dinamax").at(8, 8.5).after(megas).icon("mega_showdown:dynamax_band")
+                .title("Dinamax", "Dynamax")
+                .line("&7• &eBanda Dinamax&7: Estrella Deseo (de sus cristales, en biomas tenebrosos como el bosque oscuro) + hierro y bonguris rosas y azules.",
+                        "&7• &eDynamax Band&7: a Wishing Star (from its crystals, in spooky biomes like the dark forest) + iron and pink and blue apricorns.")
+                .line("&7• Solo funciona a menos de &e32 bloques&7 de un &eNido Dinamax&7: Estrella Deseo + Maxiseta + redstone + piedra.",
+                        "&7• It only works within &e32 blocks&7 of a &ePower Spot&7: Wishing Star + Max Mushroom + redstone + stone.")
+                .line("&7• Con &eMaxisopa&7 (de Maxisetas), algunos Pokémon pueden Gigamaxizarse.",
+                        "&7• With &eMax Soup&7 (from Max Mushrooms), some Pokémon can Gigantamax.")
+                .task(read())
+                .carins(20);
+
+        c.quest("teracristal").at(8, 9.5).after(megas).icon("mega_showdown:tera_orb")
+                .title("Teracristalización", "Terastallization")
+                .line("&7• &eOrbe Teracristal&7: diamante, fragmentos de amatista, perla de Ender, polvo de piedra luminosa y polvo de blaze.",
+                        "&7• &eTera Orb&7: diamond, amethyst shards, ender pearl, glowstone dust and blaze powder.")
+                .line("&7• En combate cambia el tipo del Pokémon a su teratipo y potencia sus movimientos de ese tipo.",
+                        "&7• In battle it changes the Pokémon's type to its Tera Type and boosts its moves of that type.")
+                .line("&7• Para cambiar el teratipo hacen falta &e50 Teralitos&7 del tipo nuevo.",
+                        "&7• Changing the Tera Type takes &e50 Tera Shards&7 of the new type.")
+                .task(read())
+                .carins(20);
+
+        c.quest("legendarios").at(2, 10.5).after(intro).icon("lumymon:poke_radar")
+                .title("Cómo se consiguen los legendarios", "How to get legendaries")
+                .line("Cada legendario tiene su &eestructura&r (torre, templo, isla…) y aparece allí. Para encontrarla:",
+                        "Each legendary has its own &estructure&r (tower, temple, island…) and appears there. To find it:")
+                .line("&7• Fabricad un &ePokéradar&7: Chip Localizador + hierro + redstone. El chip sale en los tesoros de bastiones y ciudades del End, en las bóvedas ominosas de las cámaras de desafío y de los Ingenieros del Team Galaxia.",
+                        "&7• Craft a &ePoké Radar&7: Locator Chip + iron + redstone. The chip is found in bastion and End city treasure, in trial chambers' ominous vaults and from Team Galactic Engineers.")
+                .line("&7• Con el Pokéradar y objetos de su tipo se fabrica el &eradar de cada legendario&7 (Articuno, Lugia, Ho-Oh, los Regis, Kyogre, Groudon, Rayquaza…), que localiza su estructura.",
+                        "&7• The Poké Radar plus items of its type makes each &elegendary's radar&7 (Articuno, Lugia, Ho-Oh, the Regis, Kyogre, Groudon, Rayquaza…), which locates its structure.")
+                .line("&7• Salen a nivel alto: de 40-50 (los Regis) a 70-80 (Mega-Rayquaza). Subid antes el level cap.",
+                        "&7• They are high level: from 40-50 (the Regis) to 70-80 (Mega Rayquaza). Raise your level cap first.")
+                .line("&7• La primera vez que cada uno entra en el End aparece un &eRayquaza variocolor de nivel 100&7 en el centro.",
+                        "&7• The first time each of you enters the End, a &elevel 100 shiny Rayquaza&7 appears in the centre.")
+                .line("Para capturarlos: dormidlos o paralizadlos y usad Turno, Ocaso o Ensueño Ball; o una Master Ball.",
+                        "To catch them: put them to sleep or paralyse them and use Timer, Dusk or Dream Balls; or a Master Ball.")
+                .task(read())
+                .carins(30);
+
+        c.quest("variocolores").at(4, 10.5).after(intro).icon("cobblemon:shiny_stone")
+                .title("Buscar variocolores", "Shiny hunting")
+                .line("&7• En Cobbleverse, &e1 de cada 2.048&7 Pokémon que aparecen es variocolor. Sueltan partículas que se ven desde 48 bloques.",
+                        "&7• In Cobbleverse, &e1 in 2,048&7 spawned Pokémon is shiny. They give off particles visible from 48 blocks.")
+                .line("&7• Caricraft os avisa a los dos de los variocolores cercanos con una &ebrújula&7 en la barra de acción (más alcance con el Radar variocolor del CobbleCentro).",
+                        "&7• Caricraft warns both of you about nearby shinies with a &ecompass&7 on the action bar (longer range with the CobbleCentro's Shiny Radar).")
+                .line("&7• &eHuevos&7 (Cobbreeding): siempre ×8 (1 de cada 256). ×2 más si los padres tienen &edistinto entrenador original&7 (uno capturado por cada uno del dúo) y ×2 por cada padre variocolor. Se multiplican: hasta 1 de cada 32.",
+                        "&7• &eEggs&7 (Cobbreeding): always ×8 (1 in 256). ×2 more if the parents have &edifferent original trainers&7 (one caught by each of you) and ×2 per shiny parent. They multiply: up to 1 in 32.")
+                .line("&7• &eFósiles&7 revividos: 1 de cada 96 sale variocolor.", "&7• Revived &efossils&7: 1 in 96 comes out shiny.")
+                .line("&7• Los Pokémon que atrae la miel untada en los troncos: 1 de cada 1.536.",
+                        "&7• Pokémon drawn by honey slathered on trunks: 1 in 1,536.")
+                .task(read())
+                .carins(30);
     }
 }

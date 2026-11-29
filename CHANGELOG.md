@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Libro de misiones v6: la Guía de Cobbleverse crece** con una rama de entrenador (10 misiones, ver `docs/QUESTS.md`):
+  - cómo capturar bien (vida, estados, combate y nivel, con los multiplicadores de la fórmula de Cobblemon) y qué Poké Ball usar;
+  - las formas de evolucionar (nivel, piedras, intercambio entre el dúo, amistad) y cómo subir la amistad;
+  - megaevolución, movimientos Z, Dinamax y Teracristal, con dónde sale cada material;
+  - cómo se consiguen los legendarios (Pokéradar y radares de LumyMon, niveles, el Rayquaza variocolor del End);
+  - buscar variocolores (probabilidades de Cobbleverse, huevos, fósiles y la brújula de Caricraft).
 - **Libro de misiones v5: capítulo «Guía de Cobbleverse»** (grupo Primeros pasos, ver `docs/QUESTS.md`) para quien no conoce el modpack: qué es Cobbleverse, los ranchos (bloque redil, vallar, límite de densidad, **por qué taparlos con bloques opacos** para que Entity Culling quite el lag), los recursos que sueltan (PastureLoot) y dónde consultarlos (Pokédex, wiki, PokeNav, REI), los huevos (Cobbreeding), la tabla de tipos en corto y en combate, la Liga y el level cap, cómo encontrar gimnasios (Guías Cartógrafos y mesas regionales), el Mercader, el PC a distancia (P) y las incursiones. 13 misiones; datos comprobados en la configuración y los JAR de COBBLEVERSE 1.8.0. La escalera de mejoras termina en 9 (el álbum ya no tiene límite).
 - **Papelera integrada** (ver `docs/TRASH.md`): hueco de papelera en el inventario y teclas en cualquier inventario, también en cofres y en las mochilas de Sophisticated Backpacks (con montones de miles).
   - Tirar es **eliminar y vender a la vez**, sin menú ni confirmación; lo cobrado sale encima del inventario, del cofre o de la mochila.
