@@ -6,6 +6,7 @@ Incluye un teléfono dentro del juego, el **CariPhone**, con aplicaciones desblo
 
 - Estado: en desarrollo (ver `ROADMAP.md` y `CHANGELOG.md`).
 - Versiones: Minecraft 1.21.1 · Fabric Loader 0.19.5 · Fabric API 0.116.18 · Java 21 · Cobblemon 1.8.4 opcional.
+- Dependencias obligatorias y opcionales: `docs/DEPENDENCIES.md`.
 
 Documentación: `00_LEEME_PRIMERO.md`, `docs/` y `prompts/`.
 
