@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Libro de misiones v5: capítulo «Guía de Cobbleverse»** (grupo Primeros pasos, ver `docs/QUESTS.md`) para quien no conoce el modpack: qué es Cobbleverse, los ranchos (bloque redil, vallar, límite de densidad, **por qué taparlos con bloques opacos** para que Entity Culling quite el lag), los recursos que sueltan (PastureLoot) y dónde consultarlos (Pokédex, wiki, PokeNav, REI), los huevos (Cobbreeding), la tabla de tipos en corto y en combate, la Liga y el level cap, cómo encontrar gimnasios (Guías Cartógrafos y mesas regionales), el Mercader, el PC a distancia (P) y las incursiones. 13 misiones; datos comprobados en la configuración y los JAR de COBBLEVERSE 1.8.0. La escalera de mejoras termina en 9 (el álbum ya no tiene límite).
+- **Papelera integrada** (ver `docs/TRASH.md`): hueco de papelera en el inventario y teclas en cualquier inventario, también en cofres y en las mochilas de Sophisticated Backpacks (con montones de miles).
+  - Tirar es **eliminar y vender a la vez**, sin menú ni confirmación; lo cobrado sale encima del inventario, del cofre o de la mochila.
+  - **Supr** tira el montón que señalas, **Mayús + Supr** todos los de ese tipo, y un clic en el hueco tira lo que llevas cogido. Un clic sin nada (o una tecla configurable) **recupera lo último** y devuelve lo que se cobró.
+  - La basura típica (piedra, Netherrack, tierra, grava, carne podrida…) se paga poco: de 0,5 a 1 Carin por 64. Se paga **cada vez menos** (100 % hasta 1.024 de un objeto, 50 % hasta 4.096, 20 % hasta 8.192 y después nada, con aviso), y el dúo tiene un **tope de 150 Carins**. Todo se reinicia en **cada noche de desafío** (o cada 2 días sin desafío).
+  - La moneda se elige: Carins, CobbleDollars (₽100 por Carin) o nada, con `/caricraft papelera moneda carins|cobbledollars|ninguna`. El CariPhone y el Trofeo del desafío no se pueden tirar. Configurable en el bloque `trash`. Protocolo de red 17.
 - **Intercambio prodigioso con pool grande** (ver `docs/COBBLEVERSE.md`):
   - El Pokémon de otro jugador sale solo un 25 % de las veces (`wonderPlayerChance`). Antes, en un servidor de dos, os tocaba siempre el descarte del otro.
   - El resto sale de una pool con todas las especies de Cobblemon (sin legendarios), repartida por los 18 tipos por igual.

@@ -103,10 +103,13 @@ final class CaricraftChapters {
                 "{n} misiones del CariPhone", "{n} CariPhone missions", 20, 1.2, 1500, "minecraft:writable_book", anchors.phone(), 0, 2);
         missions.get(3).item("cobblemon:exp_candy_m", 3);
         missions.get(6).item("cobblemon:rare_candy", 3);
-        List<QuestDef> upgrades = ladder(c, "upgrades", Kit.of(1, 3, 5, 8, 13), "{n} mejoras compradas", "{n} upgrades bought",
+        // De serie hay 9: CariBox (3), Centro rápido (2), Más expediciones (2) y Radar variocolor (2). El álbum ya no tiene
+        // límite, así que sus ampliaciones solo se venden si el servidor se lo pone.
+        List<QuestDef> upgrades = ladder(c, "upgrades", Kit.of(1, 3, 5, 8, 9), "{n} mejoras compradas", "{n} upgrades bought",
                 20, 30, 500, "minecraft:anvil", apps.get(0), 0, 4);
-        upgrades.get(0).line("Ampliaciones del álbum y de CariBox, y mejoras del CobbleCentro.",
-                "Album and CariBox expansions, and CobbleCentro upgrades.");
+        upgrades.get(0).line("Ampliaciones de CariBox y mejoras del CobbleCentro (y del álbum, si el servidor le pone límite).",
+                "CariBox expansions and CobbleCentro upgrades (and album ones, if the server limits it).");
+        upgrades.get(4).title("Todo mejorado", "Fully upgraded");
         upgrades.get(4).optional();
         return all;
     }

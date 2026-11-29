@@ -36,13 +36,13 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 4)
+## Contenido (versión 5)
 
-**69 capítulos y 1.382 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**70 capítulos y 1.395 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
-| **Primeros pasos** | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) · Equipo de entrenador (PokeNav, FishingNav, Pokébuscador, Pokédex, tarjeta de entrenador, mochila…) |
+| **Primeros pasos** | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) · Equipo de entrenador (PokeNav, FishingNav, Pokébuscador, Pokédex, tarjeta de entrenador, mochila…) · **Guía de Cobbleverse** (ver abajo) |
 | **Cobbleverse · Liga Pokémon** | Liga Kanto, Johto, Hoenn y Sinnoh (8 medallas de `cobbleversebadges` y el trofeo de campeón cada una, en cadena) · Entrenadores (RCT y duelos contra tu dúo) |
 | **Cobbleverse · Coleccionista** | Capturas (20 Poké Balls, noche/día, niveles, dimensiones) · Pokédex (hasta 800 especies y cada generación) · Los 18 tipos (premio: teselas teracristal) · Variocolores · Legendarios · Iniciales (los 27) · Pokémon de Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar y Paldea (18 conocidos por región) · Formas regionales (Alola, Galar, Hisui, Paldea) · Pokémon bebé |
 | **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
@@ -61,13 +61,35 @@ Las especies de los capítulos de coleccionista se comprobaron en Cobblemon 1.8.
 
 Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: Cobbleverse implementa casi todos los legendarios, salvo el trío del lago y Shaymin, que no salen en el libro. Los objetos se comprobaron en los JAR de los mods del modpack.
 
+### Guía de Cobbleverse (v5)
+
+Capítulo de lectura para quien no conoce el modpack. Cuelga de la bienvenida y cada misión se completa marcándola como leída (o con un objeto fácil). Todos los datos se comprobaron en la configuración y los JAR de COBBLEVERSE 1.8.0:
+
+| Misión | Qué explica | De dónde sale |
+|---|---|---|
+| ¿Qué es Cobbleverse? | Cobblemon con Liga, regiones, megas, incursiones y crianza; sin hambre ni monstruos (vuelven en las noches de desafío) | Guía oficial del modpack (`help:guidebook`) |
+| Ranchos: el bloque redil | Hasta 16 Pokémon por pasto, se alejan hasta 36 bloques (vallar), sin daño (SafePastures) y límite de densidad de unos 4 Pokémon pastando por chunk | `config/cobblemon/main.json` (`defaultPasturedPokemonLimit`, `pastureMaxWanderDistance`, `pastureMaxPerChunk`, que Cobblemon aplica a los Pokémon pastando alrededor) y `safepastures.json` |
+| ¿Por qué tapar el rancho? | Los modelos 3D dan lag; Entity Culling no dibuja ni anima lo que no se ve, así que paredes y techo opacos (no cristal, hojas ni vallas) quitan el lag | `entityculling.json` (`tickCulling`, `solidLeaves: false`) |
+| Recursos del rancho | PastureLoot: 7,5 tiradas por hora, el doble con amistad máxima, sin carne, lana, Pico afilado ni Cola sabrosa, se para con 50 objetos en el suelo; tolvas (la limpieza del suelo de Caricraft los retiraría) | `pastureloot.toml` |
+| ¿Qué suelta cada Pokémon? | Apartado «Recursos» de la Pokédex, wiki de Cobblemon, PokeNav y REI (R y U) | Textos de Cobblemon (`cobblemon.ui.pokedex.info.drops`) |
+| Huevos en el rancho | Un huevo cada 7 a 15 minutos, 3 huecos en el pasto y una tolva debajo los saca | `config/cobbreeding/main.json` |
+| La tabla de tipos, en corto | Doble, mitad e inmunidades, el +50 % del mismo tipo y las ventajas más útiles | — |
+| Los tipos en combate | Cobblemon Battle Extras marca la eficacia de cada movimiento y colorea el equipo según la ventaja | Textos de Battle Extras |
+| La Liga y el level cap | Gimnasios de cuatro regiones, el level cap sube con cada líder y se ve en la Tarjeta de entrenador | Guía oficial y RCT |
+| Encontrar los gimnasios | Guías Cartógrafos y la Mesa de Cartografía regional junto a un aldeano; el Guía debe estar en la dimensión del gimnasio | Guía oficial y LumyMon |
+| El Mercader | Objetos especiales y recursos de monstruos por CobbleDollars; Vitrina junto a un aldeano sin profesión | Guía oficial |
+| Tu PC a distancia | Tecla P | LumyMon (`key.lumymon.access_pc`, GLFW 80) |
+| Incursiones | Jefes de 1 a 7 estrellas, botín según el daño, sin daño dentro | `cobblemonraiddens/common.json5` |
+
+La misión de mejoras del CariPhone pasa de 13 a 9 en su último escalón (las de serie: CariBox, Centro rápido, Más expediciones y Radar), porque el álbum ya no tiene límite.
+
 ![Capítulo Evolución en el libro](img/misiones_evolucion.png)
 
 ![Capítulo Granja y pesca](img/misiones_granja.png)
 
 ## Guía en cada misión
 
-Desde la versión 3, **todas** las misiones (1.382 en la v4) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
+Desde la versión 3, **todas** las misiones (1.395 en la v5) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
 
 - **Qué hacer**, solo si la misión no trae ya su propia explicación. Una línea por tarea, sacada de la tarea misma: «Captura 50 Pokémon variocolor», «Llega a 25 en «Misiones del CariPhone» (lo cuenta Caricraft para el dúo)», «Reúne 16 × «Cobre» en el inventario», «Entra en el Nether»… Y cómo se completa: los objetos se marcan solos y no se gastan, las estadísticas se cuentan solas, las casillas se marcan a mano.
 - **De qué depende**, cuando la misión anterior está en **otro capítulo** (FTB Quests no dibuja esas líneas): «Se desbloquea al completar «Todas las apps» (Apps y misiones)».
