@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Categorías del Desafío Dúo** (ver `docs/CHALLENGE.md`): Superficie, **Infierno** y **Fin**. Sube para siempre la primera vez que alguien del dúo entra en el Nether o en el End, con título en pantalla, sonido, aviso y crónica. En el Infierno y el Fin la vida de los mobs crece de forma **exponencial** con el nivel (1,6 × 1,07^nivel y 2,4 × 1,09^nivel, tope ×20). También tienen más daño, equipo y efectos varios niveles por delante, Absorción, resistencia al fuego y más élites y hordas, y dan ×1,5 y ×2 Carins. Los jefes también suben.
+  - **Superficie suave:** los mobs no pasan de fuerza 15 aunque el nivel siga, y los dúos nuevos tienen **10 días de gracia** (mobs de nivel 2, 3 y 4, sin hordas) para equiparse.
+  - La app Desafío muestra la categoría, los días de gracia y cuánto se refuerzan los mobs. Libro v4: misiones «Desafío del Infierno» y «Desafío del Fin», y avisos en las misiones de entrar al Nether y al End.
+  - Configurable en `challenge.tiers`, `graceDays`, `overworldCap`, `nether` y `end`. Comandos `/caricraft desafio categoria` y `gracia`. Protocolo de red 15.
 - **Tienda Élite, la última app:** solo se puede comprar cuando el dúo tiene **todas las demás apps de pago**. La ficha de la app y la tienda dicen cuáles faltan. La lista se calcula con el catálogo: si salen apps nuevas, a quien ya la tiene **no se le vuelve a bloquear**.
 - **Cambio de monedas** en la Tienda Élite (ver `docs/ELITE_SHOP.md`): Carins ↔ esmeraldas (15 / 8 Carins) y Carins ↔ CobbleDollars (12 / 8 Carins por ₽1.000), en los dos sentidos. Comprar siempre cuesta más que vender, y lo que entra en Carins vendiendo tiene un tope de 600 por dúo y día. Todo configurable en `elite.exchange`. Protocolo de red 14.
 - **Aviso de misiones por recoger** (ver `docs/QUESTS.md`): cada 10 minutos (`quests.reminderMinutes`, 0 = nunca), quien tenga misiones del libro completadas sin recoger ve un recuadro dorado en el chat con el botón **[Abrir el libro]**, un aviso en la barra de acción, un sonido y un aviso del CariPhone. `/caricraft misiones recordar` lo lanza a mano.

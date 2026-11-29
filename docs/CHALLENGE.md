@@ -109,6 +109,37 @@ Las arañas no llevan equipo y reciben los efectos 2 niveles antes. El equipo so
 
 **Servidores que ya tenían `config/caricraft.json`:** se migran solos a la versión 2. Si seguían con los valores antiguos (máx. 5 y un nivel cada 2 noches) pasan a 30 y 1; si el administrador los había cambiado, se respetan.
 
+## Categorías: Superficie, Infierno y Fin
+
+El desafío tiene tres categorías. **Sube para siempre** la primera vez que alguien del dúo entra en el **Nether** (Infierno) o en el **End** (Fin), y nunca baja. Al subir sale un título en pantalla, un recuadro en el chat, un sonido (el del Wither o el del dragón) y un aviso del CariPhone, y queda en las crónicas. La app Desafío muestra la categoría, qué cambia y cuánto se refuerzan ahora los mobs.
+
+| | Superficie | Infierno | Fin |
+|---|---|---|---|
+| Vida de los mobs | +12 % por nivel (en línea recta) | **1,6 × 1,07^nivel** | **2,4 × 1,09^nivel** |
+| Daño | +8 % por nivel | ×1,15 sobre lo normal | ×1,3 sobre lo normal |
+| Techo de fuerza | nivel 15 (el nivel sigue subiendo, pero los mobs no) | sin techo | sin techo |
+| Equipo y efectos | los de su nivel | 3 y 4 niveles por delante | 6 y 8 niveles por delante |
+| Extra | — | Resistencia al fuego; Absorción cada 10 niveles | Resistencia al fuego; Absorción cada 6 niveles |
+| Élites / hordas | normal | +5 % / +10 % | +10 % / +20 % |
+| Carins | ×1 | ×1,5 | ×2 |
+| Vida de los jefes | ×1 | ×1,6 | ×2,5 (máx. 1.024) |
+
+La vida tiene un tope de ×20. Ejemplos con un zombi (20 de vida):
+
+| Nivel | Superficie | Infierno | Fin |
+|---|---|---|---|
+| 5 | 32 | 45 | 74 |
+| 10 | 44 | 63 | 114 |
+| 15 | 56 (techo) | 88 | 175 |
+| 20 | 56 (techo) | 124 | 269 |
+| 30 | 56 (techo) | 244 | 400 (tope) |
+
+**Días de gracia.** Los dúos nuevos tienen **10 días** (`graceDays`) para equiparse en la superficie. Esos días los mobs no pasan de **nivel 2** (días 1–4), **3** (días 5–7) y **4** (días 8–10), aunque el nivel del dúo suba, y no hay hordas. Entrar en el Nether termina la gracia. Los dúos que ya habían jugado alguna noche no la tienen, para no rebajarles el desafío de golpe. La app muestra los días que quedan.
+
+Si dos dúos en desafío están cerca, los mobs salen con la categoría más alta. Al vincular un dúo se queda la categoría más alta de los dos, y al separarlo cada uno conserva la suya.
+
+Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap` y los bloques `nether` y `end` (`healthBase`, `healthGrowth`, `damage`, `gearBonus`, `effectBonus`, `absorptionEvery`, `eliteBonus`, `hordeBonus`, `rewardMultiplier`, `bossHealth`, `maxHealthFactor`). Comandos: `/caricraft desafio categoria superficie|infierno|fin` y `/caricraft desafio gracia <días pasados>` (nivel 2).
+
 ## Jefes del desafío
 ![El Rey Zombi con su barra de jefe](img/desafio_jefe.png)
 
@@ -159,4 +190,5 @@ Para hacerlo a mano, basta con borrar esas entradas del JSON.
   - Si lo hay, etiqueta el mob (`caricraft_challenge`) y lo equipa.
 - Al cargar chunks se retiran los mobs etiquetados que quedaron de noches pasadas, y cada 10 s se barren los que sobran en todas las dimensiones (`ChallengeManager.sweep`). Los atacantes de los cofres (`caricraft_ambush`) se retiran igual si su cofre ya no existe.
 - `ChallengeChests` lleva los cofres del desafío (en memoria). El Pokémon guardián usa la API de Cobblemon (`PokemonProperties.createEntity`, `PokemonEntity.isBattling`, equipo y PC del jugador) a través de `PokemonBackend`.
-- Comandos de administración: `/caricraft desafio iniciar|terminar|nivel <n>|cofre [emboscada|guardian]` (nivel 2).
+- `ChallengeService.scaling` (núcleo, con tests en `ChallengeTierTest`) calcula el refuerzo de cada categoría; `ChallengeGear` lo aplica. `ChallengeTiers` sube la categoría con el evento `ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD` de Fabric API (y al entrar en el servidor).
+- Comandos de administración: `/caricraft desafio iniciar|terminar|nivel <n>|cofre [emboscada|guardian]|categoria <categoría>|gracia <días>` (nivel 2).

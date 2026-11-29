@@ -179,6 +179,7 @@ public final class PartyService {
         }
         target.members().add(joiner);
         target.ownedApps().addAll(source.ownedApps());
+        target.challenge().mergeProgress(source.challenge());
         target.discoveredBiomes().addAll(source.discoveredBiomes());
         source.stats().forEach((key, value) -> target.incrementStat(key, value));
         for (Map.Entry<String, MissionState> entry : source.missions().entrySet()) {

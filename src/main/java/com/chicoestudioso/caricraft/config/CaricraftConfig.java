@@ -416,6 +416,77 @@ public final class CaricraftConfig {
     }
 
     /** Ajustes del Desafío Dúo. */
+    /**
+     * Cómo se refuerzan los mobs en una categoría alta del desafío. La vida crece de forma exponencial:
+     * {@code healthBase × healthGrowth^nivel} (con tope {@code maxHealthFactor}).
+     */
+    public static final class TierConfig {
+        public double healthBase;
+        public double healthGrowth;
+        /** Multiplica el aumento de daño normal ({@code 1 + 8 % por nivel}). */
+        public double damage;
+        /** Niveles extra para el equipo y para los efectos de poción. */
+        public int gearBonus;
+        public int effectBonus;
+        /** Un nivel de Absorción cada tantos niveles (0 = sin Absorción). */
+        public int absorptionEvery;
+        /** Probabilidad extra de élites y de hordas. */
+        public double eliteBonus;
+        public double hordeBonus;
+        /** Multiplica los Carins de cada mob, escuadrón y cofre. */
+        public double rewardMultiplier;
+        /** Multiplica la vida de los jefes. */
+        public double bossHealth;
+        public double maxHealthFactor;
+
+        public TierConfig() {
+            this(1.6, 1.07, 1.15, 3, 4, 10, 0.05, 0.10, 1.5, 1.6, 20);
+        }
+
+        private TierConfig(double healthBase, double healthGrowth, double damage, int gearBonus, int effectBonus,
+                           int absorptionEvery, double eliteBonus, double hordeBonus, double rewardMultiplier, double bossHealth,
+                           double maxHealthFactor) {
+            this.healthBase = healthBase;
+            this.healthGrowth = healthGrowth;
+            this.damage = damage;
+            this.gearBonus = gearBonus;
+            this.effectBonus = effectBonus;
+            this.absorptionEvery = absorptionEvery;
+            this.eliteBonus = eliteBonus;
+            this.hordeBonus = hordeBonus;
+            this.rewardMultiplier = rewardMultiplier;
+            this.bossHealth = bossHealth;
+            this.maxHealthFactor = maxHealthFactor;
+        }
+
+        public static TierConfig nether() {
+            return new TierConfig();
+        }
+
+        public static TierConfig end() {
+            return new TierConfig(2.4, 1.09, 1.3, 6, 8, 6, 0.10, 0.20, 2.0, 2.5, 20);
+        }
+
+        private static double valid(double value, double min, double max, double fallback) {
+            return Double.isFinite(value) && value >= min && value <= max ? value : fallback;
+        }
+
+        TierConfig validate(TierConfig defaults) {
+            healthBase = valid(healthBase, 1, 20, defaults.healthBase);
+            healthGrowth = valid(healthGrowth, 1, 1.5, defaults.healthGrowth);
+            damage = valid(damage, 1, 5, defaults.damage);
+            gearBonus = clamp(gearBonus, 0, 30);
+            effectBonus = clamp(effectBonus, 0, 30);
+            absorptionEvery = clamp(absorptionEvery, 0, 100);
+            eliteBonus = valid(eliteBonus, 0, 0.5, defaults.eliteBonus);
+            hordeBonus = valid(hordeBonus, 0, 0.5, defaults.hordeBonus);
+            rewardMultiplier = valid(rewardMultiplier, 0, 10, defaults.rewardMultiplier);
+            bossHealth = valid(bossHealth, 1, 10, defaults.bossHealth);
+            maxHealthFactor = valid(maxHealthFactor, 1, 50, defaults.maxHealthFactor);
+            return this;
+        }
+    }
+
     public static final class ChallengeConfig {
         /** Activa el Desafío Dúo. Si es falso, la app y sus misiones desaparecen. */
         public boolean enabled = true;
@@ -487,6 +558,16 @@ public final class CaricraftConfig {
         public long bossReward = 150;
         /** Experiencia por derrotar un jefe. */
         public long xpPerBoss = 150;
+        /** Categorías: el desafío sube para siempre al entrar el dúo en el Nether y en el End. */
+        public boolean tiers = true;
+        /** Días de gracia al empezar, en la superficie: los mobs no pasan de nivel 2, 3 y 4. 0 = sin gracia. */
+        public int graceDays = 10;
+        /** En la superficie (sin haber entrado en el Nether), los mobs no pasan de esta fuerza aunque el nivel siga. */
+        public int overworldCap = 15;
+        /** Categoría Infierno. */
+        public TierConfig nether = TierConfig.nether();
+        /** Categoría Fin. */
+        public TierConfig end = TierConfig.end();
 
         ChallengeConfig validate() {
             intervalNights = clamp(intervalNights, 1, 30);
@@ -517,6 +598,10 @@ public final class CaricraftConfig {
             bossReward = Math.max(0, Math.min(100_000, bossReward));
             xpPerBoss = Math.max(0, Math.min(100_000, xpPerBoss));
             squadReward = Math.max(0, Math.min(100_000, squadReward));
+            graceDays = clamp(graceDays, 0, 100);
+            overworldCap = clamp(overworldCap, 1, 100);
+            nether = (nether == null ? TierConfig.nether() : nether).validate(TierConfig.nether());
+            end = (end == null ? TierConfig.end() : end).validate(TierConfig.end());
             if (mobs == null) {
                 mobs = new ArrayList<>();
             }

@@ -236,7 +236,20 @@ public final class SnapshotBuilder {
                 com.chicoestudioso.caricraft.server.challenge.ChallengeSquads.views(party), service.xp(party),
                 service.xpForLevel(service.level(party)),
                 service.level(party) >= config.maxLevel ? -1 : service.xpForLevel(service.level(party) + 1),
-                com.chicoestudioso.caricraft.server.challenge.ChallengeChests.views(party), bossesView(mod, party));
+                com.chicoestudioso.caricraft.server.challenge.ChallengeChests.views(party), bossesView(mod, party),
+                tierView(mod, party));
+    }
+
+    private static PhoneSnapshot.TierView tierView(CaricraftServer mod, Party party) {
+        ChallengeService service = mod.core().challenge();
+        CaricraftConfig.ChallengeConfig config = mod.core().config().challenge;
+        com.chicoestudioso.caricraft.core.challenge.ChallengeTier tier = service.tier(party);
+        int level = service.effectiveLevel(party, ChallengeService.wave(mod.server().overworld().getDayTime()));
+        com.chicoestudioso.caricraft.core.challenge.ChallengeScaling scaling = service.scaling(tier, level);
+        int graceLeft = service.graceDaysLeft(party);
+        return new PhoneSnapshot.TierView(config.tiers, tier.id(), graceLeft, config.graceDays,
+                graceLeft > 0 ? service.graceCap(party) : 0, config.overworldCap, scaling.healthFactor(), scaling.damageFactor(),
+                service.rewardMultiplier(party));
     }
 
     private static PhoneSnapshot.BossesView bossesView(CaricraftServer mod, Party party) {

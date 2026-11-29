@@ -72,6 +72,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptQuests();
         } else if ("X".equals(role)) {
             scriptElite();
+        } else if ("J".equals(role)) {
+            scriptTiers();
         } else {
             scriptB();
         }
@@ -1470,6 +1472,83 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     // ------------------------------------------------------------------ libro de misiones de FTB Quests (rol Q)
+
+    /** Categorías del desafío (rol J): gracia, superficie, Infierno y Fin, con la vida y los efectos de los mobs. */
+    private void scriptTiers() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("weather clear");
+            cmd("tp @s 0 200 0 0 15");
+            cmd("fill -6 199 -3 6 199 12 minecraft:grass_block");
+            cmd("caricraft desafio nivel 8");
+            cmd("caricraft desafio gracia 0");
+        });
+        then(40, () -> act(PhoneAction.CHALLENGE_BRING_FORWARD, ""));
+        then(20, () -> cmd("time set 14000"));
+        then(40, () -> log("TIER inicio: " + snap().challenge().tier()));
+        page(PhonePage.CHALLENGE, 0);
+        then(5, () -> phone().scrollTo(70));
+        shot("j01_gracia");
+        closePhone();
+        measure("gracia, nivel 8");
+        then(10, () -> cmd("caricraft desafio gracia 10"));
+        measure("superficie sin gracia, nivel 8");
+        // Al Nether: la categoría sube sola y sale el título.
+        then(10, () -> cmd("execute in minecraft:the_nether run tp @s 0 120 0"));
+        then(25, () -> {
+        });
+        shot("j02_titulo_infierno");
+        then(60, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0 0 15"));
+        then(40, () -> log("TIER tras el Nether: " + snap().challenge().tier()));
+        measure("Infierno, nivel 8");
+        page(PhonePage.CHALLENGE, 0);
+        then(5, () -> phone().scrollTo(70));
+        shot("j03_infierno");
+        closePhone();
+        then(10, () -> cmd("execute in minecraft:the_end run tp @s 0 120 0"));
+        then(25, () -> {
+        });
+        shot("j04_titulo_fin");
+        then(60, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0 0 15"));
+        then(40, () -> log("TIER tras el End: " + snap().challenge().tier()));
+        measure("Fin, nivel 8");
+        then(10, () -> cmd("caricraft desafio nivel 20"));
+        measure("Fin, nivel 20");
+        page(PhonePage.CHALLENGE, 0);
+        then(5, () -> phone().scrollTo(70));
+        shot("j05_fin_nivel_20");
+        closePhone();
+        // Recompensa en el Fin: el doble de Carins.
+        then(10, () -> {
+            cmd("kill @e[type=minecraft:zombie]");
+            cmd("summon minecraft:zombie ~ ~ ~3 {NoAI:1b}");
+        });
+        then(20, () -> cmd("damage @e[type=minecraft:zombie,limit=1,sort=nearest] 1000 minecraft:player_attack by @s"));
+        then(30, () -> logRecentNotices(2));
+        // Volver a la superficie a mano (administración) para comprobar que baja y el techo de fuerza.
+        then(10, () -> cmd("caricraft desafio categoria superficie"));
+        measure("superficie, nivel 20 (techo 15)");
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Saca un zombi quieto delante y escribe su vida máxima, sus efectos y sus etiquetas (los lee el servidor). */
+    private void measure(String label) {
+        then(10, () -> {
+            cmd("kill @e[type=minecraft:zombie]");
+            log("MEDIDA " + label);
+        });
+        then(10, () -> cmd("summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Rotation:[180f,0f]}"));
+        then(20, () -> {
+            cmd("attribute @e[type=minecraft:zombie,limit=1,sort=nearest] minecraft:generic.max_health get");
+            cmd("data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] active_effects");
+            cmd("data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Tags");
+            cmd("data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] ArmorItems");
+        });
+        then(20, () -> {
+        });
+    }
 
     private void scriptElite() {
         then(0, () -> {

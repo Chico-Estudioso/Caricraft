@@ -209,19 +209,128 @@ public final class ChallengeService {
         return elite ? base * 3 : base;
     }
 
-    /** Nivel con el que aparecen ahora los mobs: nivel del grupo más la oleada. */
+    /** Nivel con el que aparecen ahora los mobs: nivel del grupo más la oleada (con el tope de los días de gracia). */
     public int effectiveLevel(Party party, int wave) {
-        return level(party) + (config.challenge.waves ? Math.max(0, Math.min(2, wave)) : 0);
+        return Math.min(graceCap(party), level(party) + (config.challenge.waves ? Math.max(0, Math.min(2, wave)) : 0));
     }
 
     /** Probabilidad de que un mob sea élite a este nivel. */
     public double eliteChance(int effectiveLevel) {
-        return config.challenge.elites ? Math.min(0.25, 0.04 + 0.01 * effectiveLevel) : 0;
+        return eliteChance(effectiveLevel, ChallengeTier.OVERWORLD);
+    }
+
+    /** Probabilidad de élite en una categoría: las altas suman su {@code eliteBonus} (también al tope). */
+    public double eliteChance(int effectiveLevel, ChallengeTier tier) {
+        double bonus = tierConfig(tier) == null ? 0 : tierConfig(tier).eliteBonus;
+        return config.challenge.elites ? Math.min(0.25 + bonus, 0.04 + 0.01 * effectiveLevel + bonus) : 0;
     }
 
     /** Probabilidad de que un mob aparezca acompañado (horda) a este nivel. */
     public double hordeChance(int effectiveLevel) {
-        return config.challenge.hordes ? Math.min(0.5, 0.03 * effectiveLevel) : 0;
+        return hordeChance(effectiveLevel, ChallengeTier.OVERWORLD, false);
+    }
+
+    /** Probabilidad de horda en una categoría. Durante los días de gracia no hay hordas. */
+    public double hordeChance(int effectiveLevel, ChallengeTier tier, boolean grace) {
+        if (!config.challenge.hordes || grace) {
+            return 0;
+        }
+        double bonus = tierConfig(tier) == null ? 0 : tierConfig(tier).hordeBonus;
+        return Math.min(0.5 + bonus, 0.03 * effectiveLevel + bonus);
+    }
+
+    // ------------------------------------------------------------------ categorías y días de gracia
+
+    /** Categoría del grupo (siempre la superficie si las categorías están desactivadas). */
+    public ChallengeTier tier(Party party) {
+        return config.challenge.tiers ? party.challenge().tier : ChallengeTier.OVERWORLD;
+    }
+
+    private CaricraftConfig.TierConfig tierConfig(ChallengeTier tier) {
+        if (!config.challenge.tiers || tier == null) {
+            return null;
+        }
+        return switch (tier) {
+            case OVERWORLD -> null;
+            case NETHER -> config.challenge.nether;
+            case END -> config.challenge.end;
+        };
+    }
+
+    /**
+     * Alguien del grupo ha entrado en una dimensión de una categoría más alta: el desafío sube para siempre.
+     *
+     * @return verdadero si la categoría ha subido
+     */
+    public boolean reachTier(Party party, ChallengeTier tier, UUID player, String playerName) {
+        ChallengeState s = party.challenge();
+        if (!config.challenge.tiers || tier == null || tier.ordinal() <= s.tier.ordinal()) {
+            return false;
+        }
+        s.tier = tier;
+        chronicle.add(party, ChronicleEntry.CHALLENGE_TIER, player, playerName == null ? "" : playerName, tier.key());
+        return true;
+    }
+
+    /** Pone la categoría tal cual (administración y pruebas), sin crónica. */
+    public void setTier(Party party, ChallengeTier tier) {
+        party.challenge().tier = tier == null ? ChallengeTier.OVERWORLD : tier;
+    }
+
+    /** Días de gracia que le quedan al grupo (0 = ninguno). Solo en la superficie: entrar en el Nether la termina. */
+    public int graceDaysLeft(Party party) {
+        ChallengeState s = party.challenge();
+        int days = config.challenge.graceDays;
+        if (!config.challenge.tiers || days <= 0 || s.tier != ChallengeTier.OVERWORLD
+                || s.startDay == ChallengeState.UNSET || s.currentDay == ChallengeState.UNSET) {
+            return 0;
+        }
+        return (int) Math.max(0, days - Math.max(0, s.currentDay - s.startDay));
+    }
+
+    /** Nivel máximo de los mobs durante la gracia: 2 al empezar, luego 3 y 4. Sin gracia, sin tope. */
+    public int graceCap(Party party) {
+        int left = graceDaysLeft(party);
+        if (left <= 0) {
+            return Integer.MAX_VALUE;
+        }
+        int days = config.challenge.graceDays;
+        return 2 + 3 * (days - left) / days;
+    }
+
+    /**
+     * Refuerzo de un mob del desafío. En la superficie crece en línea recta (+12 % de vida y +8 % de daño por nivel)
+     * hasta {@code overworldCap}. En el Infierno y el Fin la vida crece de forma exponencial
+     * ({@code healthBase × healthGrowth^nivel}), el equipo y los efectos van varios niveles por delante y hay
+     * Absorción y resistencia al fuego.
+     */
+    public ChallengeScaling scaling(ChallengeTier tier, int mobLevel) {
+        int level = Math.max(1, mobLevel);
+        CaricraftConfig.TierConfig t = tierConfig(tier);
+        if (t == null) {
+            int capped = config.challenge.tiers ? Math.min(level, config.challenge.overworldCap) : level;
+            return new ChallengeScaling(ChallengeTier.OVERWORLD, capped, 1 + 0.12 * capped, 1 + 0.08 * capped, capped, capped, 0, false);
+        }
+        double health = Math.min(t.maxHealthFactor, t.healthBase * Math.pow(t.healthGrowth, level));
+        double damage = (1 + 0.08 * level) * t.damage;
+        int absorption = t.absorptionEvery > 0 ? Math.min(10, level / t.absorptionEvery) : 0;
+        return new ChallengeScaling(tier, level, health, damage, level + t.gearBonus, level + t.effectBonus, absorption, true);
+    }
+
+    /** Multiplicador de los Carins del desafío en la categoría del grupo. */
+    public double rewardMultiplier(Party party) {
+        CaricraftConfig.TierConfig t = tierConfig(tier(party));
+        return t == null ? 1.0 : t.rewardMultiplier;
+    }
+
+    /** Multiplicador de la vida de los jefes en la categoría del grupo. */
+    public double bossHealthMultiplier(Party party) {
+        CaricraftConfig.TierConfig t = tierConfig(tier(party));
+        return t == null ? 1.0 : t.bossHealth;
+    }
+
+    private long withTier(Party party, long reward) {
+        return reward <= 0 ? reward : Math.round(reward * rewardMultiplier(party));
     }
 
     /** Noches que faltan para el próximo desafío obligatorio (0 = esta noche). */
@@ -249,6 +358,12 @@ public final class ChallengeService {
         ChallengeState s = party.challenge();
         if (s.lastChallengeDay == ChallengeState.UNSET) {
             s.lastChallengeDay = day; // el primer desafío obligatorio llega dentro de N noches
+        }
+        s.currentDay = day;
+        if (s.startDay == ChallengeState.UNSET) {
+            // Los grupos que ya jugaban no tienen gracia: no se les rebaja el desafío de golpe.
+            boolean played = s.nightsCompleted > 0 || s.xp > 0 || s.legacyLevel;
+            s.startDay = played ? day - config.challenge.graceDays : day;
         }
         if (s.active) {
             boolean ended = !enabled() || !night || day != s.scheduledDay;
@@ -373,7 +488,7 @@ public final class ChallengeService {
         party.incrementStat("challenge_squads", 1);
         chronicle.add(party, ChronicleEntry.SQUAD_DEFEATED, player, playerName, String.valueOf(level));
         gainXp(party, config.challenge.xpPerSquad);
-        long reward = squadReward(level);
+        long reward = withTier(party, squadReward(level));
         if (reward > 0 && economy.credit(party.wallet(), reward, "challenge_squad", "", null) == EconomyService.Result.OK) {
             s.nightCarins += reward;
             s.totalCarins += reward;
@@ -405,7 +520,7 @@ public final class ChallengeService {
             party.incrementStat("challenge_elites", 1);
         }
         long base = config.challenge.killReward == 0 ? 0 : config.challenge.killReward + Math.max(1, mobLevel) / 2;
-        long reward = elite ? base * 3 : base;
+        long reward = withTier(party, elite ? base * 3 : base);
         if (reward > 0 && economy.credit(party.wallet(), reward, "challenge_kill", "", null) == EconomyService.Result.OK) {
             s.nightCarins += reward;
             s.totalCarins += reward;
@@ -447,7 +562,7 @@ public final class ChallengeService {
         chronicle.add(party, guardian ? ChronicleEntry.GUARDIAN_DEFEATED : ChronicleEntry.CHEST_CONQUERED, player, playerName,
                 String.valueOf(level));
         gainXp(party, config.challenge.xpPerChest);
-        long reward = chestReward(level);
+        long reward = withTier(party, chestReward(level));
         if (reward > 0 && economy.credit(party.wallet(), reward, "challenge_chest", "", null) == EconomyService.Result.OK) {
             party.challenge().totalCarins += reward;
             return reward;

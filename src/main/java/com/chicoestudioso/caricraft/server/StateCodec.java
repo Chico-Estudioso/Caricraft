@@ -184,6 +184,8 @@ public final class StateCodec {
         challenge.putInt("nightKills", ch.nightKills());
         challenge.putLong("nightCarins", ch.nightCarins());
         challenge.putLong("xp", ch.xp());
+        challenge.putString("tier", ch.tier().id());
+        challenge.putLong("startDay", ch.startDay());
         ListTag bosses = new ListTag();
         for (com.chicoestudioso.caricraft.core.challenge.ChallengeState.BossRecord b : ch.bosses()) {
             CompoundTag e = new CompoundTag();
@@ -305,6 +307,14 @@ public final class StateCodec {
                     c.getBoolean("active"), c.getInt("nights"), c.getLong("kills"), c.getLong("carins"),
                     c.getInt("nightKills"), c.getLong("nightCarins"));
             party.challenge().restoreXp(c.getLong("xp"), !c.contains("xp"));
+            com.chicoestudioso.caricraft.core.challenge.ChallengeTier tier = com.chicoestudioso.caricraft.core.challenge.ChallengeTier.OVERWORLD;
+            for (com.chicoestudioso.caricraft.core.challenge.ChallengeTier t : com.chicoestudioso.caricraft.core.challenge.ChallengeTier.values()) {
+                if (t.id().equals(c.getString("tier"))) {
+                    tier = t;
+                }
+            }
+            party.challenge().restoreTier(tier, c.contains("startDay") ? c.getLong("startDay")
+                    : com.chicoestudioso.caricraft.core.challenge.ChallengeState.UNSET);
             ListTag bosses = c.getList("bosses", Tag.TAG_COMPOUND);
             List<com.chicoestudioso.caricraft.core.challenge.ChallengeState.BossRecord> records = new ArrayList<>();
             for (int i = 0; i < bosses.size(); i++) {

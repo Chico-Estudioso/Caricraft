@@ -38,6 +38,7 @@ public final class ServerEvents {
     }
 
     public static void register() {
+        com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CaricraftServer.start(server);
             ChallengeManager.onServerStarted(CaricraftServer.get());
@@ -175,6 +176,8 @@ public final class ServerEvents {
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.sync(player, mod);
         com.chicoestudioso.caricraft.server.quests.QuestReminder.onJoin(player);
+        // Por si entra directamente en el Nether o en el End.
+        com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.check(mod, player);
         mod.markDirty();
         mod.sendPartySnapshots(player.getUUID());
         core.parties().incomingInvites(core.state(), player.getUUID()).forEach(invite ->

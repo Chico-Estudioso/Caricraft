@@ -26,6 +26,8 @@ public record ChronicleEntry(long time, String type, UUID actor, String actorNam
     public static final String STREAK = "streak";
     public static final String WELCOME = "welcome";
     public static final String CHALLENGE_SURVIVED = "challenge_survived";
+    /** El desafío sube de categoría (Infierno o Fin). Args: clave de la categoría. */
+    public static final String CHALLENGE_TIER = "challenge_tier";
     public static final String CAMP_SET = "camp_set";
     public static final String PHOTO = "photo";
 

@@ -1,6 +1,9 @@
 package com.chicoestudioso.caricraft.server.challenge;
 
 import com.chicoestudioso.caricraft.CaricraftConstants;
+import com.chicoestudioso.caricraft.core.challenge.ChallengeScaling;
+import com.chicoestudioso.caricraft.core.challenge.ChallengeTier;
+import com.chicoestudioso.caricraft.server.CaricraftServer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -35,14 +38,24 @@ public final class ChallengeGear {
     private ChallengeGear() {
     }
 
-    /**
-     * @param level nivel efectivo (grupo + oleada, +3 si es élite), desde 1
-     */
+    /** Refuerzo de superficie (sin categoría), para quien no tenga el grupo a mano. */
     public static void apply(Mob mob, int level, RandomSource random) {
-        level = Math.max(1, level);
+        CaricraftServer mod = CaricraftServer.get();
+        ChallengeScaling scaling = mod != null ? mod.core().challenge().scaling(ChallengeTier.OVERWORLD, level)
+                : new ChallengeScaling(ChallengeTier.OVERWORLD, Math.max(1, level), 1 + 0.12 * Math.max(1, level),
+                1 + 0.08 * Math.max(1, level), Math.max(1, level), Math.max(1, level), 0, false);
+        apply(mob, scaling, random);
+    }
+
+    /**
+     * Equipa y refuerza un mob según su categoría y su nivel (ver {@code ChallengeService.scaling}).
+     */
+    public static void apply(Mob mob, ChallengeScaling scaling, RandomSource random) {
+        int level = Math.max(1, scaling.level());
+        int gear = Math.max(1, scaling.gearLevel());
         mob.setCanPickUpLoot(false);
-        modifier(mob, Attributes.MAX_HEALTH, "challenge_health", 0.12 * level);
-        modifier(mob, Attributes.ATTACK_DAMAGE, "challenge_damage", 0.08 * level);
+        modifier(mob, Attributes.MAX_HEALTH, "challenge_health", scaling.healthFactor() - 1);
+        modifier(mob, Attributes.ATTACK_DAMAGE, "challenge_damage", scaling.damageFactor() - 1);
         modifier(mob, Attributes.FOLLOW_RANGE, "challenge_follow", Math.min(1.5, 0.5 + 0.05 * level));
         modifier(mob, Attributes.MOVEMENT_SPEED, "challenge_speed", Math.min(0.25, 0.02 * level));
         modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "challenge_knockback", Math.min(0.6, 0.03 * level));
@@ -52,28 +65,34 @@ public final class ChallengeGear {
         boolean skeleton = type == EntityType.SKELETON || type == EntityType.STRAY;
         if (zombie) {
             modifier(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, "challenge_reinforcements", Math.min(0.5, 0.02 * level));
-            armor(mob, level, random);
+            armor(mob, gear, random);
             if (type == EntityType.DROWNED && random.nextFloat() < 0.25f) {
                 ItemStack trident = new ItemStack(Items.TRIDENT);
-                if (level >= 6) {
-                    enchant(mob, trident, Enchantments.IMPALING, Math.min(5, (level - 4) / 2));
+                if (gear >= 6) {
+                    enchant(mob, trident, Enchantments.IMPALING, Math.min(5, (gear - 4) / 2));
                 }
                 equip(mob, EquipmentSlot.MAINHAND, trident);
             } else {
-                equip(mob, EquipmentSlot.MAINHAND, meleeWeapon(mob, level, random));
+                equip(mob, EquipmentSlot.MAINHAND, meleeWeapon(mob, gear, random));
             }
         } else if (skeleton) {
-            armor(mob, level, random);
-            equip(mob, EquipmentSlot.MAINHAND, bow(mob, level));
+            armor(mob, gear, random);
+            equip(mob, EquipmentSlot.MAINHAND, bow(mob, gear));
         }
 
         // Efectos permanentes. Las arañas los reciben antes (no llevan equipo).
-        int effectLevel = (type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) ? level + 2 : level;
+        int effectLevel = scaling.effectLevel() + ((type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) ? 2 : 0);
         effect(mob, MobEffects.MOVEMENT_SPEED, effectLevel, 6, 14);
         effect(mob, MobEffects.DAMAGE_BOOST, effectLevel, 8, 16);
         effect(mob, MobEffects.DAMAGE_RESISTANCE, effectLevel, 10, 20);
         effect(mob, MobEffects.FIRE_RESISTANCE, effectLevel, 12, Integer.MAX_VALUE);
         effect(mob, MobEffects.REGENERATION, effectLevel, 18, 26);
+        if (scaling.fireResistance() && !mob.hasEffect(MobEffects.FIRE_RESISTANCE)) {
+            mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+        }
+        if (scaling.absorption() > 0) {
+            mob.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, MobEffectInstance.INFINITE_DURATION, scaling.absorption() - 1, false, false));
+        }
         mob.setHealth(mob.getMaxHealth());
     }
 

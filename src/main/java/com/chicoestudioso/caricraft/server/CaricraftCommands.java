@@ -108,7 +108,19 @@ public final class CaricraftCommands {
                                         com.chicoestudioso.caricraft.server.challenge.ChallengeChests.Kind.GUARDIAN))))
                         .then(Commands.literal("nivel").requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("nivel", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 100))
-                                        .executes(CaricraftCommands::challengeLevel))))
+                                        .executes(CaricraftCommands::challengeLevel)))
+                        // Categoría del desafío (para probar o corregir): superficie, infierno o fin.
+                        .then(Commands.literal("categoria").requires(src -> src.hasPermission(2))
+                                .then(Commands.literal("superficie").executes(ctx -> challengeTier(ctx,
+                                        com.chicoestudioso.caricraft.core.challenge.ChallengeTier.OVERWORLD)))
+                                .then(Commands.literal("infierno").executes(ctx -> challengeTier(ctx,
+                                        com.chicoestudioso.caricraft.core.challenge.ChallengeTier.NETHER)))
+                                .then(Commands.literal("fin").executes(ctx -> challengeTier(ctx,
+                                        com.chicoestudioso.caricraft.core.challenge.ChallengeTier.END))))
+                        // Días de gracia ya pasados (0 = empieza ahora la gracia).
+                        .then(Commands.literal("gracia").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("dias", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
+                                        .executes(CaricraftCommands::challengeGrace))))
                 .then(com.chicoestudioso.caricraft.server.quests.QuestCommands.node())
                 .then(Commands.literal("limpieza").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::cleanerStatus)
@@ -534,6 +546,39 @@ public final class CaricraftCommands {
         mod.markDirty();
         mod.sendPartySnapshots(player.getUUID());
         return level;
+    }
+
+    private static int challengeTier(CommandContext<CommandSourceStack> ctx,
+                                     com.chicoestudioso.caricraft.core.challenge.ChallengeTier tier) throws CommandSyntaxException {
+        CaricraftServer mod = mod(ctx);
+        if (mod == null) {
+            return 0;
+        }
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        mod.core().onPlayerJoin(player.getUUID(), player.getGameProfile().getName());
+        Party party = mod.core().partyOf(player.getUUID());
+        com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.set(mod, party, tier);
+        ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.challenge.tier_set",
+                Component.translatable(tier.key())), true);
+        return tier.ordinal() + 1;
+    }
+
+    private static int challengeGrace(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CaricraftServer mod = mod(ctx);
+        if (mod == null) {
+            return 0;
+        }
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        mod.core().onPlayerJoin(player.getUUID(), player.getGameProfile().getName());
+        Party party = mod.core().partyOf(player.getUUID());
+        int elapsed = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "dias");
+        long today = com.chicoestudioso.caricraft.core.challenge.ChallengeService.dayIndex(mod.server().overworld().getDayTime());
+        party.challenge().restoreTier(party.challenge().tier(), today - elapsed);
+        int left = mod.core().challenge().graceDaysLeft(party);
+        ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.challenge.grace_set", left), true);
+        mod.markDirty();
+        mod.sendPartySnapshots(player.getUUID());
+        return left;
     }
 
     /** Hace aparecer ya un cofre del desafío cerca del jugador (para probar o para un evento). */

@@ -5,6 +5,7 @@ import com.chicoestudioso.caricraft.config.CaricraftConfig;
 import com.chicoestudioso.caricraft.core.CaricraftCore;
 import com.chicoestudioso.caricraft.core.challenge.ChallengeEvent;
 import com.chicoestudioso.caricraft.core.challenge.ChallengeService;
+import com.chicoestudioso.caricraft.core.challenge.ChallengeTier;
 import com.chicoestudioso.caricraft.core.mission.ObjectiveType;
 import com.chicoestudioso.caricraft.core.party.Party;
 import com.chicoestudioso.caricraft.server.CaricraftServer;
@@ -284,34 +285,60 @@ public final class ChallengeManager {
     }
 
     /**
-     * Decide si un mob de la lista puede entrar al mundo. Devuelve el nivel de desafío a aplicar (&gt; 0) o 0 si se
-     * debe impedir. Para mobs que no son del desafío devuelve -1 (no se toca).
+     * Con qué fuerza aparece un mob del desafío: nivel (0 = impedir), categoría y si el grupo está en días de gracia.
      */
-    public static int spawnLevel(ServerLevel level, Entity entity) {
+    record Spawn(int level, ChallengeTier tier, boolean grace) {
+        static final Spawn IGNORE = new Spawn(-1, ChallengeTier.OVERWORLD, false);
+        static final Spawn BLOCK = new Spawn(0, ChallengeTier.OVERWORLD, false);
+    }
+
+    /**
+     * Decide si un mob de la lista puede entrar al mundo y con qué fuerza. Si hay varios dúos en desafío cerca, manda
+     * el de categoría más alta (y, a igual categoría, el de más nivel).
+     */
+    static Spawn spawnFor(ServerLevel level, Entity entity) {
         CaricraftServer mod = CaricraftServer.get();
         if (mod == null || !isChallengeType(entity)) {
-            return -1;
+            return Spawn.IGNORE;
         }
         CaricraftConfig.ChallengeConfig config = mod.core().config().challenge;
         if (!config.enabled) {
-            return -1;
+            return Spawn.IGNORE;
         }
         double radiusSq = (double) config.radius * config.radius;
+        ChallengeService service = mod.core().challenge();
         int wave = ChallengeService.wave(mod.server().overworld().getDayTime());
-        int best = 0;
+        Spawn best = Spawn.BLOCK;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(entity) > radiusSq) {
                 continue;
             }
             Party party = mod.core().partyOf(player.getUUID());
             if (party != null && party.challenge().active()) {
-                best = Math.max(best, mod.core().challenge().effectiveLevel(party, wave));
+                Spawn candidate = new Spawn(service.effectiveLevel(party, wave), service.tier(party), service.graceDaysLeft(party) > 0);
+                if (candidate.tier().ordinal() > best.tier().ordinal()
+                        || (candidate.tier() == best.tier() && candidate.level() > best.level())) {
+                    best = candidate;
+                }
             }
         }
-        if (best == 0 && !config.gateMobsOutsideChallenge) {
-            return -1;
+        if (best.level() == 0 && !config.gateMobsOutsideChallenge) {
+            return Spawn.IGNORE;
         }
         return best;
+    }
+
+    /** Refuerzo de un mob del grupo {@code partyId} con su categoría (superficie si el grupo ya no existe). */
+    static com.chicoestudioso.caricraft.core.challenge.ChallengeScaling scalingFor(UUID partyId, int mobLevel) {
+        CaricraftServer mod = CaricraftServer.get();
+        Party party = mod == null || partyId == null ? null : mod.core().state().parties().get(partyId);
+        ChallengeTier tier = party == null ? ChallengeTier.OVERWORLD : mod.core().challenge().tier(party);
+        return mod == null ? null : mod.core().challenge().scaling(tier, mobLevel);
+    }
+
+    /** Nivel de desafío a aplicar (&gt; 0), 0 si se debe impedir o -1 si el mob no es del desafío. */
+    public static int spawnLevel(ServerLevel level, Entity entity) {
+        return spawnFor(level, entity).level();
     }
 
     /** Lo llama el mixin de {@code ServerLevel.addFreshEntity}. Devuelve falso para impedir la aparición. */
@@ -320,7 +347,8 @@ public final class ChallengeManager {
             return true;
         }
         try {
-            int challengeLevel = spawnLevel(level, entity);
+            Spawn spawn = spawnFor(level, entity);
+            int challengeLevel = spawn.level();
             if (challengeLevel < 0) {
                 return true;
             }
@@ -331,14 +359,15 @@ public final class ChallengeManager {
                 Mob mob = (Mob) entity;
                 ChallengeService service = CaricraftServer.get().core().challenge();
                 int mobLevel = challengeLevel;
-                if (level.getRandom().nextDouble() < service.eliteChance(challengeLevel)) {
+                if (level.getRandom().nextDouble() < service.eliteChance(challengeLevel, spawn.tier())) {
                     mobLevel += 3;
                     mob.addTag(ELITE_TAG);
                     ChallengeGear.markElite(mob);
                 }
                 mob.addTag(LEVEL_TAG_PREFIX + mobLevel);
-                ChallengeGear.apply(mob, mobLevel, level.getRandom());
-                if (!mob.getTags().contains(HORDE_TAG) && level.getRandom().nextDouble() < service.hordeChance(challengeLevel)) {
+                ChallengeGear.apply(mob, service.scaling(spawn.tier(), mobLevel), level.getRandom());
+                if (!mob.getTags().contains(HORDE_TAG)
+                        && level.getRandom().nextDouble() < service.hordeChance(challengeLevel, spawn.tier(), spawn.grace())) {
                     HORDES.add(new HordeSpawn(level, mob.getType(), mob.getX(), mob.getY(), mob.getZ()));
                 }
             }
