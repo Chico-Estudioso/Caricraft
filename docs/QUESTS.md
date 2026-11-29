@@ -36,9 +36,9 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 5)
+## Contenido (versión 6)
 
-**70 capítulos y 1.395 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**70 capítulos y 1.405 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
@@ -61,7 +61,7 @@ Las especies de los capítulos de coleccionista se comprobaron en Cobblemon 1.8.
 
 Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: Cobbleverse implementa casi todos los legendarios, salvo el trío del lago y Shaymin, que no salen en el libro. Los objetos se comprobaron en los JAR de los mods del modpack.
 
-### Guía de Cobbleverse (v5)
+### Guía de Cobbleverse (v5 y v6)
 
 Capítulo de lectura para quien no conoce el modpack. Cuelga de la bienvenida y cada misión se completa marcándola como leída (o con un objeto fácil). Todos los datos se comprobaron en la configuración y los JAR de COBBLEVERSE 1.8.0:
 
@@ -80,6 +80,14 @@ Capítulo de lectura para quien no conoce el modpack. Cuelga de la bienvenida y 
 | El Mercader | Objetos especiales y recursos de monstruos por CobbleDollars; Vitrina junto a un aldeano sin profesión | Guía oficial |
 | Tu PC a distancia | Tecla P | LumyMon (`key.lumymon.access_pc`, GLFW 80) |
 | Incursiones | Jefes de 1 a 7 estrellas, botín según el daño, sin daño dentro | `cobblemonraiddens/common.json5` |
+| Capturar bien (v6) | Vida baja hasta ×3, dormido o congelado ×2,5, paralizado, quemado o envenenado ×1,5, la mitad sin combatir y bonus a nivel bajo (menos de 13) | `CobblemonCaptureCalculator` de Cobblemon 1.8.4 |
+| ¿Qué Poké Ball uso? (v6) | Efecto de las Poké Balls útiles (Veloz, Turno, Ocaso, Ensueño, Malla, Buceo, Cebo, Nivel, Nido, Acopio, Lujo, Amigo, Master, Origen antigua) | Descripciones de las Poké Balls en Cobblemon |
+| Formas de evolucionar (v6) | Nivel (con hora, movimiento o bioma), piedra usada sobre el Pokémon, intercambio entre el dúo, amistad 160, aceptar con «Evolucionar» y Piedra eterna | Datos de especies de Cobblemon (`level_up`, `item_interact`, `trade`, `friendship` 160) |
+| Subir la amistad (v6) | Experiencia y niveles, fuera de la Poké Ball o en el hombro hasta 160, Cascabel alivio, Lujo y Amigo Ball, bayas | `Pokemon` y `PlayerPartyStore` de Cobblemon |
+| Megaevolución (v6) | Megapulsera (Piedra activadora de los Mega Meteoritos), megapiedra de cada Pokémon y megas fuera de combate con amistad 200 | Recetas y estructuras de Mega Showdown 1.3.3 y `mega_showdown/config.json` (`outSideMega`, `minBondingRequired`) |
+| Movimientos Z, Dinamax y Teracristal (v6) | Pulsera Z (Piedra Brillante del desierto), Cristales Z (observatorios de la jungla), Banda Dinamax (Estrella Deseo de biomas tenebrosos), Nido Dinamax a 32 bloques, Maxisopa, Orbe Teracristal y 50 Teralitos para cambiar el teratipo | Mega Showdown (`powerSpotRange`, `dynamaxAnywhere: false`, `teraShardRequired`) |
+| Cómo se consiguen los legendarios (v6) | Pokéradar (Chip Localizador de bastiones, ciudades del End, bóvedas ominosas y Team Galaxia), radar de cada legendario, niveles 40-80 y el Rayquaza variocolor de nivel 100 del End | Recetas y textos de LumyMon, `spawn_pool_world` y la función `spawn_rayquaza` del datapack de Cobbleverse |
+| Buscar variocolores (v6) | 1 de cada 2.048, partículas a 48 bloques, brújula de Caricraft, huevos ×8 (Masuda ×2, padre variocolor ×2), fósiles 1/96 y miel 1/1.536 | `config/cobblemon/main.json` y `config/cobbreeding/main.json` |
 
 La misión de mejoras del CariPhone pasa de 13 a 9 en su último escalón (las de serie: CariBox, Centro rápido, Más expediciones y Radar), porque el álbum ya no tiene límite.
 
@@ -89,7 +97,7 @@ La misión de mejoras del CariPhone pasa de 13 a 9 en su último escalón (las d
 
 ## Guía en cada misión
 
-Desde la versión 3, **todas** las misiones (1.395 en la v5) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
+Desde la versión 3, **todas** las misiones (1.405 en la v6) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
 
 - **Qué hacer**, solo si la misión no trae ya su propia explicación. Una línea por tarea, sacada de la tarea misma: «Captura 50 Pokémon variocolor», «Llega a 25 en «Misiones del CariPhone» (lo cuenta Caricraft para el dúo)», «Reúne 16 × «Cobre» en el inventario», «Entra en el Nether»… Y cómo se completa: los objetos se marcan solos y no se gastan, las estadísticas se cuentan solas, las casillas se marcan a mano.
 - **De qué depende**, cuando la misión anterior está en **otro capítulo** (FTB Quests no dibuja esas líneas): «Se desbloquea al completar «Todas las apps» (Apps y misiones)».
