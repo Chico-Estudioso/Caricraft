@@ -5,7 +5,7 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 ## Resumen
 | Área | Resultado |
 |---|---|
-| Tests automáticos (`./gradlew test`) | 195 tests, 0 fallos |
+| Tests automáticos (`./gradlew test`) | 200 tests, 0 fallos |
 | Servidor dedicado Fabric + 2 clientes reales (Xvfb) | Guion completo OK |
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
@@ -318,6 +318,16 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Entrar en el End | Título «Fin»; categoría Fin |
 | Fin, nivel 8 y nivel 20 | 95,6 y 269,0 de vida; una élite de nivel 23 sale con 348,4, Absorción III y netherita con Espinas III |
 | `/caricraft desafio categoria superficie` con nivel 20 | Vuelve a Superficie y el techo deja al zombi en fuerza 15: 56,0 de vida |
+
+**Álbum sin límite e intercambio prodigioso con pool grande** (`tools/cobblemon_qa.py`, rol F, con Cobblemon real, 2026-11-29):
+
+| Paso | Resultado |
+|---|---|
+| Sacar y subir 14 fotos | «14 fotos · sin límite», capacidad −1; página 1 de 2 con 12 fotos, la primera la más reciente («Foto 14») |
+| Pasar a la página 2 | Página 2 de 2 con «Foto 2» y «Foto 1»; ◀ activo y ▶ apagado |
+| `/caricraft cobbleverse prueba` | «Pool del intercambio prodigioso: 882 especies de 18 tipos» |
+| Intercambiar Magikarp de nivel 10, 18, 28, 40 y 60 | Minior Nv. 7, Applin Nv. 18, Croagunk Nv. 31, Rhydon Nv. 38 y Glaceon Nv. 58: cinco tipos distintos y sin evoluciones finales a nivel bajo |
+| Intercambiar el último Pokémon del equipo | Rechazado, como siempre |
 
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.

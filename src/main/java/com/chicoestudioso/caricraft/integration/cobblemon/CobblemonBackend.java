@@ -189,6 +189,31 @@ final class CobblemonBackend implements PokemonBackend {
         return pool.get(random.nextInt(pool.size())).getResourceIdentifier().getPath();
     }
 
+    @Override
+    public List<com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate> wonderCandidates() {
+        List<com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate> out = new ArrayList<>();
+        for (com.cobblemon.mod.common.pokemon.Species species : PokemonSpecies.getImplemented()) {
+            if (!Collections.disjoint(species.getLabels(), java.util.Set.of("legendary", "mythical", "ultra_beast", "paradox"))) {
+                continue;
+            }
+            List<String> types = new ArrayList<>();
+            types.add(species.getPrimaryType().getName().toLowerCase(java.util.Locale.ROOT));
+            if (species.getSecondaryType() != null) {
+                types.add(species.getSecondaryType().getName().toLowerCase(java.util.Locale.ROOT));
+            }
+            // Etapa: cuántas preevoluciones tiene (con tope por si algún dato forma un ciclo).
+            int stage = 1;
+            com.cobblemon.mod.common.api.pokemon.evolution.PreEvolution pre = species.getPreEvolution();
+            while (pre != null && stage < 3) {
+                stage++;
+                pre = pre.getSpecies().getPreEvolution();
+            }
+            out.add(new com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate(
+                    species.getResourceIdentifier().getPath(), types, stage));
+        }
+        return out;
+    }
+
     private static Pokemon find(ServerPlayer player, UUID uuid) {
         PlayerPartyStore party = store(player);
         for (int slot = 0; slot < party.size(); slot++) {

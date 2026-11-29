@@ -1174,5 +1174,7 @@
   "caricraft.phone.challenge.tier_desc.end": "La categoría más dura: vida exponencial todavía mayor y efectos y equipo al máximo.",
   "caricraft.phone.challenge.tier_stats": "Ahora: vida ×%s · daño ×%s · Carins ×%s",
   "caricraft.phone.challenge.grace": "Días de gracia: quedan %s de %s. Los mobs no pasan de nivel %s.",
-  "stat.caricraft.challenge_tier": "Categoría del desafío"
+  "stat.caricraft.challenge_tier": "Categoría del desafío",
+  "caricraft.phone.lens.count_unlimited": "%s fotos · sin límite",
+  "caricraft.phone.lens.page": "Página %s de %s"
 }

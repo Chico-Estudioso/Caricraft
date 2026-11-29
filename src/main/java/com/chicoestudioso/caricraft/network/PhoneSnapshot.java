@@ -102,7 +102,11 @@ public record PhoneSnapshot(
     }
 
     /** Álbum de CariLens (vacío si el grupo no tiene la app). */
-    public record LensView(boolean enabled, int capacity, List<PhotoView> photos) {
+    /**
+     * Álbum de CariLens. {@code photos} son solo las de la página {@code page} (de {@code pages});
+     * {@code capacity} es -1 si no hay límite.
+     */
+    public record LensView(boolean enabled, int capacity, List<PhotoView> photos, int total, int page, int pages) {
     }
 
     public record PhotoView(String id, String author, long time, String caption, int width, int height) {

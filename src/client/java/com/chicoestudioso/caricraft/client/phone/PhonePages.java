@@ -974,11 +974,13 @@ final class PhonePages {
             }
         }
 
-        // Cuadrícula
-        boolean full = lens.photos().size() >= lens.capacity();
+        // Cuadrícula (paginada: el servidor solo manda las fotos de la página actual)
+        boolean full = lens.capacity() >= 0 && lens.total() >= lens.capacity();
         ui.round(x, y, x + w, y + 30, LENS_BLUE);
         ui.text(Component.translatable("caricraft.phone.lens.album").copy().withStyle(ChatFormatting.BOLD), x + 6, y + 5, 0xFFFFFFFF);
-        ui.text(Component.translatable("caricraft.phone.lens.count", lens.photos().size(), lens.capacity()), x + 6, y + 17, 0xFFE0F7FB);
+        ui.text(lens.capacity() >= 0
+                ? Component.translatable("caricraft.phone.lens.count", lens.total(), lens.capacity())
+                : Component.translatable("caricraft.phone.lens.count_unlimited", PhoneText.number(lens.total())), x + 6, y + 17, 0xFFE0F7FB);
         y += 36;
         ui.button(x, y, w, BUTTON_H + 3, Component.translatable(full ? "caricraft.phone.lens.full" : "caricraft.phone.lens.take"),
                 full ? Style.DISABLED : Style.PRIMARY, s::takePhoto);
@@ -1002,6 +1004,25 @@ final class PhonePages {
             ui.hit(cx, cy, cx + cellW, cy + cellH + 12, () -> s.openPhoto(p.id()));
         }
         y += ((lens.photos().size() + 1) / 2) * (cellH + 16);
+        if (lens.pages() > 1) {
+            // Paginador: ◀ Página 2 de 5 ▶
+            int page = lens.page();
+            Component prev = Component.literal("◀");
+            Component next = Component.literal("▶");
+            int bw = 28;
+            ui.button(x, y, bw, BUTTON_H, prev, page > 0 ? Style.PRIMARY : Style.DISABLED, () -> {
+                if (page > 0) {
+                    s.send(PhoneAction.PHOTO_PAGE, String.valueOf(page - 1));
+                }
+            });
+            ui.button(x + w - bw, y, bw, BUTTON_H, next, page < lens.pages() - 1 ? Style.PRIMARY : Style.DISABLED, () -> {
+                if (page < lens.pages() - 1) {
+                    s.send(PhoneAction.PHOTO_PAGE, String.valueOf(page + 1));
+                }
+            });
+            ui.textCentered(Component.translatable("caricraft.phone.lens.page", page + 1, lens.pages()), x + w / 2, y + 4, t.text());
+            y += BUTTON_H + 4;
+        }
         return y - top;
     }
 

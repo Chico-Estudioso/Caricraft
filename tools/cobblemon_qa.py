@@ -144,6 +144,9 @@ def prepare(server_source, work, role=""):
     config["cobbleverse"]["levelCapSpawns"] = role == "D"
     # El rol Z prueba la limpieza automática: cada minuto en vez de cada 15.
     config.setdefault("cleaner", {})["intervalMinutes"] = 1 if role == "Z" else 15
+    # El rol F saca muchas fotos seguidas y hace varios intercambios prodigiosos.
+    config.setdefault("lens", {})["uploadCooldownSeconds"] = 0 if role == "F" else 10
+    config["cobbleverse"]["wonderTradesPerDay"] = 10 if role == "F" else 1
     json.dump(config, open(config_path, "w"), indent=2)
 
     client = os.path.join(work, "client")

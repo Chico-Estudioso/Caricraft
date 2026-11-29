@@ -122,6 +122,6 @@ Tres secciones (apps, mejoras y temas), cada una con un contador `compradas/tota
 | CariBox | 400 | Cofre compartido del dúo desde el teléfono; ampliación por filas (250, hasta 3 veces) (`docs/CARIBOX.md`). |
 | TP Dúo | 300 | Dónde está el compañero (cara, bioma, distancia y brújula) y viajes estilo /tpa para ir a su lado o traerlo (`docs/TPDUO.md`). |
 | CariCamp | 400 | Campamento del dúo en una hoguera, brújula y viaje de vuelta (`docs/CARICAMP.md`). |
-| CariLens | 300 | Álbum de fotos compartido; ampliación de álbum (200, hasta 4 veces) en Mejoras (`docs/CARILENS.md`). |
+| CariLens | 300 | Álbum de fotos compartido, sin límite y por páginas de 12 (`docs/CARILENS.md`). |
 
 La UI no decide precios ni desbloqueos: todo viene del snapshot del servidor.

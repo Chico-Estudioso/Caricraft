@@ -246,8 +246,8 @@ public final class CaricraftConfig {
 
     /** Ajustes de CariLens. */
     public static final class LensConfig {
-        /** Fotos que caben en el álbum sin ampliaciones. */
-        public int basePhotos = 12;
+        /** Fotos que caben en el álbum sin ampliaciones; 0 = sin límite (y entonces no se venden ampliaciones). */
+        public int basePhotos = 0;
         /** Fotos extra por cada ampliación de álbum. */
         public int photosPerExpansion = 12;
         /** Tamaño máximo de una foto (bytes). */
@@ -256,7 +256,7 @@ public final class CaricraftConfig {
         public int uploadCooldownSeconds = 10;
 
         LensConfig validate() {
-            basePhotos = clamp(basePhotos, 1, 200);
+            basePhotos = clamp(basePhotos, 0, 10_000);
             photosPerExpansion = clamp(photosPerExpansion, 0, 200);
             maxPhotoBytes = clamp(maxPhotoBytes, 16 * 1024, 512 * 1024);
             uploadCooldownSeconds = clamp(uploadCooldownSeconds, 0, 3600);
@@ -318,6 +318,11 @@ public final class CaricraftConfig {
         public double wonderShinyChance = 0.02;
         /** Pokémon de otros jugadores que esperan en el intercambio prodigioso (los más antiguos se van). */
         public int wonderPoolSize = 100;
+        /**
+         * Probabilidad de recibir el Pokémon que dejó otro jugador (si hay alguno). Si no, sale uno de la pool grande
+         * de especies de todos los tipos. En un servidor de dos conviene que sea baja.
+         */
+        public double wonderPlayerChance = 0.25;
         /** Cajas de premios en el CobbleCentro (contenido en {@code caricraft_cobbleverse.json}). */
         public boolean crates = true;
         /** Tragaperras en el CobbleCentro. */
@@ -390,6 +395,9 @@ public final class CaricraftConfig {
                 expeditionRewardMultiplier = 1.0;
             }
             wonderPoolSize = clamp(wonderPoolSize, 1, 1000);
+            if (!(wonderPlayerChance >= 0) || wonderPlayerChance > 1) {
+                wonderPlayerChance = 0.25;
+            }
             if (!(wonderShinyChance >= 0) || wonderShinyChance > 1) {
                 wonderShinyChance = 0.02;
             }

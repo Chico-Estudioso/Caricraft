@@ -282,13 +282,24 @@ public final class CobbleverseService {
      * @return índice elegido, o -1 si no hay ninguno de otro jugador (entonces se genera uno)
      */
     public static int pickFromPool(List<java.util.UUID> owners, java.util.UUID player, Random random) {
+        return pickFromPool(owners, player, 1.0, random);
+    }
+
+    /**
+     * Igual, pero solo toma uno de otro jugador con probabilidad {@code playerChance}; si no, se genera uno de la
+     * pool grande. En un servidor de dos, si siempre tocara el de otro jugador, solo os pasaríais los descartes.
+     */
+    public static int pickFromPool(List<java.util.UUID> owners, java.util.UUID player, double playerChance, Random random) {
         List<Integer> candidates = new ArrayList<>();
         for (int i = 0; i < owners.size(); i++) {
             if (!owners.get(i).equals(player)) {
                 candidates.add(i);
             }
         }
-        return candidates.isEmpty() ? -1 : candidates.get(random.nextInt(candidates.size()));
+        if (candidates.isEmpty() || random.nextDouble() >= playerChance) {
+            return -1;
+        }
+        return candidates.get(random.nextInt(candidates.size()));
     }
 
     /** Nivel del Pokémon generado: el del ofrecido ±3. */

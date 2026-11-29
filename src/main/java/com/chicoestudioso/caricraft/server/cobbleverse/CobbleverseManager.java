@@ -227,6 +227,17 @@ public final class CobbleverseManager {
 
     // ------------------------------------------------------------------ intercambio prodigioso
 
+    /** Pool grande del intercambio prodigioso; se construye la primera vez (Cobblemon ya ha cargado las especies). */
+    private static com.chicoestudioso.caricraft.core.cobbleverse.WonderPool wonderPool;
+
+    static synchronized com.chicoestudioso.caricraft.core.cobbleverse.WonderPool wonderPool(PokemonBackend backend) {
+        if (wonderPool == null || wonderPool.size() == 0) {
+            wonderPool = com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.of(backend.wonderCandidates());
+            CaricraftMod.LOGGER.info("Intercambio prodigioso: {} especies de {} tipos.", wonderPool.size(), wonderPool.typeCount());
+        }
+        return wonderPool;
+    }
+
     public static ActionResult wonderTrade(CaricraftServer mod, ServerPlayer player, String pokemonId) {
         if (!active(mod) || !mod.core().config().cobbleverse.wonderTrade) {
             return ActionResult.fail("cv_disabled");
@@ -263,13 +274,17 @@ public final class CobbleverseManager {
         Object received;
         WonderTradeData.Entry fromPool = null;
         try {
-            int index = CobbleverseService.pickFromPool(pool.owners(), player.getUUID(), RANDOM);
+            int index = CobbleverseService.pickFromPool(pool.owners(), player.getUUID(),
+                    mod.core().config().cobbleverse.wonderPlayerChance, RANDOM);
             if (index >= 0) {
                 fromPool = pool.take(index);
                 received = backend.load(fromPool.pokemon(), registries);
             } else {
-                received = backend.create(backend.randomSpecies(RANDOM), CobbleverseService.wonderLevel(offered.level(), RANDOM),
-                        RANDOM.nextDouble() < service.wonderShinyChance(), 2, List.of());
+                int level = CobbleverseService.wonderLevel(offered.level(), RANDOM);
+                String species = wonderPool(backend).pick(level, RANDOM)
+                        .map(com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate::species)
+                        .orElseGet(() -> backend.randomSpecies(RANDOM));
+                received = backend.create(species, level, RANDOM.nextDouble() < service.wonderShinyChance(), 2, List.of());
             }
             pool.add(new WonderTradeData.Entry(player.getUUID(), player.getGameProfile().getName(), System.currentTimeMillis(),
                     backend.save(taken.get(), registries)), mod.core().config().cobbleverse.wonderPoolSize);

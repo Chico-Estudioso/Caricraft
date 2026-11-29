@@ -74,6 +74,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptElite();
         } else if ("J".equals(role)) {
             scriptTiers();
+        } else if ("F".equals(role)) {
+            scriptPhotosWonder();
         } else {
             scriptB();
         }
@@ -1472,6 +1474,77 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     // ------------------------------------------------------------------ libro de misiones de FTB Quests (rol Q)
+
+    /** Álbum sin límite y paginado, y pool grande del intercambio prodigioso (rol F). */
+    private void scriptPhotosWonder() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("weather clear");
+            cmd("tp @s 0 120 0 -90 15");
+            cmd("carins give @s 5000");
+        });
+        then(40, () -> act(PhoneAction.BUY_ITEM, "carilens"));
+        // 14 fotos: más de una página (12 por página).
+        for (int i = 1; i <= 14; i++) {
+            final int n = i;
+            then(15, () -> {
+                Minecraft.getInstance().setScreen(null);
+                cmd("tp @s " + (n * 7) + " 120 " + (n * 3) + " " + (n * 25) + " 10");
+            });
+            then(25, () -> phone().takePhoto());
+            when(com.chicoestudioso.caricraft.client.ClientPhotos::hasPending, () ->
+                    com.chicoestudioso.caricraft.client.ClientPhotos.uploadPending("Foto " + n));
+            when(() -> snap() != null && snap().lens() != null && snap().lens().total() >= n, () -> {
+            });
+        }
+        then(10, () -> {
+            var lens = snap().lens();
+            log("ALBUM total=" + lens.total() + " capacidad=" + lens.capacity() + " página=" + (lens.page() + 1) + "/" + lens.pages()
+                    + " en esta página=" + lens.photos().size() + " primera=" + lens.photos().getFirst().caption());
+        });
+        page(PhonePage.CARILENS, 0);
+        then(40, () -> {
+        });
+        then(5, () -> phone().scrollTo(400));
+        shot("f01_album_pagina1");
+        then(10, () -> act(PhoneAction.PHOTO_PAGE, "1"));
+        then(20, () -> {
+            var lens = snap().lens();
+            log("ALBUM tras pasar página: página=" + (lens.page() + 1) + "/" + lens.pages() + " en esta página=" + lens.photos().size()
+                    + " fotos=" + lens.photos().stream().map(PhoneSnapshot.PhotoView::caption).toList());
+        });
+        then(40, () -> phone().scrollTo(0));
+        shot("f02_album_pagina2");
+        closePhone();
+        // Intercambio prodigioso: 6 seguidos con Pokémon de niveles distintos (el equipo cabe en 6).
+        int[] levels = {5, 10, 18, 28, 40, 60};
+        for (int i = 0; i < levels.length; i++) {
+            final int level = levels[i];
+            then(20, () -> cmd("pokegive magikarp level=" + level));
+            // Fuerza un snapshot nuevo (pokegive no lo manda): pedir la página 0 del álbum lo hace.
+            then(20, () -> act(PhoneAction.PHOTO_PAGE, "0"));
+            then(30, () -> {
+                var mon = snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("magikarp") && m.level() == level)
+                        .findFirst().orElse(null);
+                if (mon != null) {
+                    act(PhoneAction.CV_WONDER, mon.uuid());
+                } else {
+                    log("PRODIGIOSO: no encuentro el Magikarp de nivel " + level);
+                }
+            });
+            then(40, () -> {
+                var w = snap().cobbleverse().lastWonder();
+                log("PRODIGIOSO Nv." + level + " -> " + (w == null ? "-" : w.species() + " Nv." + w.level() + (w.shiny() ? " shiny" : "")
+                        + " de '" + w.from() + "'"));
+            });
+        }
+        then(20, () -> cmd("caricraft cobbleverse prueba"));
+        then(200, () -> {
+        });
+        then(20, () -> Minecraft.getInstance().stop());
+    }
 
     /** Categorías del desafío (rol J): gracia, superficie, Infierno y Fin, con la vida y los efectos de los mobs. */
     private void scriptTiers() {
