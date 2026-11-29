@@ -11,6 +11,7 @@ Saldo compartido por grupo (dúo o jugador sin vincular). Ledger con los último
 - Desafío Dúo: 2–6 Carins por mob derrotado durante la noche de desafío y 50 al sobrevivirla (`docs/CHALLENGE.md`).
 - Racha diaria, eventos semanales y medallas (`docs/ROUTINE.md`), y jefes del desafío.
 - Intereses de la **Hucha del dúo** (ver abajo).
+- **Cambio de monedas** de la Tienda Élite: vender esmeraldas (8 Carins cada una) o CobbleDollars (8 Carins por ₽1.000), con un tope de 600 Carins por dúo y día para que las granjas no inflen la economía (`docs/ELITE_SHOP.md`).
 - Comandos de administración (`/carins give|take|set`).
 
 ## Sumideros
@@ -29,13 +30,14 @@ Apps del grupo, cosméticos personales y el **Mercado** (objetos por Carins con 
 | CariBox | App del grupo | 400 |
 | Ampliación de CariBox (×3) | Mejora del grupo | 250 cada una |
 | Hucha | App del grupo | 300 |
-| Tienda Élite | App del grupo | 3.000 (después, artículos de 120 a 7.000; ver `docs/ELITE_SHOP.md`) |
+| Tienda Élite | App del grupo | 3.000, con todas las demás apps ya compradas (después, artículos de 120 a 7.000; ver `docs/ELITE_SHOP.md`) |
 | Centro rápido (×2) | Mejora del CobbleCentro | 300 cada una |
 | Más expediciones (×2) | Mejora del CobbleCentro | 400 cada una |
 | Radar variocolor (×2) | Mejora del CobbleCentro | 250 cada una |
 | Entrenador personal | Uso (Cobbleverse) | 10 + nivel del Pokémon por cada nivel, 5 niveles al día |
 | Viajes | Uso | 30 (campamento, CariCamp) / 50 (compañero con TP Dúo, con aceptación estilo /tpa) |
 | Mercado | Objetos | 20–600 por oferta, stock diario |
+| Cambio de monedas (Tienda Élite) | Esmeraldas / CobbleDollars | 15 Carins por esmeralda, 12 Carins por ₽1.000 |
 
 Todos los precios y recompensas se pueden cambiar en `config/caricraft.json`.
 

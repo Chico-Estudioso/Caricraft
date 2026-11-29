@@ -115,7 +115,8 @@ class PayloadCodecTest {
                         List.of(new PhoneSnapshot.BossRecordView(5, "zombie_king", 7L, "Alice & Bob"))),
                 new PhoneSnapshot.SavingsView(1_020, 0.02, 40, 20, 30, 20, 100_000),
                 new PhoneSnapshot.EliteView(true, true, 604_800_000L, List.of(new PhoneSnapshot.EliteOfferView("espada_netherita", "equipo",
-                        "minecraft:netherite_sword", 1, 4500, 1, 1, List.of("minecraft:sharpness=5", "minecraft:mending=1")))));
+                        "minecraft:netherite_sword", 1, 4500, 1, 1, List.of("minecraft:sharpness=5", "minecraft:mending=1"))),
+                        new PhoneSnapshot.ExchangeView(true, 15, 8, 1000, 12, 8, 37, 25_000, 600, 120, 86_400_000L)));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

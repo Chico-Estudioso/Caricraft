@@ -64,6 +64,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.cobbleverse.LuckManager.forget(uuid);
             com.chicoestudioso.caricraft.integration.rct.RctBridge.forget(uuid);
             com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.forget(uuid);
+            com.chicoestudioso.caricraft.server.quests.QuestReminder.onLeave(handler.getPlayer());
             CaricraftServer mod = CaricraftServer.get();
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);
@@ -83,6 +84,7 @@ public final class ServerEvents {
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.tick(server, mod);
                 com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.tick(server, mod);
+                com.chicoestudioso.caricraft.server.quests.QuestReminder.tick(server, mod);
             }
         });
 
@@ -172,6 +174,7 @@ public final class ServerEvents {
         com.chicoestudioso.caricraft.server.tips.TipManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.sync(player, mod);
+        com.chicoestudioso.caricraft.server.quests.QuestReminder.onJoin(player);
         mod.markDirty();
         mod.sendPartySnapshots(player.getUUID());
         core.parties().incomingInvites(core.state(), player.getUUID()).forEach(invite ->

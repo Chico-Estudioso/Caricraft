@@ -95,6 +95,25 @@ public final class CaricraftConfig {
         public boolean enabled = true;
         /** Multiplicador de todos los precios de la tienda. */
         public double priceMultiplier = 1.0;
+        /** Cambio de monedas dentro de la tienda. */
+        public ExchangeConfig exchange = new ExchangeConfig();
+    }
+
+    /** Cambio de Carins por esmeraldas y CobbleDollars (y al revés) en la Tienda Élite. */
+    public static final class ExchangeConfig {
+        public boolean enabled = true;
+        /** Carins que cuesta una esmeralda. */
+        public long emeraldBuy = 15;
+        /** Carins que da una esmeralda. */
+        public long emeraldSell = 8;
+        /** CobbleDollars de cada paquete de cambio. */
+        public long cobbleDollarsPack = 1000;
+        /** Carins que cuesta un paquete de CobbleDollars. */
+        public long cobbleDollarsBuy = 12;
+        /** Carins que da un paquete de CobbleDollars. */
+        public long cobbleDollarsSell = 8;
+        /** Carins que el dúo puede sacar al día cambiando esmeraldas o CobbleDollars (0 = sin tope). */
+        public long dailyCarinsCap = 600;
     }
 
     /** Libro de misiones para FTB Quests + Cobblemon Quests (mods opcionales). */
@@ -107,6 +126,8 @@ public final class CaricraftConfig {
         public boolean statsMirror = true;
         /** Multiplicador de los Carins que dan las misiones del libro. */
         public double rewardMultiplier = 1.0;
+        /** Cada cuántos minutos se avisa de las misiones completadas sin recoger (0 = nunca). */
+        public int reminderMinutes = 10;
     }
 
     public static final class SavingsConfig {
@@ -630,6 +651,17 @@ public final class CaricraftConfig {
         }
         elite.priceMultiplier = Double.isFinite(elite.priceMultiplier)
                 ? Math.max(0.1, Math.min(10, elite.priceMultiplier)) : 1.0;
+        if (elite.exchange == null) {
+            elite.exchange = new ExchangeConfig();
+        }
+        ExchangeConfig x = elite.exchange;
+        x.emeraldBuy = Math.max(1, x.emeraldBuy);
+        x.emeraldSell = Math.max(0, Math.min(x.emeraldBuy, x.emeraldSell));
+        x.cobbleDollarsPack = Math.max(1, x.cobbleDollarsPack);
+        x.cobbleDollarsBuy = Math.max(1, x.cobbleDollarsBuy);
+        x.cobbleDollarsSell = Math.max(0, Math.min(x.cobbleDollarsBuy, x.cobbleDollarsSell));
+        x.dailyCarinsCap = Math.max(0, x.dailyCarinsCap);
+        quests.reminderMinutes = clamp(quests.reminderMinutes, 0, 240);
         quests.rewardMultiplier = Double.isFinite(quests.rewardMultiplier)
                 ? Math.max(0, Math.min(10, quests.rewardMultiplier)) : 1.0;
         return this;

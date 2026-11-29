@@ -55,7 +55,17 @@ public record PhoneSnapshot(
      *
      * @param resetAt momento en que se renuevan los límites semanales
      */
-    public record EliteView(boolean enabled, boolean owned, long resetAt, List<EliteOfferView> offers) {
+    public record EliteView(boolean enabled, boolean owned, long resetAt, List<EliteOfferView> offers, ExchangeView exchange) {
+    }
+
+    /**
+     * Cambio de monedas de la Tienda Élite.
+     *
+     * @param cobbleDollars saldo del jugador, o -1 si CobbleDollars no está instalado
+     * @param dailyCap      Carins que se pueden sacar al día cambiando (0 = sin tope)
+     */
+    public record ExchangeView(boolean enabled, long emeraldBuy, long emeraldSell, long pack, long packBuy, long packSell,
+                               long emeralds, long cobbleDollars, long dailyCap, long earnedToday, long resetAt) {
     }
 
     /**

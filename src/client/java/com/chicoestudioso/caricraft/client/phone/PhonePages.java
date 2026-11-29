@@ -697,6 +697,13 @@ final class PhonePages {
                     ui.chip(Component.translatable("caricraft.phone.shop.requirements"), innerX, cy, t.track(), t.bad());
                 }
                 cy += ui.font.lineHeight + 3;
+                if (!item.requires().isEmpty()) {
+                    Component needs = Component.translatable("caricraft.phone.locked.needs", appList(item.requires()));
+                    if (draw) {
+                        ui.wrapped(needs, innerX, cy, innerW, t.textDim());
+                    }
+                    cy += ui.wrappedHeight(needs, innerW) + 2;
+                }
             }
             default -> {
                 boolean affordable = snap.balance() >= item.price();
@@ -1814,6 +1821,14 @@ final class PhonePages {
         y += 52;
         ui.textCentered(PhoneText.appName(appId).copy().withStyle(ChatFormatting.BOLD), cx, y, t.text());
         y += 14;
+        // Lo que falta va arriba, en un recuadro, para que se vea sin desplazar.
+        if ("LOCKED".equals(app.state()) && !app.requires().isEmpty()) {
+            Component needs = Component.translatable("caricraft.phone.locked.needs", appList(app.requires()));
+            int h = ui.wrappedHeight(needs, w - 8);
+            ui.round(x, y, x + w, y + h + 8, PhoneTheme.mix(t.bad(), t.card(), 0.85f));
+            ui.wrapped(needs, x + 4, y + 4, w - 8, t.bad());
+            y += h + 14;
+        }
         y += ui.wrapped(PhoneText.appDescription(appId), x, y, w, t.textDim()) + 8;
         if ("COMING_SOON".equals(app.state())) {
             y += ui.wrapped(Component.translatable("caricraft.phone.locked.soon"), x, y, w, t.text());
@@ -1824,6 +1839,18 @@ final class PhonePages {
         ui.button(x, y, w, BUTTON_H + 2, go, Style.PRIMARY, () -> s.navigate(PhonePage.SHOP));
         y += BUTTON_H + 2;
         return y - top;
+    }
+
+    /** «Crónicas, CariLens y Hucha». */
+    static Component appList(List<String> ids) {
+        net.minecraft.network.chat.MutableComponent text = Component.empty();
+        for (int i = 0; i < ids.size(); i++) {
+            if (i > 0) {
+                text.append(i == ids.size() - 1 ? Component.translatable("caricraft.phone.list.and") : Component.literal(", "));
+            }
+            text.append(PhoneText.appName(ids.get(i)));
+        }
+        return text;
     }
 
     private static boolean hasApp(PhoneSnapshot snap, String id) {

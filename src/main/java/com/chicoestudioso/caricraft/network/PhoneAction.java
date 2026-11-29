@@ -89,7 +89,9 @@ public enum PhoneAction {
     /** Entrenador personal: un nivel para el Pokémon arg1 (UUID). */
     CV_TRAIN,
     /** Comprar en la Tienda Élite: arg1 = id del artículo. */
-    ELITE_BUY;
+    ELITE_BUY,
+    /** Cambio de monedas de la Tienda Élite: arg1 = dirección (BUY_EMERALD…), arg2 = cantidad (esmeraldas o paquetes). */
+    ELITE_EXCHANGE;
 
     private static final PhoneAction[] VALUES = values();
 

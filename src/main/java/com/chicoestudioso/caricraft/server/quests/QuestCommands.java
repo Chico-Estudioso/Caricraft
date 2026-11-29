@@ -30,6 +30,8 @@ public final class QuestCommands {
                 .executes(QuestCommands::status)
                 .then(Commands.literal("estado").executes(QuestCommands::status))
                 .then(Commands.literal("instalar").requires(src -> src.hasPermission(3)).executes(QuestCommands::install))
+                // Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo).
+                .then(Commands.literal("recordar").executes(QuestCommands::remindNow))
                 // Lo usa el propio libro (recompensa de comando con permiso 2): abona los Carins una vez por dúo.
                 .then(Commands.literal("premio")
                         .then(Commands.argument("player", EntityArgument.player())
@@ -54,6 +56,20 @@ public final class QuestCommands {
             case FOREIGN -> "hay otro libro (instalar hace copia de seguridad y lo sustituye)";
         });
         return 1;
+    }
+
+    private static int remindNow(CommandContext<CommandSourceStack> ctx) {
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null) {
+            return 0;
+        }
+        int total = 0;
+        for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+            int count = QuestReminder.remind(mod, player, true);
+            say(ctx, player.getGameProfile().getName() + ": " + (count < 0 ? "no se puede leer FTB Quests" : count + " por recoger"));
+            total += Math.max(0, count);
+        }
+        return total;
     }
 
     private static int install(CommandContext<CommandSourceStack> ctx) {

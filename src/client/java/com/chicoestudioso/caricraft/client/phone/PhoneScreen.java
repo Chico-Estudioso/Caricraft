@@ -40,7 +40,7 @@ public class PhoneScreen extends Screen {
     int missionTab;
     /** Mercado: 0 = vainilla (Carins), 1 = Cobbleverse (CobbleDollars). */
     int marketTab;
-    /** Pestaña de la Tienda Élite (0 equipo, 1 libros, 2 recursos, 3 especiales). */
+    /** Pestaña de la Tienda Élite (0 equipo, 1 libros, 2 recursos, 3 especiales, 4 cambio de monedas). */
     int eliteTab;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
     String sellArmed;
@@ -192,6 +192,17 @@ public class PhoneScreen extends Screen {
         }
     }
 
+    void send(PhoneAction action, String arg1, String arg2) {
+        long now = System.currentTimeMillis();
+        if (now - lastActionAt < ACTION_COOLDOWN_MS) {
+            return;
+        }
+        lastActionAt = now;
+        if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
+            ClientPlayNetworking.send(new PhoneActionPayload(action, arg1, arg2));
+        }
+    }
+
     void send(PhoneAction action, String arg) {
         long now = System.currentTimeMillis();
         if (action != PhoneAction.REQUEST_SNAPSHOT && now - lastActionAt < ACTION_COOLDOWN_MS) {
@@ -295,6 +306,11 @@ public class PhoneScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    /** Desplaza la página (para las capturas de QA); se ajusta al límite al dibujar. */
+    void scrollTo(int y) {
+        scroll = Math.max(0, y);
     }
 
     @Override

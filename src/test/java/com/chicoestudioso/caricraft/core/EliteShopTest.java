@@ -5,6 +5,8 @@ import com.chicoestudioso.caricraft.core.elite.EliteOffer;
 import com.chicoestudioso.caricraft.core.elite.EliteShopService;
 import com.chicoestudioso.caricraft.core.party.Party;
 import com.chicoestudioso.caricraft.core.shop.AppCatalog;
+import com.chicoestudioso.caricraft.core.shop.ShopItem;
+import com.chicoestudioso.caricraft.core.shop.ShopService;
 import com.chicoestudioso.caricraft.server.StateCodec;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +42,18 @@ class EliteShopTest {
         return f;
     }
 
-    private static void buyApp(TestFixture f) {
+    /** El dúo ya tiene todas las apps de pago salvo la Élite (sin pagarlas: no es lo que se prueba). */
+    static void ownOtherApps(TestFixture f) {
+        Party party = f.state.partyOf(f.alice);
+        for (ShopItem item : f.core.shop().catalog().all()) {
+            if (ShopService.isPaidPartyApp(item) && !item.id().equals(AppCatalog.ELITE)) {
+                party.ownedApps().add(item.id());
+            }
+        }
+    }
+
+    static void buyApp(TestFixture f) {
+        ownOtherApps(f);
         f.give(f.alice, 20_000);
         assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
     }
@@ -82,9 +95,58 @@ class EliteShopTest {
         assertEquals("caricraft.result.app_locked",
                 f.core.elite().buy(f.state, f.alice, "granel_hierro", offer -> { }).key());
         f.give(f.alice, 3000);
+        ownOtherApps(f);
         assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
         assertEquals(0, f.balance(f.alice));
         assertTrue(f.core.elite().hasApp(f.state.partyOf(f.alice)));
+    }
+
+    @Test
+    void theAppNeedsEveryOtherAppFirst() {
+        TestFixture f = withShop();
+        Party party = f.state.partyOf(f.alice);
+        ShopItem elite = f.core.shop().catalog().get(AppCatalog.ELITE).orElseThrow();
+        f.give(f.alice, 50_000);
+        // Sin apps: faltan todas las de pago (y ninguna gratuita ni «próximamente»).
+        List<String> missing = f.core.shop().missingRequirements(party, elite);
+        assertTrue(missing.size() >= 8, "faltan: " + missing);
+        assertTrue(missing.containsAll(List.of(AppCatalog.CHRONICLES, AppCatalog.SAVINGS, AppCatalog.CARIBOX)), missing.toString());
+        assertFalse(missing.contains(AppCatalog.ELITE));
+        assertFalse(missing.contains(AppCatalog.MISSIONS));
+        var refused = f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE);
+        assertEquals("caricraft.result.elite_needs_apps", refused.key());
+        assertEquals(List.of(String.valueOf(missing.size())), refused.args());
+        assertEquals(50_000, f.balance(f.alice));
+        // Comprando las demás de verdad (con su precio) se va abriendo hasta que solo falta la última.
+        for (int i = 0; i < missing.size() - 1; i++) {
+            assertTrue(f.core.shop().buy(f.state, f.alice, missing.get(i)).success(), missing.get(i));
+        }
+        assertEquals(List.of(missing.get(missing.size() - 1)), f.core.shop().missingRequirements(party, elite));
+        assertFalse(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
+        assertTrue(f.core.shop().buy(f.state, f.alice, missing.get(missing.size() - 1)).success());
+        assertTrue(f.core.shop().requirementsMet(party, elite));
+        assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
+    }
+
+    @Test
+    void onceBoughtItNeverLocksAgainWhenNewAppsAppear() {
+        TestFixture f = withShop();
+        buyApp(f);
+        Party party = f.state.partyOf(f.alice);
+        // Una actualización futura añade una app nueva de pago.
+        f.core.shop().catalog().register(new ShopItem("app_futura", ShopItem.Kind.APP, ShopItem.Ownership.PARTY, 900, false, false,
+                List.of(), "minecraft:clock", 0xFF00FF00));
+        ShopItem elite = f.core.shop().catalog().get(AppCatalog.ELITE).orElseThrow();
+        assertEquals(List.of("app_futura"), f.core.shop().missingRequirements(party, elite));
+        // Sigue siendo suya: la tienda funciona y no se puede volver a comprar.
+        assertTrue(f.core.elite().hasApp(party));
+        assertEquals("caricraft.result.already_owned", f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).key());
+        assertTrue(f.core.elite().buy(f.state, f.alice, "granel_hierro", offer -> { }).success());
+        // Un dúo nuevo, en cambio, necesita también la app nueva.
+        f.core.shop().catalog().register(new ShopItem("app_proxima", ShopItem.Kind.APP, ShopItem.Ownership.PARTY, 900, false, true,
+                List.of(), "minecraft:clock", 0xFF00FF00));
+        assertFalse(f.core.shop().missingRequirements(f.state.partyOf(f.carol), elite).contains("app_proxima"));
+        assertTrue(f.core.shop().missingRequirements(f.state.partyOf(f.carol), elite).contains("app_futura"));
     }
 
     @Test
@@ -115,6 +177,7 @@ class EliteShopTest {
     void failuresDoNotChargeOrCountTheStock() {
         TestFixture f = withShop();
         f.give(f.alice, 3000);
+        ownOtherApps(f);
         assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
         EliteShopService elite = f.core.elite();
         assertEquals("caricraft.result.insufficient_funds", elite.buy(f.state, f.alice, "especial_faro", offer -> { }).key());

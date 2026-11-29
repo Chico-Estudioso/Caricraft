@@ -126,6 +126,16 @@ public final class PhoneActionHandler {
                 }
                 case MARKET_BUY -> validId(payload.arg1())
                         ? core.market().buy(state, uuid, payload.arg1(), (item, count) -> giveItem(player, item, count)) : invalid();
+                case ELITE_EXCHANGE -> {
+                    int amount;
+                    try {
+                        amount = Integer.parseInt(payload.arg2());
+                    } catch (NumberFormatException e) {
+                        yield invalid();
+                    }
+                    yield core.exchange().exchange(state, uuid, com.chicoestudioso.caricraft.core.elite.ExchangeService.parse(payload.arg1()),
+                            amount, new com.chicoestudioso.caricraft.server.elite.ServerPurse(player));
+                }
                 case ELITE_BUY -> validId(payload.arg1())
                         ? core.elite().buy(state, uuid, payload.arg1(), offer -> com.chicoestudioso.caricraft.server.elite.EliteGiver.give(player, offer))
                         : invalid();
