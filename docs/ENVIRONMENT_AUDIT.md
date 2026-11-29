@@ -62,6 +62,13 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
 - [H] Caricraft Mod la usa por reflexión (`CobbleDollarsBridge`). **No hay dependencia nueva de compilación** y no se incluye nada de CobbleDollars.
 - [H] Probado en el servidor COBBLEVERSE 1.8.0 real con `/caricraft cobbleverse prueba` (ver `QA_REPORT.md`).
 
+## Dependencias declaradas de Caricraft (`fabric.mod.json`)
+
+- [H] `depends` (obligatorias): `fabricloader` ≥ 0.19.5, `minecraft` 1.21.1, `java` ≥ 21 y `fabric-api` ≥ 0.116.18+1.21.1.
+- [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
+- [H] Fabric Loader 0.19.5 trata `suggests` como dependencia blanda (`ModDependency.Kind.isSoft()`): no impide arrancar ni avisa si falta o no coincide la versión.
+- Detalle, para qué sirve cada una y mods de tecnología recomendados (Oritech, Refined Storage 2) con sus propias dependencias: `docs/DEPENDENCIES.md`.
+
 ## Mods opcionales fuera del modpack: libro de misiones
 
 COBBLEVERSE 1.8.0 **no incluye** FTB Quests, FTB Library, FTB Teams ni ningún sistema de misiones (comprobado en `modrinth.index.json`). Para el libro de misiones de Caricraft (`docs/QUESTS.md`) se recomiendan, instalados aparte en servidor y clientes:

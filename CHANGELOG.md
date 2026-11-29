@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Dependencias declaradas** (ver `docs/DEPENDENCIES.md`): `fabric.mod.json` marca como opcionales (`suggests`) Cobblemon, CobbleDollars, Radical Cobblemon Trainers, MobsBeGone, FTB Quests y Cobblemon Quests Reloaded. El documento explica qué activa cada una e incluye las dependencias de Oritech y Refined Storage 2 (obligatorias y opcionales) para el servidor.
 - **Categorías del Desafío Dúo** (ver `docs/CHALLENGE.md`): Superficie, **Infierno** y **Fin**. Sube para siempre la primera vez que alguien del dúo entra en el Nether o en el End, con título en pantalla, sonido, aviso y crónica. En el Infierno y el Fin la vida de los mobs crece de forma **exponencial** con el nivel (1,6 × 1,07^nivel y 2,4 × 1,09^nivel, tope ×20). También tienen más daño, equipo y efectos varios niveles por delante, Absorción, resistencia al fuego y más élites y hordas, y dan ×1,5 y ×2 Carins. Los jefes también suben.
   - **Superficie suave:** los mobs no pasan de fuerza 15 aunque el nivel siga, y los dúos nuevos tienen **10 días de gracia** (mobs de nivel 2, 3 y 4, sin hordas) para equiparse.
   - La app Desafío muestra la categoría, los días de gracia y cuánto se refuerzan los mobs. Libro v4: misiones «Desafío del Infierno» y «Desafío del Fin», y avisos en las misiones de entrar al Nether y al End.

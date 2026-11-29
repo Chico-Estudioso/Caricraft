@@ -29,6 +29,11 @@
     "fabric-api": ">=${fabric_api_version}"
   },
   "suggests": {
-    "cobblemon": ">=1.8.4"
+    "cobblemon": ">=1.8.4",
+    "cobbledollars": "*",
+    "rctmod": "*",
+    "mobsbegone": "*",
+    "ftbquests": ">=2101.1.39",
+    "cobblemon_quests-reloaded": ">=2.0.2"
   }
 }
