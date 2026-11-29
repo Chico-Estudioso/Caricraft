@@ -38,7 +38,20 @@ public record PhoneSnapshot(
         BoxView box,
         RoutineView routine,
         SavingsView savings,
-        EliteView elite) {
+        EliteView elite,
+        TrashView trash) {
+
+    /**
+     * Papelera del inventario.
+     *
+     * @param currency   {@code carins}, {@code cobbledollars} o {@code none}
+     * @param lastItem   id del último objeto tirado ("" si no hay nada que recuperar)
+     * @param remaining  lo que el dúo aún puede sacar en este periodo (−1 sin tope)
+     * @param cap        tope del periodo en la moneda elegida (0 sin tope)
+     */
+    public record TrashView(boolean enabled, String currency, String lastItem, long lastCount, long lastPaid, long remaining,
+                            long cap) {
+    }
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
 

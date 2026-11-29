@@ -31,7 +31,8 @@ import uuid
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = ("Cobblemon-fabric-", "fabric-api-", "fabric-language-kotlin-", "CobbleDollars-fabric-", "architectury-")
 # Mods extra por rol: el D prueba también el level cap de los entrenadores (RCT y sus dependencias).
-ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-")}
+ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
+             "U": ("sophisticatedbackpacks-", "sophisticatedcore-", "ForgeConfigAPIPort-")}
 # Jars extra para el servidor y el cliente (el rol Q necesita FTB Quests, FTB Library, FTB Teams y Cobblemon Quests).
 EXTRA_JARS = os.environ.get("CARICRAFT_QA_EXTRA_JARS", "")
 GRADLE = os.path.expanduser("~/.gradle/caches")
@@ -147,6 +148,9 @@ def prepare(server_source, work, role=""):
     # El rol F saca muchas fotos seguidas y hace varios intercambios prodigiosos.
     config.setdefault("lens", {})["uploadCooldownSeconds"] = 0 if role == "F" else 10
     config["cobbleverse"]["wonderTradesPerDay"] = 10 if role == "F" else 1
+    # El rol U prueba el tope de la papelera con poco dinero.
+    config.setdefault("trash", {})["maxCarinsPerPeriod"] = 10 if role == "U" else 150
+    config["trash"]["currency"] = "carins"
     json.dump(config, open(config_path, "w"), indent=2)
 
     client = os.path.join(work, "client")

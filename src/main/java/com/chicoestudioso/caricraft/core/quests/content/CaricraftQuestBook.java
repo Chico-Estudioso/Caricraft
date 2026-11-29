@@ -12,7 +12,7 @@ import com.chicoestudioso.caricraft.core.quests.QuestText;
  * y, por tanto, el progreso guardado de los jugadores).
  */
 public final class CaricraftQuestBook {
-    public static final int VERSION = 4;
+    public static final int VERSION = 5;
 
     private CaricraftQuestBook() {
     }
@@ -33,6 +33,7 @@ public final class CaricraftQuestBook {
         QuestBook.Group home = book.group("hogar", "Hogar y utilidades", "Home & utilities");
 
         Anchors anchors = StartChapters.add(book, start);
+        GuideChapters.add(book, start, anchors);
         LeagueChapters.add(book, league, anchors);
         PokemonChapters.addCollection(book, collector, anchors);
         CollectorChapters.add(book, collector, anchors);

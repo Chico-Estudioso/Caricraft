@@ -93,7 +93,13 @@ public enum PhoneAction {
     /** Cambio de monedas de la Tienda Élite: arg1 = dirección (BUY_EMERALD…), arg2 = cantidad (esmeraldas o paquetes). */
     ELITE_EXCHANGE,
     /** Cambia la página del álbum de CariLens: arg1 = número de página (desde 0). */
-    PHOTO_PAGE;
+    PHOTO_PAGE,
+    /** Papelera: tira el montón del hueco. arg1 = «idMenú:hueco», arg2 = «all» para todos los de ese tipo. */
+    TRASH_SLOT,
+    /** Papelera: tira lo que lleva el ratón. arg1 = id del menú. */
+    TRASH_CURSOR,
+    /** Papelera: recupera lo último tirado (y devuelve lo cobrado). */
+    TRASH_UNDO;
 
     private static final PhoneAction[] VALUES = values();
 

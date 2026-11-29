@@ -89,6 +89,13 @@ public final class CaricraftCommands {
                                         .then(Commands.literal("variocolor").executes(ctx -> fakeCapture(ctx, true))))))
                 .then(Commands.literal("reload").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::reload))
+                // Papelera: estado y moneda con la que se paga la basura.
+                .then(Commands.literal("papelera").requires(src -> src.hasPermission(2))
+                        .executes(CaricraftCommands::trashStatus)
+                        .then(Commands.literal("moneda")
+                                .then(Commands.literal("carins").executes(ctx -> trashCurrency(ctx, "carins")))
+                                .then(Commands.literal("cobbledollars").executes(ctx -> trashCurrency(ctx, "cobbledollars")))
+                                .then(Commands.literal("ninguna").executes(ctx -> trashCurrency(ctx, "none")))))
                 .then(Commands.literal("desafio")
                         .executes(CaricraftCommands::challengeStatus)
                         .then(Commands.literal("estado").executes(CaricraftCommands::challengeStatus))
@@ -418,6 +425,35 @@ public final class CaricraftCommands {
             return 0;
         }
         return com.chicoestudioso.caricraft.server.tips.TipManager.send(mod, ctx.getSource().getPlayerOrException(), true) ? 1 : 0;
+    }
+
+    private static int trashStatus(CommandContext<CommandSourceStack> ctx) {
+        CaricraftServer mod = mod(ctx);
+        if (mod == null) {
+            return 0;
+        }
+        var trash = mod.core().trash();
+        var currency = Component.translatable(com.chicoestudioso.caricraft.server.trash.TrashManager.currencyKey(trash.currency()));
+        ServerPlayer player = ctx.getSource().getPlayer();
+        Party party = player == null ? null : mod.core().partyOf(player.getUUID());
+        long remaining = party == null ? -1 : trash.remainingThisPeriod(party);
+        ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.trash.status",
+                Component.translatable(trash.enabled() ? "options.on" : "options.off"), currency,
+                remaining < 0 ? "—" : String.valueOf(remaining), String.valueOf(trash.periodCap())), false);
+        return 1;
+    }
+
+    private static int trashCurrency(CommandContext<CommandSourceStack> ctx, String currency) {
+        CaricraftServer mod = mod(ctx);
+        if (mod == null) {
+            return 0;
+        }
+        mod.core().config().trash.currency = currency;
+        mod.core().config().save(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir());
+        var name = Component.translatable(com.chicoestudioso.caricraft.server.trash.TrashManager.currencyKey(mod.core().trash().currency()));
+        ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.trash.currency_set", name), true);
+        mod.server().getPlayerList().getPlayers().forEach(mod::sendSnapshot);
+        return 1;
     }
 
     private static int reload(CommandContext<CommandSourceStack> ctx) {

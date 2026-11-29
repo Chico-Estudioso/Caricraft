@@ -183,7 +183,12 @@ public final class ChallengeManager {
                 continue;
             }
             ChallengeEvent event = core.challenge().update(party, day, night);
+            // Papelera: el periodo de ventas se reinicia con cada noche de desafío (o cada pocos días sin desafío).
+            core.trash().tick(party, day, core.challenge().enabled());
             if (event != null) {
+                if (event.kind() == ChallengeEvent.Kind.STARTED) {
+                    core.trash().resetPeriod(party, day);
+                }
                 mod.markDirty();
                 announce(mod, party, event);
             }

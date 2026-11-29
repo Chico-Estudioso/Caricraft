@@ -29,6 +29,7 @@ public final class CaricraftClient implements ClientModInitializer {
         openPhoneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.caricraft.open_phone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
 
+        ClientTrash.register();
         ClientTickEvents.END_CLIENT_TICK.register(ClientPhotos::tick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPhoneKey.consumeClick()) {
@@ -45,6 +46,8 @@ public final class CaricraftClient implements ClientModInitializer {
                 (payload, context) -> ClientPhoneState.acceptNotification(payload));
         ClientPlayNetworking.registerGlobalReceiver(PhotoDataPayload.TYPE,
                 (payload, context) -> ClientPhotos.accept(payload.photoId(), payload.png()));
+        // Pide los datos al entrar: sin ellos la papelera del inventario no aparece hasta abrir el móvil.
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> ClientTrash.requestSnapshot());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientPhoneState.clear();
             NotificationHud.clear();

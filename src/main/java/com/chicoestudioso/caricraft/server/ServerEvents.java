@@ -66,6 +66,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.integration.rct.RctBridge.forget(uuid);
             com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.forget(uuid);
             com.chicoestudioso.caricraft.server.quests.QuestReminder.onLeave(handler.getPlayer());
+            com.chicoestudioso.caricraft.server.trash.TrashManager.forget(uuid);
             CaricraftServer mod = CaricraftServer.get();
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);

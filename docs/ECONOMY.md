@@ -12,6 +12,7 @@ Saldo compartido por grupo (dúo o jugador sin vincular). Ledger con los último
 - Racha diaria, eventos semanales y medallas (`docs/ROUTINE.md`), y jefes del desafío.
 - Intereses de la **Hucha del dúo** (ver abajo).
 - **Cambio de monedas** de la Tienda Élite: vender esmeraldas (8 Carins cada una) o CobbleDollars (8 Carins por ₽1.000), con un tope de 600 Carins por dúo y día para que las granjas no inflen la economía (`docs/ELITE_SHOP.md`).
+- **Papelera** (`docs/TRASH.md`): la basura típica tirada en la papelera del inventario, de 0,5 a 1 Carin por 64, cada vez menos cuanto más se tira de lo mismo y con un tope de 150 Carins por dúo hasta la siguiente noche de desafío. Se puede pagar en CobbleDollars o no pagar.
 - Comandos de administración (`/carins give|take|set`).
 
 ## Sumideros

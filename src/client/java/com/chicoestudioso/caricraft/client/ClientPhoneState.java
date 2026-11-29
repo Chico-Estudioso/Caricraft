@@ -19,6 +19,7 @@ import java.util.Deque;
 public final class ClientPhoneState {
     private static final int MAX_NOTIFICATIONS = 4;
     private static PhoneSnapshot snapshot;
+    private static Notification lastTrashResult;
     private static boolean protocolMismatch;
     private static long snapshotVersion;
     private static final Deque<Notification> NOTIFICATIONS = new ArrayDeque<>();
@@ -41,6 +42,16 @@ public final class ClientPhoneState {
     }
 
     public static void acceptNotification(PhoneNotifyPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        // La papelera vende al momento: lo cobrado se ve sobre el inventario (ClientTrash), sin llenar la lista de avisos.
+        if (payload.key().startsWith("caricraft.result.trash_")) {
+            lastTrashResult = new Notification(payload.success(), payload.key(), payload.args(), System.currentTimeMillis());
+            if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) {
+                mc.gui.setOverlayMessage(PhoneText.format(snapshot, payload.key(), payload.args())
+                        .withStyle(payload.success() ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED), false);
+            }
+            return;
+        }
         NOTIFICATIONS.addFirst(new Notification(payload.success(), payload.key(), payload.args(), System.currentTimeMillis()));
         while (NOTIFICATIONS.size() > MAX_NOTIFICATIONS) {
             NOTIFICATIONS.removeLast();
@@ -50,6 +61,11 @@ public final class ClientPhoneState {
         if (!(minecraft.screen instanceof PhoneScreen) && payload.key().startsWith("caricraft.notify.")) {
             NotificationHud.push(PhoneText.format(snapshot, payload.key(), payload.args()), payload.success());
         }
+    }
+
+    /** Último resultado de la papelera (se muestra en la barra de acción, no en la lista de avisos). */
+    public static Notification lastTrashResult() {
+        return lastTrashResult;
     }
 
     public static PhoneSnapshot snapshot() {
@@ -70,6 +86,7 @@ public final class ClientPhoneState {
 
     public static void clear() {
         snapshot = null;
+        lastTrashResult = null;
         protocolMismatch = false;
         NOTIFICATIONS.clear();
     }

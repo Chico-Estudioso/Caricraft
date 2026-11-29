@@ -329,6 +329,21 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Intercambiar Magikarp de nivel 10, 18, 28, 40 y 60 | Minior Nv. 7, Applin Nv. 18, Croagunk Nv. 31, Rhydon Nv. 38 y Glaceon Nv. 58: cinco tipos distintos y sin evoluciones finales a nivel bajo |
 | Intercambiar el último Pokémon del equipo | Rechazado, como siempre |
 
+**Papelera** (`tools/cobblemon_qa.py`, rol U, con Cobblemon, CobbleDollars y Sophisticated Backpacks reales, tope bajado a 10 Carins, 2026-11-29):
+
+| Paso | Resultado |
+|---|---|
+| Abrir el inventario recién entrado | Hueco de papelera con su icono, abajo a la izquierda |
+| Supr (tecla de verdad) sobre 64 de Netherrack | «A la papelera: 64 × Netherrack.» (medio Carin, aún sin pagar) |
+| Clic en la papelera sin nada | «Recuperado de la papelera: 64 × Netherrack»; vuelve todo y la fracción se deshace |
+| Mayús + Supr sobre el Netherrack | Las 10 pilas de golpe: «A la papelera: 640 × Netherrack (+5 Carins).» encima del inventario |
+| Diamantes cogidos con el ratón y clic en la papelera | Se tiran sin cobrar (no son basura) y se recuperan |
+| Supr sobre el CariPhone | «CariPhone no se puede tirar a la papelera» |
+| `/caricraft papelera moneda cobbledollars` y 64 de tierra | +₽50; quedan ₽450 de ₽1.000 este periodo |
+| 1.024 de piedra con 9 Carins ya cobrados | +4 Carins (lo que quedaba) y aviso de tope; la vista dice 0 de 10 |
+| Mochila de Sophisticated Backpacks: 64 de tierra dentro y Supr | La tierra desaparece de la mochila (sin cobrar: tope alcanzado) |
+| Ratón sobre la papelera | Tooltip con las teclas, «Clic sin nada: recuperar 64 × Tierra» y «podéis sacar 0 de 10 Carins» |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -359,6 +374,9 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 26. **Todas las especies con el mismo icono (bajo):** Cobblemon Quests muestra una Poké Ball en las tareas de especie. Cada misión de especie lleva ahora el icono de su tipo principal.
 
 27. **Tienda Élite: textos cortados (bajo):** la cuenta atrás de la cabecera, las pestañas («Recu…», «Espe…»), los nombres largos y el límite semanal. Pestañas con nombres cortos (Granel, Raros), nombre a todo el ancho y límite en su propia línea.
+28. **Papelera invisible al entrar (medio):** el hueco depende de los datos del CariPhone, que no siempre llegaban al entrar en el servidor si no se abría el móvil. Ahora el cliente los pide al entrar y al abrir el inventario.
+29. **Recuperar dejaba fracciones (bajo):** tirar 64 de Netherrack (medio Carin) y recuperarlo dejaba el medio Carin pendiente y contando para el tope. Ahora deshacer revierte exactamente la venta.
+30. **Aviso de venta tapado (bajo):** en la barra de acción quedaba debajo del inventario. Ahora se dibuja encima del inventario, del cofre o de la mochila durante unos segundos.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.
