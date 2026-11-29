@@ -68,9 +68,10 @@ public final class ChallengeTiers {
                 continue;
             }
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
-            player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("caricraft.challenge.tier.title")
-                    .withStyle(color, ChatFormatting.BOLD)));
-            player.connection.send(new ClientboundSetSubtitleTextPacket(name.copy()));
+            // Título corto (el nombre de la categoría): los títulos se ven muy grandes.
+            player.connection.send(new ClientboundSetTitleTextPacket(name.copy()));
+            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("caricraft.challenge.tier.title")
+                    .withStyle(ChatFormatting.WHITE)));
             player.sendSystemMessage(border);
             player.sendSystemMessage(Component.literal("☠ ").withStyle(color)
                     .append(Component.translatable("caricraft.challenge.tier.reached", name).withStyle(ChatFormatting.WHITE)));

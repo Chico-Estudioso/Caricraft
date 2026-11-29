@@ -111,6 +111,8 @@ Las arañas no llevan equipo y reciben los efectos 2 niveles antes. El equipo so
 
 ## Categorías: Superficie, Infierno y Fin
 
+![Superficie con días de gracia, Infierno y Fin en la app Desafío](img/desafio_categorias.png)
+
 El desafío tiene tres categorías. **Sube para siempre** la primera vez que alguien del dúo entra en el **Nether** (Infierno) o en el **End** (Fin), y nunca baja. Al subir sale un título en pantalla, un recuadro en el chat, un sonido (el del Wither o el del dragón) y un aviso del CariPhone, y queda en las crónicas. La app Desafío muestra la categoría, qué cambia y cuánto se refuerzan ahora los mobs.
 
 | | Superficie | Infierno | Fin |

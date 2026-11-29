@@ -5,7 +5,7 @@ Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.
 ## Resumen
 | Área | Resultado |
 |---|---|
-| Tests automáticos (`./gradlew test`) | 188 tests, 0 fallos |
+| Tests automáticos (`./gradlew test`) | 195 tests, 0 fallos |
 | Servidor dedicado Fabric + 2 clientes reales (Xvfb) | Guion completo OK |
 | Persistencia tras reinicio del servidor | OK |
 | Servidor COBBLEVERSE 1.8.0 de producción (251 mods, Java 21) | Arranca; integración con Cobblemon activa; 26 misiones |
@@ -306,6 +306,18 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Esperar un minuto tras entrar, con la bienvenida completada | El aviso sale solo: recuadro dorado «★ ¡Tienes 2 misiones completadas por recoger!» con el botón «[Abrir el libro]» |
 | Completar dos misiones más y `/caricraft misiones recordar` | «¡Tienes 4 misiones completadas por recoger!» y, para el administrador, «Dev1: 4 por recoger» |
 | `save-all` | El libro sigue «instalado y al día» |
+
+**Categorías del Desafío** (`tools/cobblemon_qa.py`, rol J, 2026-11-29). Vida máxima de un zombi del desafío leída con `/attribute` en el servidor:
+
+| Paso | Resultado |
+|---|---|
+| Dúo nuevo con nivel 8 y días de gracia | La app: «Superficie», «Días de gracia: quedan 10 de 10. Los mobs no pasan de nivel 2». Zombi de nivel 2 con 24,8 de vida, cota de malla y sin efectos |
+| Sin gracia, nivel 8 | 39,2 de vida, diamante con Protección III, Velocidad y Fuerza |
+| Entrar en el Nether | Título «Infierno» con subtítulo, recuadro en el chat y sonido; la categoría pasa a Infierno |
+| Infierno, nivel 8 | 55,0 de vida (1,6 × 1,07⁸), resistencia al fuego, Resistencia y Protección IV; la app, «vida ×2,7 · daño ×1,9 · Carins ×1,5» |
+| Entrar en el End | Título «Fin»; categoría Fin |
+| Fin, nivel 8 y nivel 20 | 95,6 y 269,0 de vida; una élite de nivel 23 sale con 348,4, Absorción III y netherita con Espinas III |
+| `/caricraft desafio categoria superficie` con nivel 20 | Vuelve a Superficie y el techo deja al zombi en fuerza 15: 56,0 de vida |
 
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.

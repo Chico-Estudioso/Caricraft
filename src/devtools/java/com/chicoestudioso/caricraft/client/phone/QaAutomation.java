@@ -1488,8 +1488,11 @@ public final class QaAutomation implements ClientModInitializer {
         then(40, () -> act(PhoneAction.CHALLENGE_BRING_FORWARD, ""));
         then(20, () -> cmd("time set 14000"));
         then(40, () -> log("TIER inicio: " + snap().challenge().tier()));
+        // Que se vayan los avisos (medalla, inicio de la noche) antes de la captura.
+        then(120, () -> {
+        });
         page(PhonePage.CHALLENGE, 0);
-        then(5, () -> phone().scrollTo(70));
+        then(5, () -> phone().scrollTo(125));
         shot("j01_gracia");
         closePhone();
         measure("gracia, nivel 8");
@@ -1497,18 +1500,25 @@ public final class QaAutomation implements ClientModInitializer {
         measure("superficie sin gracia, nivel 8");
         // Al Nether: la categoría sube sola y sale el título.
         then(10, () -> cmd("execute in minecraft:the_nether run tp @s 0 120 0"));
-        then(25, () -> {
+        // El título sale cuando termina de cargar la dimensión.
+        when(() -> Minecraft.getInstance().screen == null && Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.dimension() == net.minecraft.world.level.Level.NETHER, () -> {
+        });
+        then(15, () -> {
         });
         shot("j02_titulo_infierno");
         then(60, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0 0 15"));
         then(40, () -> log("TIER tras el Nether: " + snap().challenge().tier()));
         measure("Infierno, nivel 8");
         page(PhonePage.CHALLENGE, 0);
-        then(5, () -> phone().scrollTo(70));
+        then(5, () -> phone().scrollTo(125));
         shot("j03_infierno");
         closePhone();
         then(10, () -> cmd("execute in minecraft:the_end run tp @s 0 120 0"));
-        then(25, () -> {
+        when(() -> Minecraft.getInstance().screen == null && Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.dimension() == net.minecraft.world.level.Level.END, () -> {
+        });
+        then(15, () -> {
         });
         shot("j04_titulo_fin");
         then(60, () -> cmd("execute in minecraft:overworld run tp @s 0 200 0 0 15"));
@@ -1517,7 +1527,7 @@ public final class QaAutomation implements ClientModInitializer {
         then(10, () -> cmd("caricraft desafio nivel 20"));
         measure("Fin, nivel 20");
         page(PhonePage.CHALLENGE, 0);
-        then(5, () -> phone().scrollTo(70));
+        then(5, () -> phone().scrollTo(125));
         shot("j05_fin_nivel_20");
         closePhone();
         // Recompensa en el Fin: el doble de Carins.
