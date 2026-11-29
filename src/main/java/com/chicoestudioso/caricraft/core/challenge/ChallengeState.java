@@ -21,6 +21,12 @@ public final class ChallengeState {
     long xp;
     /** Guardado antes de que existiera la experiencia: su nivel sale de las noches superadas (una sola vez). */
     boolean legacyLevel;
+    /** Categoría alcanzada (nunca baja). */
+    ChallengeTier tier = ChallengeTier.OVERWORLD;
+    /** Día en que el grupo empezó a jugar (para los días de gracia), o {@link #UNSET}. */
+    long startDay = UNSET;
+    /** Último día visto por el servidor (no se guarda: se rellena en la primera actualización). */
+    long currentDay = UNSET;
     /** Jefes derrotados, del primero al último. */
     final java.util.List<BossRecord> bosses = new java.util.ArrayList<>();
 
@@ -88,6 +94,24 @@ public final class ChallengeState {
         return xp;
     }
 
+    public ChallengeTier tier() {
+        return tier;
+    }
+
+    public long startDay() {
+        return startDay;
+    }
+
+    public long currentDay() {
+        return currentDay;
+    }
+
+    /** Solo para cargar desde disco. */
+    public void restoreTier(ChallengeTier tier, long startDay) {
+        this.tier = tier == null ? ChallengeTier.OVERWORLD : tier;
+        this.startDay = startDay;
+    }
+
     /** Solo para cargar desde disco. {@code legacy}: datos de antes de la experiencia. */
     public void restoreXp(long xp, boolean legacy) {
         this.xp = Math.max(0, xp);
@@ -108,10 +132,22 @@ public final class ChallengeState {
         this.nightCarins = Math.max(0, nightCarins);
     }
 
+    /** Al unirse un dúo: la categoría más alta de los dos y el comienzo más antiguo (para la gracia). */
+    public void mergeProgress(ChallengeState other) {
+        if (other.tier.ordinal() > tier.ordinal()) {
+            tier = other.tier;
+        }
+        if (other.startDay != UNSET && (startDay == UNSET || other.startDay < startDay)) {
+            startDay = other.startDay;
+        }
+    }
+
     /** Copia los contadores al separar un dúo. */
     public void copyFrom(ChallengeState other) {
         restore(other.lastChallengeDay, NONE, false, false, other.nightsCompleted, other.totalKills, other.totalCarins, 0, 0);
         this.xp = other.xp;
+        this.tier = other.tier;
+        this.startDay = other.startDay;
         restoreBosses(other.bosses);
     }
 }

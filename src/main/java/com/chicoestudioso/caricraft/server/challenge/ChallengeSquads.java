@@ -271,7 +271,12 @@ public final class ChallengeSquads {
             mob.addTag(SQUAD_TAG);
             mob.addTag(squad.tag());
             mob.addTag(ChallengeManager.LEVEL_TAG_PREFIX + mobLevel);
-            ChallengeGear.apply(mob, mobLevel, random);
+            var scaling = ChallengeManager.scalingFor(squad.partyId, mobLevel);
+            if (scaling != null) {
+                ChallengeGear.apply(mob, scaling, random);
+            } else {
+                ChallengeGear.apply(mob, mobLevel, random);
+            }
             if (captain) {
                 mob.addTag(ChallengeManager.ELITE_TAG);
                 ChallengeGear.markElite(mob);

@@ -41,6 +41,8 @@ final class ChallengeChapters {
                         "Some nights monsters come back equipped and in groups. Survive until dawn.")
                 .line("La app Desafío del CariPhone avisa antes de que empiece y muestra vuestro nivel.",
                         "The CariPhone Challenge app warns before it starts and shows your level.")
+                .line("Los primeros 10 días son de gracia para equiparos: los mobs no pasan de nivel 2, luego 3 y luego 4.",
+                        "The first 10 days are a grace period to gear up: mobs stay at level 2, then 3, then 4.")
                 .task(QuestTask.checkmark().withTitle("Preparados", "Ready"))
                 .carins(20);
         List<QuestDef> nights = stat(c, "challenge_nights", Kit.of(1, 3, 5, 10, 25, 50, 100, 200), "{n} noches superadas",
@@ -49,6 +51,20 @@ final class ChallengeChapters {
         nights.get(3).item("minecraft:golden_apple", 2);
         stat(c, "challenge_level", Kit.of(2, 3, 5, 8, 10, 15, 20, 25, 30), "Nivel {n} del desafío", "Challenge level {n}",
                 20, 25, 1000, "minecraft:experience_bottle", intro, 0, 2);
+        QuestDef netherTier = c.quest("categoria_infierno").at(0, 6).after(intro).milestone().icon("minecraft:netherrack")
+                .title("Desafío del Infierno", "Nether Challenge")
+                .line("La primera vez que alguien del dúo entra en el Nether, el desafío sube a la categoría &cInfierno&r para siempre.",
+                        "The first time someone in the duo enters the Nether, the challenge moves up to the &cNether&r tier for good.")
+                .line("La vida de los mobs crece de forma exponencial con el nivel, con más efectos, Absorción y mejor equipo. Dan un 50 % más de Carins.",
+                        "Mob health grows exponentially with the level, with more effects, Absorption and better gear. They give 50% more Carins.")
+                .task(QuestTask.stat(QuestStats.id("challenge_tier"), 2).withTitle("Categoría Infierno", "Nether tier"))
+                .carins(150);
+        c.quest("categoria_fin").at(1.5, 6).after(netherTier).milestone().icon("minecraft:end_stone")
+                .title("Desafío del Fin", "End Challenge")
+                .line("Al entrar en el End, el desafío sube a la categoría &dFin&r: la más dura, con el doble de Carins.",
+                        "Entering the End moves the challenge up to the &dEnd&r tier: the hardest one, with double Carins.")
+                .task(QuestTask.stat(QuestStats.id("challenge_tier"), 3).withTitle("Categoría Fin", "End tier"))
+                .carins(300);
         c.quest("armadura").at(0, 4).after(intro).icon("minecraft:iron_chestplate")
                 .title("Bien protegidos", "Well protected")
                 .line("Los mobs del desafío pegan fuerte: una armadura completa de hierro ayuda mucho.",

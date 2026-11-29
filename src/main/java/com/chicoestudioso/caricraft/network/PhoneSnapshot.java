@@ -186,7 +186,18 @@ public record PhoneSnapshot(
                                 long nightCarins, long killReward, long nightReward, boolean blockSleep,
                                 List<String> blockedMobs, int wave, int effectiveLevel, boolean waves,
                                 List<CacheView> caches, long xp, long xpLevelStart, long xpNextLevel, List<ChestView> chests,
-                                BossesView bosses) {
+                                BossesView bosses, TierView tier) {
+    }
+
+    /**
+     * Categoría del desafío y cuánto se refuerzan ahora los mobs (al nivel efectivo de esta oleada).
+     *
+     * @param tier          {@code overworld}, {@code nether} o {@code end}
+     * @param graceDaysLeft días de gracia que quedan (0 = ninguno)
+     * @param graceCap      nivel máximo de los mobs durante la gracia
+     */
+    public record TierView(boolean enabled, String tier, int graceDaysLeft, int graceDays, int graceCap, int overworldCap,
+                           double health, double damage, double rewards) {
     }
 
     /**

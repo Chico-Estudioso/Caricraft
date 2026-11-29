@@ -36,9 +36,9 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 3)
+## Contenido (versión 4)
 
-**69 capítulos y 1.380 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**69 capítulos y 1.382 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
@@ -47,7 +47,7 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | **Cobbleverse · Coleccionista** | Capturas (20 Poké Balls, noche/día, niveles, dimensiones) · Pokédex (hasta 800 especies y cada generación) · Los 18 tipos (premio: teselas teracristal) · Variocolores · Legendarios · Iniciales (los 27) · Pokémon de Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar y Paldea (18 conocidos por región) · Formas regionales (Alola, Galar, Hisui, Paldea) · Pokémon bebé |
 | **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
 | **Cobbleverse · Vida Pokémon** | Crianza (Cobbreeding) · Fósiles y pesca · Bonguris y bayas · Cocina Pokémon (CobbleCuisine) · Máquinas técnicas (TMCraft) · Hogar Pokémon (CobbleFurnies) |
-| **Desafío Dúo** | Noches de desafío (noches y nivel) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
+| **Desafío Dúo** | Noches de desafío (noches, nivel y categorías Infierno y Fin) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
 | **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Tienda Élite · Rutina y medallas |
 | **Caricraft · Vida en dúo** | Viajes y campamento · Recuerdos del dúo (fotos y crónicas) · Hucha del dúo |
 | **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo |
@@ -67,7 +67,7 @@ Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de C
 
 ## Guía en cada misión
 
-Desde la versión 3, **todas** las misiones (1.380) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
+Desde la versión 3, **todas** las misiones (1.382 en la v4) explican qué hacer y qué dan. Antes solo 204 tenían texto propio (las de inicio de capítulo, las medallas, los hitos…); el resto mostraba solo el título y la tarea. La guía la genera `QuestGuide` al escribir el libro, en español y en inglés:
 
 - **Qué hacer**, solo si la misión no trae ya su propia explicación. Una línea por tarea, sacada de la tarea misma: «Captura 50 Pokémon variocolor», «Llega a 25 en «Misiones del CariPhone» (lo cuenta Caricraft para el dúo)», «Reúne 16 × «Cobre» en el inventario», «Entra en el Nether»… Y cómo se completa: los objetos se marcan solos y no se gastan, las estadísticas se cuentan solas, las casillas se marcan a mano.
 - **De qué depende**, cuando la misión anterior está en **otro capítulo** (FTB Quests no dibuja esas líneas): «Se desbloquea al completar «Todas las apps» (Apps y misiones)».
@@ -109,7 +109,7 @@ Las tareas de los capítulos de Caricraft son de tipo **estadística**. El servi
 | `elite_owned`, `elite_purchases`, `elite_spent` | Tienda Élite comprada, compras en ella y Carins gastados |
 | `photos`, `travels`, `notes`, `biomes` | Fotos, viajes, notas de las crónicas, biomas descubiertos |
 | `blocks_mined`, `items_crafted`, `distance_m`, `mobs_defeated` | Bloques picados, objetos fabricados, metros recorridos y monstruos derrotados por el dúo |
-| `challenge_nights`, `challenge_kills`, `challenge_level`, `challenge_squads`, `challenge_elites`, `challenge_chests`, `challenge_bosses` | Desafío Dúo |
+| `challenge_nights`, `challenge_kills`, `challenge_level`, `challenge_tier`, `challenge_squads`, `challenge_elites`, `challenge_chests`, `challenge_bosses` | Desafío Dúo (`challenge_tier`: 1 superficie, 2 Infierno, 3 Fin) |
 | `streak_best`, `weekly_events`, `medals` | Rutina y Vitrina (tramos de medalla) |
 | `mystery_gifts`, `wonder_trades`, `pokemon_sold`, `pokemon_trained`, `pocket_heals`, `expeditions`, `hunts_cleared`, `shiny_caught`, `duo_species`, `duo_legends` | CobbleCentro y Pokédex del dúo |
 

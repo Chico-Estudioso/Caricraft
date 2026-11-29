@@ -536,7 +536,12 @@ public final class ChallengeChests {
             mob.addTag(AMBUSH_TAG);
             mob.addTag(chest.tag());
             mob.addTag(ChallengeManager.LEVEL_TAG_PREFIX + mobLevel);
-            ChallengeGear.apply(mob, mobLevel, random);
+            var scaling = ChallengeManager.scalingFor(chest.partyId, mobLevel);
+            if (scaling != null) {
+                ChallengeGear.apply(mob, scaling, random);
+            } else {
+                ChallengeGear.apply(mob, mobLevel, random);
+            }
             if (mob.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
                 mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CHAINMAIL_HELMET));
                 mob.setDropChance(EquipmentSlot.HEAD, 0f);

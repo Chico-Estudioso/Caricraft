@@ -57,6 +57,7 @@ public final class QuestStats {
             counter("purchases", "Compras en la tienda", "Shop purchases"),
             counter("market_purchases", "Compras en el Mercado", "Market purchases"),
             of("elite_owned", "Tienda Élite comprada", "Elite Shop bought", party -> party.ownedApps().contains("elite") ? 1 : 0),
+            of("challenge_tier", "Categoría del desafío", "Challenge tier", party -> party.challenge().tier().ordinal() + 1),
             counter("elite_purchases", "Compras en la Tienda Élite", "Elite Shop purchases"),
             counter("elite_spent", "Carins gastados en la Tienda Élite", "Carins spent at the Elite Shop"),
             counter("challenge_nights", "Noches de desafío superadas", "Challenge nights survived"),

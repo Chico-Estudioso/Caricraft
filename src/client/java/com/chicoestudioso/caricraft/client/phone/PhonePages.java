@@ -1679,6 +1679,9 @@ final class PhonePages {
         }
         y += 3;
 
+        // Categoría (superficie, Infierno o Fin) y días de gracia
+        y += challengeTier(s, c.tier(), x, y, w);
+
         // Jefes del desafío
         y += RoutinePages.bosses(s, c, x, y, w);
 
@@ -1839,6 +1842,58 @@ final class PhonePages {
         ui.button(x, y, w, BUTTON_H + 2, go, Style.PRIMARY, () -> s.navigate(PhonePage.SHOP));
         y += BUTTON_H + 2;
         return y - top;
+    }
+
+    private static final int TIER_OVERWORLD = 0xFF2E7D32;
+    private static final int TIER_NETHER = 0xFFB23A1E;
+    private static final int TIER_END = 0xFF6A3FA0;
+
+    /** Tarjeta de la categoría del desafío: nombre, qué cambia, cuánto se refuerzan los mobs y la gracia. */
+    private static int challengeTier(PhoneScreen s, PhoneSnapshot.TierView tier, int x, int y, int w) {
+        if (tier == null || !tier.enabled()) {
+            return 0;
+        }
+        PhoneUi ui = s.ui;
+        int color = switch (tier.tier()) {
+            case "nether" -> TIER_NETHER;
+            case "end" -> TIER_END;
+            default -> TIER_OVERWORLD;
+        };
+        int textWidth = w - 12;
+        Component title = Component.translatable("caricraft.phone.challenge.tier",
+                Component.translatable("caricraft.challenge.tier." + tier.tier())).withStyle(ChatFormatting.BOLD);
+        Component desc = "overworld".equals(tier.tier())
+                ? Component.translatable("caricraft.phone.challenge.tier_desc.overworld", tier.overworldCap())
+                : Component.translatable("caricraft.phone.challenge.tier_desc." + tier.tier());
+        Component stats = Component.translatable("caricraft.phone.challenge.tier_stats", decimal(tier.health()),
+                decimal(tier.damage()), decimal(tier.rewards()));
+        Component grace = tier.graceDaysLeft() > 0
+                ? Component.translatable("caricraft.phone.challenge.grace", tier.graceDaysLeft(), tier.graceDays(), tier.graceCap())
+                : null;
+        int titleH = ui.wrappedHeight(title, textWidth);
+        int descH = ui.wrappedHeight(desc, textWidth);
+        int statsH = ui.wrappedHeight(stats, textWidth);
+        int graceH = grace == null ? 0 : ui.wrappedHeight(grace, textWidth) + 3;
+        int h = 5 + titleH + 2 + descH + 3 + statsH + graceH + 5;
+        ui.round(x, y, x + w, y + h, color);
+        int ty = y + 5;
+        ui.wrapped(title, x + 6, ty, textWidth, 0xFFFFFFFF);
+        ty += titleH + 2;
+        ui.wrapped(desc, x + 6, ty, textWidth, 0xFFF1E9FF);
+        ty += descH + 3;
+        ui.wrapped(stats, x + 6, ty, textWidth, 0xFFFFE08A);
+        ty += statsH + 3;
+        if (grace != null) {
+            ui.wrapped(grace, x + 6, ty, textWidth, 0xFFC8F7C5);
+        }
+        return h + 6;
+    }
+
+    /** «2,4» en español y «2.4» en inglés. */
+    private static String decimal(double value) {
+        String text = String.format(java.util.Locale.ROOT, "%.1f", value);
+        String lang = net.minecraft.client.Minecraft.getInstance().getLanguageManager().getSelected();
+        return lang.startsWith("es") ? text.replace('.', ',') : text;
     }
 
     /** «Crónicas, CariLens y Hucha». */

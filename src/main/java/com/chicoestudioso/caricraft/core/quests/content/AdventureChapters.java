@@ -193,6 +193,8 @@ final class AdventureChapters {
                 .carins(20);
         QuestDef enter = c.quest("entra").at(1.5, 0).after(lighter).icon("minecraft:netherrack")
                 .title("Al otro lado", "To the other side")
+                .line("&cOjo:&r al entrar en el Nether, el Desafío Dúo sube a la categoría &cInfierno&r para siempre: id bien equipados.",
+                        "&cCareful:&r entering the Nether moves the Duo Challenge up to the &cNether&r tier for good: go well equipped.")
                 .task(QuestTask.dimension("minecraft:the_nether").withTitle("Entra en el Nether", "Enter the Nether"))
                 .carins(60);
         chain(c, enter, 3, 0,
@@ -257,6 +259,8 @@ final class AdventureChapters {
                 .carins(100);
         QuestDef enter = c.quest("entra").at(4.5, 1).after(stronghold).milestone().icon("minecraft:end_stone")
                 .title("El fin del mundo", "The end of the world")
+                .line("&dOjo:&r al entrar en el End, el Desafío Dúo sube a la categoría &dFin&r, la más dura.",
+                        "&dCareful:&r entering the End moves the Duo Challenge up to the &dEnd&r tier, the hardest one.")
                 .task(QuestTask.dimension("minecraft:the_end").withTitle("Entra en el End", "Enter the End"))
                 .carins(250);
         c.quest("huevo").at(6, -0.5).after(enter).optional()

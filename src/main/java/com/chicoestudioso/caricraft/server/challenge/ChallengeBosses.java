@@ -204,7 +204,8 @@ public final class ChallengeBosses {
                 zombie.setBaby(false);
             }
             int gearLevel = Math.min(mod.core().config().challenge.maxLevel, milestone + 5);
-            ChallengeGear.apply(mob, gearLevel, random);
+            ChallengeService service = mod.core().challenge();
+            ChallengeGear.apply(mob, service.scaling(service.tier(party), gearLevel), random);
             if (mob.getType() == EntityType.DROWNED) {
                 mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
             }
@@ -212,7 +213,9 @@ public final class ChallengeBosses {
             AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
             if (health != null) {
                 double factor = health.getBaseValue() > 0 ? health.getValue() / health.getBaseValue() : 1;
-                health.setBaseValue(boss.health() / Math.max(1, factor));
+                // En el Infierno y el Fin el jefe tiene más vida (con el tope de vida de Minecraft, 1.024).
+                double target = Math.min(1024, boss.health() * service.bossHealthMultiplier(party));
+                health.setBaseValue(target / Math.max(1, factor));
             }
             AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
             if (damage != null) {
