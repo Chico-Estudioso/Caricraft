@@ -215,6 +215,14 @@ public final class StateCodec {
         CompoundTag exchange = new CompoundTag();
         party.exchangeEarned().forEach(exchange::putLong);
         tag.put("exchange", exchange);
+        CompoundTag trash = new CompoundTag();
+        CompoundTag trashSold = new CompoundTag();
+        party.trash().sold().forEach(trashSold::putLong);
+        trash.put("sold", trashSold);
+        trash.putLong("pending", party.trash().pendingMillis());
+        trash.putLong("paid", party.trash().paidCarinMillis());
+        trash.putLong("start", party.trash().periodStart());
+        tag.put("trash", trash);
         tag.put("duoPokemon", writeDuoPokemon(party.pokemon()));
 
         if (party.camp() != null) {
@@ -338,6 +346,16 @@ public final class StateCodec {
         CompoundTag exchange = tag.getCompound("exchange");
         for (String key : exchange.getAllKeys()) {
             party.exchangeEarned().put(key, exchange.getLong(key));
+        }
+        if (tag.contains("trash", Tag.TAG_COMPOUND)) {
+            CompoundTag trash = tag.getCompound("trash");
+            CompoundTag trashSold = trash.getCompound("sold");
+            java.util.Map<String, Long> sold = new java.util.HashMap<>();
+            for (String key : trashSold.getAllKeys()) {
+                sold.put(key, trashSold.getLong(key));
+            }
+            party.trash().restore(sold, trash.getLong("pending"), trash.getLong("paid"),
+                    trash.contains("start") ? trash.getLong("start") : com.chicoestudioso.caricraft.core.trash.TrashLedger.UNSET);
         }
         CompoundTag elite = tag.getCompound("elite");
         for (String key : elite.getAllKeys()) {

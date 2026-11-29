@@ -4,7 +4,8 @@
   "package": "com.chicoestudioso.caricraft.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "BossHealthOverlayAccessor"
+    "BossHealthOverlayAccessor",
+    "AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

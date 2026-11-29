@@ -59,6 +59,8 @@ public final class Party {
     private final Map<String, Integer> elitePurchases = new LinkedHashMap<>();
     /** Carins sacados hoy con el cambio de monedas: clave {@code día} → Carins. */
     private final Map<String, Long> exchangeEarned = new LinkedHashMap<>();
+    /** Ventas a la papelera del periodo actual. */
+    private final com.chicoestudioso.caricraft.core.trash.TrashLedger trash = new com.chicoestudioso.caricraft.core.trash.TrashLedger();
 
     public Party(UUID id, long createdAt) {
         this.id = id;
@@ -135,6 +137,10 @@ public final class Party {
 
     public Map<UUID, Long> travelCooldowns() {
         return travelCooldowns;
+    }
+
+    public com.chicoestudioso.caricraft.core.trash.TrashLedger trash() {
+        return trash;
     }
 
     public Map<String, Long> exchangeEarned() {

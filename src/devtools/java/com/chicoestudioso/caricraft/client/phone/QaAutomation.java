@@ -76,6 +76,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptTiers();
         } else if ("F".equals(role)) {
             scriptPhotosWonder();
+        } else if ("U".equals(role)) {
+            scriptTrash();
         } else {
             scriptB();
         }
@@ -1021,6 +1023,11 @@ public final class QaAutomation implements ClientModInitializer {
             java.util.Map.entry("ground", "diglett"), java.util.Map.entry("poison", "ekans"), java.util.Map.entry("electric", "pikachu"),
             java.util.Map.entry("fire", "growlithe"), java.util.Map.entry("fighting", "machop"), java.util.Map.entry("psychic", "abra"));
 
+    private static void logTrashResult() {
+        var notice = ClientPhoneState.lastTrashResult();
+        log("papelera: " + (notice == null ? "nada" : notice.key() + " " + notice.args()));
+    }
+
     private static void logRecentNotices(int n) {
         var list = new ArrayList<>(ClientPhoneState.notifications());
         for (int i = Math.min(n, list.size()) - 1; i >= 0; i--) {
@@ -1474,6 +1481,208 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     // ------------------------------------------------------------------ libro de misiones de FTB Quests (rol Q)
+
+    /** Papelera (rol U): teclas, todos los de un tipo, ratón, recuperar, protegidos, moneda, tope y mochila de Sophisticated. */
+    private void scriptTrash() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("effect give @s minecraft:resistance infinite 255 true");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("weather clear");
+            cmd("tp @s 0 -60 0 -90 15");
+            cmd("clear @s");
+            cmd("give @s minecraft:netherrack 640");
+            cmd("give @s minecraft:dirt 320");
+            cmd("give @s minecraft:diamond 3");
+            cmd("give @s sophisticatedbackpacks:backpack");
+        });
+        then(30, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
+        when(() -> snap() != null && snap().trash() != null, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            log("PAPELERA inicio: " + snap().trash() + " monedero=" + snap().balance());
+        });
+        shot("u01_inventario_papelera");
+        // Supr sobre el Netherrack (tecla de verdad, con el hueco «bajo el ratón»).
+        then(10, () -> pressTrashOn("minecraft:netherrack"));
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA tras Supr: netherrack=" + inventoryCount("minecraft:netherrack") + " monedero=" + snap().balance()
+                    + " último=" + snap().trash().lastItem() + " x" + snap().trash().lastCount());
+        });
+        // Recuperar (como el clic en el hueco vacío de ratón): vuelve el Netherrack y se devuelven los Carins.
+        then(10, () -> act(PhoneAction.TRASH_UNDO, ""));
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA tras recuperar: netherrack=" + inventoryCount("minecraft:netherrack") + " monedero=" + snap().balance());
+        });
+        // Todos los de ese tipo (Mayús+Supr): las 10 pilas de Netherrack de una vez.
+        then(10, () -> {
+            var slot = slotWith(menuScreen(), "minecraft:netherrack", true);
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.TRASH_SLOT, menuScreen().getMenu().containerId + ":" + slot.index, "all"));
+        });
+        then(15, () -> { });
+        shot("u01b_venta_barra");
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA tras Mayús+Supr: netherrack=" + inventoryCount("minecraft:netherrack") + " monedero=" + snap().balance());
+        });
+        // Diamantes en el ratón y clic en la papelera: se tiran sin cobrar (no son basura).
+        then(10, () -> {
+            var screen = menuScreen();
+            var slot = slotWith(screen, "minecraft:diamond", true);
+            Minecraft.getInstance().gameMode.handleInventoryMouseClick(screen.getMenu().containerId, slot.index, 0,
+                    net.minecraft.world.inventory.ClickType.PICKUP, Minecraft.getInstance().player);
+        });
+        then(10, () -> act(PhoneAction.TRASH_CURSOR, String.valueOf(menuScreen().getMenu().containerId)));
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA ratón: diamantes=" + inventoryCount("minecraft:diamond") + " monedero=" + snap().balance());
+        });
+        then(10, () -> act(PhoneAction.TRASH_UNDO, ""));
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA diamantes recuperados=" + inventoryCount("minecraft:diamond"));
+        });
+        // El CariPhone no se puede tirar.
+        then(10, () -> pressTrashOn("caricraft:cariphone"));
+        then(30, () -> logTrashResult());
+        // Moneda: CobbleDollars.
+        then(10, () -> cmd("caricraft papelera moneda cobbledollars"));
+        then(20, () -> pressTrashOn("minecraft:dirt"));
+        then(30, () -> {
+            logTrashResult();
+            var cv = snap().cobbleverse();
+            log("PAPELERA en ₽: tierra=" + inventoryCount("minecraft:dirt") + " ₽=" + (cv == null ? "?" : cv.cobbleDollars())
+                    + " monedero=" + snap().balance() + " vista=" + snap().trash());
+        });
+        then(10, () -> cmd("caricraft papelera moneda carins"));
+        // Tope (10 Carins en este rol): mucha piedra de golpe.
+        then(10, () -> cmd("give @s minecraft:cobblestone 1024"));
+        then(20, () -> {
+            var slot = slotWith(menuScreen(), "minecraft:cobblestone", true);
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.TRASH_SLOT, menuScreen().getMenu().containerId + ":" + slot.index, "all"));
+        });
+        then(30, () -> {
+            logTrashResult();
+            log("PAPELERA tope: piedra=" + inventoryCount("minecraft:cobblestone") + " monedero=" + snap().balance() + " vista=" + snap().trash());
+        });
+        then(10, () -> cmd("caricraft papelera"));
+        // Mochila de Sophisticated Backpacks: meter tierra y tirarla desde la mochila con Supr.
+        then(20, () -> {
+            cmd("give @s minecraft:dirt 192");
+            Minecraft.getInstance().setScreen(null);
+        });
+        then(20, () -> {
+            cmd("item replace entity @s hotbar.8 with sophisticatedbackpacks:backpack");
+            Minecraft.getInstance().player.getInventory().selected = 8;
+        });
+        then(20, () -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND));
+        then(40, () -> {
+            var screen = Minecraft.getInstance().screen;
+            log("MOCHILA pantalla=" + (screen == null ? "null" : screen.getClass().getName()));
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c) {
+                var slot = slotWith(c, "minecraft:dirt", true);
+                if (slot != null) {
+                    Minecraft.getInstance().gameMode.handleInventoryMouseClick(c.getMenu().containerId, slot.index, 0,
+                            net.minecraft.world.inventory.ClickType.QUICK_MOVE, Minecraft.getInstance().player);
+                }
+            }
+        });
+        then(20, () -> {
+            var screen = Minecraft.getInstance().screen;
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c) {
+                var inBackpack = slotWith(c, "minecraft:dirt", false);
+                log("MOCHILA tierra en la mochila: " + (inBackpack == null ? "no" : inBackpack.getItem().getCount() + " en el hueco " + inBackpack.index));
+                if (inBackpack != null) {
+                    ((com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) c).caricraft$setHoveredSlot(inBackpack);
+                    pressDelete();
+                }
+            }
+        });
+        shot("u02_mochila");
+        then(30, () -> {
+            logTrashResult();
+            var screen = Minecraft.getInstance().screen;
+            if (screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> c) {
+                log("MOCHILA tras Supr: tierra en la mochila=" + (slotWith(c, "minecraft:dirt", false) == null ? "0" : "sigue"));
+            }
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        then(10, () -> {
+            // Ratón encima de la papelera para la captura del tooltip.
+            var screen = menuScreen();
+            var a = (com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) screen;
+            double scale = Minecraft.getInstance().getWindow().getGuiScale();
+            moveMouse((a.caricraft$leftPos() - 15) * scale, (a.caricraft$topPos() + a.caricraft$imageHeight() - 15) * scale);
+        });
+        shot("u03_tooltip");
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * Mueve el ratón «de mentira»: con xvfb, GLFW no avisa al juego. Los dos primeros campos double de MouseHandler
+     * son su posición (xpos, ypos); se buscan por tipo porque en producción los nombres están ofuscados.
+     */
+    private static void moveMouse(double x, double y) {
+        try {
+            var handler = Minecraft.getInstance().mouseHandler;
+            int found = 0;
+            for (var field : handler.getClass().getDeclaredFields()) {
+                if (field.getType() == double.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    field.setDouble(handler, found == 0 ? x : y);
+                    if (++found == 2) {
+                        break;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            log("no se pudo mover el ratón: " + e);
+        }
+    }
+
+    private static net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> menuScreen() {
+        return (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) Minecraft.getInstance().screen;
+    }
+
+    /** Primer hueco del menú con ese objeto: del inventario del jugador ({@code player}) o de otro contenedor. */
+    private static net.minecraft.world.inventory.Slot slotWith(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen,
+                                                               String itemId, boolean player) {
+        for (var slot : screen.getMenu().slots) {
+            boolean isPlayer = slot.container instanceof net.minecraft.world.entity.player.Inventory;
+            if (isPlayer == player && slot.hasItem()
+                    && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem()).toString().equals(itemId)) {
+                return slot;
+            }
+        }
+        return null;
+    }
+
+    /** Pone el «ratón» sobre el hueco con ese objeto y pulsa Supr como lo haría el teclado. */
+    private static void pressTrashOn(String itemId) {
+        var screen = menuScreen();
+        var slot = slotWith(screen, itemId, true);
+        if (slot == null) {
+            log("PAPELERA: no hay " + itemId);
+            return;
+        }
+        ((com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) screen).caricraft$setHoveredSlot(slot);
+        pressDelete();
+    }
+
+    private static void pressDelete() {
+        Minecraft mc = Minecraft.getInstance();
+        long window = mc.getWindow().getWindow();
+        int scancode = org.lwjgl.glfw.GLFW.glfwGetKeyScancode(org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE);
+        mc.keyboardHandler.keyPress(window, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, scancode, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
+        mc.keyboardHandler.keyPress(window, org.lwjgl.glfw.GLFW.GLFW_KEY_DELETE, scancode, org.lwjgl.glfw.GLFW.GLFW_RELEASE, 0);
+    }
 
     /** Álbum sin límite y paginado, y pool grande del intercambio prodigioso (rol F). */
     private void scriptPhotosWonder() {

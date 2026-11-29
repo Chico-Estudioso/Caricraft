@@ -89,6 +89,76 @@ public final class CaricraftConfig {
     public SavingsConfig savings = new SavingsConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
+    /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
+    public TrashConfig trash = new TrashConfig();
+
+    public static final class TrashConfig {
+        /** Activa la papelera (hueco en el inventario y teclas). */
+        public boolean enabled = true;
+        /** Moneda con la que se paga la basura: {@code carins}, {@code cobbledollars} o {@code none} (no se paga). */
+        public String currency = "carins";
+        /** CobbleDollars por cada Carin de precio cuando la moneda es {@code cobbledollars}. */
+        public long cobbleDollarsPerCarin = 100;
+        /**
+         * Precio en Carins de 64 unidades de cada objeto (id de objeto). Lo que no esté aquí se tira sin pagar nada.
+         * Con rendimiento decreciente: ver {@code fullPriceUnits}.
+         */
+        public Map<String, Double> pricePerStack = defaultPrices();
+        /** Unidades de cada objeto que se pagan a precio completo en cada periodo. */
+        public long fullPriceUnits = 1024;
+        /** Hasta aquí se pagan a mitad de precio. */
+        public long halfPriceUnits = 4096;
+        /** Hasta aquí se pagan al 20 %. A partir de aquí ya no se paga nada por ese objeto hasta el siguiente periodo. */
+        public long lowPriceUnits = 8192;
+        /** Carins que puede sacar un dúo de la papelera por periodo (0 = sin tope). */
+        public long maxCarinsPerPeriod = 150;
+        /**
+         * El periodo se reinicia con cada noche de desafío. Si el Desafío Dúo está desactivado, cada tantos días.
+         */
+        public int resetDays = 2;
+        /** Objetos que nunca se pueden tirar. */
+        public List<String> protectedItems = new ArrayList<>(List.of("caricraft:cariphone", "caricraft:challenge_trophy"));
+
+        public static Map<String, Double> defaultPrices() {
+            Map<String, Double> prices = new LinkedHashMap<>();
+            for (String id : List.of("cobblestone", "cobbled_deepslate", "netherrack", "dirt", "coarse_dirt", "andesite", "diorite",
+                    "granite", "tuff", "blackstone", "basalt", "smooth_basalt", "deepslate", "stone", "wheat_seeds", "beetroot_seeds",
+                    "pumpkin_seeds", "melon_seeds", "stick", "kelp", "dead_bush", "seagrass")) {
+                prices.put("minecraft:" + id, 0.5);
+            }
+            for (String id : List.of("gravel", "sand", "red_sand", "calcite", "soul_sand", "soul_soil", "dripstone_block",
+                    "pointed_dripstone", "mud", "clay_ball", "snowball", "cactus", "sugar_cane", "bamboo")) {
+                prices.put("minecraft:" + id, 0.75);
+            }
+            for (String id : List.of("end_stone", "mossy_cobblestone", "flint", "feather", "arrow", "poisonous_potato", "rotten_flesh",
+                    "bone", "string", "spider_eye", "ink_sac", "lily_pad", "vine", "moss_block", "cobweb")) {
+                prices.put("minecraft:" + id, 1.0);
+            }
+            return prices;
+        }
+
+        TrashConfig validate() {
+            if (currency == null || !List.of("carins", "cobbledollars", "none").contains(currency.toLowerCase(java.util.Locale.ROOT))) {
+                currency = "carins";
+            }
+            currency = currency.toLowerCase(java.util.Locale.ROOT);
+            cobbleDollarsPerCarin = Math.max(1, Math.min(100_000, cobbleDollarsPerCarin));
+            if (pricePerStack == null) {
+                pricePerStack = defaultPrices();
+            }
+            pricePerStack.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !(e.getValue() >= 0)
+                    || e.getValue() > 10_000);
+            fullPriceUnits = Math.max(0, Math.min(10_000_000, fullPriceUnits));
+            halfPriceUnits = Math.max(fullPriceUnits, Math.min(10_000_000, halfPriceUnits));
+            lowPriceUnits = Math.max(halfPriceUnits, Math.min(10_000_000, lowPriceUnits));
+            maxCarinsPerPeriod = Math.max(0, Math.min(1_000_000, maxCarinsPerPeriod));
+            resetDays = clamp(resetDays, 1, 30);
+            if (protectedItems == null) {
+                protectedItems = new ArrayList<>();
+            }
+            return this;
+        }
+    }
 
     public static final class EliteConfig {
         /** Activa la Tienda Élite. */
@@ -618,6 +688,19 @@ public final class CaricraftConfig {
         }
     }
 
+    /** Guarda la configuración actual (lo usan los comandos que cambian ajustes en caliente). */
+    public void save(Path configDir) {
+        Path file = configDir.resolve(FILE_NAME);
+        try {
+            Files.createDirectories(configDir);
+            try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+                GSON.toJson(this, writer);
+            }
+        } catch (IOException e) {
+            LOGGER.warn("No se pudo escribir {}.", file, e);
+        }
+    }
+
     public static CaricraftConfig loadOrCreate(Path configDir) {
         Path file = configDir.resolve(FILE_NAME);
         CaricraftConfig config = new CaricraftConfig();
@@ -708,6 +791,10 @@ public final class CaricraftConfig {
             lens = new LensConfig();
         }
         lens.validate();
+        if (trash == null) {
+            trash = new TrashConfig();
+        }
+        trash.validate();
         if (camp == null) {
             camp = new CampConfig();
         }
