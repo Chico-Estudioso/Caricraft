@@ -36,13 +36,14 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 6)
+## Contenido (versión 7)
 
-**70 capítulos y 1.405 misiones** (174 opcionales), repartidos en **12 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**70 capítulos y 1.405 misiones** (174 opcionales), repartidos en **13 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
 
 | Grupo | Capítulos |
 |---|---|
-| **Primeros pasos** | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) · Equipo de entrenador (PokeNav, FishingNav, Pokébuscador, Pokédex, tarjeta de entrenador, mochila…) · **Guía de Cobbleverse** (ver abajo) |
+| **Iniciación** | **Guía de Cobbleverse** (ver abajo): un solo capítulo con toda la guía, abierto desde el principio |
+| **Primeros pasos** | ¡Bienvenidos! (CariPhone, dúo, primera captura, Centro Pokémon y PC) · Equipo de entrenador (PokeNav, FishingNav, Pokébuscador, Pokédex, tarjeta de entrenador, mochila…) |
 | **Cobbleverse · Liga Pokémon** | Liga Kanto, Johto, Hoenn y Sinnoh (8 medallas de `cobbleversebadges` y el trofeo de campeón cada una, en cadena) · Entrenadores (RCT y duelos contra tu dúo) |
 | **Cobbleverse · Coleccionista** | Capturas (20 Poké Balls, noche/día, niveles, dimensiones) · Pokédex (hasta 800 especies y cada generación) · Los 18 tipos (premio: teselas teracristal) · Variocolores · Legendarios · Iniciales (los 27) · Pokémon de Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar y Paldea (18 conocidos por región) · Formas regionales (Alola, Galar, Hisui, Paldea) · Pokémon bebé |
 | **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
@@ -61,9 +62,9 @@ Las especies de los capítulos de coleccionista se comprobaron en Cobblemon 1.8.
 
 Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: Cobbleverse implementa casi todos los legendarios, salvo el trío del lago y Shaymin, que no salen en el libro. Los objetos se comprobaron en los JAR de los mods del modpack.
 
-### Guía de Cobbleverse (v5 y v6)
+### Guía de Cobbleverse (v5, v6 y v7)
 
-Capítulo de lectura para quien no conoce el modpack. Cuelga de la bienvenida y cada misión se completa marcándola como leída (o con un objeto fácil). Todos los datos se comprobaron en la configuración y los JAR de COBBLEVERSE 1.8.0:
+Capítulo de lectura para quien no conoce el modpack, solo en el grupo **Iniciación**, el primero del libro (desde la v7; antes estaba en Primeros pasos, y las misiones conservan sus ids). Está abierto desde el principio y va **en filas, una por tema**: ranchos; tipos; Liga y mundo; capturas; evoluciones y megas; legendarios y variocolores. Cada misión se completa marcándola como leída (o con un objeto fácil) y abre la siguiente de su fila. Todos los datos se comprobaron en la configuración y los JAR de COBBLEVERSE 1.8.0:
 
 | Misión | Qué explica | De dónde sale |
 |---|---|---|

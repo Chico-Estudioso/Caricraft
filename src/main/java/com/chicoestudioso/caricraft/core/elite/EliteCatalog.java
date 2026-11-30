@@ -26,7 +26,7 @@ public final class EliteCatalog {
     }
 
     private record RawOffer(String id, String category, String item, int count, long price, int weeklyStock,
-                            Map<String, Integer> enchantments) {
+                            Map<String, Integer> enchantments, String tier, String potion) {
     }
 
     private final List<EliteOffer> offers;
@@ -42,6 +42,11 @@ public final class EliteCatalog {
     }
 
     public static EliteCatalog fromJson(Reader reader, Predicate<String> itemExists, Predicate<String> enchantmentExists) {
+        return fromJson(reader, itemExists, enchantmentExists, potion -> true);
+    }
+
+    public static EliteCatalog fromJson(Reader reader, Predicate<String> itemExists, Predicate<String> enchantmentExists,
+                                        Predicate<String> potionExists) {
         FileFormat file;
         try {
             file = GSON.fromJson(reader, FileFormat.class);
@@ -57,12 +62,17 @@ public final class EliteCatalog {
                 continue;
             }
             offers.add(new EliteOffer(raw.id(), raw.category(), raw.item(), raw.count(), raw.price(), raw.weeklyStock(),
-                    raw.enchantments() == null ? Map.of() : new LinkedHashMap<>(raw.enchantments())));
+                    raw.enchantments() == null ? Map.of() : new LinkedHashMap<>(raw.enchantments()), raw.tier(), raw.potion()));
         }
-        return of(offers, itemExists, enchantmentExists);
+        return of(offers, itemExists, enchantmentExists, potionExists);
     }
 
     public static EliteCatalog of(List<EliteOffer> offers, Predicate<String> itemExists, Predicate<String> enchantmentExists) {
+        return of(offers, itemExists, enchantmentExists, potion -> true);
+    }
+
+    public static EliteCatalog of(List<EliteOffer> offers, Predicate<String> itemExists, Predicate<String> enchantmentExists,
+                                  Predicate<String> potionExists) {
         List<EliteOffer> valid = new ArrayList<>();
         List<String> rejected = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -76,6 +86,10 @@ public final class EliteCatalog {
                 problem = "categoría desconocida " + offer.category();
             } else if (offer.item() == null || !itemExists.test(offer.item())) {
                 problem = "objeto desconocido " + offer.item();
+            } else if (offer.tierIndex() < 0) {
+                problem = "nivel desconocido " + offer.tier();
+            } else if (offer.potion() != null && !potionExists.test(offer.potion())) {
+                problem = "poción desconocida " + offer.potion();
             } else {
                 for (Map.Entry<String, Integer> e : offer.enchantments().entrySet()) {
                     if (!enchantmentExists.test(e.getKey()) || e.getValue() == null || e.getValue() < 1 || e.getValue() > 10) {

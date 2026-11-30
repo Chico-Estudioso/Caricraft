@@ -1893,7 +1893,24 @@ public final class QaAutomation implements ClientModInitializer {
             phone.eliteTab = 0;
         });
         shot("e02_equipo");
+        // Superficie: lo del Fin está bloqueado (no cobra); lo de hierro, a la venta.
         then(10, () -> act(PhoneAction.ELITE_BUY, "espada_netherita"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("ELITE superficie: monedero=" + snap().balance() + " nivel abierto=" + snap().elite().unlockedTier());
+            act(PhoneAction.ELITE_BUY, "espada_hierro");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            phone().scrollTo(700);
+        });
+        shot("e02b_equipo_bloqueado");
+        then(10, () -> cmd("caricraft desafio categoria fin"));
+        then(30, () -> {
+            log("ELITE tras llegar al Fin: nivel abierto=" + snap().elite().unlockedTier());
+            phone().scrollTo(0);
+            act(PhoneAction.ELITE_BUY, "espada_netherita");
+        });
         then(30, () -> {
             logRecentNotices(1);
             act(PhoneAction.ELITE_BUY, "libro_reparacion");
@@ -1905,7 +1922,22 @@ public final class QaAutomation implements ClientModInitializer {
         then(30, () -> logRecentNotices(1));
         then(10, () -> phone().eliteTab = 1);
         shot("e03_libros");
-        then(10, () -> phone().eliteTab = 3);
+        then(10, () -> {
+            phone().eliteTab = 3;
+            act(PhoneAction.ELITE_BUY, "pocion_resistencia_fuego");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            int potions = 0;
+            for (var stack : Minecraft.getInstance().player.getInventory().items) {
+                if (stack.has(net.minecraft.core.component.DataComponents.POTION_CONTENTS)) {
+                    potions += stack.getCount();
+                    log("POCION " + stack.getHoverName().getString());
+                }
+            }
+            log("ELITE pociones en el inventario=" + potions);
+            phone().scrollTo(500);
+        });
         shot("e04_especiales");
 
         // Cambio de monedas: esmeraldas y CobbleDollars, en los dos sentidos.

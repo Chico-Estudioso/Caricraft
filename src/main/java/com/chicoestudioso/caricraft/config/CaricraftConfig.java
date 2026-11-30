@@ -165,6 +165,11 @@ public final class CaricraftConfig {
         public boolean enabled = true;
         /** Multiplicador de todos los precios de la tienda. */
         public double priceMultiplier = 1.0;
+        /**
+         * Los artículos del Infierno y del Fin solo se pueden comprar cuando el dúo ha llegado a esa categoría del
+         * Desafío Dúo (ver {@code challenge.tiers}). Falso = todo a la venta desde el principio.
+         */
+        public boolean tierGating = true;
         /** Cambio de monedas dentro de la tienda. */
         public ExchangeConfig exchange = new ExchangeConfig();
     }

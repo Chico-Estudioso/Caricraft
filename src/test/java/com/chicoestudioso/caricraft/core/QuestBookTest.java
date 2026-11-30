@@ -44,11 +44,16 @@ class QuestBookTest {
         assertTrue(BOOK.chapters().size() >= 60, "capítulos: " + BOOK.chapters().size());
         Set<String> groups = new HashSet<>();
         BOOK.chapters().forEach(chapter -> groups.add(chapter.group()));
-        assertEquals(Set.of("inicio", "liga", "coleccion", "combate", "vida_pokemon", "desafio", "cariphone", "duo",
+        assertEquals(Set.of("iniciacion", "inicio", "liga", "coleccion", "combate", "vida_pokemon", "desafio", "cariphone", "duo",
                 "cobblecentro", "aventura", "mundo", "hogar"), groups);
-        // Cada grupo tiene varios capítulos.
+        // Iniciación tiene un único capítulo, la Guía de Cobbleverse, y es el primero del libro; los demás grupos tienen varios.
+        assertEquals(List.of("guia_cobbleverse"), BOOK.chapters().stream().filter(chapter -> chapter.group().equals("iniciacion"))
+                .map(ChapterDef::key).toList());
+        assertEquals("guia_cobbleverse", BOOK.chapters().get(0).key());
         for (String group : groups) {
-            assertTrue(BOOK.chapters().stream().filter(chapter -> group.equals(chapter.group())).count() >= 2, group);
+            if (!group.equals("iniciacion")) {
+                assertTrue(BOOK.chapters().stream().filter(chapter -> group.equals(chapter.group())).count() >= 2, group);
+            }
         }
     }
 
@@ -87,7 +92,9 @@ class QuestBookTest {
         assertEquals(16, QuestIds.hex("x").length());
         assertTrue(QuestIds.id("cualquier/cosa") > 1);
         // Ids fijos: si cambian, se pierde el progreso guardado de los jugadores.
-        assertEquals(BOOK.allQuests().get(0).id(), QuestIds.hex("bienvenida/hola"));
+        // La guía va primero (grupo Iniciación) y conserva sus ids al cambiar de grupo.
+        assertEquals(BOOK.allQuests().get(0).id(), QuestIds.hex("guia_cobbleverse/que_es"));
+        assertEquals(1, BOOK.allQuests().stream().filter(q -> q.id().equals(QuestIds.hex("bienvenida/hola"))).count());
         Set<String> ids = new HashSet<>();
         Matcher matcher = Pattern.compile("\\bid: \"([0-9A-F]{16})\"").matcher(String.join("\n", FILES.values()));
         int count = 0;

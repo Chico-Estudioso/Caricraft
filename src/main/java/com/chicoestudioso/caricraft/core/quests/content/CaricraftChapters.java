@@ -43,9 +43,9 @@ final class CaricraftChapters {
                         "The luxury app: enchanted gear, books, resources by the stack and impossible items.");
         QuestDef savings = c.quest("ahorro_elite").at(0, 0).after(anchors.phone()).shape("diamond").icon("minecraft:gold_block")
                 .title("Ahorrando para lo mejor", "Saving for the best")
-                .line("La Tienda Élite cuesta 3.000 Carins. Juntad el dinero entre los dos.",
-                        "The Elite Shop costs 3,000 Carins. Save up together.")
-                .task(QuestTask.stat(QuestStats.id("carins"), 3000).withTitle("3.000 Carins en el monedero", "3,000 Carins in the wallet"))
+                .line("La Tienda Élite cuesta 2.000 Carins. Juntad el dinero entre los dos.",
+                        "The Elite Shop costs 2,000 Carins. Save up together.")
+                .task(QuestTask.stat(QuestStats.id("carins"), 2000).withTitle("2.000 Carins en el monedero", "2,000 Carins in the wallet"))
                 .carins(50);
         QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings, allApps).milestone().icon("minecraft:netherite_sword")
                 .title("¡Tienda Élite abierta!", "Elite Shop open!")

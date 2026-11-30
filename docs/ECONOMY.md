@@ -31,7 +31,7 @@ Apps del grupo, cosméticos personales y el **Mercado** (objetos por Carins con 
 | CariBox | App del grupo | 400 |
 | Ampliación de CariBox (×3) | Mejora del grupo | 250 cada una |
 | Hucha | App del grupo | 300 |
-| Tienda Élite | App del grupo | 3.000, con todas las demás apps ya compradas (después, artículos de 120 a 7.000; ver `docs/ELITE_SHOP.md`) |
+| Tienda Élite | App del grupo | 2.000, con todas las demás apps ya compradas (después, artículos de 100 a 11.000 por niveles del desafío; ver `docs/ELITE_SHOP.md`) |
 | Centro rápido (×2) | Mejora del CobbleCentro | 300 cada una |
 | Más expediciones (×2) | Mejora del CobbleCentro | 400 cada una |
 | Radar variocolor (×2) | Mejora del CobbleCentro | 250 cada una |

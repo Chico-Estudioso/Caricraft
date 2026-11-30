@@ -13,9 +13,11 @@ import com.chicoestudioso.caricraft.core.shop.ShopService;
 import java.util.UUID;
 
 /**
- * Tienda Élite: una app cara (3.000 Carins por defecto) con un catálogo fijo de objetos potentes para
- * gastar los Carins que sobran. Algunos artículos tienen un límite de compras por semana y por grupo,
- * que vuelve el lunes a las 00:00 de la zona horaria del servidor. El servidor entrega el objeto.
+ * Tienda Élite: una app (2.000 Carins por defecto) con un catálogo fijo para gastar los Carins que sobran.
+ * Los artículos van por niveles que siguen la categoría del Desafío Dúo: lo de la superficie (hierro, diamante
+ * modesto, lo básico) desde el principio; lo del Infierno al entrar en el Nether; lo más potente (netherita,
+ * Reparación, tótems…) solo en el Fin. Algunos tienen un límite de compras por semana y por grupo, que vuelve
+ * el lunes a las 00:00 de la zona horaria del servidor. El servidor entrega el objeto.
  */
 public final class EliteShopService {
     public static final String STAT_PURCHASES = "elite_purchases";
@@ -65,6 +67,21 @@ public final class EliteShopService {
         return GameCalendar.of(config.timeZone).nextWeekAt(clock.now());
     }
 
+    /**
+     * Nivel más alto desbloqueado por el grupo (0 superficie, 1 infierno, 2 fin). Si las categorías del desafío o el
+     * bloqueo por niveles están desactivados, todo está abierto.
+     */
+    public int unlockedTier(Party party) {
+        if (!config.elite.tierGating || !config.challenge.tiers) {
+            return EliteOffer.TIERS.size() - 1;
+        }
+        return party.challenge().tier().ordinal();
+    }
+
+    public boolean unlocked(Party party, EliteOffer offer) {
+        return offer.tierIndex() <= unlockedTier(party);
+    }
+
     public long price(EliteOffer offer) {
         return Math.max(1, Math.round(offer.price() * config.elite.priceMultiplier));
     }
@@ -92,6 +109,9 @@ public final class EliteShopService {
         EliteOffer offer = catalog.get(offerId);
         if (offer == null) {
             return ActionResult.fail("offer_expired");
+        }
+        if (!unlocked(party, offer)) {
+            return ActionResult.fail("elite_tier_locked", "caricraft.challenge.tier." + offer.tier());
         }
         long week = week();
         party.elitePurchases().keySet().removeIf(key -> !key.startsWith(week + ":"));

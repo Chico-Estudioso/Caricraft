@@ -83,7 +83,7 @@ public final class AppCatalog {
             catalog.register(app(SAVINGS, 300, "minecraft:decorated_pot", 0xFFE76F51));
         }
         if (config.elite.enabled) {
-            catalog.register(app(ELITE, 3000, "minecraft:netherite_sword", 0xFFD4AF37));
+            catalog.register(app(ELITE, 2000, "minecraft:netherite_sword", 0xFFD4AF37));
         }
         catalog.register(new ShopItem(CARIBOX_ROWS, Kind.UPGRADE, Ownership.PARTY, 250, false, false, List.of(CARIBOX),
                 "minecraft:chest", 0xFF5C7AA6, 3));

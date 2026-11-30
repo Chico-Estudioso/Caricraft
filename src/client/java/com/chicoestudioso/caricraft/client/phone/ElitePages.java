@@ -54,13 +54,39 @@ final class ElitePages {
         String category = CATEGORIES.get(Math.max(0, Math.min(CATEGORIES.size() - 1, s.eliteTab)));
         y += ui.wrapped(Component.translatable("caricraft.phone.elite.help." + category), x, y, w, t.textDim()) + 4;
 
-        for (PhoneSnapshot.EliteOfferView offer : elite.offers()) {
-            if (!category.equals(offer.category())) {
-                continue;
+        // Por niveles: superficie, infierno y fin, cada uno con su cabecera (abierto o qué falta para abrirlo).
+        for (int tier = 0; tier < TIERS.size(); tier++) {
+            String tierId = TIERS.get(tier);
+            boolean any = false;
+            for (PhoneSnapshot.EliteOfferView offer : elite.offers()) {
+                if (!category.equals(offer.category()) || !tierId.equals(offer.tier())) {
+                    continue;
+                }
+                if (!any) {
+                    y += tierHeader(s, tierId, tier > elite.unlockedTier(), x, y, w);
+                    any = true;
+                }
+                y += card(s, snap, offer, x, y, w) + 3;
             }
-            y += card(s, snap, offer, x, y, w) + 3;
         }
         return y - top;
+    }
+
+    private static final List<String> TIERS = List.of("overworld", "nether", "end");
+    private static final int[] TIER_COLORS = {0xFF4CAF50, 0xFFD9480F, 0xFF7B2CBF};
+
+    /** Cabecera de un nivel: «Superficie», «Infierno · se abre al entrar en el Nether»… */
+    private static int tierHeader(PhoneScreen s, String tier, boolean locked, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        int color = TIER_COLORS[Math.max(0, TIERS.indexOf(tier))];
+        Component name = Component.translatable("caricraft.challenge.tier." + tier).copy().withStyle(ChatFormatting.BOLD);
+        Component line = locked
+                ? Component.translatable("caricraft.phone.elite.tier_locked." + tier, name)
+                : Component.translatable("caricraft.phone.elite.tier_open", name);
+        int h = ui.wrappedHeight(line, w - 10) + 6;
+        ui.round(x, y, x + w, y + h, PhoneTheme.mix(color, ui.theme.card(), locked ? 0.25f : 0.55f));
+        ui.wrapped(line, x + 5, y + 3, w - 10, locked ? ui.theme.textDim() : ui.theme.text());
+        return h + 3;
     }
 
     private static int card(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.EliteOfferView offer, int x, int y, int w) {
@@ -68,15 +94,25 @@ final class ElitePages {
         PhoneTheme t = ui.theme;
         Component enchants = enchantments(offer);
         int textWidth = w - 28 - 6;
+        ItemStack stack = PhoneUi.stack(offer.item());
+        Component itemName = PhoneText.idName(offer.item());
+        if (offer.potion() != null) {
+            // Poción con su efecto y su color: «Poción de resistencia al fuego».
+            net.minecraft.resources.ResourceLocation potionId = net.minecraft.resources.ResourceLocation.tryParse(offer.potion());
+            if (potionId != null) {
+                net.minecraft.core.registries.BuiltInRegistries.POTION.getHolder(potionId).ifPresent(potion ->
+                        stack.set(DataComponents.POTION_CONTENTS, new net.minecraft.world.item.alchemy.PotionContents(potion)));
+                itemName = stack.getHoverName();
+            }
+        }
         Component name = offer.count() > 1
-                ? Component.translatable("caricraft.phone.market.offer", offer.count(), PhoneText.idName(offer.item()))
-                : PhoneText.idName(offer.item());
+                ? Component.translatable("caricraft.phone.market.offer", offer.count(), itemName)
+                : itemName;
         int nameHeight = ui.wrappedHeight(name, textWidth);
         int enchantHeight = enchants == null ? 0 : ui.wrappedHeight(enchants, textWidth);
         int h = Math.max(40, 6 + nameHeight + enchantHeight + 10 + 4 + BUTTON_H + 4);
-        ui.round(x, y, x + w, y + h, t.card());
+        ui.round(x, y, x + w, y + h, offer.locked() ? PhoneTheme.mix(t.card(), 0xFF000000, 0.75f) : t.card());
 
-        ItemStack stack = PhoneUi.stack(offer.item());
         stack.setCount(Math.min(offer.count(), stack.getMaxStackSize()));
         if (!offer.enchantments().isEmpty()) {
             stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
@@ -97,7 +133,10 @@ final class ElitePages {
 
         Component label;
         PhoneUi.Style style;
-        if (offer.stockLeft() == 0) {
+        if (offer.locked()) {
+            label = Component.translatable("caricraft.phone.elite.locked");
+            style = PhoneUi.Style.DISABLED;
+        } else if (offer.stockLeft() == 0) {
             label = Component.translatable("caricraft.phone.elite.sold_out");
             style = PhoneUi.Style.DISABLED;
         } else if (snap.balance() < offer.price()) {
@@ -113,7 +152,11 @@ final class ElitePages {
         String price = PhoneText.number(offer.price());
         s.drawCoin(x + 28, by + 3);
         ui.text(price, x + 37, by + 3, t.warn());
-        ui.button(x + w - 5 - bw, by, bw, BUTTON_H, label, style, () -> s.send(PhoneAction.ELITE_BUY, offer.id()));
+        ui.button(x + w - 5 - bw, by, bw, BUTTON_H, label, style, () -> {
+            if (style == PhoneUi.Style.PRIMARY) {
+                s.send(PhoneAction.ELITE_BUY, offer.id());
+            }
+        });
         return h;
     }
 
