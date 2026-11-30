@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Taller: Infusor de encantamientos y Desencantador** (app gratuita, ver `docs/WORKSHOP.md`):
+  - **Clic derecho con el CariPhone** sobre una mesa de encantamientos o un afilador, o la app Taller a 8 bloques o menos.
+  - **Infusor:** eliges el encantamiento y su **nivel exacto**; cuesta experiencia según nivel y rareza (Afilado V 11 niveles, Fortuna III 14) y un lapislázuli por nivel. Las estanterías limitan el nivel como en Minecraft. Sin Reparación ni tesoros.
+  - **Desencantador:** pasa un encantamiento a un libro por la mitad de niveles y un libro; separa libros con varios encantamientos. Las maldiciones no se pasan.
+  - Configurable en el bloque `workshop`. Protocolo de red 20.
 - **Ordenar inventario** (ver `docs/SORT.md`): botón pequeño sobre cada inventario ordenable (el tuyo y el del cofre, barril, caja de shulker…), **clic central** sobre un hueco o una tecla configurable. Junta los montones y ordena: herramientas y armaduras, bloques, comida y el resto. No toca la barra rápida ni la armadura, respeta el creativo y deja a Sophisticated con su propio orden. Lo hace el servidor. Protocolo de red 19.
 - **Tienda Élite por niveles del Desafío Dúo** (ver `docs/ELITE_SHOP.md`):
   - La app baja a **2.000 Carins**.

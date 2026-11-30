@@ -166,6 +166,9 @@ public final class PhoneActionHandler {
                 case TRASH_CURSOR -> com.chicoestudioso.caricraft.server.trash.TrashManager.trashCursor(mod, player, payload.arg1());
                 case TRASH_UNDO -> com.chicoestudioso.caricraft.server.trash.TrashManager.undo(mod, player);
                 case SORT_INVENTORY -> com.chicoestudioso.caricraft.server.inventory.InventorySorter.sort(player, payload.arg1());
+                case WORKSHOP_INFUSE -> com.chicoestudioso.caricraft.server.workshop.Workshop.infuse(player, core.config(), payload.arg1(), payload.arg2());
+                case WORKSHOP_DISENCHANT -> com.chicoestudioso.caricraft.server.workshop.Workshop.disenchant(player, core.config(), payload.arg1(),
+                        payload.arg2());
                 case PHOTO_PAGE -> {
                     try {
                         PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));

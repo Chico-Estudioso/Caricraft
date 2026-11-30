@@ -26,8 +26,20 @@ public class CariPhoneItem extends Item {
         super(properties);
     }
 
+    /** Abre el Taller del móvil en una pestaña («infuser» o «disenchanter»). Lo asigna el cliente. */
+    private static java.util.function.Consumer<String> workshopOpener = tab -> {
+    };
+
     public static void setClientOpener(Runnable opener) {
         clientOpener = opener;
+    }
+
+    public static void setWorkshopOpener(java.util.function.Consumer<String> opener) {
+        workshopOpener = opener;
+    }
+
+    public static void openWorkshop(String tab) {
+        workshopOpener.accept(tab);
     }
 
     @Override

@@ -25,6 +25,11 @@ public final class CaricraftClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CariPhoneItem.setClientOpener(CaricraftClient::openPhone);
+        CariPhoneItem.setWorkshopOpener(tab -> {
+            com.chicoestudioso.caricraft.client.phone.PhoneScreen screen = new com.chicoestudioso.caricraft.client.phone.PhoneScreen();
+            screen.openWorkshop(tab);
+            Minecraft.getInstance().setScreen(screen);
+        });
 
         openPhoneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.caricraft.open_phone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));

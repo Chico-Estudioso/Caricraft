@@ -91,6 +91,27 @@ public final class CaricraftConfig {
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
     public TrashConfig trash = new TrashConfig();
+    public WorkshopConfig workshop = new WorkshopConfig();
+
+    /** Taller del CariPhone: Infusor de encantamientos y Desencantador. */
+    public static final class WorkshopConfig {
+        /** Activa el Taller (app y clic derecho con el CariPhone en la mesa o el afilador). */
+        public boolean enabled = true;
+        /** Bloques de distancia a la mesa de encantamientos o al afilador para usarlos desde el móvil. */
+        public int range = 8;
+        /** Multiplicador de los niveles de experiencia que cuesta todo. */
+        public double costMultiplier = 1.0;
+        /** El Infusor gasta lapislázuli (uno por nivel del encantamiento). */
+        public boolean lapis = true;
+        /** Activa el Desencantador junto al afilador. */
+        public boolean disenchant = true;
+
+        WorkshopConfig validate() {
+            range = clamp(range, 2, 16);
+            costMultiplier = Math.max(0.1, Math.min(5.0, costMultiplier));
+            return this;
+        }
+    }
 
     public static final class TrashConfig {
         /** Activa la papelera (hueco en el inventario y teclas). */
@@ -800,6 +821,10 @@ public final class CaricraftConfig {
             trash = new TrashConfig();
         }
         trash.validate();
+        if (workshop == null) {
+            workshop = new WorkshopConfig();
+        }
+        workshop.validate();
         if (camp == null) {
             camp = new CampConfig();
         }

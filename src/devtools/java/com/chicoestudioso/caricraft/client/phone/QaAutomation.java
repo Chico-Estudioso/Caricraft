@@ -80,6 +80,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptTrash();
         } else if ("O".equals(role)) {
             scriptSort();
+        } else if ("E".equals(role)) {
+            scriptWorkshop();
         } else {
             scriptB();
         }
@@ -1725,6 +1727,156 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> logChest("ORDEN cofre después"));
         shot("o04_cofre_ordenado");
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Taller (rol E): Infusor con estanterías, libros, límite por estanterías, clic derecho con el móvil y Desencantador. */
+    private void scriptWorkshop() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 -90 15");
+            cmd("clear @s");
+            cmd("xp set @s 60 levels");
+            cmd("give @s minecraft:diamond_sword");
+            cmd("give @s minecraft:iron_pickaxe");
+            cmd("give @s minecraft:book 3");
+            cmd("give @s minecraft:lapis_lazuli 64");
+            cmd("give @s minecraft:diamond_helmet[enchantments={levels:{\"minecraft:protection\":2,\"minecraft:unbreaking\":2}}]");
+            cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:sharpness\":3,\"minecraft:mending\":1}}]");
+            // Mesa con estanterías alrededor (anillo a 2 bloques, con aire entre medias) y un afilador.
+            cmd("fill 1 -60 -2 5 -59 2 minecraft:bookshelf");
+            cmd("fill 2 -60 -1 4 -59 1 minecraft:air");
+            cmd("setblock 3 -60 0 minecraft:enchanting_table");
+            cmd("setblock -3 -60 0 minecraft:grindstone[face=floor]");
+        });
+        then(40, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
+        then(20, () -> {
+            var v = snap().workshop();
+            log("TALLER vista: mesa=" + v.table() + " estanterías=" + v.shelves() + " afilador=" + v.grindstone() + " xp=" + v.xpLevel()
+                    + " lapis=" + v.lapis() + " libros=" + v.books() + " objetos=" + v.items().size());
+            PhoneScreen screen = new PhoneScreen();
+            screen.openWorkshop("infuser");
+            Minecraft.getInstance().setScreen(screen);
+        });
+        shot("n01_infusor_lista");
+        then(10, () -> phone().workshopSlot = slotOf("minecraft:diamond_sword"));
+        then(5, () -> phone().scrollTo(60));
+        shot("n02_infusor_espada");
+        then(10, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:diamond_sword")), "minecraft:sharpness|5"));
+        then(30, () -> {
+            logTrashResult();
+            logRecentNotices(1);
+            log("TALLER espada: " + enchants("minecraft:diamond_sword") + " xp=" + Minecraft.getInstance().player.experienceLevel
+                    + " lapis=" + itemCount("minecraft:lapis_lazuli"));
+            act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:book")), "minecraft:efficiency|5");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER libro: libros=" + itemCount("minecraft:book") + " encantados=" + enchants("minecraft:enchanted_book"));
+            // Sin estanterías, solo nivel I.
+            cmd("fill 1 -60 -2 5 -59 2 minecraft:air");
+            cmd("setblock 3 -60 0 minecraft:enchanting_table");
+        });
+        then(20, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:unbreaking|3"));
+        then(30, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:unbreaking|1");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER pico: " + enchants("minecraft:iron_pickaxe") + " xp=" + Minecraft.getInstance().player.experienceLevel);
+            // Clic derecho con el CariPhone en la mano sobre el afilador: se abre el Desencantador.
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(null);
+            int phoneSlot = -1;
+            for (int i = 0; i < 9; i++) {
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(mc.player.getInventory().getItem(i).getItem()).toString()
+                        .equals("caricraft:cariphone")) {
+                    phoneSlot = i;
+                }
+            }
+            log("TALLER móvil en la barra rápida: " + phoneSlot);
+            if (phoneSlot >= 0) {
+                mc.player.getInventory().selected = phoneSlot;
+            }
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(-2.5, -59.5, 0.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(-3, -60, 0), false));
+        });
+        then(20, () -> {
+            var screen = Minecraft.getInstance().screen;
+            log("TALLER clic derecho en el afilador: pantalla=" + (screen == null ? "null" : screen.getClass().getSimpleName())
+                    + (screen instanceof PhoneScreen p ? " pestaña=" + p.workshopTab : ""));
+            if (screen instanceof PhoneScreen p) {
+                p.workshopSlot = slotOf("minecraft:diamond_helmet");
+            }
+        });
+        shot("n03_desencantador_casco");
+        then(10, () -> act2(PhoneAction.WORKSHOP_DISENCHANT, String.valueOf(slotOf("minecraft:diamond_helmet")), "minecraft:protection"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER casco: " + enchants("minecraft:diamond_helmet") + " libros=" + itemCount("minecraft:book")
+                    + " encantados=" + enchants("minecraft:enchanted_book"));
+            act2(PhoneAction.WORKSHOP_DISENCHANT, String.valueOf(slotOfEnchantedBookWith("minecraft:mending")), "minecraft:mending");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER libro separado: encantados=" + enchants("minecraft:enchanted_book") + " xp=" + Minecraft.getInstance().player.experienceLevel);
+            cmd("tp @s 40 -60 0");
+        });
+        then(30, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:diamond_sword")), "minecraft:looting|3"));
+        then(30, () -> logRecentNotices(1));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void act2(PhoneAction action, String arg1, String arg2) {
+        ClientPlayNetworking.send(new PhoneActionPayload(action, arg1, arg2));
+    }
+
+    private static int slotOf(String itemId) {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        for (int i = 0; i < 36; i++) {
+            if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(inventory.getItem(i).getItem()).toString().equals(itemId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int slotOfEnchantedBookWith(String enchantment) {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        for (int i = 0; i < 36; i++) {
+            var stack = inventory.getItem(i);
+            if (stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)
+                    && net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet().stream()
+                    .anyMatch(h -> h.getRegisteredName().equals(enchantment))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Encantamientos de todos los objetos de ese tipo: «[sharpness=5] [efficiency=5]». */
+    private static String enchants(String itemId) {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 36; i++) {
+            var stack = inventory.getItem(i);
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(itemId)) {
+                continue;
+            }
+            sb.append(" [");
+            var e = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack);
+            for (var entry : e.entrySet()) {
+                sb.append(entry.getKey().getRegisteredName().replace("minecraft:", "")).append("=").append(entry.getIntValue()).append(" ");
+            }
+            sb.append("]");
+        }
+        return sb.toString();
     }
 
     private static void logInventory(String label) {

@@ -39,7 +39,8 @@ public record PhoneSnapshot(
         RoutineView routine,
         SavingsView savings,
         EliteView elite,
-        TrashView trash) {
+        TrashView trash,
+        WorkshopView workshop) {
 
     /**
      * Papelera del inventario.
@@ -49,6 +50,40 @@ public record PhoneSnapshot(
      * @param remaining  lo que el dúo aún puede sacar en este periodo (−1 sin tope)
      * @param cap        tope del periodo en la moneda elegida (0 sin tope)
      */
+    /**
+     * Taller del CariPhone (Infusor y Desencantador). Los objetos solo se mandan si hay una mesa o un afilador cerca.
+     *
+     * @param table      hay una mesa de encantamientos a {@code range} bloques o menos
+     * @param grindstone hay un afilador a {@code range} bloques o menos
+     */
+    public record WorkshopView(boolean enabled, int range, boolean table, int shelves, boolean grindstone, int xpLevel, int lapis,
+                               int books, double costMultiplier, boolean useLapis, boolean creative, List<WorkshopItem> items) {
+        public static WorkshopView closed() {
+            return new WorkshopView(false, 0, false, 0, false, 0, 0, 0, 1.0, true, false, List.of());
+        }
+    }
+
+    /**
+     * Un objeto del inventario para el Taller.
+     *
+     * @param slot         hueco del inventario (0-35, 40 la mano secundaria)
+     * @param enchantments lo que tiene: «id=nivel=rareza»
+     * @param curses       ids de sus maldiciones (no se pueden pasar a un libro)
+     * @param options      lo que se le puede poner en la mesa
+     */
+    public record WorkshopItem(int slot, String item, int count, List<String> enchantments, List<String> curses,
+                               List<WorkshopOption> options) {
+    }
+
+    /**
+     * @param max       nivel máximo del encantamiento
+     * @param allowed   nivel máximo que dejan elegir las estanterías
+     * @param anvilCost rareza (1, 2, 4 u 8)
+     * @param current   nivel que ya tiene el objeto (0 = ninguno)
+     */
+    public record WorkshopOption(String id, int max, int allowed, int anvilCost, int current) {
+    }
+
     public record TrashView(boolean enabled, String currency, String lastItem, long lastCount, long lastPaid, long remaining,
                             long cap) {
     }

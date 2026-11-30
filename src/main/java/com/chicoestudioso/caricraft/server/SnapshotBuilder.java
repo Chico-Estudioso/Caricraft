@@ -116,7 +116,8 @@ public final class SnapshotBuilder {
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.view(mod, party, viewer),
                 com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party),
                 eliteView(core, party, player),
-                com.chicoestudioso.caricraft.server.trash.TrashManager.view(mod, player, party));
+                com.chicoestudioso.caricraft.server.trash.TrashManager.view(mod, player, party),
+                com.chicoestudioso.caricraft.server.workshop.Workshop.view(player, core.config()));
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */

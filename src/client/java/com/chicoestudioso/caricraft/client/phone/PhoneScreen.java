@@ -42,6 +42,9 @@ public class PhoneScreen extends Screen {
     int marketTab;
     /** Pestaña de la Tienda Élite (0 equipo, 1 libros, 2 recursos, 3 especiales, 4 cambio de monedas). */
     int eliteTab;
+    /** Taller: pestaña («infuser» o «disenchanter») y hueco del objeto elegido (-1 = ninguno). */
+    String workshopTab = "infuser";
+    int workshopSlot = -1;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
     String sellArmed;
     long sellArmedAt;
@@ -160,6 +163,13 @@ public class PhoneScreen extends Screen {
     }
 
     /** Abre directamente una página (p. ej. al volver de hacer una foto). Atrás lleva al inicio. */
+    /** Abre el Taller en una pestaña (clic derecho con el CariPhone en una mesa de encantamientos o un afilador). */
+    public void openWorkshop(String tab) {
+        openPage(PhonePage.WORKSHOP);
+        workshopTab = "disenchanter".equals(tab) ? "disenchanter" : "infuser";
+        workshopSlot = -1;
+    }
+
     public void openPage(PhonePage target) {
         history.clear();
         this.page = target;

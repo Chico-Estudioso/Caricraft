@@ -353,6 +353,19 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Ordenar con diamantes en el ratón | «Suelta lo que llevas en el ratón para ordenar»; nada cambia |
 | Cofre con arena 20 + 50, hierro 7 + 60, manzanas y ladrillos repartidos | Arena 64 + 6, ladrillos, manzanas y hierro 64 + 3 en los seis primeros huecos |
 
+**Taller: Infusor y Desencantador** (`tools/cobblemon_qa.py`, rol E, 2026-11-30):
+
+| Paso | Resultado |
+|---|---|
+| Mesa con anillo de estanterías y afilador puestos con `/fill` | El móvil ve la mesa, el afilador y 15 estanterías (hay 32; se cuentan hasta 15) |
+| Afilado V en una espada de diamante con 60 niveles y 64 lapislázulis | «¡Encantado! Afilado V por 11 niveles»; quedan 49 niveles y 59 lapislázulis |
+| Eficiencia V en un libro (de 3) | Un libro encantado nuevo con Eficiencia V; quedan 2 libros |
+| Quitar las estanterías e intentar Irrompibilidad III en un pico | «Para ese nivel hacen falta más estanterías»; Irrompibilidad I sí (3 niveles) |
+| Clic derecho con el CariPhone en el afilador | Se abre el móvil en el Desencantador |
+| Pasar la Protección II de un casco (Protección II + Irrompibilidad II) | El casco se queda con Irrompibilidad II y sale un libro de Protección II (3 niveles y un libro) |
+| Separar un libro de Afilado III + Reparación | Dos libros: Reparación y Afilado III |
+| Infundir a 40 bloques de la mesa | «Tienes que estar a 8 bloques o menos de una mesa de encantamientos» |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
