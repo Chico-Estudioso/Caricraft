@@ -45,6 +45,9 @@ public class PhoneScreen extends Screen {
     /** Taller: pestaña («infuser» o «disenchanter») y hueco del objeto elegido (-1 = ninguno). */
     String workshopTab = "infuser";
     int workshopSlot = -1;
+    /** Compañía: compañero con la lista de oficios abierta, y el que está a un clic de despedir. */
+    String companyFocus;
+    String companyConfirm;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
     String sellArmed;
     long sellArmedAt;
@@ -163,6 +166,12 @@ public class PhoneScreen extends Screen {
     }
 
     /** Abre directamente una página (p. ej. al volver de hacer una foto). Atrás lleva al inicio. */
+    /** Abre la app Compañía con la ficha de un compañero (clic derecho sobre él). */
+    public void openCompanion(String id) {
+        openPage(PhonePage.COMPANY);
+        companyFocus = id;
+    }
+
     /** Abre el Taller en una pestaña (clic derecho con el CariPhone en una mesa de encantamientos o un afilador). */
     public void openWorkshop(String tab) {
         openPage(PhonePage.WORKSHOP);

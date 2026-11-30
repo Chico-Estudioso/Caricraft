@@ -169,6 +169,12 @@ public final class PhoneActionHandler {
                 case WORKSHOP_INFUSE -> com.chicoestudioso.caricraft.server.workshop.Workshop.infuse(player, core.config(), payload.arg1(), payload.arg2());
                 case WORKSHOP_DISENCHANT -> com.chicoestudioso.caricraft.server.workshop.Workshop.disenchant(player, core.config(), payload.arg1(),
                         payload.arg2());
+                case COMPANY_FOUND -> com.chicoestudioso.caricraft.server.company.CompanyManager.foundVillage(mod, player, payload.arg1());
+                case COMPANY_HIRE -> com.chicoestudioso.caricraft.server.company.CompanyManager.hire(mod, player);
+                case COMPANY_JOB -> com.chicoestudioso.caricraft.server.company.CompanyManager.job(mod, player, payload.arg1(), payload.arg2());
+                case COMPANY_FOLLOW -> com.chicoestudioso.caricraft.server.company.CompanyManager.follow(mod, player, payload.arg1());
+                case COMPANY_TALK -> com.chicoestudioso.caricraft.server.company.CompanyManager.talk(mod, player, payload.arg1());
+                case COMPANY_DISMISS -> com.chicoestudioso.caricraft.server.company.CompanyManager.dismiss(mod, player, payload.arg1());
                 case PHOTO_PAGE -> {
                     try {
                         PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));

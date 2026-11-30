@@ -105,7 +105,19 @@ public enum PhoneAction {
     /** Taller, Infusor: arg1 = hueco del inventario, arg2 = «idEncantamiento|nivel». */
     WORKSHOP_INFUSE,
     /** Taller, Desencantador: arg1 = hueco del inventario, arg2 = id del encantamiento que pasa a un libro. */
-    WORKSHOP_DISENCHANT;
+    WORKSHOP_DISENCHANT,
+    /** Compañía: funda la aldea donde está el jugador (o la cambia de sitio). arg1 = nombre. */
+    COMPANY_FOUND,
+    /** Compañía: contrata a un compañero nuevo. */
+    COMPANY_HIRE,
+    /** Compañía: arg1 = id del compañero, arg2 = oficio. */
+    COMPANY_JOB,
+    /** Compañía: que te siga o que vuelva a la aldea. arg1 = id. */
+    COMPANY_FOLLOW,
+    /** Compañía: hablar con él. arg1 = id. */
+    COMPANY_TALK,
+    /** Compañía: despedirlo. arg1 = id. */
+    COMPANY_DISMISS;
 
     private static final PhoneAction[] VALUES = values();
 

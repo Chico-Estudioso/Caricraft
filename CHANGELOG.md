@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Caricraft & Compañía** (app gratuita Compañía, ver `docs/COMPANY.md`): compañeros propios al estilo de Minecraft Comes Alive, **sin sustituir a ningún aldeano**.
+  - Fundas la aldea del dúo con el CariPhone, eliges su cofre (clic derecho con el móvil) y contratas compañeros (150 Carins el primero, hasta 8) con nombre y aspecto propios: las skins se pintan por capas en el cliente, sin imágenes de terceros.
+  - Confianza: hablar cada día y regalar (clic derecho con el objeto) da corazones; con 10 aceptan un oficio: **granjero** (cosecha y replanta), **leñador** (solo árboles naturales, replanta), **recolector** (recoge lo tirado, como lo de los ranchos), **pescador** y **guardia** (defiende la aldea, también en las noches de desafío). Llevan lo conseguido al cofre.
+  - «Sígueme / Quédate», ficha con su cara, corazones y dónde está, y despedir. Los jugadores no les hacen daño; si caen heridos vuelven a la aldea a los 10 minutos.
+  - Configurable en el bloque `company`. Protocolo de red 21.
 - **Taller: Infusor de encantamientos y Desencantador** (app gratuita, ver `docs/WORKSHOP.md`):
   - **Clic derecho con el CariPhone** sobre una mesa de encantamientos o un afilador, o la app Taller a 8 bloques o menos.
   - **Infusor:** eliges el encantamiento y su **nivel exacto**; cuesta experiencia según nivel y rareza (Afilado V 11 niveles, Fortuna III 14) y un lapislázuli por nivel. Las estanterías limitan el nivel como en Minecraft. Sin Reparación ni tesoros.

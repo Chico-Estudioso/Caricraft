@@ -40,7 +40,8 @@ public record PhoneSnapshot(
         SavingsView savings,
         EliteView elite,
         TrashView trash,
-        WorkshopView workshop) {
+        WorkshopView workshop,
+        CompanyView company) {
 
     /**
      * Papelera del inventario.
@@ -82,6 +83,24 @@ public record PhoneSnapshot(
      * @param current   nivel que ya tiene el objeto (0 = ninguno)
      */
     public record WorkshopOption(String id, int max, int allowed, int anvilCost, int current) {
+    }
+
+    /** Caricraft & Compañía: aldea del dúo y compañeros. */
+    public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions) {
+    }
+
+    /** @param distance bloques hasta el centro, o -1 si está en otra dimensión */
+    public record VillageView(String name, String dimension, int x, int y, int z, int radius, boolean chest, int distance) {
+    }
+
+    /**
+     * @param band           confianza: angry, stranger, acquaintance, friend o close
+     * @param followingMe    te sigue a ti
+     * @param followingOther sigue al otro miembro del dúo
+     * @param distance       bloques hasta donde se le vio por última vez, o -1 si no se sabe o está en otra dimensión
+     */
+    public record CompanionView(String id, String name, boolean female, long seed, String profession, int hearts, String band,
+                                boolean followingMe, boolean followingOther, boolean injured, long recoversAt, int distance) {
     }
 
     public record TrashView(boolean enabled, String currency, String lastItem, long lastCount, long lastPaid, long remaining,

@@ -1,0 +1,498 @@
+package com.chicoestudioso.caricraft.entity;
+
+import com.chicoestudioso.caricraft.core.company.Profession;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
+/** Tareas de los compañeros: seguir, guardar en el cofre, trabajar según el oficio y volver a la aldea. */
+final class CompanionGoals {
+    private CompanionGoals() {
+    }
+
+    /** Huecos ocupados del inventario del compañero. */
+    static int used(CompanionEntity mob) {
+        int used = 0;
+        for (int i = 0; i < mob.inventory.getContainerSize(); i++) {
+            if (!mob.inventory.getItem(i).isEmpty()) {
+                used++;
+            }
+        }
+        return used;
+    }
+
+    /** Guarda lo que pueda; lo que no quepa cae al suelo junto al compañero. */
+    static void store(CompanionEntity mob, List<ItemStack> stacks) {
+        for (ItemStack stack : stacks) {
+            ItemStack rest = mob.inventory.addItem(stack);
+            if (!rest.isEmpty()) {
+                mob.spawnAtLocation(rest);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ seguir
+
+    static final class Follow extends Goal {
+        private final CompanionEntity mob;
+        private Player player;
+        private int repath;
+
+        Follow(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.following == null) {
+                return false;
+            }
+            player = mob.level().getPlayerByUUID(mob.following);
+            return player != null && !player.isSpectator() && mob.distanceToSqr(player) > 9;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.following != null && player != null && player.isAlive() && player.level() == mob.level() && mob.distanceToSqr(player) > 4;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            mob.getLookControl().setLookAt(player, 10.0F, mob.getMaxHeadXRot());
+            if (mob.distanceToSqr(player) > 32 * 32 && player.onGround()) {
+                mob.moveTo(player.getX() + 1, player.getY(), player.getZ() + 1, mob.getYRot(), mob.getXRot());
+                mob.getNavigation().stop();
+            } else if (--repath <= 0) {
+                repath = 5;
+                mob.getNavigation().moveTo(player, 1.0);
+            }
+        }
+
+        @Override
+        public void stop() {
+            player = null;
+            mob.getNavigation().stop();
+        }
+    }
+
+    // ------------------------------------------------------------------ volver a la aldea
+
+    static final class ReturnHome extends Goal {
+        private final CompanionEntity mob;
+
+        ReturnHome(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return mob.following == null && mob.village != null && mob.level().dimension().location().toString().equals(mob.villageDimension)
+                    && !mob.inVillage(mob.blockPosition());
+        }
+
+        @Override
+        public void start() {
+            mob.getNavigation().moveTo(mob.village.getX() + 0.5, mob.village.getY(), mob.village.getZ() + 0.5, 0.8);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return canUse() && !mob.getNavigation().isDone();
+        }
+    }
+
+    // ------------------------------------------------------------------ guardar en el cofre
+
+    static final class Deposit extends Goal {
+        private final CompanionEntity mob;
+        private int timeout;
+        /** Cuenta propia: Minecraft solo mira las tareas en ticks alternos según la entidad, no en múltiplos fijos. */
+        private int check;
+
+        Deposit(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.chest == null || mob.following != null || --check > 0) {
+                return false;
+            }
+            check = 10;
+            int used = used(mob);
+            // Con el inventario casi lleno, o con algo y sin trabajo a la vista.
+            return used >= 6 || used > 0 && mob.tickCount - mob.lastWork > 200;
+        }
+
+        @Override
+        public void start() {
+            timeout = 600;
+            mob.getNavigation().moveTo(mob.chest.getX() + 0.5, mob.chest.getY(), mob.chest.getZ() + 0.5, 0.8);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.chest != null && timeout > 0 && used(mob) > 0;
+        }
+
+        @Override
+        public void tick() {
+            timeout--;
+            BlockPos chest = mob.chest;
+            mob.getLookControl().setLookAt(Vec3.atCenterOf(chest));
+            if (mob.distanceToSqr(Vec3.atCenterOf(chest)) > 3.5 * 3.5) {
+                if (mob.getNavigation().isDone()) {
+                    mob.getNavigation().moveTo(chest.getX() + 0.5, chest.getY(), chest.getZ() + 0.5, 0.8);
+                }
+                return;
+            }
+            BlockEntity entity = mob.level().getBlockEntity(chest);
+            if (!(entity instanceof Container container)) {
+                timeout = 0;
+                return;
+            }
+            for (int i = 0; i < mob.inventory.getContainerSize(); i++) {
+                ItemStack stack = mob.inventory.getItem(i);
+                if (!stack.isEmpty()) {
+                    mob.inventory.setItem(i, HopperBlockEntity.addItem(null, container, stack, null));
+                }
+            }
+            mob.swing(InteractionHand.MAIN_HAND);
+            mob.level().playSound(null, chest, SoundEvents.CHEST_CLOSE, SoundSource.BLOCKS, 0.4F, 1.1F);
+            timeout = 0;
+        }
+    }
+
+    // ------------------------------------------------------------------ trabajar
+
+    static final class Work extends Goal {
+        private static final int SCAN = 12;
+        private final CompanionEntity mob;
+        private BlockPos target;
+        private ItemEntity item;
+        private int cooldown;
+        private int timeout;
+        private int actTimer;
+        /** Leñador: troncos que quedan del árbol, de abajo arriba. */
+        private final List<BlockPos> trunk = new ArrayList<>();
+
+        Work(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean working() {
+            Profession p = mob.profession();
+            return mob.following == null && mob.village != null && p != Profession.NONE && p != Profession.GUARD && used(mob) < 8;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!working() || --cooldown > 0) {
+                return false;
+            }
+            // Si acaba de trabajar, busca enseguida lo siguiente; si no encontró nada, espera un poco.
+            cooldown = mob.tickCount - mob.lastWork < 60 ? 2 : 40;
+            target = null;
+            item = null;
+            trunk.clear();
+            switch (mob.profession()) {
+                case FARMER -> target = findCrop();
+                case LUMBERJACK -> target = findTree();
+                case GATHERER -> item = findItem();
+                case FISHER -> target = findWater();
+                default -> {
+                }
+            }
+            return target != null || item != null;
+        }
+
+        @Override
+        public void start() {
+            timeout = 600;
+            actTimer = mob.profession() == Profession.FISHER ? 200 + mob.getRandom().nextInt(300) : 10;
+            moveToTarget();
+        }
+
+        private void moveToTarget() {
+            if (item != null) {
+                mob.getNavigation().moveTo(item, 0.75);
+            } else if (target != null) {
+                mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 0.75);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (!working() || timeout <= 0) {
+                return false;
+            }
+            return item != null ? item.isAlive() : target != null;
+        }
+
+        @Override
+        public void stop() {
+            target = null;
+            item = null;
+            trunk.clear();
+            mob.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            timeout--;
+            Vec3 where = item != null ? item.position() : Vec3.atCenterOf(target);
+            mob.getLookControl().setLookAt(where);
+            double reach = mob.profession() == Profession.FISHER ? 5.0 : mob.profession() == Profession.LUMBERJACK ? 3.0 : 2.0;
+            if (mob.distanceToSqr(where) > reach * reach) {
+                if (mob.getNavigation().isDone()) {
+                    moveToTarget();
+                }
+                return;
+            }
+            mob.getNavigation().stop();
+            if (--actTimer > 0) {
+                return;
+            }
+            mob.lastWork = mob.tickCount;
+            switch (mob.profession()) {
+                case FARMER -> harvest();
+                case LUMBERJACK -> chop();
+                case GATHERER -> pickUp();
+                case FISHER -> fish();
+                default -> target = null;
+            }
+        }
+
+        // ---------------------------------------------------------------- granjero
+
+        private BlockPos findCrop() {
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            BlockPos origin = mob.blockPosition();
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 3, SCAN))) {
+                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = mob.level().getBlockState(pos);
+                if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
+                    double distance = pos.distSqr(origin);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        }
+
+        private void harvest() {
+            if (!(mob.level() instanceof ServerLevel level)) {
+                target = null;
+                return;
+            }
+            BlockState state = level.getBlockState(target);
+            if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
+                List<ItemStack> drops = new ArrayList<>(Block.getDrops(state, level, target, null, mob, mob.getMainHandItem()));
+                // Una semilla se queda para volver a plantar.
+                for (ItemStack drop : drops) {
+                    if (drop.is(state.getBlock().asItem())) {
+                        drop.shrink(1);
+                        break;
+                    }
+                }
+                level.setBlock(target, crop.getStateForAge(0), Block.UPDATE_ALL);
+                level.playSound(null, target, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
+                mob.swing(InteractionHand.MAIN_HAND);
+                store(mob, drops.stream().filter(s -> !s.isEmpty()).toList());
+            }
+            target = null;
+        }
+
+        // ---------------------------------------------------------------- leñador
+
+        /** Base de un árbol de verdad: troncos sobre tierra con hojas naturales (no puestas por un jugador) arriba. */
+        private BlockPos findTree() {
+            BlockPos origin = mob.blockPosition();
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -2, -SCAN), origin.offset(SCAN, 4, SCAN))) {
+                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = mob.level().getBlockState(pos);
+                if (!state.is(BlockTags.LOGS) || !mob.level().getBlockState(pos.below()).is(BlockTags.DIRT)) {
+                    continue;
+                }
+                List<BlockPos> logs = naturalTrunk(pos.immutable());
+                if (!logs.isEmpty()) {
+                    double distance = pos.distSqr(origin);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                        trunk.clear();
+                        trunk.addAll(logs);
+                    }
+                }
+            }
+            return best;
+        }
+
+        private List<BlockPos> naturalTrunk(BlockPos base) {
+            List<BlockPos> logs = new ArrayList<>();
+            BlockPos pos = base;
+            while (logs.size() < 24 && mob.level().getBlockState(pos).is(BlockTags.LOGS)) {
+                logs.add(pos);
+                pos = pos.above();
+            }
+            // Hojas naturales justo encima o alrededor de la copa.
+            BlockPos top = logs.get(logs.size() - 1);
+            for (BlockPos near : BlockPos.betweenClosed(top.offset(-2, -1, -2), top.offset(2, 2, 2))) {
+                BlockState leaves = mob.level().getBlockState(near);
+                if (leaves.getBlock() instanceof LeavesBlock && leaves.hasProperty(LeavesBlock.PERSISTENT)
+                        && !leaves.getValue(LeavesBlock.PERSISTENT)) {
+                    return logs;
+                }
+            }
+            return List.of();
+        }
+
+        private void chop() {
+            if (!(mob.level() instanceof ServerLevel level) || trunk.isEmpty()) {
+                target = null;
+                return;
+            }
+            BlockPos log = trunk.remove(0);
+            BlockState state = level.getBlockState(log);
+            if (state.is(BlockTags.LOGS)) {
+                store(mob, Block.getDrops(state, level, log, null, mob, mob.getMainHandItem()));
+                level.destroyBlock(log, false, mob);
+                mob.swing(InteractionHand.MAIN_HAND);
+            }
+            actTimer = 8;
+            if (trunk.isEmpty()) {
+                replant(level, target, state);
+                target = null;
+            }
+        }
+
+        /** Planta un brote del mismo árbol si se puede (roble → brote de roble…). */
+        private void replant(ServerLevel level, BlockPos base, BlockState log) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(log.getBlock());
+            String path = id.getPath();
+            String sapling = path.equals("mangrove_log") ? "mangrove_propagule" : path.replace("_log", "_sapling").replace("_wood", "_sapling");
+            ResourceLocation saplingId = ResourceLocation.fromNamespaceAndPath(id.getNamespace(), sapling);
+            if (!BuiltInRegistries.BLOCK.containsKey(saplingId) || !level.getBlockState(base).isAir()) {
+                return;
+            }
+            BlockState state = BuiltInRegistries.BLOCK.get(saplingId).defaultBlockState();
+            if (state.canSurvive(level, base)) {
+                level.setBlock(base, state, Block.UPDATE_ALL);
+            }
+        }
+
+        // ---------------------------------------------------------------- recolector
+
+        private ItemEntity findItem() {
+            List<ItemEntity> items = mob.level().getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(SCAN + 4, 4, SCAN + 4),
+                    e -> e.isAlive() && !e.hasPickUpDelay() && mob.inVillage(e.blockPosition()) && mob.inventory.canAddItem(e.getItem()));
+            ItemEntity best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (ItemEntity entity : items) {
+                double distance = entity.distanceToSqr(mob);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = entity;
+                }
+            }
+            return best;
+        }
+
+        private void pickUp() {
+            if (item != null && item.isAlive()) {
+                ItemStack rest = mob.inventory.addItem(item.getItem().copy());
+                mob.take(item, item.getItem().getCount() - rest.getCount());
+                if (rest.isEmpty()) {
+                    item.discard();
+                } else {
+                    item.setItem(rest);
+                }
+            }
+            item = null;
+        }
+
+        // ---------------------------------------------------------------- pescador
+
+        private BlockPos findWater() {
+            BlockPos origin = mob.blockPosition();
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 2, SCAN))) {
+                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                if (mob.level().getFluidState(pos).is(Fluids.WATER) && mob.level().getBlockState(pos.above()).isAir()) {
+                    double distance = pos.distSqr(origin);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        }
+
+        private void fish() {
+            if (mob.level() instanceof ServerLevel level && level.getFluidState(target).is(Fluids.WATER)) {
+                LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
+                LootParams params = new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(target))
+                        .withParameter(LootContextParams.TOOL, new ItemStack(Items.FISHING_ROD))
+                        .withParameter(LootContextParams.THIS_ENTITY, mob)
+                        .withLuck(0)
+                        .create(LootContextParamSets.FISHING);
+                store(mob, table.getRandomItems(params));
+                mob.swing(InteractionHand.MAIN_HAND);
+                level.playSound(null, target, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6F, 1.0F);
+            }
+            target = null;
+        }
+    }
+
+}

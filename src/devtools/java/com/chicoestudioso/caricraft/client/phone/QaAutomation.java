@@ -82,6 +82,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptSort();
         } else if ("E".equals(role)) {
             scriptWorkshop();
+        } else if ("B".equals(role)) {
+            scriptCompany();
         } else {
             scriptB();
         }
@@ -1831,6 +1833,172 @@ public final class QaAutomation implements ClientModInitializer {
         then(30, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:diamond_sword")), "minecraft:looting|3"));
         then(30, () -> logRecentNotices(1));
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Caricraft & Compañía (rol B): aldea, cofre, contratar, confianza, oficios, trabajo, seguir, guardia y despedir. */
+    private void scriptCompany() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("effect give @s minecraft:resistance infinite 255 true");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("weather clear");
+            cmd("tp @s 0 -60 0 0 15");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("give @s minecraft:diamond 6");
+            // Campo de trigo maduro, cofre y unas manzanas tiradas.
+            cmd("fill -7 -61 3 -3 -61 7 minecraft:farmland");
+            cmd("fill -7 -60 3 -3 -60 7 minecraft:wheat[age=7]");
+            cmd("setblock 4 -60 4 minecraft:chest");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa QA"));
+        then(30, () -> {
+            logRecentNotices(1);
+            // Elegir el cofre con clic derecho del CariPhone.
+            Minecraft mc = Minecraft.getInstance();
+            for (int i = 0; i < 9; i++) {
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(mc.player.getInventory().getItem(i).getItem()).toString()
+                        .equals("caricraft:cariphone")) {
+                    mc.player.getInventory().selected = i;
+                }
+            }
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(4.5, -59.5, 4.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(4, -60, 4), false));
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("COMPAÑIA pantalla tras clic en el cofre=" + (Minecraft.getInstance().screen == null ? "ninguna" : Minecraft.getInstance().screen.getClass().getSimpleName()));
+            Minecraft.getInstance().setScreen(null);
+            act(PhoneAction.COMPANY_HIRE, "");
+        });
+        then(25, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.COMPANY_HIRE, "");
+        });
+        then(25, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.COMPANY_HIRE, "");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            var v = snap().company();
+            log("COMPAÑIA aldea=" + (v.village() == null ? "-" : v.village().name() + " cofre=" + v.village().chest()) + " compañeros="
+                    + v.companions().stream().map(c -> c.name() + "(" + (c.female() ? "f" : "m") + ", " + c.hearts() + "♥)").toList()
+                    + " monedero=" + snap().balance());
+            // Hablar con el primero: +3 corazones (aún no basta para un oficio).
+            act(PhoneAction.COMPANY_TALK, v.companions().get(0).id());
+        });
+        then(25, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(0).id(), "farmer");
+        });
+        then(25, () -> {
+            logRecentNotices(1);
+            // Regalar un diamante a cada uno (clic derecho con el diamante en la mano).
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.getInventory().selected = 0;
+            for (int i = 0; i < 9; i++) {
+                if (mc.player.getInventory().getItem(i).is(net.minecraft.world.item.Items.DIAMOND)) {
+                    mc.player.getInventory().selected = i;
+                }
+            }
+        });
+        for (int n = 0; n < 6; n++) {
+            final int index = n % 3;
+            // Se le acerca (el clic derecho llega a pocos bloques) y se le regala un diamante; dos por cabeza.
+            then(15, () -> {
+                var list = snap().company().companions();
+                if (index < list.size()) {
+                    cmd("tp " + list.get(index).id() + " 1.5 -60 1.5");
+                }
+                cmd("tp @s 0 -60 0");
+            });
+            then(15, () -> {
+                Minecraft mc = Minecraft.getInstance();
+                var target = companion(index);
+                if (target != null) {
+                    mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+                    mc.gameMode.interact(mc.player, target, net.minecraft.world.InteractionHand.MAIN_HAND);
+                } else {
+                    log("COMPAÑIA no se ve al compañero " + index);
+                }
+            });
+            then(15, () -> logRecentNotices(1));
+        }
+        then(20, () -> {
+            var list = snap().company().companions();
+            log("COMPAÑIA corazones tras los regalos=" + list.stream().map(c -> c.name() + "=" + c.hearts()).toList());
+            act2(PhoneAction.COMPANY_JOB, list.get(0).id(), "farmer");
+        });
+        then(20, () -> act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(1).id(), "gatherer"));
+        then(20, () -> act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(2).id(), "guard"));
+        then(20, () -> {
+            log("COMPAÑIA oficios=" + snap().company().companions().stream().map(c -> c.name() + "=" + c.profession()).toList());
+            cmd("summon item 6 -59 -6 {Item:{id:\"minecraft:apple\",count:5}}");
+            cmd("summon item -4 -59 -8 {Item:{id:\"minecraft:bone\",count:3}}");
+            cmd("tp @s 0 -59 -12 0 20");
+        });
+        shot("b01_aldea_compañeros");
+        then(10, () -> {
+            PhoneScreen screen = new PhoneScreen();
+            screen.openPage(PhonePage.COMPANY);
+            Minecraft.getInstance().setScreen(screen);
+        });
+        shot("b02_app_compañia");
+        then(5, () -> phone().scrollTo(160));
+        shot("b03_app_fichas");
+        then(10, () -> Minecraft.getInstance().setScreen(null));
+        // Un minuto de trabajo.
+        then(1200, () -> {
+            cmd("data get block 4 -60 4 Items");
+            for (var c : snap().company().companions()) {
+                cmd("data get entity " + c.id() + " CaricraftInventory");
+            }
+            cmd("execute if block -5 -60 5 minecraft:wheat[age=0] run say trigo replantado");
+            var list = snap().company().companions();
+            log("COMPAÑIA tras un minuto=" + list.stream().map(c -> c.name() + " " + c.profession() + " a " + c.distance()).toList());
+        });
+        shot("b04_trabajando");
+        // El guardia nos sigue y defiende de un zombi.
+        then(20, () -> act(PhoneAction.COMPANY_FOLLOW, snap().company().companions().get(2).id()));
+        then(20, () -> cmd("tp @s 0 -60 -30"));
+        then(200, () -> {
+            var guard = snap().company().companions().get(2);
+            log("COMPAÑIA guardia sigue=" + guard.followingMe() + " a " + guard.distance() + " bloques");
+            // De noche, para que el zombi no arda: lo tiene que derrotar el guardia.
+            cmd("time set 18000");
+            cmd("summon minecraft:zombie 3 -60 -30");
+        });
+        then(300, () -> cmd("execute if entity @e[type=minecraft:zombie] run say zombi vivo"));
+        then(10, () -> cmd("execute unless entity @e[type=minecraft:zombie] run say zombi derrotado"));
+        shot("b05_guardia");
+        // Despedir al segundo.
+        then(20, () -> act(PhoneAction.COMPANY_DISMISS, snap().company().companions().get(1).id()));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("COMPAÑIA tras despedir=" + snap().company().companions().stream().map(c -> c.name()).toList());
+        });
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** El compañero número {@code index} de la app, si está cargado cerca. */
+    private static net.minecraft.world.entity.Entity companion(int index) {
+        var list = snap().company().companions();
+        if (index >= list.size()) {
+            return null;
+        }
+        java.util.UUID id = java.util.UUID.fromString(list.get(index).id());
+        for (var entity : Minecraft.getInstance().level.entitiesForRendering()) {
+            if (entity.getUUID().equals(id)) {
+                return entity;
+            }
+        }
+        return null;
     }
 
     private static void act2(PhoneAction action, String arg1, String arg2) {

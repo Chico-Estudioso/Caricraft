@@ -23,6 +23,7 @@ public enum PhonePage {
     SAVINGS("savings"),
     ELITE("elite"),
     WORKSHOP("workshop"),
+    COMPANY("company"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);
 

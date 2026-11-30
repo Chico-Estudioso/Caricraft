@@ -366,6 +366,20 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Separar un libro de Afilado III + Reparación | Dos libros: Reparación y Afilado III |
 | Infundir a 40 bloques de la mesa | «Tienes que estar a 8 bloques o menos de una mesa de encantamientos» |
 
+**Caricraft & Compañía** (`tools/cobblemon_qa.py`, rol B, 2026-11-30):
+
+| Paso | Resultado |
+|---|---|
+| «Fundar la aldea aquí» y clic derecho con el CariPhone en un cofre | Aldea «Villa QA» y «Cofre de la aldea elegido»; el cofre no se abre |
+| Contratar tres | 150, 200 y 250 Carins; tres compañeros con nombre, sexo y aspecto distintos que aparecen junto al jugador |
+| Hablar con el primero y darle oficio | +3 corazones con una frase; «aún no confía en vosotros: hacen falta 10 corazones» |
+| Dos diamantes a cada uno (clic derecho) | +6 corazones por regalo (20, 17 y 17) |
+| Granjero, recolector y guardia sobre un campo de trigo maduro, con manzanas y huesos tirados | Cada uno con su herramienta y su ropa (sombrero de paja y peto; malla, casco y espada) |
+| Un minuto de trabajo | El recolector deja las 5 manzanas y los 3 huesos en el cofre; la granjera lleva 13 de trigo y 19 semillas y va replantando |
+| «Sígueme» al guardia y alejarse 30 bloques | Lo sigue a 8 bloques |
+| Un zombi de noche junto al guardia | Derrotado |
+| Despedir a la recolectora | Desaparece del mundo y de la app |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -399,6 +413,7 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 28. **Papelera invisible al entrar (medio):** el hueco depende de los datos del CariPhone, que no siempre llegaban al entrar en el servidor si no se abría el móvil. Ahora el cliente los pide al entrar y al abrir el inventario.
 29. **Recuperar dejaba fracciones (bajo):** tirar 64 de Netherrack (medio Carin) y recuperarlo dejaba el medio Carin pendiente y contando para el tope. Ahora deshacer revierte exactamente la venta.
 30. **Aviso de venta tapado (bajo):** en la barra de acción quedaba debajo del inventario. Ahora se dibuja encima del inventario, del cofre o de la mochila durante unos segundos.
+31. **Compañeros que no guardaban en el cofre (alto):** Minecraft solo comprueba si una tarea puede empezar en ticks alternos según la entidad; la condición «cada 20 ticks» podía no coincidir nunca. Ahora cada tarea lleva su propio contador. Lo mismo hacía que el «Sígueme» se quedara atrás.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.
