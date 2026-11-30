@@ -92,6 +92,50 @@ public final class CaricraftConfig {
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
     public TrashConfig trash = new TrashConfig();
     public WorkshopConfig workshop = new WorkshopConfig();
+    public CompanyConfig company = new CompanyConfig();
+
+    /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
+    public static final class CompanyConfig {
+        /** Activa la app Compañía y los compañeros. */
+        public boolean enabled = true;
+        /** Carins que cuesta contratar al primer compañero. */
+        public long hireCost = 150;
+        /** Carins de más por cada compañero que ya tiene el dúo. */
+        public long hireCostStep = 50;
+        /** Compañeros como mucho por dúo. */
+        public int maxCompanions = 8;
+        /** Radio de la aldea en bloques: ahí trabajan y pasean. */
+        public int villageRadius = 48;
+        /** Corazones con los que llega un compañero nuevo. */
+        public int startHearts = 5;
+        /** Corazones que hacen falta para darle un oficio. */
+        public int jobHearts = 10;
+        /** Corazones por hablar con él (una vez al día por jugador). */
+        public int talkHearts = 3;
+        /** Corazones como mucho por un regalo. */
+        public int giftMaxHearts = 6;
+        /** Regalos que cuentan por jugador, compañero y día. */
+        public int giftsPerDay = 3;
+        /** Corazones que pierde al caer herido. */
+        public int injuryHearts = 5;
+        /** Minutos que tarda en volver a la aldea tras caer herido. */
+        public int recoverMinutes = 10;
+
+        CompanyConfig validate() {
+            hireCost = Math.max(0, Math.min(100_000, hireCost));
+            hireCostStep = Math.max(0, Math.min(10_000, hireCostStep));
+            maxCompanions = clamp(maxCompanions, 1, 32);
+            villageRadius = clamp(villageRadius, 16, 128);
+            startHearts = clamp(startHearts, -50, 100);
+            jobHearts = clamp(jobHearts, -50, 100);
+            talkHearts = clamp(talkHearts, 0, 50);
+            giftMaxHearts = clamp(giftMaxHearts, 1, 50);
+            giftsPerDay = clamp(giftsPerDay, 0, 20);
+            injuryHearts = clamp(injuryHearts, 0, 100);
+            recoverMinutes = clamp(recoverMinutes, 1, 120);
+            return this;
+        }
+    }
 
     /** Taller del CariPhone: Infusor de encantamientos y Desencantador. */
     public static final class WorkshopConfig {
@@ -825,6 +869,10 @@ public final class CaricraftConfig {
             workshop = new WorkshopConfig();
         }
         workshop.validate();
+        if (company == null) {
+            company = new CompanyConfig();
+        }
+        company.validate();
         if (camp == null) {
             camp = new CampConfig();
         }

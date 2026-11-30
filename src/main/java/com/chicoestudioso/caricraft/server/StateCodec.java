@@ -223,6 +223,7 @@ public final class StateCodec {
         trash.putLong("paid", party.trash().paidCarinMillis());
         trash.putLong("start", party.trash().periodStart());
         tag.put("trash", trash);
+        tag.put("company", writeCompany(party.company()));
         tag.put("duoPokemon", writeDuoPokemon(party.pokemon()));
 
         if (party.camp() != null) {
@@ -356,6 +357,9 @@ public final class StateCodec {
             }
             party.trash().restore(sold, trash.getLong("pending"), trash.getLong("paid"),
                     trash.contains("start") ? trash.getLong("start") : com.chicoestudioso.caricraft.core.trash.TrashLedger.UNSET);
+        }
+        if (tag.contains("company", Tag.TAG_COMPOUND)) {
+            readCompany(tag.getCompound("company"), party.company());
         }
         CompoundTag elite = tag.getCompound("elite");
         for (String key : elite.getAllKeys()) {
@@ -582,5 +586,80 @@ public final class StateCodec {
             values.add(list.getString(i));
         }
         return values;
+    }
+
+    private static CompoundTag writeCompany(com.chicoestudioso.caricraft.core.company.CompanyState company) {
+        CompoundTag tag = new CompoundTag();
+        com.chicoestudioso.caricraft.core.company.Village v = company.village();
+        if (v != null) {
+            CompoundTag village = new CompoundTag();
+            village.putString("name", v.name());
+            village.putString("dim", v.dimension());
+            village.putInt("x", v.x());
+            village.putInt("y", v.y());
+            village.putInt("z", v.z());
+            village.putInt("r", v.radius());
+            village.putInt("cx", v.chestX());
+            village.putInt("cy", v.chestY());
+            village.putInt("cz", v.chestZ());
+            village.putLong("t", v.foundedAt());
+            tag.put("village", village);
+        }
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.Companion c : company.companions()) {
+            CompoundTag one = new CompoundTag();
+            one.putUUID("id", c.id());
+            one.putString("name", c.name());
+            one.putBoolean("female", c.female());
+            one.putLong("seed", c.skinSeed());
+            one.putString("job", c.profession().id());
+            one.putInt("hearts", c.hearts());
+            if (c.following() != null) {
+                one.putUUID("follow", c.following());
+            }
+            one.putLong("recovers", c.recoversAt());
+            one.putString("dim", c.lastDimension());
+            one.putInt("x", c.lastX());
+            one.putInt("y", c.lastY());
+            one.putInt("z", c.lastZ());
+            CompoundTag talk = new CompoundTag();
+            c.lastTalk().forEach((player, day) -> talk.putLong(player.toString(), day));
+            one.put("talk", talk);
+            list.add(one);
+        }
+        tag.put("companions", list);
+        return tag;
+    }
+
+    private static void readCompany(CompoundTag tag, com.chicoestudioso.caricraft.core.company.CompanyState company) {
+        com.chicoestudioso.caricraft.core.company.Village village = null;
+        if (tag.contains("village", Tag.TAG_COMPOUND)) {
+            CompoundTag v = tag.getCompound("village");
+            village = new com.chicoestudioso.caricraft.core.company.Village(v.getString("name"), v.getString("dim"), v.getInt("x"),
+                    v.getInt("y"), v.getInt("z"), v.getInt("r"), v.getInt("cx"), v.getInt("cy"), v.getInt("cz"), v.getLong("t"));
+        }
+        java.util.List<com.chicoestudioso.caricraft.core.company.Companion> companions = new java.util.ArrayList<>();
+        net.minecraft.nbt.ListTag list = tag.getList("companions", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag one = list.getCompound(i);
+            if (!one.hasUUID("id")) {
+                continue;
+            }
+            com.chicoestudioso.caricraft.core.company.Companion c = new com.chicoestudioso.caricraft.core.company.Companion(
+                    one.getUUID("id"), one.getString("name"), one.getBoolean("female"), one.getLong("seed"));
+            c.restore(com.chicoestudioso.caricraft.core.company.Profession.of(one.getString("job")), one.getInt("hearts"),
+                    one.hasUUID("follow") ? one.getUUID("follow") : null, one.getLong("recovers"));
+            c.seenAt(one.getString("dim"), one.getInt("x"), one.getInt("y"), one.getInt("z"));
+            CompoundTag talk = one.getCompound("talk");
+            for (String key : talk.getAllKeys()) {
+                try {
+                    c.lastTalk().put(java.util.UUID.fromString(key), talk.getLong(key));
+                } catch (IllegalArgumentException ignored) {
+                    // clave rota: se ignora
+                }
+            }
+            companions.add(c);
+        }
+        company.restore(village, companions);
     }
 }
