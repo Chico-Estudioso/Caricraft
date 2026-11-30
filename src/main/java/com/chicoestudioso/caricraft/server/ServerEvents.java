@@ -96,6 +96,13 @@ public final class ServerEvents {
         // Taller: clic derecho con el CariPhone en una mesa de encantamientos o un afilador abre el Infusor o el Desencantador.
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 com.chicoestudioso.caricraft.server.workshop.WorkshopInteraction.onUseBlock(player, level, hand, hit));
+        // Compañía: clic derecho con el CariPhone en un cofre de la aldea lo elige como cofre de la aldea.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> !level.isClientSide()
+                && hand == net.minecraft.world.InteractionHand.MAIN_HAND
+                && player.getItemInHand(hand).is(com.chicoestudioso.caricraft.item.ModItems.CARIPHONE)
+                && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                && com.chicoestudioso.caricraft.server.company.CompanyManager.chooseChest(serverPlayer, hit.getBlockPos())
+                ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 PhoneGuard.onUseBlock(player, hand, level.getBlockState(hit.getBlockPos())));
         // Cofres de botín del desafío: cerrados hasta derrotar al escuadrón.

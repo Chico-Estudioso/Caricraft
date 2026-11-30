@@ -33,6 +33,8 @@ public final class AppCatalog {
     public static final String SHOWCASE = "showcase";
     /** Taller: Infusor de encantamientos y Desencantador (gratis). */
     public static final String WORKSHOP = "workshop";
+    /** Caricraft & Compañía: aldea y compañeros (gratis; contratar cuesta Carins). */
+    public static final String COMPANY = "company";
     public static final String SAVINGS = "savings";
     /** Tienda Élite: objetos potentes por muchos Carins. */
     public static final String ELITE = "elite";
@@ -71,6 +73,9 @@ public final class AppCatalog {
         }
         if (config.workshop.enabled) {
             catalog.register(builtin(WORKSHOP, "minecraft:enchanting_table", 0xFF5A189A));
+        }
+        if (config.company.enabled) {
+            catalog.register(builtin(COMPANY, "minecraft:bell", 0xFF2D6A4F));
         }
         catalog.register(app(CHRONICLES, 250, "minecraft:book", 0xFF8E5A3C));
         catalog.register(app(EXPLORER, 400, "minecraft:compass", 0xFF3A86FF));

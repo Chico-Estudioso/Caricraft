@@ -114,6 +114,7 @@ Tres secciones (apps, mejoras y temas), cada una con un contador `compradas/tota
 | Mercado | Gratis | Ofertas diarias de objetos por Carins (`docs/MARKET.md`). Con Cobbleverse activado tiene una segunda pestaña: regalo misterioso, tienda y venta de Pokémon en CobbleDollars (`docs/COBBLEVERSE.md`). |
 | Desafío Dúo | Gratis | Estado de la noche de desafío, nivel, jefes, historial y botón para adelantarla (`docs/CHALLENGE.md`). |
 | Hucha | 300 | Carins apartados que crecen un 2 % al día (máx. 40) con lo que hubo todo el día (`docs/ECONOMY.md`). |
+| Compañía | Gratis (contratar cuesta Carins) | Caricraft & Compañía: aldea del dúo, compañeros con nombre, aspecto, oficio y corazones, cofre de la aldea y «sígueme» (`docs/COMPANY.md`). |
 | Taller | Gratis | Infusor de encantamientos (eliges encantamiento y nivel, junto a una mesa de encantamientos) y Desencantador (pasa encantamientos a libros, junto a un afilador). También con clic derecho del CariPhone sobre la mesa o el afilador (`docs/WORKSHOP.md`). |
 | Tienda Élite | 2.000 | La última app: solo se puede comprar cuando el dúo tiene todas las demás de pago (y no se vuelve a bloquear si salen apps nuevas). Catálogo fijo por niveles del Desafío Dúo (Superficie, Infierno y Fin) de equipo encantado, libros, recursos a granel, pociones y objetos imposibles en Cobbleverse, con límite semanal en algunos, y cambio de Carins por esmeraldas y CobbleDollars (`docs/ELITE_SHOP.md`). |
 | Vitrina | Gratis | Medallas del dúo (bronce, plata y oro) y trofeos de los jefes del desafío (`docs/ROUTINE.md`). |

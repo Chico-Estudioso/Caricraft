@@ -150,4 +150,25 @@ class CompanyServiceTest {
         assertFalse(party.company().village().hasChest());
         assertEquals("Villa Cari", party.company().village().name());
     }
+
+    @Test
+    void looksAreStableAndVaried() {
+        assertEquals(com.chicoestudioso.caricraft.core.company.Look.of(42, true), com.chicoestudioso.caricraft.core.company.Look.of(42, true));
+        Set<com.chicoestudioso.caricraft.core.company.Look> looks = new HashSet<>();
+        Random random = new Random(5);
+        for (int i = 0; i < 200; i++) {
+            com.chicoestudioso.caricraft.core.company.Look look = com.chicoestudioso.caricraft.core.company.Look.of(random.nextLong(), i % 2 == 0);
+            looks.add(look);
+            // Melena larga o coleta solo en compañeras; rapado solo en compañeros.
+            if (i % 2 == 0) {
+                assertTrue(look.hairStyle() >= 2);
+            } else {
+                assertTrue(look.hairStyle() <= 2);
+            }
+        }
+        assertTrue(looks.size() > 190, "aspectos distintos: " + looks.size());
+        // El oficio cambia la ropa.
+        com.chicoestudioso.caricraft.core.company.Look look = com.chicoestudioso.caricraft.core.company.Look.of(1, false);
+        assertTrue(look.shirtColor(Profession.FARMER) != look.shirtColor(Profession.GUARD));
+    }
 }

@@ -123,7 +123,10 @@ class PayloadCodecTest {
                 new PhoneSnapshot.TrashView(true, "carins", "minecraft:netherrack", 640, 5, 140, 150),
                 new PhoneSnapshot.WorkshopView(true, 8, true, 12, false, 23, 40, 3, 1.0, true, false, List.of(
                         new PhoneSnapshot.WorkshopItem(4, "minecraft:diamond_sword", 1, List.of("minecraft:sharpness=3=1"),
-                                List.of(), List.of(new PhoneSnapshot.WorkshopOption("minecraft:sharpness", 5, 4, 1, 3))))));
+                                List.of(), List.of(new PhoneSnapshot.WorkshopOption("minecraft:sharpness", 5, 4, 1, 3))))),
+                new PhoneSnapshot.CompanyView(true, new PhoneSnapshot.VillageView("Villa Cari", "minecraft:overworld", 10, 64, -20, 48, true, 12),
+                        200, 8, 10, List.of(new PhoneSnapshot.CompanionView("00000000-0000-0000-0000-000000000042", "Lucía", true, 77L, "farmer",
+                                25, "acquaintance", false, true, false, 0, 30))));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

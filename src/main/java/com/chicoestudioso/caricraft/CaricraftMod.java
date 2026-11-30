@@ -17,10 +17,12 @@ public final class CaricraftMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.register();
+        com.chicoestudioso.caricraft.entity.ModEntities.register();
         CaricraftNetworking.registerPayloadTypes();
         PhoneActionHandler.register();
         com.chicoestudioso.caricraft.server.lens.PhotoUploads.register();
         ServerEvents.register();
+        com.chicoestudioso.caricraft.server.company.CompanyManager.register();
         CaricraftCommands.register();
         CobblemonCompat.init();
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.register();
