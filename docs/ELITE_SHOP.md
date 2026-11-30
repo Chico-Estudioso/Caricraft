@@ -25,6 +25,8 @@ Cada artículo pertenece a un nivel que sigue la **categoría del Desafío Dúo*
 | **Infierno** | Al entrar en el Nether | **Diamante** bien encantado (Afilado IV, Protección III, Fortuna II, Toque de seda), peto con Protección contra el fuego IV, arco, ballesta y tridente; libros de nivel alto sin Reparación; oro, diamantes (16), obsidiana, cuarzo, perlas, frascos de experiencia; **pociones** (resistencia al fuego, curación, regeneración, fuerza, visión nocturna), varas de blaze, lágrimas de ghast, esponjas, corazón del mar y caparazón de tortuga. |
 | **Fin** | Al entrar en el End | **Netherita** al máximo con **Reparación**, élitros, arco Infinidad, tridente y ballesta maestros; libros de Reparación, Fortuna III, Botín III, Afilado V, Sigilo rápido…; diamantes (64), lingotes de netherita, cohetes; **tótems**, manzana encantada, cajas y caparazones de shulker, plantilla de netherita, estrella del Nether, faro, conducto, fragmentos de eco, poción de caída lenta y cabeza de dragón. |
 
+![Pociones del Infierno en la Tienda Élite](img/tienda_elite_pociones.png)
+
 - Lo del nivel siguiente se ve en la tienda, apagado y con el botón «Bloqueado». La cabecera dice qué falta («se abre cuando alguien del dúo entre en el End»).
 - Comprarlo antes de tiempo lo rechaza el servidor sin cobrar nada («Eso se desbloquea en la categoría Fin del Desafío Dúo»).
 - Lo más potente cuesta más que antes (espada de netherita 6.500, peto 7.000, élitros 9.000, tótem 3.000, faro 11.000), y lo de la superficie es barato (de 100 a 900 Carins), para que la tienda ayude desde el principio sin regalar el final.
