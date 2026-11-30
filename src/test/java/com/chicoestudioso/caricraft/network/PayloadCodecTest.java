@@ -120,7 +120,10 @@ class PayloadCodecTest {
                         new PhoneSnapshot.EliteOfferView("pocion_fuego", "especiales", "minecraft:potion", 3, 600, 3, 3, List.of(), "nether", false,
                                 "minecraft:long_fire_resistance")),
                         new PhoneSnapshot.ExchangeView(true, 15, 8, 1000, 12, 8, 37, 25_000, 600, 120, 86_400_000L), 1),
-                new PhoneSnapshot.TrashView(true, "carins", "minecraft:netherrack", 640, 5, 140, 150));
+                new PhoneSnapshot.TrashView(true, "carins", "minecraft:netherrack", 640, 5, 140, 150),
+                new PhoneSnapshot.WorkshopView(true, 8, true, 12, false, 23, 40, 3, 1.0, true, false, List.of(
+                        new PhoneSnapshot.WorkshopItem(4, "minecraft:diamond_sword", 1, List.of("minecraft:sharpness=3=1"),
+                                List.of(), List.of(new PhoneSnapshot.WorkshopOption("minecraft:sharpness", 5, 4, 1, 3))))));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

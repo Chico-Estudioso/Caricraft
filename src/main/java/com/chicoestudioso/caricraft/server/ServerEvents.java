@@ -93,6 +93,9 @@ public final class ServerEvents {
         // CariPhone personal: vuelve al reaparecer y no se coloca en marcos, soportes, allays ni vasijas.
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> PhoneGuard.onRespawn(newPlayer));
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> PhoneGuard.onUseEntity(player, hand, entity));
+        // Taller: clic derecho con el CariPhone en una mesa de encantamientos o un afilador abre el Infusor o el Desencantador.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+                com.chicoestudioso.caricraft.server.workshop.WorkshopInteraction.onUseBlock(player, level, hand, hit));
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 PhoneGuard.onUseBlock(player, hand, level.getBlockState(hit.getBlockPos())));
         // Cofres de botín del desafío: cerrados hasta derrotar al escuadrón.

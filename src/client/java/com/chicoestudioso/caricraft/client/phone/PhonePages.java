@@ -73,6 +73,7 @@ final class PhonePages {
             case SHOWCASE -> RoutinePages.showcase(s, snap, x, y, w);
             case SAVINGS -> hasApp(snap, "savings") ? RoutinePages.savings(s, snap, x, y, w) : locked(s, snap, x, y, w, "savings");
             case ELITE -> hasApp(snap, "elite") ? ElitePages.elite(s, snap, x, y, w) : locked(s, snap, x, y, w, "elite");
+            case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
             case LOCKED -> locked(s, snap, x, y, w, s.lockedAppId);
         };
     }
@@ -86,7 +87,7 @@ final class PhonePages {
     private static final List<HomeSection> HOME_SECTIONS = List.of(
             new HomeSection("daily", List.of("missions", "wallet", "savings", "market", "elite", "shop", "cobblecentro")),
             new HomeSection("duo", List.of("duo", "tpduo", "caribox", "chronicles", "showcase")),
-            new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens")),
+            new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
             new HomeSection("system", List.of("stats", "settings")));
     private static final int HOME_COLUMNS = 4;
 

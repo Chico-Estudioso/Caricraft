@@ -101,7 +101,11 @@ public enum PhoneAction {
     /** Papelera: recupera lo último tirado (y devuelve lo cobrado). */
     TRASH_UNDO,
     /** Ordena el inventario al que pertenece un hueco. arg1 = «idMenú:hueco». */
-    SORT_INVENTORY;
+    SORT_INVENTORY,
+    /** Taller, Infusor: arg1 = hueco del inventario, arg2 = «idEncantamiento|nivel». */
+    WORKSHOP_INFUSE,
+    /** Taller, Desencantador: arg1 = hueco del inventario, arg2 = id del encantamiento que pasa a un libro. */
+    WORKSHOP_DISENCHANT;
 
     private static final PhoneAction[] VALUES = values();
 

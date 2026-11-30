@@ -31,6 +31,8 @@ public final class AppCatalog {
     public static final String MARKET = "market";
     public static final String COBBLECENTRO = "cobblecentro";
     public static final String SHOWCASE = "showcase";
+    /** Taller: Infusor de encantamientos y Desencantador (gratis). */
+    public static final String WORKSHOP = "workshop";
     public static final String SAVINGS = "savings";
     /** Tienda Élite: objetos potentes por muchos Carins. */
     public static final String ELITE = "elite";
@@ -66,6 +68,9 @@ public final class AppCatalog {
         }
         if (config.routine.medals) {
             catalog.register(builtin(SHOWCASE, "caricraft:challenge_trophy", 0xFFE9C46A));
+        }
+        if (config.workshop.enabled) {
+            catalog.register(builtin(WORKSHOP, "minecraft:enchanting_table", 0xFF5A189A));
         }
         catalog.register(app(CHRONICLES, 250, "minecraft:book", 0xFF8E5A3C));
         catalog.register(app(EXPLORER, 400, "minecraft:compass", 0xFF3A86FF));
