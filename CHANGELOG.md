@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **El Infusor de encantamientos se abre con nivel 10 en la categoría Infierno** del Desafío Dúo (configurable con `workshop.infuserTier` y `workshop.infuserLevel`). Antes sale con candado y dice qué falta; el Desencantador sigue libre. Ver `docs/WORKSHOP.md`.
+- **CobbleCari:** la parte de Pokémon del mod (CobbleCentro, tienda en CobbleDollars, pestaña del Mercado, avisos) pasa a llamarse CobbleCari en todo lo que se ve. Los ids internos y la configuración no cambian. COBBLEVERSE sigue siendo el nombre del modpack.
 - **Caricraft & Compañía** (app gratuita Compañía, ver `docs/COMPANY.md`): compañeros propios al estilo de Minecraft Comes Alive, **sin sustituir a ningún aldeano**.
   - Fundas la aldea del dúo con el CariPhone, eliges su cofre (clic derecho con el móvil) y contratas compañeros (150 Carins el primero, hasta 8) con nombre y aspecto propios: las skins se pintan por capas en el cliente, sin imágenes de terceros.
   - Confianza: hablar cada día y regalar (clic derecho con el objeto) da corazones; con 10 aceptan un oficio: **granjero** (cosecha y replanta), **leñador** (solo árboles naturales, replanta), **recolector** (recoge lo tirado, como lo de los ranchos), **pescador** y **guardia** (defiende la aldea, también en las noches de desafío). Llevan lo conseguido al cofre.

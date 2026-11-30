@@ -105,7 +105,7 @@ public final class CobbleverseManager {
             return view.get();
         } catch (RuntimeException e) {
             if (FAILED_VIEWS.add(what)) {
-                CaricraftMod.LOGGER.error("No se pudo preparar la vista «{}» de Cobbleverse; se oculta.", what, e);
+                CaricraftMod.LOGGER.error("No se pudo preparar la vista «{}» de CobbleCari; se oculta.", what, e);
             }
             return null;
         }

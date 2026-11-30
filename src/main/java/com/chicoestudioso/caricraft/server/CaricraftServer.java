@@ -118,7 +118,7 @@ public final class CaricraftServer {
              Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             defaults = com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseCatalog.fromJson(reader, exists, backend::speciesExists);
         } catch (IOException e) {
-            throw new IllegalStateException("No se pudo leer el catálogo de Cobbleverse por defecto", e);
+            throw new IllegalStateException("No se pudo leer el catálogo de CobbleCari por defecto", e);
         }
         var loaded = defaults;
         Path custom = configDir.resolve(COBBLEVERSE_FILE);
@@ -128,10 +128,10 @@ public final class CaricraftServer {
                 loaded = com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseCatalog.fromJson(reader, exists, backend::speciesExists)
                         .withMissingFrom(defaults);
             } catch (IOException | IllegalArgumentException e) {
-                CaricraftMod.LOGGER.error("{} no es válido; se usa el catálogo de Cobbleverse por defecto.", custom, e);
+                CaricraftMod.LOGGER.error("{} no es válido; se usa el catálogo de CobbleCari por defecto.", custom, e);
             }
         }
-        CaricraftMod.LOGGER.info("Cobbleverse: {} ofertas, {} premios de regalo misterioso, {} cajas, {} mejoras y {} fusiones.",
+        CaricraftMod.LOGGER.info("CobbleCari: {} ofertas, {} premios de regalo misterioso, {} cajas, {} mejoras y {} fusiones.",
                 loaded.offers().size(), loaded.gifts().size(), loaded.crates().size(), loaded.upgrades().size(), loaded.fusions().size());
         return loaded;
     }

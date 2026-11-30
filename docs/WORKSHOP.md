@@ -12,6 +12,9 @@ App gratuita del CariPhone (sección Aventura) con dos herramientas que usan blo
 - O desde la app **Taller** del móvil, estando a **8 bloques o menos** (`workshop.range`) de la mesa o del afilador.
 
 ## Infusor
+- **Se abre a mitad de camino del Infierno:** cuando el dúo está en la **categoría Infierno** del Desafío Dúo (alguien ha entrado en el Nether) y llega al **nivel 10** de desafío (`workshop.infuserTier` y `workshop.infuserLevel`). Antes, la pestaña sale con un candado y dice qué falta («Ahora: Superficie, nivel 4»); el servidor lo rechaza aunque se intente. En la categoría Fin está abierto. Si las categorías del desafío están desactivadas solo cuenta el nivel, y sin Desafío Dúo no hay requisito. El **Desencantador** no tiene requisito.
+
+  ![Infusor con candado](img/taller_infusor_bloqueado.png)
 - Lista lo que llevas encima que se puede encantar: herramientas, armas, armaduras, libros… (y la mano secundaria).
 - Al elegir un objeto salen los encantamientos que admite y que no chocan con los que ya tiene (Afilado y Castigo no van juntos, Protección y sus variantes tampoco…). Solo los de la mesa de Minecraft: **Reparación y los encantamientos de tesoro no salen** (se consiguen en cofres, comerciando o en la Tienda Élite).
 - Cada nivel es un botón con lo que cuesta: «IV · 9 niv.». Sube un encantamiento que ya tiene (Afilado III → V) o añade uno nuevo.
@@ -48,7 +51,7 @@ Más barato que la mesa normal (30 niveles por un resultado al azar), pero acumu
 - Las **maldiciones** no se pueden pasar a un libro.
 
 ## Seguridad
-Todo lo comprueba el servidor: la distancia a la mesa o al afilador, las estanterías, que el objeto sigue en su hueco, que el encantamiento se puede poner, la experiencia, el lapislázuli y el libro. En creativo no cuesta nada.
+Todo lo comprueba el servidor: la categoría y el nivel del desafío, la distancia a la mesa o al afilador, las estanterías, que el objeto sigue en su hueco, que el encantamiento se puede poner, la experiencia, el lapislázuli y el libro. En creativo no cuesta nada.
 
 ## Configuración (`config/caricraft.json`, bloque `workshop`)
 | Clave | Por defecto | Qué hace |
@@ -58,6 +61,8 @@ Todo lo comprueba el servidor: la distancia a la mesa o al afilador, las estante
 | `costMultiplier` | 1,0 | Multiplica los niveles que cuesta todo (0,1 a 5) |
 | `lapis` | `true` | El Infusor gasta lapislázuli |
 | `disenchant` | `true` | Activa el Desencantador |
+| `infuserTier` | `nether` | Categoría del Desafío Dúo que abre el Infusor (`overworld`, `nether` o `end`) |
+| `infuserLevel` | 10 | Nivel del Desafío Dúo que abre el Infusor (1 = sin requisito) |
 
 ## Código
 - `core/enchanting/EnchantingRules`: costes y límite por estanterías, en Java puro con tests (`EnchantingRulesTest`).

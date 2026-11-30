@@ -117,7 +117,8 @@ public final class SnapshotBuilder {
                 com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party),
                 eliteView(core, party, player),
                 com.chicoestudioso.caricraft.server.trash.TrashManager.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.workshop.Workshop.view(player, core.config()),
+                com.chicoestudioso.caricraft.server.workshop.Workshop.view(player, core.config(),
+                        com.chicoestudioso.caricraft.server.workshop.Workshop.infuserLock(core, party)),
                 com.chicoestudioso.caricraft.server.company.CompanyManager.view(mod, player, party));
     }
 
@@ -126,7 +127,7 @@ public final class SnapshotBuilder {
         try {
             return com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.view(mod, player);
         } catch (RuntimeException e) {
-            com.chicoestudioso.caricraft.CaricraftMod.LOGGER.error("No se pudo preparar la parte Cobbleverse del CariPhone", e);
+            com.chicoestudioso.caricraft.CaricraftMod.LOGGER.error("No se pudo preparar la parte CobbleCari del CariPhone", e);
             return null;
         }
     }

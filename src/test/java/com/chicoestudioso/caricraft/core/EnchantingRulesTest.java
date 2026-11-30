@@ -1,9 +1,12 @@
 package com.chicoestudioso.caricraft.core;
 
+import com.chicoestudioso.caricraft.core.challenge.ChallengeTier;
 import com.chicoestudioso.caricraft.core.enchanting.EnchantingRules;
+import com.chicoestudioso.caricraft.core.enchanting.InfuserGate;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Infusor y Desencantador: costes razonables y estanterías como en la mesa de Minecraft. */
@@ -46,5 +49,24 @@ class EnchantingRulesTest {
         assertEquals(6, EnchantingRules.disenchantCost(5, 1, 1.0));  // Afilado V: 11 / 2
         assertEquals(4, EnchantingRules.disenchantCost(1, 8, 1.0));  // Toque de seda: 8 / 2
         assertEquals(1, EnchantingRules.disenchantCost(1, 1, 1.0));
+    }
+
+    @Test
+    void infuserOpensAtModerateNetherLevel() {
+        ChallengeTier nether = InfuserGate.tierOf("nether");
+        // Superficie, aunque el nivel sea alto: cerrado.
+        assertFalse(InfuserGate.open(true, true, ChallengeTier.OVERWORLD, 25, nether, 10));
+        // Infierno, pero aún flojos: cerrado.
+        assertFalse(InfuserGate.open(true, true, ChallengeTier.NETHER, 9, nether, 10));
+        // Infierno a nivel 10, o el Fin: abierto.
+        assertTrue(InfuserGate.open(true, true, ChallengeTier.NETHER, 10, nether, 10));
+        assertTrue(InfuserGate.open(true, true, ChallengeTier.END, 12, nether, 10));
+        // Sin categorías solo cuenta el nivel; sin desafío, siempre abierto.
+        assertTrue(InfuserGate.open(true, false, ChallengeTier.OVERWORLD, 10, nether, 10));
+        assertFalse(InfuserGate.open(true, false, ChallengeTier.OVERWORLD, 3, nether, 10));
+        assertTrue(InfuserGate.open(false, true, ChallengeTier.OVERWORLD, 1, nether, 10));
+        // Un valor raro en la configuración vuelve al Infierno.
+        assertEquals(ChallengeTier.NETHER, InfuserGate.tierOf("lava"));
+        assertEquals(ChallengeTier.END, InfuserGate.tierOf("END"));
     }
 }

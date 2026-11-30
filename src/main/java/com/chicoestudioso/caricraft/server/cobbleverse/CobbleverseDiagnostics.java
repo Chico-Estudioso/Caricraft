@@ -32,7 +32,7 @@ public final class CobbleverseDiagnostics {
             out.add("FALLO Cobblemon no está instalado o su integración no se pudo activar.");
             return out;
         }
-        out.add("OK Cobblemon detectado. Parte Cobbleverse " + (mod.core().cobbleverse().enabled() ? "activada" : "DESACTIVADA en la configuración") + ".");
+        out.add("OK Cobblemon detectado. Parte CobbleCari " + (mod.core().cobbleverse().enabled() ? "activada" : "DESACTIVADA en la configuración") + ".");
         CobbleverseCatalog catalog = mod.core().cobbleverse().catalog();
         out.add((catalog.offers().isEmpty() ? "AVISO" : "OK") + " Catálogo: " + catalog.offers().size() + " ofertas y "
                 + catalog.gifts().size() + " premios (los que no existen en este servidor se descartan al cargar).");

@@ -149,9 +149,18 @@ public final class CaricraftConfig {
         public boolean lapis = true;
         /** Activa el Desencantador junto al afilador. */
         public boolean disenchant = true;
+        /**
+         * Categoría del Desafío Dúo que hace falta para usar el Infusor ({@code overworld}, {@code nether} o {@code end}).
+         * Si las categorías están desactivadas, no se exige.
+         */
+        public String infuserTier = "nether";
+        /** Nivel del Desafío Dúo que hace falta para usar el Infusor (1 = ninguno). Si el desafío está desactivado, no se exige. */
+        public int infuserLevel = 10;
 
         WorkshopConfig validate() {
             range = clamp(range, 2, 16);
+            infuserTier = com.chicoestudioso.caricraft.core.enchanting.InfuserGate.tierOf(infuserTier).id();
+            infuserLevel = clamp(infuserLevel, 1, 100);
             costMultiplier = Math.max(0.1, Math.min(5.0, costMultiplier));
             return this;
         }

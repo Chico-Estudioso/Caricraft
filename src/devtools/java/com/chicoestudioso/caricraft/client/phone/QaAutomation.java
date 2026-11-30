@@ -1758,10 +1758,24 @@ public final class QaAutomation implements ClientModInitializer {
             var v = snap().workshop();
             log("TALLER vista: mesa=" + v.table() + " estanterías=" + v.shelves() + " afilador=" + v.grindstone() + " xp=" + v.xpLevel()
                     + " lapis=" + v.lapis() + " libros=" + v.books() + " objetos=" + v.items().size());
+            var lock = v.infuserLock();
+            log("TALLER candado: " + (lock == null ? "abierto" : lock.tier() + " nivel " + lock.level() + " (ahora " + lock.tierNow()
+                    + " nivel " + lock.levelNow() + ")"));
             PhoneScreen screen = new PhoneScreen();
             screen.openWorkshop("infuser");
             Minecraft.getInstance().setScreen(screen);
+            // Con el Infusor cerrado, el servidor lo rechaza.
+            act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:diamond_sword")), "minecraft:sharpness|5");
         });
+        shot("n00_infusor_bloqueado");
+        then(10, () -> {
+            logRecentNotices(1);
+            log("TALLER espada sin abrir: " + enchants("minecraft:diamond_sword"));
+            cmd("caricraft desafio categoria infierno");
+            cmd("caricraft desafio nivel 10");
+        });
+        then(40, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
+        then(20, () -> log("TALLER candado tras nivel 10 en el Infierno: " + (snap().workshop().infuserLock() == null ? "abierto" : "cerrado")));
         shot("n01_infusor_lista");
         then(10, () -> phone().workshopSlot = slotOf("minecraft:diamond_sword"));
         then(5, () -> phone().scrollTo(60));

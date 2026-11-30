@@ -156,7 +156,7 @@ final class CobblemonBackend implements PokemonBackend {
         for (int i = 0; i < Math.min(4, moves.size()); i++) {
             MoveTemplate template = Moves.getByName(moves.get(i));
             if (template == null) {
-                CaricraftMod.LOGGER.warn("Movimiento desconocido en el catálogo de Cobbleverse: {}", moves.get(i));
+                CaricraftMod.LOGGER.warn("Movimiento desconocido en el catálogo de CobbleCari: {}", moves.get(i));
                 continue;
             }
             pokemon.getMoveSet().setMove(i, template.create());
