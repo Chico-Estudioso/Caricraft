@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Tienda Élite por niveles del Desafío Dúo** (ver `docs/ELITE_SHOP.md`):
+  - La app baja a **2.000 Carins**.
+  - El catálogo (135 artículos) va en tres niveles: **Superficie** desde el principio (hierro y diamante sencillos, libros de nivel bajo, lo básico), **Infierno** al entrar en el Nether (diamante bien encantado, protección contra el fuego, **pociones**, varas de blaze…) y **Fin** al entrar en el End (netherita con Reparación, élitros, tótems, faro…).
+  - Lo chetado cuesta más (espada de netherita 6.500, élitros 9.000, faro 11.000). Lo bloqueado se ve apagado, con qué falta para abrirlo.
+  - Configurable con `elite.tierGating`; el catálogo admite `tier` y `potion`. Protocolo de red 18.
+- **Libro de misiones v7: grupo «Iniciación»**, el primero del libro, con la Guía de Cobbleverse en un solo capítulo, abierta desde el principio y ordenada en filas por tema. Las misiones conservan su progreso. La misión de ahorro para la Élite pide ahora 2.000 Carins.
 - **Libro de misiones v6: la Guía de Cobbleverse crece** con una rama de entrenador (10 misiones, ver `docs/QUESTS.md`):
   - cómo capturar bien (vida, estados, combate y nivel, con los multiplicadores de la fórmula de Cobblemon) y qué Poké Ball usar;
   - las formas de evolucionar (nivel, piedras, intercambio entre el dúo, amistad) y cómo subir la amistad;

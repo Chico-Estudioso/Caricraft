@@ -1,5 +1,6 @@
 package com.chicoestudioso.caricraft.core;
 
+import com.chicoestudioso.caricraft.core.challenge.ChallengeTier;
 import com.chicoestudioso.caricraft.core.elite.EliteCatalog;
 import com.chicoestudioso.caricraft.core.elite.EliteOffer;
 import com.chicoestudioso.caricraft.core.elite.EliteShopService;
@@ -52,6 +53,11 @@ class EliteShopTest {
         }
     }
 
+    /** El dúo ha llegado al End: todo a la venta. */
+    static void reachEnd(TestFixture f) {
+        f.core.challenge().setTier(f.state.partyOf(f.alice), ChallengeTier.END);
+    }
+
     static void buyApp(TestFixture f) {
         ownOtherApps(f);
         f.give(f.alice, 20_000);
@@ -77,6 +83,68 @@ class EliteShopTest {
     }
 
     @Test
+    void tiersFollowTheChallengeCategory() {
+        TestFixture f = withShop();
+        buyApp(f);
+        EliteShopService elite = f.core.elite();
+        Party party = f.state.partyOf(f.alice);
+        assertEquals(0, elite.unlockedTier(party));
+        // Superficie: lo básico sí; lo del Infierno y del Fin, no (y no cobra nada).
+        assertTrue(elite.buy(f.state, f.alice, "espada_hierro", offer -> { }).success());
+        long before = f.balance(f.alice);
+        assertEquals("caricraft.result.elite_tier_locked", elite.buy(f.state, f.alice, "pocion_resistencia_fuego", offer -> { }).key());
+        assertEquals("caricraft.result.elite_tier_locked", elite.buy(f.state, f.alice, "especial_totem", offer -> { }).key());
+        assertEquals(before, f.balance(f.alice));
+        // Infierno: abre lo del Nether, el Fin sigue cerrado.
+        f.core.challenge().reachTier(party, ChallengeTier.NETHER, f.alice, "Alice");
+        assertEquals(1, elite.unlockedTier(party));
+        assertTrue(elite.buy(f.state, f.alice, "pocion_resistencia_fuego", offer -> { }).success());
+        assertEquals("caricraft.result.elite_tier_locked", elite.buy(f.state, f.alice, "especial_totem", offer -> { }).key());
+        // Sin bloqueo por niveles (o sin categorías del desafío), todo abierto.
+        f.config.elite.tierGating = false;
+        assertEquals(2, elite.unlockedTier(party));
+        f.config.elite.tierGating = true;
+        f.config.challenge.tiers = false;
+        assertEquals(2, elite.unlockedTier(party));
+    }
+
+    @Test
+    void theCatalogIsBalancedByTier() {
+        EliteCatalog catalog = defaultCatalog();
+        for (String category : EliteCatalog.CATEGORIES) {
+            for (String tier : EliteOffer.TIERS) {
+                assertTrue(catalog.offers().stream().anyMatch(o -> o.category().equals(category) && o.tier().equals(tier)),
+                        category + " sin artículos de " + tier);
+            }
+        }
+        // Lo más potente solo en el Fin: Reparación, netherita, élitros, tótems, estrella del Nether y faro.
+        for (EliteOffer offer : catalog.offers()) {
+            boolean endGame = offer.enchantments().containsKey("minecraft:mending") || offer.item().contains("netherite")
+                    || offer.item().equals("minecraft:elytra") || offer.item().equals("minecraft:totem_of_undying")
+                    || offer.item().equals("minecraft:nether_star") || offer.item().equals("minecraft:beacon")
+                    || offer.item().equals("minecraft:enchanted_golden_apple");
+            if (endGame) {
+                assertEquals("end", offer.tier(), offer.id());
+            }
+        }
+        // En la superficie, ningún encantamiento por encima del nivel III.
+        assertTrue(catalog.offers().stream().filter(o -> o.tier().equals("overworld"))
+                .allMatch(o -> o.enchantments().values().stream().allMatch(level -> level <= 3)));
+        // Cuanto más alto el nivel, más caro de media.
+        double[] average = new double[3];
+        for (int t = 0; t < 3; t++) {
+            String tier = EliteOffer.TIERS.get(t);
+            average[t] = catalog.offers().stream().filter(o -> o.tier().equals(tier)).mapToLong(EliteOffer::price).average().orElse(0);
+        }
+        assertTrue(average[0] < average[1] && average[1] < average[2], java.util.Arrays.toString(average));
+        // Las pociones llevan su efecto.
+        assertTrue(catalog.offers().stream().filter(o -> o.item().equals("minecraft:potion")).allMatch(o -> o.potion() != null));
+        assertEquals(List.of("pocion: nivel desconocido mazmorra"), EliteCatalog.of(List.of(
+                new EliteOffer("pocion", "especiales", "minecraft:potion", 1, 100, 0, Map.of(), "mazmorra", null)),
+                item -> true, ench -> true).rejected());
+    }
+
+    @Test
     void unknownItemsAndEnchantmentsAreDropped() {
         EliteCatalog catalog = EliteCatalog.of(List.of(
                 new EliteOffer("bueno", "equipo", "minecraft:diamond_sword", 1, 100, 1, Map.of("minecraft:sharpness", 5)),
@@ -89,12 +157,12 @@ class EliteShopTest {
     }
 
     @Test
-    void theAppCostsThreeThousandAndUnlocksTheShop() {
+    void theAppCostsTwoThousandAndUnlocksTheShop() {
         TestFixture f = withShop();
-        assertEquals(3000, f.core.shop().catalog().get(AppCatalog.ELITE).orElseThrow().price());
+        assertEquals(2000, f.core.shop().catalog().get(AppCatalog.ELITE).orElseThrow().price());
         assertEquals("caricraft.result.app_locked",
                 f.core.elite().buy(f.state, f.alice, "granel_hierro", offer -> { }).key());
-        f.give(f.alice, 3000);
+        f.give(f.alice, 2000);
         ownOtherApps(f);
         assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
         assertEquals(0, f.balance(f.alice));
@@ -153,11 +221,12 @@ class EliteShopTest {
     void limitedOffersResetEveryWeekAndUnlimitedNever() {
         TestFixture f = withShop();
         buyApp(f);
+        reachEnd(f);
         EliteShopService elite = f.core.elite();
         List<EliteOffer> given = new ArrayList<>();
         long before = f.balance(f.alice);
         assertTrue(elite.buy(f.state, f.alice, "espada_netherita", given::add).success());
-        assertEquals(before - 4500, f.balance(f.alice));
+        assertEquals(before - 6500, f.balance(f.alice));
         assertEquals("espada_netherita", given.get(0).id());
         assertEquals("caricraft.result.elite_sold_out", elite.buy(f.state, f.alice, "espada_netherita", given::add).key());
 
@@ -168,7 +237,7 @@ class EliteShopTest {
         assertTrue(elite.buy(f.state, f.alice, "granel_troncos", given::add).success());
 
         f.clock.advance(WEEK);
-        f.give(f.alice, 5000);
+        f.give(f.alice, 7000);
         assertTrue(elite.buy(f.state, f.alice, "espada_netherita", given::add).success());
         assertEquals(4, party.stat(EliteShopService.STAT_PURCHASES));
     }
@@ -179,6 +248,7 @@ class EliteShopTest {
         f.give(f.alice, 3000);
         ownOtherApps(f);
         assertTrue(f.core.shop().buy(f.state, f.alice, AppCatalog.ELITE).success());
+        reachEnd(f);
         EliteShopService elite = f.core.elite();
         assertEquals("caricraft.result.insufficient_funds", elite.buy(f.state, f.alice, "especial_faro", offer -> { }).key());
         f.give(f.alice, 10_000);
@@ -200,9 +270,10 @@ class EliteShopTest {
         f.core.onPlayerJoin(f.alice, "Alice");
         f.core.elite().setCatalog(defaultCatalog());
         buyApp(f);
+        reachEnd(f);
         long before = f.balance(f.alice);
         assertTrue(f.core.elite().buy(f.state, f.alice, "especial_totem", offer -> { }).success());
-        assertEquals(before - 750, f.balance(f.alice));
+        assertEquals(before - 1500, f.balance(f.alice));
 
         CaricraftState loaded = StateCodec.read(StateCodec.write(f.state));
         Party party = loaded.partyOf(f.alice);

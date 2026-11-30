@@ -12,13 +12,14 @@ import com.chicoestudioso.caricraft.core.quests.QuestText;
  * y, por tanto, el progreso guardado de los jugadores).
  */
 public final class CaricraftQuestBook {
-    public static final int VERSION = 6;
+    public static final int VERSION = 7;
 
     private CaricraftQuestBook() {
     }
 
     public static QuestBook build() {
         QuestBook book = new QuestBook(QuestText.of("Misiones de Caricraft", "Caricraft Quests"), VERSION);
+        QuestBook.Group initiation = book.group("iniciacion", "Iniciación", "Initiation");
         QuestBook.Group start = book.group("inicio", "Primeros pasos", "First steps");
         QuestBook.Group league = book.group("liga", "Cobbleverse · Liga Pokémon", "Cobbleverse · Pokémon League");
         QuestBook.Group collector = book.group("coleccion", "Cobbleverse · Coleccionista", "Cobbleverse · Collector");
@@ -32,8 +33,8 @@ public final class CaricraftQuestBook {
         QuestBook.Group world = book.group("mundo", "Vida en el mundo", "Life in the world");
         QuestBook.Group home = book.group("hogar", "Hogar y utilidades", "Home & utilities");
 
+        GuideChapters.add(book, initiation);
         Anchors anchors = StartChapters.add(book, start);
-        GuideChapters.add(book, start, anchors);
         LeagueChapters.add(book, league, anchors);
         PokemonChapters.addCollection(book, collector, anchors);
         CollectorChapters.add(book, collector, anchors);

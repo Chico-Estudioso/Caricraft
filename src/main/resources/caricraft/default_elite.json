@@ -1,11 +1,361 @@
 {
+  "_comment": "Catálogo de la Tienda Élite. tier: overworld (desde el principio), nether (tras entrar en el Nether) o end (tras entrar en el End). Copia este archivo a config/caricraft_elite.json para cambiarlo.",
   "offers": [
+    {
+      "id": "espada_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "price": 250,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:sharpness": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "hacha_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_axe",
+      "count": 1,
+      "price": 220,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:efficiency": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "pico_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_pickaxe",
+      "count": 1,
+      "price": 220,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:efficiency": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "pala_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_shovel",
+      "count": 1,
+      "price": 120,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:efficiency": 2,
+        "minecraft:unbreaking": 1
+      }
+    },
+    {
+      "id": "casco_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_helmet",
+      "count": 1,
+      "price": 220,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 2,
+        "minecraft:unbreaking": 1
+      }
+    },
+    {
+      "id": "peto_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "price": 320,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 2,
+        "minecraft:unbreaking": 1
+      }
+    },
+    {
+      "id": "grebas_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_leggings",
+      "count": 1,
+      "price": 280,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 2,
+        "minecraft:unbreaking": 1
+      }
+    },
+    {
+      "id": "botas_hierro",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:iron_boots",
+      "count": 1,
+      "price": 240,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 2,
+        "minecraft:feather_falling": 2
+      }
+    },
+    {
+      "id": "escudo",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:shield",
+      "count": 1,
+      "price": 180,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "arco",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 260,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:power": 2,
+        "minecraft:unbreaking": 1
+      }
+    },
+    {
+      "id": "cana",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:fishing_rod",
+      "count": 1,
+      "price": 250,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:luck_of_the_sea": 2,
+        "minecraft:lure": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "espada_diamante_basica",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:diamond_sword",
+      "count": 1,
+      "price": 900,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:sharpness": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "pico_diamante_basico",
+      "category": "equipo",
+      "tier": "overworld",
+      "item": "minecraft:diamond_pickaxe",
+      "count": 1,
+      "price": 900,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:efficiency": 3,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "espada_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_sword",
+      "count": 1,
+      "price": 1800,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:sharpness": 4,
+        "minecraft:looting": 2,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "hacha_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_axe",
+      "count": 1,
+      "price": 1500,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:sharpness": 3,
+        "minecraft:efficiency": 4,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "pico_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_pickaxe",
+      "count": 1,
+      "price": 1800,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:efficiency": 4,
+        "minecraft:fortune": 2,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "pico_seda",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_pickaxe",
+      "count": 1,
+      "price": 1700,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:efficiency": 4,
+        "minecraft:silk_touch": 1,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "pala_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_shovel",
+      "count": 1,
+      "price": 900,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:efficiency": 4,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "casco_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_helmet",
+      "count": 1,
+      "price": 1400,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 3,
+        "minecraft:respiration": 2,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "peto_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_chestplate",
+      "count": 1,
+      "price": 1900,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 3,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "peto_diamante_fuego",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_chestplate",
+      "count": 1,
+      "price": 1700,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:fire_protection": 4,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "grebas_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_leggings",
+      "count": 1,
+      "price": 1700,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 3,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "botas_diamante",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:diamond_boots",
+      "count": 1,
+      "price": 1500,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:protection": 3,
+        "minecraft:feather_falling": 3,
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "arco_poder",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 1300,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:power": 4,
+        "minecraft:punch": 1,
+        "minecraft:flame": 1,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "ballesta",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "price": 1100,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:quick_charge": 2,
+        "minecraft:piercing": 3,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "tridente",
+      "category": "equipo",
+      "tier": "nether",
+      "item": "minecraft:trident",
+      "count": 1,
+      "price": 2600,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:loyalty": 3,
+        "minecraft:impaling": 3,
+        "minecraft:unbreaking": 3
+      }
+    },
     {
       "id": "espada_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_sword",
       "count": 1,
-      "price": 4500,
+      "price": 6500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 5,
@@ -19,9 +369,10 @@
     {
       "id": "hacha_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_axe",
       "count": 1,
-      "price": 4000,
+      "price": 5500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 5,
@@ -33,9 +384,10 @@
     {
       "id": "pico_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_pickaxe",
       "count": 1,
-      "price": 4500,
+      "price": 6500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -45,11 +397,12 @@
       }
     },
     {
-      "id": "pico_seda",
+      "id": "pico_netherita_seda",
       "category": "equipo",
-      "item": "minecraft:diamond_pickaxe",
+      "tier": "end",
+      "item": "minecraft:netherite_pickaxe",
       "count": 1,
-      "price": 2000,
+      "price": 6000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -59,12 +412,13 @@
       }
     },
     {
-      "id": "pala_diamante",
+      "id": "pala_netherita",
       "category": "equipo",
-      "item": "minecraft:diamond_shovel",
+      "tier": "end",
+      "item": "minecraft:netherite_shovel",
       "count": 1,
-      "price": 1200,
-      "weeklyStock": 2,
+      "price": 3000,
+      "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
         "minecraft:unbreaking": 3,
@@ -74,9 +428,10 @@
     {
       "id": "azada_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_hoe",
       "count": 1,
-      "price": 1500,
+      "price": 2200,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -86,125 +441,12 @@
       }
     },
     {
-      "id": "espada_diamante",
-      "category": "equipo",
-      "item": "minecraft:diamond_sword",
-      "count": 1,
-      "price": 1800,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:sharpness": 5,
-        "minecraft:looting": 3,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "arco",
-      "category": "equipo",
-      "item": "minecraft:bow",
-      "count": 1,
-      "price": 1800,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:power": 5,
-        "minecraft:punch": 2,
-        "minecraft:flame": 1,
-        "minecraft:infinity": 1,
-        "minecraft:unbreaking": 3
-      }
-    },
-    {
-      "id": "ballesta",
-      "category": "equipo",
-      "item": "minecraft:crossbow",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:quick_charge": 3,
-        "minecraft:multishot": 1,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "tridente",
-      "category": "equipo",
-      "item": "minecraft:trident",
-      "count": 1,
-      "price": 3500,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:loyalty": 3,
-        "minecraft:impaling": 5,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "casco_diamante",
-      "category": "equipo",
-      "item": "minecraft:diamond_helmet",
-      "count": 1,
-      "price": 1800,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:protection": 4,
-        "minecraft:respiration": 3,
-        "minecraft:aqua_affinity": 1,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "peto_diamante",
-      "category": "equipo",
-      "item": "minecraft:diamond_chestplate",
-      "count": 1,
-      "price": 2200,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:protection": 4,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "grebas_diamante",
-      "category": "equipo",
-      "item": "minecraft:diamond_leggings",
-      "count": 1,
-      "price": 2000,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:protection": 4,
-        "minecraft:swift_sneak": 3,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
-      "id": "botas_diamante",
-      "category": "equipo",
-      "item": "minecraft:diamond_boots",
-      "count": 1,
-      "price": 1800,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:protection": 4,
-        "minecraft:feather_falling": 4,
-        "minecraft:depth_strider": 3,
-        "minecraft:unbreaking": 3,
-        "minecraft:mending": 1
-      }
-    },
-    {
       "id": "casco_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_helmet",
       "count": 1,
-      "price": 4500,
+      "price": 6000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -217,9 +459,10 @@
     {
       "id": "peto_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_chestplate",
       "count": 1,
-      "price": 5000,
+      "price": 7000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -230,9 +473,10 @@
     {
       "id": "grebas_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_leggings",
       "count": 1,
-      "price": 4800,
+      "price": 6500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -244,9 +488,10 @@
     {
       "id": "botas_netherita",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:netherite_boots",
       "count": 1,
-      "price": 4500,
+      "price": 6000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -257,11 +502,58 @@
       }
     },
     {
+      "id": "arco_infinito",
+      "category": "equipo",
+      "tier": "end",
+      "item": "minecraft:bow",
+      "count": 1,
+      "price": 3200,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:power": 5,
+        "minecraft:punch": 2,
+        "minecraft:flame": 1,
+        "minecraft:infinity": 1,
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "ballesta_maestra",
+      "category": "equipo",
+      "tier": "end",
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "price": 2800,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:quick_charge": 3,
+        "minecraft:multishot": 1,
+        "minecraft:unbreaking": 3,
+        "minecraft:mending": 1
+      }
+    },
+    {
+      "id": "tridente_maestro",
+      "category": "equipo",
+      "tier": "end",
+      "item": "minecraft:trident",
+      "count": 1,
+      "price": 5000,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:loyalty": 3,
+        "minecraft:impaling": 5,
+        "minecraft:unbreaking": 3,
+        "minecraft:mending": 1
+      }
+    },
+    {
       "id": "elitros",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:elytra",
       "count": 1,
-      "price": 6000,
+      "price": 9000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:unbreaking": 3,
@@ -269,11 +561,12 @@
       }
     },
     {
-      "id": "cana",
+      "id": "cana_maestra",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:fishing_rod",
       "count": 1,
-      "price": 800,
+      "price": 1500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:luck_of_the_sea": 3,
@@ -283,11 +576,12 @@
       }
     },
     {
-      "id": "escudo",
+      "id": "escudo_maestro",
       "category": "equipo",
+      "tier": "end",
       "item": "minecraft:shield",
       "count": 1,
-      "price": 700,
+      "price": 1200,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:unbreaking": 3,
@@ -295,88 +589,204 @@
       }
     },
     {
-      "id": "libro_reparacion",
+      "id": "libro_proteccion_2",
       "category": "libros",
+      "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1500,
-      "weeklyStock": 2,
+      "price": 250,
+      "weeklyStock": 3,
       "enchantments": {
-        "minecraft:mending": 1
+        "minecraft:protection": 2
       }
     },
     {
-      "id": "libro_irrompibilidad",
+      "id": "libro_afilado_2",
       "category": "libros",
+      "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 250,
       "weeklyStock": 3,
       "enchantments": {
-        "minecraft:unbreaking": 3
+        "minecraft:sharpness": 2
+      }
+    },
+    {
+      "id": "libro_eficiencia_3",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 300,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:efficiency": 3
+      }
+    },
+    {
+      "id": "libro_irrompibilidad_2",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 300,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:unbreaking": 2
+      }
+    },
+    {
+      "id": "libro_caida_pluma_2",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 200,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:feather_falling": 2
+      }
+    },
+    {
+      "id": "libro_poder_2",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 200,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:power": 2
+      }
+    },
+    {
+      "id": "libro_respiracion_2",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 200,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:respiration": 2
+      }
+    },
+    {
+      "id": "libro_afinidad_acuatica",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 150,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:aqua_affinity": 1
+      }
+    },
+    {
+      "id": "libro_atraccion_2",
+      "category": "libros",
+      "tier": "overworld",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 150,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:lure": 2
       }
     },
     {
       "id": "libro_proteccion",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 800,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:protection": 4
       }
     },
     {
-      "id": "libro_eficiencia",
+      "id": "libro_proteccion_fuego",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
       "price": 600,
       "weeklyStock": 3,
       "enchantments": {
-        "minecraft:efficiency": 5
-      }
-    },
-    {
-      "id": "libro_fortuna",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 1000,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:fortune": 3
-      }
-    },
-    {
-      "id": "libro_botin",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 1000,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:looting": 3
+        "minecraft:fire_protection": 4
       }
     },
     {
       "id": "libro_afilado",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
       "price": 700,
       "weeklyStock": 3,
       "enchantments": {
-        "minecraft:sharpness": 5
+        "minecraft:sharpness": 4
+      }
+    },
+    {
+      "id": "libro_eficiencia",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 700,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:efficiency": 4
+      }
+    },
+    {
+      "id": "libro_irrompibilidad",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 800,
+      "weeklyStock": 3,
+      "enchantments": {
+        "minecraft:unbreaking": 3
+      }
+    },
+    {
+      "id": "libro_fortuna_2",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 900,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:fortune": 2
+      }
+    },
+    {
+      "id": "libro_botin_2",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 900,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:looting": 2
       }
     },
     {
       "id": "libro_toque_seda",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 800,
+      "price": 1000,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:silk_touch": 1
@@ -385,97 +795,46 @@
     {
       "id": "libro_caida_pluma",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 500,
+      "price": 700,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:feather_falling": 4
       }
     },
     {
-      "id": "libro_poder",
+      "id": "libro_agilidad_acuatica",
       "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 600,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:power": 5
-      }
-    },
-    {
-      "id": "libro_infinidad",
-      "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
       "price": 700,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:infinity": 1
-      }
-    },
-    {
-      "id": "libro_agilidad_acuatica",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 500,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:depth_strider": 3
       }
     },
     {
-      "id": "libro_paso_helado",
+      "id": "libro_poder",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 500,
+      "price": 700,
       "weeklyStock": 2,
       "enchantments": {
-        "minecraft:frost_walker": 2
-      }
-    },
-    {
-      "id": "libro_sigilo_rapido",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 1200,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:swift_sneak": 3
-      }
-    },
-    {
-      "id": "libro_velocidad_almas",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 900,
-      "weeklyStock": 1,
-      "enchantments": {
-        "minecraft:soul_speed": 3
-      }
-    },
-    {
-      "id": "libro_espinas",
-      "category": "libros",
-      "item": "minecraft:enchanted_book",
-      "count": 1,
-      "price": 600,
-      "weeklyStock": 2,
-      "enchantments": {
-        "minecraft:thorns": 3
+        "minecraft:power": 4
       }
     },
     {
       "id": "libro_respiracion",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 400,
+      "price": 500,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:respiration": 3
@@ -484,89 +843,325 @@
     {
       "id": "libro_lealtad",
       "category": "libros",
+      "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 500,
+      "price": 600,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:loyalty": 3
       }
     },
     {
+      "id": "libro_espinas_2",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 600,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:thorns": 2
+      }
+    },
+    {
+      "id": "libro_aspecto_igneo",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 700,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:fire_aspect": 2
+      }
+    },
+    {
+      "id": "libro_carga_rapida",
+      "category": "libros",
+      "tier": "nether",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 600,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:quick_charge": 3
+      }
+    },
+    {
+      "id": "libro_reparacion",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 2500,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:mending": 1
+      }
+    },
+    {
+      "id": "libro_fortuna",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 2000,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:fortune": 3
+      }
+    },
+    {
+      "id": "libro_botin",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 2000,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:looting": 3
+      }
+    },
+    {
+      "id": "libro_afilado_5",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1500,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:sharpness": 5
+      }
+    },
+    {
+      "id": "libro_eficiencia_5",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1500,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:efficiency": 5
+      }
+    },
+    {
+      "id": "libro_poder_5",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1400,
+      "weeklyStock": 2,
+      "enchantments": {
+        "minecraft:power": 5
+      }
+    },
+    {
+      "id": "libro_infinidad",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1500,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:infinity": 1
+      }
+    },
+    {
+      "id": "libro_sigilo_rapido",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 2000,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:swift_sneak": 3
+      }
+    },
+    {
+      "id": "libro_velocidad_almas",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1300,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:soul_speed": 3
+      }
+    },
+    {
+      "id": "libro_paso_helado",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1000,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:frost_walker": 2
+      }
+    },
+    {
+      "id": "libro_empalamiento",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1200,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:impaling": 5
+      }
+    },
+    {
+      "id": "libro_espinas",
+      "category": "libros",
+      "tier": "end",
+      "item": "minecraft:enchanted_book",
+      "count": 1,
+      "price": 1000,
+      "weeklyStock": 1,
+      "enchantments": {
+        "minecraft:thorns": 3
+      }
+    },
+    {
       "id": "granel_hierro",
       "category": "recursos",
+      "tier": "overworld",
       "item": "minecraft:iron_ingot",
+      "count": 32,
+      "price": 300,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_carbon",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:coal",
       "count": 64,
-      "price": 500,
+      "price": 150,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_cobre",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:copper_ingot",
+      "count": 64,
+      "price": 200,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_redstone",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:redstone",
+      "count": 64,
+      "price": 250,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_lapislazuli",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:lapis_lazuli",
+      "count": 32,
+      "price": 250,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_troncos",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:oak_log",
+      "count": 64,
+      "price": 120,
+      "weeklyStock": 0
+    },
+    {
+      "id": "granel_cristal",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:glass",
+      "count": 64,
+      "price": 120,
+      "weeklyStock": 0
+    },
+    {
+      "id": "granel_ladrillos_piedra",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:stone_bricks",
+      "count": 64,
+      "price": 100,
+      "weeklyStock": 0
+    },
+    {
+      "id": "granel_antorchas",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:torch",
+      "count": 64,
+      "price": 100,
+      "weeklyStock": 0
+    },
+    {
+      "id": "granel_lana",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:white_wool",
+      "count": 32,
+      "price": 200,
+      "weeklyStock": 3
+    },
+    {
+      "id": "granel_cuero",
+      "category": "recursos",
+      "tier": "overworld",
+      "item": "minecraft:leather",
+      "count": 16,
+      "price": 200,
       "weeklyStock": 3
     },
     {
       "id": "granel_oro",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:gold_ingot",
       "count": 64,
       "price": 600,
       "weeklyStock": 3
     },
     {
-      "id": "granel_cobre",
+      "id": "granel_diamantes_16",
       "category": "recursos",
-      "item": "minecraft:copper_ingot",
-      "count": 64,
-      "price": 250,
-      "weeklyStock": 3
-    },
-    {
-      "id": "granel_redstone",
-      "category": "recursos",
-      "item": "minecraft:redstone",
-      "count": 64,
-      "price": 300,
-      "weeklyStock": 3
-    },
-    {
-      "id": "granel_lapislazuli",
-      "category": "recursos",
-      "item": "minecraft:lapis_lazuli",
-      "count": 64,
-      "price": 350,
-      "weeklyStock": 3
-    },
-    {
-      "id": "granel_diamantes",
-      "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:diamond",
-      "count": 64,
-      "price": 4500,
+      "count": 16,
+      "price": 1600,
       "weeklyStock": 2
-    },
-    {
-      "id": "granel_esmeraldas",
-      "category": "recursos",
-      "item": "minecraft:emerald",
-      "count": 32,
-      "price": 1200,
-      "weeklyStock": 2
-    },
-    {
-      "id": "granel_netherita",
-      "category": "recursos",
-      "item": "minecraft:netherite_ingot",
-      "count": 4,
-      "price": 5000,
-      "weeklyStock": 1
     },
     {
       "id": "granel_obsidiana",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:obsidian",
-      "count": 64,
+      "count": 32,
       "price": 400,
       "weeklyStock": 3
     },
     {
       "id": "granel_cuarzo",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:quartz",
       "count": 64,
       "price": 400,
@@ -575,6 +1170,7 @@
     {
       "id": "granel_piedra_luminosa",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:glowstone_dust",
       "count": 64,
       "price": 350,
@@ -583,62 +1179,16 @@
     {
       "id": "granel_perlas",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:ender_pearl",
       "count": 16,
-      "price": 400,
-      "weeklyStock": 3
-    },
-    {
-      "id": "granel_experiencia",
-      "category": "recursos",
-      "item": "minecraft:experience_bottle",
-      "count": 64,
-      "price": 1200,
-      "weeklyStock": 2
-    },
-    {
-      "id": "granel_troncos",
-      "category": "recursos",
-      "item": "minecraft:oak_log",
-      "count": 64,
-      "price": 150,
-      "weeklyStock": 0
-    },
-    {
-      "id": "granel_cristal",
-      "category": "recursos",
-      "item": "minecraft:glass",
-      "count": 64,
-      "price": 150,
-      "weeklyStock": 0
-    },
-    {
-      "id": "granel_ladrillos_piedra",
-      "category": "recursos",
-      "item": "minecraft:stone_bricks",
-      "count": 64,
-      "price": 120,
-      "weeklyStock": 0
-    },
-    {
-      "id": "granel_cuero",
-      "category": "recursos",
-      "item": "minecraft:leather",
-      "count": 32,
-      "price": 300,
-      "weeklyStock": 3
-    },
-    {
-      "id": "granel_lana",
-      "category": "recursos",
-      "item": "minecraft:white_wool",
-      "count": 64,
-      "price": 300,
+      "price": 500,
       "weeklyStock": 3
     },
     {
       "id": "granel_polvora",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:gunpowder",
       "count": 32,
       "price": 400,
@@ -647,150 +1197,97 @@
     {
       "id": "granel_bolas_slime",
       "category": "recursos",
+      "tier": "nether",
       "item": "minecraft:slime_ball",
       "count": 32,
       "price": 300,
       "weeklyStock": 3
     },
     {
-      "id": "granel_cohetes",
+      "id": "granel_esmeraldas",
       "category": "recursos",
-      "item": "minecraft:firework_rocket",
+      "tier": "nether",
+      "item": "minecraft:emerald",
+      "count": 32,
+      "price": 1400,
+      "weeklyStock": 2
+    },
+    {
+      "id": "granel_experiencia_32",
+      "category": "recursos",
+      "tier": "nether",
+      "item": "minecraft:experience_bottle",
+      "count": 32,
+      "price": 800,
+      "weeklyStock": 2
+    },
+    {
+      "id": "granel_diamantes",
+      "category": "recursos",
+      "tier": "end",
+      "item": "minecraft:diamond",
       "count": 64,
-      "price": 400,
-      "weeklyStock": 3
-    },
-    {
-      "id": "especial_totem",
-      "category": "especiales",
-      "item": "minecraft:totem_of_undying",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_caja_shulker",
-      "category": "especiales",
-      "item": "minecraft:shulker_box",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_caparazon_shulker",
-      "category": "especiales",
-      "item": "minecraft:shulker_shell",
-      "count": 2,
-      "price": 1200,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_estrella_nether",
-      "category": "especiales",
-      "item": "minecraft:nether_star",
-      "count": 1,
       "price": 6000,
       "weeklyStock": 1
     },
     {
-      "id": "especial_faro",
-      "category": "especiales",
-      "item": "minecraft:beacon",
-      "count": 1,
+      "id": "granel_netherita",
+      "category": "recursos",
+      "tier": "end",
+      "item": "minecraft:netherite_ingot",
+      "count": 4,
       "price": 7000,
       "weeklyStock": 1
     },
     {
-      "id": "especial_manzana_encantada",
-      "category": "especiales",
-      "item": "minecraft:enchanted_golden_apple",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 2
+      "id": "granel_experiencia",
+      "category": "recursos",
+      "tier": "end",
+      "item": "minecraft:experience_bottle",
+      "count": 64,
+      "price": 2000,
+      "weeklyStock": 1
     },
     {
-      "id": "especial_manzanas_doradas",
-      "category": "especiales",
-      "item": "minecraft:golden_apple",
-      "count": 16,
-      "price": 1200,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_varas_blaze",
-      "category": "especiales",
-      "item": "minecraft:blaze_rod",
-      "count": 16,
-      "price": 800,
-      "weeklyStock": 3
-    },
-    {
-      "id": "especial_lagrimas_ghast",
-      "category": "especiales",
-      "item": "minecraft:ghast_tear",
-      "count": 4,
+      "id": "granel_cohetes",
+      "category": "recursos",
+      "tier": "end",
+      "item": "minecraft:firework_rocket",
+      "count": 64,
       "price": 600,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_corazon_mar",
-      "category": "especiales",
-      "item": "minecraft:heart_of_the_sea",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 1
-    },
-    {
-      "id": "especial_conducto",
-      "category": "especiales",
-      "item": "minecraft:conduit",
-      "count": 1,
-      "price": 2500,
-      "weeklyStock": 1
-    },
-    {
-      "id": "especial_aliento_dragon",
-      "category": "especiales",
-      "item": "minecraft:dragon_breath",
-      "count": 8,
-      "price": 800,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_plantilla_netherita",
-      "category": "especiales",
-      "item": "minecraft:netherite_upgrade_smithing_template",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_esponjas",
-      "category": "especiales",
-      "item": "minecraft:sponge",
-      "count": 8,
-      "price": 800,
-      "weeklyStock": 2
-    },
-    {
-      "id": "especial_caparazon_tortuga",
-      "category": "especiales",
-      "item": "minecraft:turtle_helmet",
-      "count": 1,
-      "price": 1500,
-      "weeklyStock": 1
-    },
-    {
-      "id": "especial_miel",
-      "category": "especiales",
-      "item": "minecraft:honey_bottle",
-      "count": 8,
-      "price": 400,
       "weeklyStock": 3
+    },
+    {
+      "id": "especial_manzanas_doradas_4",
+      "category": "especiales",
+      "tier": "overworld",
+      "item": "minecraft:golden_apple",
+      "count": 4,
+      "price": 500,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_etiquetas",
+      "category": "especiales",
+      "tier": "overworld",
+      "item": "minecraft:name_tag",
+      "count": 2,
+      "price": 300,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_montura",
+      "category": "especiales",
+      "tier": "overworld",
+      "item": "minecraft:saddle",
+      "count": 1,
+      "price": 200,
+      "weeklyStock": 2
     },
     {
       "id": "especial_huevos",
       "category": "especiales",
+      "tier": "overworld",
       "item": "minecraft:egg",
       "count": 16,
       "price": 200,
@@ -799,41 +1296,250 @@
     {
       "id": "especial_leche",
       "category": "especiales",
+      "tier": "overworld",
       "item": "minecraft:milk_bucket",
       "count": 3,
       "price": 300,
       "weeklyStock": 3
     },
     {
+      "id": "especial_miel",
+      "category": "especiales",
+      "tier": "overworld",
+      "item": "minecraft:honey_bottle",
+      "count": 8,
+      "price": 400,
+      "weeklyStock": 3
+    },
+    {
       "id": "especial_tarta",
       "category": "especiales",
+      "tier": "overworld",
       "item": "minecraft:cake",
       "count": 1,
       "price": 250,
       "weeklyStock": 3
     },
     {
+      "id": "pocion_resistencia_fuego",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 600,
+      "weeklyStock": 3,
+      "potion": "minecraft:long_fire_resistance"
+    },
+    {
+      "id": "pocion_curacion",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 600,
+      "weeklyStock": 3,
+      "potion": "minecraft:strong_healing"
+    },
+    {
+      "id": "pocion_regeneracion",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 600,
+      "weeklyStock": 3,
+      "potion": "minecraft:long_regeneration"
+    },
+    {
+      "id": "pocion_fuerza",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 700,
+      "weeklyStock": 3,
+      "potion": "minecraft:long_strength"
+    },
+    {
+      "id": "pocion_vision_nocturna",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 400,
+      "weeklyStock": 3,
+      "potion": "minecraft:long_night_vision"
+    },
+    {
+      "id": "especial_manzanas_doradas",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:golden_apple",
+      "count": 16,
+      "price": 1600,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_varas_blaze",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:blaze_rod",
+      "count": 16,
+      "price": 1000,
+      "weeklyStock": 3
+    },
+    {
+      "id": "especial_lagrimas_ghast",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:ghast_tear",
+      "count": 4,
+      "price": 800,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_esponjas",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:sponge",
+      "count": 8,
+      "price": 900,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_corazon_mar",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:heart_of_the_sea",
+      "count": 1,
+      "price": 1800,
+      "weeklyStock": 1
+    },
+    {
+      "id": "especial_caparazon_tortuga",
+      "category": "especiales",
+      "tier": "nether",
+      "item": "minecraft:turtle_helmet",
+      "count": 1,
+      "price": 1800,
+      "weeklyStock": 1
+    },
+    {
       "id": "especial_disco_pigstep",
       "category": "especiales",
+      "tier": "nether",
       "item": "minecraft:music_disc_pigstep",
       "count": 1,
-      "price": 800,
+      "price": 900,
       "weeklyStock": 1
+    },
+    {
+      "id": "pocion_caida_lenta",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:potion",
+      "count": 3,
+      "price": 800,
+      "weeklyStock": 3,
+      "potion": "minecraft:long_slow_falling"
+    },
+    {
+      "id": "especial_totem",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:totem_of_undying",
+      "count": 1,
+      "price": 3000,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_manzana_encantada",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 1,
+      "price": 3500,
+      "weeklyStock": 1
+    },
+    {
+      "id": "especial_caja_shulker",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:shulker_box",
+      "count": 1,
+      "price": 2500,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_caparazon_shulker",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:shulker_shell",
+      "count": 2,
+      "price": 2000,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_plantilla_netherita",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:netherite_upgrade_smithing_template",
+      "count": 1,
+      "price": 2500,
+      "weeklyStock": 2
+    },
+    {
+      "id": "especial_aliento_dragon",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:dragon_breath",
+      "count": 8,
+      "price": 1200,
+      "weeklyStock": 2
     },
     {
       "id": "especial_fragmentos_eco",
       "category": "especiales",
+      "tier": "end",
       "item": "minecraft:echo_shard",
       "count": 8,
-      "price": 2000,
+      "price": 3000,
+      "weeklyStock": 1
+    },
+    {
+      "id": "especial_conducto",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:conduit",
+      "count": 1,
+      "price": 4000,
+      "weeklyStock": 1
+    },
+    {
+      "id": "especial_estrella_nether",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:nether_star",
+      "count": 1,
+      "price": 9000,
+      "weeklyStock": 1
+    },
+    {
+      "id": "especial_faro",
+      "category": "especiales",
+      "tier": "end",
+      "item": "minecraft:beacon",
+      "count": 1,
+      "price": 11000,
       "weeklyStock": 1
     },
     {
       "id": "especial_cabeza_dragon",
       "category": "especiales",
+      "tier": "end",
       "item": "minecraft:dragon_head",
       "count": 1,
-      "price": 3000,
+      "price": 4000,
       "weeklyStock": 1
     }
   ]

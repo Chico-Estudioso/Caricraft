@@ -190,10 +190,11 @@ public final class SnapshotBuilder {
     private static PhoneSnapshot.EliteView eliteView(CaricraftCore core, Party party, net.minecraft.server.level.ServerPlayer player) {
         var elite = core.elite();
         if (!elite.enabled()) {
-            return new PhoneSnapshot.EliteView(false, false, 0, List.of(), null);
+            return new PhoneSnapshot.EliteView(false, false, 0, List.of(), null, 0);
         }
+        int unlocked = elite.unlockedTier(party);
         if (!elite.hasApp(party)) {
-            return new PhoneSnapshot.EliteView(true, false, elite.nextReset(), List.of(), null);
+            return new PhoneSnapshot.EliteView(true, false, elite.nextReset(), List.of(), null, unlocked);
         }
         var exchange = core.exchange();
         var x = core.config().elite.exchange;
@@ -206,9 +207,10 @@ public final class SnapshotBuilder {
         List<PhoneSnapshot.EliteOfferView> offers = elite.catalog().offers().stream()
                 .map(o -> new PhoneSnapshot.EliteOfferView(o.id(), o.category(), o.item(), o.count(), elite.price(o), o.weeklyStock(),
                         elite.stockLeft(party, week, o),
-                        o.enchantments().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList()))
+                        o.enchantments().entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).toList(),
+                        o.tier(), !elite.unlocked(party, o), o.potion()))
                 .toList();
-        return new PhoneSnapshot.EliteView(true, true, elite.nextReset(), offers, exchangeView);
+        return new PhoneSnapshot.EliteView(true, true, elite.nextReset(), offers, exchangeView, unlocked);
     }
 
     private static PhoneSnapshot.MarketView marketView(CaricraftCore core, Party party) {

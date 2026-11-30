@@ -114,7 +114,7 @@ Tres secciones (apps, mejoras y temas), cada una con un contador `compradas/tota
 | Mercado | Gratis | Ofertas diarias de objetos por Carins (`docs/MARKET.md`). Con Cobbleverse activado tiene una segunda pestaña: regalo misterioso, tienda y venta de Pokémon en CobbleDollars (`docs/COBBLEVERSE.md`). |
 | Desafío Dúo | Gratis | Estado de la noche de desafío, nivel, jefes, historial y botón para adelantarla (`docs/CHALLENGE.md`). |
 | Hucha | 300 | Carins apartados que crecen un 2 % al día (máx. 40) con lo que hubo todo el día (`docs/ECONOMY.md`). |
-| Tienda Élite | 3.000 | La última app: solo se puede comprar cuando el dúo tiene todas las demás de pago (y no se vuelve a bloquear si salen apps nuevas). Catálogo fijo de equipo encantado al máximo, libros, recursos a granel y objetos imposibles en Cobbleverse, con límite semanal en algunos, y cambio de Carins por esmeraldas y CobbleDollars (`docs/ELITE_SHOP.md`). |
+| Tienda Élite | 2.000 | La última app: solo se puede comprar cuando el dúo tiene todas las demás de pago (y no se vuelve a bloquear si salen apps nuevas). Catálogo fijo por niveles del Desafío Dúo (Superficie, Infierno y Fin) de equipo encantado, libros, recursos a granel, pociones y objetos imposibles en Cobbleverse, con límite semanal en algunos, y cambio de Carins por esmeraldas y CobbleDollars (`docs/ELITE_SHOP.md`). |
 | Vitrina | Gratis | Medallas del dúo (bronce, plata y oro) y trofeos de los jefes del desafío (`docs/ROUTINE.md`). |
 | Crónicas | 250 | Diario compartido y notas. |
 | Exploración | 400 | Biomas descubiertos + bonificación por bioma nuevo. |

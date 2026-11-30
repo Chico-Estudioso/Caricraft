@@ -6,12 +6,14 @@ import com.chicoestudioso.caricraft.core.elite.EliteOffer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
@@ -43,10 +45,14 @@ public final class EliteGiver {
             ResourceLocation id = ResourceLocation.tryParse(ench);
             return id != null && enchantments.containsKey(id);
         };
+        Predicate<String> potionExists = potion -> {
+            ResourceLocation id = ResourceLocation.tryParse(potion);
+            return id != null && BuiltInRegistries.POTION.containsKey(id);
+        };
         EliteCatalog catalog = null;
         if (Files.exists(custom)) {
             try (Reader reader = Files.newBufferedReader(custom, StandardCharsets.UTF_8)) {
-                catalog = EliteCatalog.fromJson(reader, itemExists, enchantmentExists);
+                catalog = EliteCatalog.fromJson(reader, itemExists, enchantmentExists, potionExists);
             } catch (IOException | IllegalArgumentException e) {
                 CaricraftMod.LOGGER.error("{} no es válido; se usa la Tienda Élite por defecto.", custom, e);
             }
@@ -54,7 +60,7 @@ public final class EliteGiver {
         if (catalog == null) {
             try (InputStream in = Objects.requireNonNull(EliteGiver.class.getResourceAsStream("/caricraft/default_elite.json"));
                  Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                catalog = EliteCatalog.fromJson(reader, itemExists, enchantmentExists);
+                catalog = EliteCatalog.fromJson(reader, itemExists, enchantmentExists, potionExists);
             } catch (IOException e) {
                 throw new IllegalStateException("No se pudo leer la Tienda Élite por defecto", e);
             }
@@ -73,6 +79,10 @@ public final class EliteGiver {
         while (remaining > 0) {
             int size = Math.min(remaining, item.getDefaultMaxStackSize());
             ItemStack stack = new ItemStack(item, size);
+            if (offer.potion() != null) {
+                BuiltInRegistries.POTION.getHolder(ResourceLocation.parse(offer.potion()))
+                        .ifPresent(potion -> stack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion)));
+            }
             if (!offer.enchantments().isEmpty()) {
                 EnchantmentHelper.updateEnchantments(stack, mutable -> {
                     for (Map.Entry<String, Integer> e : offer.enchantments().entrySet()) {

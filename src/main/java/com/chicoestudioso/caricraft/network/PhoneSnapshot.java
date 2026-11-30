@@ -68,7 +68,9 @@ public record PhoneSnapshot(
      *
      * @param resetAt momento en que se renuevan los límites semanales
      */
-    public record EliteView(boolean enabled, boolean owned, long resetAt, List<EliteOfferView> offers, ExchangeView exchange) {
+    /** @param unlockedTier nivel más alto abierto: 0 superficie, 1 infierno, 2 fin */
+    public record EliteView(boolean enabled, boolean owned, long resetAt, List<EliteOfferView> offers, ExchangeView exchange,
+                            int unlockedTier) {
     }
 
     /**
@@ -87,8 +89,13 @@ public record PhoneSnapshot(
      * @param stockLeft    compras que quedan esta semana, o -1 si no tiene límite
      * @param enchantments {@code id=nivel} de cada encantamiento
      */
+    /**
+     * @param tier   {@code overworld}, {@code nether} o {@code end}
+     * @param locked el dúo aún no ha llegado a esa categoría del Desafío
+     * @param potion poción del objeto, o {@code null}
+     */
     public record EliteOfferView(String id, String category, String item, int count, long price, int weeklyStock,
-                                 int stockLeft, List<String> enchantments) {
+                                 int stockLeft, List<String> enchantments, String tier, boolean locked, String potion) {
     }
 
     /** Grupo del jugador. {@code duo} es verdadero si hay más de un miembro. */

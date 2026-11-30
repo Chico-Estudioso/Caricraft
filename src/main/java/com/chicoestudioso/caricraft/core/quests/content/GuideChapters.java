@@ -6,7 +6,8 @@ import com.chicoestudioso.caricraft.core.quests.QuestDef;
 import com.chicoestudioso.caricraft.core.quests.QuestTask;
 
 /**
- * Capítulo «Guía de Cobbleverse» (grupo Primeros pasos): lo que trae el modpack explicado para quien no lo conoce.
+ * Capítulo «Guía de Cobbleverse» (grupo Iniciación, el primero del libro): lo que trae el modpack explicado para quien
+ * no lo conoce. Una fila por tema, cada misión abre la siguiente; la primera está abierta desde el principio.
  * Ranchos (pastos, lag, recursos y huevos), dónde consultar los recursos de cada Pokémon, la tabla de tipos en corto,
  * la Liga y el level cap, los mapas de gimnasios, el Mercader, el PC a distancia y las incursiones. Desde la v6, también
  * cómo capturar bien, las Poké Balls, las formas de evolucionar, la amistad, megas y compañía, los legendarios y los
@@ -25,20 +26,22 @@ final class GuideChapters {
         return QuestTask.checkmark().withTitle("Leído", "Read");
     }
 
-    static void add(QuestBook book, QuestBook.Group group, Anchors anchors) {
+    static void add(QuestBook book, QuestBook.Group group) {
         ChapterDef c = book.chapter("guia_cobbleverse", group, "cobblemon:pokedex_red", "Guía de Cobbleverse", "Cobbleverse guide")
                 .subtitle("Para quien no conoce Cobbleverse: ranchos, recursos, tipos, la Liga y más.",
                         "For newcomers to Cobbleverse: ranches, drops, types, the League and more.");
 
-        QuestDef intro = c.quest("que_es").at(0, 0).after(anchors.welcome()).shape("diamond").size(1.5).icon("cobblemon:pokedex_red")
+        QuestDef intro = c.quest("que_es").at(0, 0).shape("diamond").size(1.5).icon("cobblemon:pokedex_red")
                 .title("¿Qué es Cobbleverse?", "What is Cobbleverse?")
                 .line("Cobbleverse es un modpack de &eCobblemon&r: Pokémon de verdad en Minecraft, con gimnasios y Liga, regiones, megaevoluciones, incursiones, crianza y mucho más.",
                         "Cobbleverse is a &eCobblemon&r modpack: real Pokémon in Minecraft, with gyms and a League, regions, mega evolutions, raids, breeding and much more.")
                 .line("De serie quita el hambre y casi todos los monstruos (MobsBeGone). En Caricraft, los monstruos vuelven en las &cnoches de desafío&r.",
                         "Out of the box it removes hunger and almost every monster (MobsBeGone). In Caricraft, monsters come back on &cchallenge nights&r.")
                 .line("", "")
-                .line("Este capítulo explica lo que más vais a usar. Cada misión se completa marcándola como leída.",
-                        "This chapter explains what you will use the most. Each quest is completed by ticking it as read.")
+                .line("Este capítulo explica lo que más vais a usar. Cada fila es un tema: ranchos, tipos, la Liga y el mundo, capturas, evoluciones y megas, legendarios y variocolores.",
+                        "This chapter explains what you will use the most. Each row is a topic: ranches, types, the League and the world, catching, evolution and megas, legendaries and shinies.")
+                .line("Cada misión se completa marcándola como leída, y se abre la siguiente de su fila.",
+                        "Each quest is completed by ticking it as read, which opens the next one in its row.")
                 .task(read())
                 .carins(20);
 
@@ -51,7 +54,7 @@ final class GuideChapters {
     // ------------------------------------------------------------------ Ranchos
 
     private static void ranches(ChapterDef c, QuestDef intro) {
-        QuestDef pasture = c.quest("rancho").at(2, -2.5).after(intro).icon("cobblemon:pasture")
+        QuestDef pasture = c.quest("rancho").at(0, 1.75).after(intro).icon("cobblemon:pasture")
                 .title("Ranchos: el bloque redil", "Ranches: the pasture block")
                 .line("El &eBloque redil&r (pasto) saca Pokémon del PC para que vivan en vuestra base. Clic derecho: eliges quién sale a pastar.",
                         "The &epasture block&r takes Pokémon out of the PC to live in your base. Right-click it to choose who goes out.")
@@ -64,7 +67,7 @@ final class GuideChapters {
                 .task(QuestTask.item("cobblemon:pasture").withTitle("Ten un bloque redil", "Have a pasture block"))
                 .carins(30);
 
-        QuestDef lag = c.quest("rancho_lag").at(4, -3.5).after(pasture).icon("minecraft:stone_bricks")
+        QuestDef lag = c.quest("rancho_lag").at(1.5, 1.75).after(pasture).icon("minecraft:stone_bricks")
                 .title("¿Por qué tapar el rancho?", "Why wall the ranch in?")
                 .line("Cada Pokémon es un modelo 3D animado, y dibujar muchos a la vez hunde los FPS: un rancho lleno a la vista da lag.",
                         "Every Pokémon is an animated 3D model, and drawing many at once tanks your FPS: a full ranch in view causes lag.")
@@ -77,7 +80,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        QuestDef loot = c.quest("rancho_recursos").at(4, -1.5).after(pasture).icon("minecraft:hopper")
+        QuestDef loot = c.quest("rancho_recursos").at(3, 1.75).after(lag).icon("minecraft:hopper")
                 .title("Recursos del rancho", "Ranch drops")
                 .line("Con &ePastureLoot&r, los Pokémon del pasto sueltan objetos de su tabla de recursos (la misma que al derrotarlos).",
                         "With &ePastureLoot&r, pastured Pokémon drop items from their drop table (the same as when defeated).")
@@ -92,7 +95,7 @@ final class GuideChapters {
                 .task(QuestTask.item("minecraft:hopper", 4).withTitle("Ten 4 tolvas", "Have 4 hoppers"))
                 .carins(30);
 
-        c.quest("rancho_que_suelta").at(6, -1.5).after(loot).icon("cobblenav:pokenav_item_base")
+        QuestDef drops = c.quest("rancho_que_suelta").at(4.5, 1.75).after(loot).icon("cobblenav:pokenav_item_base")
                 .title("¿Qué suelta cada Pokémon?", "What does each Pokémon drop?")
                 .line("&7• En la &ePokédex&7, la ficha de cada Pokémon tiene el apartado &eRecursos&7: lo que suelta y con qué probabilidad.",
                         "&7• In the &ePokédex&7, each Pokémon's page has a &eDrops&7 section: what it drops and how likely.")
@@ -105,7 +108,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("rancho_huevos").at(6, -3.5).after(lag).icon("cobbreeding:pokemon_egg")
+        c.quest("rancho_huevos").at(6, 1.75).after(drops).icon("cobbreeding:pokemon_egg")
                 .title("Huevos en el rancho", "Eggs at the ranch")
                 .line("Con &eCobbreeding&r, dos Pokémon compatibles en el mismo pasto dejan un huevo cada &e7 a 15 minutos&r.",
                         "With &eCobbreeding&r, two compatible Pokémon in the same pasture lay an egg every &e7 to 15 minutes&r.")
@@ -120,7 +123,7 @@ final class GuideChapters {
     // ------------------------------------------------------------------ Tipos
 
     private static void types(ChapterDef c, QuestDef intro) {
-        QuestDef chart = c.quest("tipos").at(2, 0).after(intro).icon("cobblemon:water_gem")
+        QuestDef chart = c.quest("tipos").at(0, 3.25).after(intro).hideDependencyLines().icon("cobblemon:water_gem")
                 .title("La tabla de tipos, en corto", "The type chart, in short")
                 .line("Cada Pokémon tiene uno o dos tipos y cada movimiento, uno. Un ataque &asúper eficaz&r hace el doble de daño; uno &cpoco eficaz&r, la mitad; y algunos &8no afectan&r.",
                         "Every Pokémon has one or two types and every move has one. A &asuper effective&r hit does double damage; a &cnot very effective&r one, half; and some have &8no effect&r.")
@@ -141,7 +144,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(25);
 
-        c.quest("tipos_combate").at(4, 0).after(chart).icon("cobblemon:poke_ball")
+        c.quest("tipos_combate").at(1.5, 3.25).after(chart).icon("cobblemon:poke_ball")
                 .title("Los tipos en combate", "Types in battle")
                 .line("No hace falta memorizarlo: en los combates, &eCobblemon Battle Extras&r (de Cobbleverse) marca cada movimiento como «¡Súper Eficaz!», «No Muy Eficaz»… y colorea tu equipo según la ventaja de tipos frente al rival.",
                         "No need to memorise it: in battle, &eCobblemon Battle Extras&r (part of Cobbleverse) labels every move as «Super Effective!», «Not Very Effective»… and colours your team by type matchup against the foe.")
@@ -154,7 +157,7 @@ final class GuideChapters {
     // ------------------------------------------------------------------ Liga y mundo
 
     private static void world(ChapterDef c, QuestDef intro) {
-        QuestDef league = c.quest("liga").at(2, 2.5).after(intro).icon("rctmod:trainer_card")
+        QuestDef league = c.quest("liga").at(0, 4.75).after(intro).hideDependencyLines().icon("rctmod:trainer_card")
                 .title("La Liga y el level cap", "The League and the level cap")
                 .line("Por el mundo hay gimnasios de Kanto, Johto, Hoenn y Sinnoh, con sus líderes, medallas y Liga.",
                         "Gyms from Kanto, Johto, Hoenn and Sinnoh are spread across the world, with their leaders, badges and League.")
@@ -165,7 +168,7 @@ final class GuideChapters {
                 .task(QuestTask.item("rctmod:trainer_card").withTitle("Ten la Tarjeta de entrenador", "Have a Trainer Card"))
                 .carins(25);
 
-        c.quest("mapas").at(4, 3.5).after(league).icon("lumymon:kanto_cartography_table")
+        QuestDef maps = c.quest("mapas").at(1.5, 4.75).after(league).icon("lumymon:kanto_cartography_table")
                 .title("Encontrar los gimnasios", "Finding the gyms")
                 .line("Los &eGuías Cartógrafos&r (aldeanos de algunas aldeas) venden mapas de los gimnasios.",
                         "&eMap Guides&r (villagers in some villages) sell gym maps.")
@@ -176,7 +179,7 @@ final class GuideChapters {
                 .task(QuestTask.item("lumymon:kanto_cartography_table").withTitle("Mesa de Cartografía de Kanto", "Kanto Cartography Table"))
                 .carins(40);
 
-        c.quest("mercader").at(4, 1.5).after(league).icon("cobblemon:display_case")
+        QuestDef merchant = c.quest("mercader").at(3, 4.75).after(maps).icon("cobblemon:display_case")
                 .title("El Mercader", "The Merchant")
                 .line("Al &eMercader&r se le compran objetos especiales y recursos de monstruos (que con MobsBeGone casi no hay) con &eCobbleDollars&r (₽).",
                         "The &eMerchant&r sells special items and monster drops (rare with MobsBeGone) for &eCobbleDollars&r (₽).")
@@ -187,14 +190,14 @@ final class GuideChapters {
                 .task(QuestTask.item("cobblemon:display_case").withTitle("Ten una Vitrina", "Have a Display Case"))
                 .carins(25);
 
-        c.quest("pc_remoto").at(6, 2.5).after(league).icon("cobblemon:pc")
+        QuestDef pc = c.quest("pc_remoto").at(4.5, 4.75).after(merchant).icon("cobblemon:pc")
                 .title("Tu PC a distancia", "Your PC anywhere")
                 .line("Con la tecla &eP&r abrís vuestro PC desde cualquier sitio (LumyMon). Se cambia en Controles.",
                         "Press &eP&r to open your PC from anywhere (LumyMon). You can change it in Controls.")
                 .task(read())
                 .carins(15);
 
-        c.quest("incursiones").at(6, 4.5).after(league).icon("minecraft:beacon")
+        c.quest("incursiones").at(6, 4.75).after(pc).icon("minecraft:beacon")
                 .title("Incursiones", "Raids")
                 .line("Las &eguaridas de incursión&r tienen jefes de 1 a 7 estrellas. Id juntos: el botín se reparte según el daño de cada uno.",
                         "&eRaid dens&r hold bosses from 1 to 7 stars. Go together: loot is shared by each player's damage.")
@@ -207,7 +210,7 @@ final class GuideChapters {
     // ------------------------------------------------------------------ Entrenador: capturas, evoluciones y más
 
     private static void trainer(ChapterDef c, QuestDef intro) {
-        QuestDef capture = c.quest("capturar").at(2, 6.5).after(intro).icon("cobblemon:great_ball")
+        QuestDef capture = c.quest("capturar").at(0, 6.25).after(intro).hideDependencyLines().icon("cobblemon:great_ball")
                 .title("Capturar bien", "Catching well")
                 .line("Cuanto más débil esté, más fácil. Lo que dice la fórmula de Cobblemon:",
                         "The weaker it is, the easier. What Cobblemon's formula says:")
@@ -224,7 +227,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("poke_balls").at(4, 6.5).after(capture).icon("cobblemon:quick_ball")
+        c.quest("poke_balls").at(1.5, 6.25).after(capture).icon("cobblemon:quick_ball")
                 .title("¿Qué Poké Ball uso?", "Which Poké Ball?")
                 .line("&7• &eSuper Ball&7 ×1,5 y &eUltra Ball&7 ×2, siempre.", "&7• &eGreat Ball&7 ×1.5 and &eUltra Ball&7 ×2, always.")
                 .line("&7• &eVeloz Ball&7 ×5 en el primer turno. &eTurno Ball&7 hasta ×4 tras 10 turnos.",
@@ -244,7 +247,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        QuestDef evolve = c.quest("evolucionar").at(2, 8.5).after(intro).icon("cobblemon:fire_stone")
+        QuestDef evolve = c.quest("evolucionar").at(0, 7.75).after(intro).hideDependencyLines().icon("cobblemon:fire_stone")
                 .title("Formas de evolucionar", "Ways to evolve")
                 .line("&7• &eSubiendo de nivel&7. A veces con condiciones: de día o de noche, conociendo un movimiento de cierto tipo o en ciertos biomas (las formas regionales).",
                         "&7• &eLevelling up&7. Sometimes with conditions: day or night, knowing a move of some type or in certain biomes (regional forms).")
@@ -259,7 +262,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("amistad").at(4, 8.5).after(evolve).icon("cobblemon:soothe_bell")
+        QuestDef friendship = c.quest("amistad").at(1.5, 7.75).after(evolve).icon("cobblemon:soothe_bell")
                 .title("Subir la amistad", "Raising friendship")
                 .line("&7• Sube al ganar experiencia y subir de nivel.", "&7• It goes up when gaining experience and levelling up.")
                 .line("&7• Llevarlo &efuera de la Poké Ball&7 (o en el hombro) la sube poco a poco hasta 160: justo lo que piden las evoluciones por amistad.",
@@ -271,7 +274,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        QuestDef megas = c.quest("megas").at(6, 8.5).after(evolve).icon("mega_showdown:mega_bracelet")
+        QuestDef megas = c.quest("megas").at(3, 7.75).after(friendship).icon("mega_showdown:mega_bracelet")
                 .title("Megaevolución", "Mega Evolution")
                 .line("Con &eMega Showdown&r, Cobbleverse trae megas, movimientos Z, Dinamax y Teracristal. Para megaevolucionar hacen falta dos cosas:",
                         "With &eMega Showdown&r, Cobbleverse has megas, Z-Moves, Dynamax and Terastal. To Mega Evolve you need two things:")
@@ -285,7 +288,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(25);
 
-        c.quest("movimientos_z").at(8, 7.5).after(megas).icon("mega_showdown:z_ring")
+        QuestDef zmoves = c.quest("movimientos_z").at(4.5, 7.75).after(megas).icon("mega_showdown:z_ring")
                 .title("Movimientos Z", "Z-Moves")
                 .line("&7• &ePulsera Z&7: Piedra Brillante (en los yacimientos arqueológicos del desierto) + hierro y bonguris blancos.",
                         "&7• &eZ-Ring&7: a Sparkling Stone (in desert archaeological sites) + iron and white apricorns.")
@@ -296,7 +299,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("dinamax").at(8, 8.5).after(megas).icon("mega_showdown:dynamax_band")
+        QuestDef dynamax = c.quest("dinamax").at(6, 7.75).after(zmoves).icon("mega_showdown:dynamax_band")
                 .title("Dinamax", "Dynamax")
                 .line("&7• &eBanda Dinamax&7: Estrella Deseo (de sus cristales, en biomas tenebrosos como el bosque oscuro) + hierro y bonguris rosas y azules.",
                         "&7• &eDynamax Band&7: a Wishing Star (from its crystals, in spooky biomes like the dark forest) + iron and pink and blue apricorns.")
@@ -307,7 +310,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("teracristal").at(8, 9.5).after(megas).icon("mega_showdown:tera_orb")
+        c.quest("teracristal").at(7.5, 7.75).after(dynamax).icon("mega_showdown:tera_orb")
                 .title("Teracristalización", "Terastallization")
                 .line("&7• &eOrbe Teracristal&7: diamante, fragmentos de amatista, perla de Ender, polvo de piedra luminosa y polvo de blaze.",
                         "&7• &eTera Orb&7: diamond, amethyst shards, ender pearl, glowstone dust and blaze powder.")
@@ -318,7 +321,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(20);
 
-        c.quest("legendarios").at(2, 10.5).after(intro).icon("lumymon:poke_radar")
+        QuestDef legends = c.quest("legendarios").at(0, 9.25).after(intro).hideDependencyLines().icon("lumymon:poke_radar")
                 .title("Cómo se consiguen los legendarios", "How to get legendaries")
                 .line("Cada legendario tiene su &eestructura&r (torre, templo, isla…) y aparece allí. Para encontrarla:",
                         "Each legendary has its own &estructure&r (tower, temple, island…) and appears there. To find it:")
@@ -335,7 +338,7 @@ final class GuideChapters {
                 .task(read())
                 .carins(30);
 
-        c.quest("variocolores").at(4, 10.5).after(intro).icon("cobblemon:shiny_stone")
+        c.quest("variocolores").at(1.5, 9.25).after(legends).icon("cobblemon:shiny_stone")
                 .title("Buscar variocolores", "Shiny hunting")
                 .line("&7• En Cobbleverse, &e1 de cada 2.048&7 Pokémon que aparecen es variocolor. Sueltan partículas que se ven desde 48 bloques.",
                         "&7• In Cobbleverse, &e1 in 2,048&7 spawned Pokémon is shiny. They give off particles visible from 48 blocks.")
