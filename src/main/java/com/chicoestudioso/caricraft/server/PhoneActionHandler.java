@@ -165,6 +165,7 @@ public final class PhoneActionHandler {
                         "all".equals(payload.arg2()));
                 case TRASH_CURSOR -> com.chicoestudioso.caricraft.server.trash.TrashManager.trashCursor(mod, player, payload.arg1());
                 case TRASH_UNDO -> com.chicoestudioso.caricraft.server.trash.TrashManager.undo(mod, player);
+                case SORT_INVENTORY -> com.chicoestudioso.caricraft.server.inventory.InventorySorter.sort(player, payload.arg1());
                 case PHOTO_PAGE -> {
                     try {
                         PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));
@@ -181,8 +182,8 @@ public final class PhoneActionHandler {
         }
 
         if ((payload.action() == PhoneAction.PHOTO_REQUEST || payload.action() == PhoneAction.CARIBOX_OPEN
-                || payload.action() == PhoneAction.PHOTO_PAGE) && result == null) {
-            return; // la respuesta es la foto o el propio cofre
+                || payload.action() == PhoneAction.PHOTO_PAGE || payload.action() == PhoneAction.SORT_INVENTORY) && result == null) {
+            return; // la respuesta es la foto, el propio cofre o el inventario ya ordenado
         }
         if (result != null) {
             mod.markDirty();

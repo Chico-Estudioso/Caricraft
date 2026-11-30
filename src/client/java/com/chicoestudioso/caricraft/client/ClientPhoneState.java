@@ -43,8 +43,8 @@ public final class ClientPhoneState {
 
     public static void acceptNotification(PhoneNotifyPayload payload) {
         Minecraft mc = Minecraft.getInstance();
-        // La papelera vende al momento: lo cobrado se ve sobre el inventario (ClientTrash), sin llenar la lista de avisos.
-        if (payload.key().startsWith("caricraft.result.trash_")) {
+        // Papelera y orden: el resultado se ve sobre el inventario (ClientTrash), sin llenar la lista de avisos.
+        if (payload.key().startsWith("caricraft.result.trash_") || payload.key().startsWith("caricraft.result.sort_")) {
             lastTrashResult = new Notification(payload.success(), payload.key(), payload.args(), System.currentTimeMillis());
             if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>)) {
                 mc.gui.setOverlayMessage(PhoneText.format(snapshot, payload.key(), payload.args())

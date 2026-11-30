@@ -99,7 +99,9 @@ public enum PhoneAction {
     /** Papelera: tira lo que lleva el ratón. arg1 = id del menú. */
     TRASH_CURSOR,
     /** Papelera: recupera lo último tirado (y devuelve lo cobrado). */
-    TRASH_UNDO;
+    TRASH_UNDO,
+    /** Ordena el inventario al que pertenece un hueco. arg1 = «idMenú:hueco». */
+    SORT_INVENTORY;
 
     private static final PhoneAction[] VALUES = values();
 

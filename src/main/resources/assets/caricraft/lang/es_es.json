@@ -1210,5 +1210,12 @@
   "caricraft.phone.elite.tier_locked.nether": "%s · se abre cuando alguien del dúo entre en el Nether",
   "caricraft.phone.elite.tier_locked.end": "%s · se abre cuando alguien del dúo entre en el End",
   "caricraft.phone.elite.locked": "Bloqueado",
-  "caricraft.result.elite_tier_locked": "Eso se desbloquea en la categoría %s del Desafío Dúo."
+  "caricraft.result.elite_tier_locked": "Eso se desbloquea en la categoría %s del Desafío Dúo.",
+  "key.caricraft.sort": "Ordenar el inventario señalado",
+  "caricraft.sort.title": "Ordenar",
+  "caricraft.sort.help": "Junta los montones y los ordena. También: %s sobre un hueco",
+  "caricraft.result.sort_stale": "Ese inventario ya no está abierto.",
+  "caricraft.result.sort_carrying": "Suelta lo que llevas en el ratón para ordenar.",
+  "caricraft.result.sort_unsupported": "Este inventario no se puede ordenar.",
+  "caricraft.result.sort_full": "No cabe todo al juntar los montones; no se ha tocado nada."
 }

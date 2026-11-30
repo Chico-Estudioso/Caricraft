@@ -30,6 +30,7 @@ public final class CaricraftClient implements ClientModInitializer {
                 "key.caricraft.open_phone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
 
         ClientTrash.register();
+        ClientSort.register();
         ClientTickEvents.END_CLIENT_TICK.register(ClientPhotos::tick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPhoneKey.consumeClick()) {

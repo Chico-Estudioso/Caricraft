@@ -78,6 +78,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptPhotosWonder();
         } else if ("U".equals(role)) {
             scriptTrash();
+        } else if ("O".equals(role)) {
+            scriptSort();
         } else {
             scriptB();
         }
@@ -1645,6 +1647,112 @@ public final class QaAutomation implements ClientModInitializer {
         } catch (ReflectiveOperationException e) {
             log("no se pudo mover el ratón: " + e);
         }
+    }
+
+    /** Ordenar inventario (rol O): el del jugador y un cofre, con el botón, el clic central y sin tocar la barra rápida. */
+    private void scriptSort() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 -90 15");
+            cmd("clear @s");
+            // Desordenado a propósito (inventory.N es el hueco 9 + N).
+            cmd("item replace entity @s inventory.3 with minecraft:dirt 10");
+            cmd("item replace entity @s inventory.20 with minecraft:dirt 30");
+            cmd("item replace entity @s inventory.7 with minecraft:cobblestone 64");
+            cmd("item replace entity @s inventory.25 with minecraft:cobblestone 5");
+            cmd("item replace entity @s inventory.15 with minecraft:diamond_sword");
+            cmd("item replace entity @s inventory.11 with minecraft:bread 5");
+            cmd("item replace entity @s inventory.18 with minecraft:oak_log 12");
+            cmd("item replace entity @s inventory.26 with minecraft:diamond 3");
+            cmd("item replace entity @s inventory.2 with minecraft:dirt 50");
+            cmd("item replace entity @s hotbar.4 with minecraft:torch 7");
+        });
+        then(30, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
+        then(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            logInventory("ORDEN antes");
+        });
+        shot("o01_inventario_desordenado");
+        then(10, () -> {
+            var screen = menuScreen();
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.SORT_INVENTORY, screen.getMenu().containerId + ":9", ""));
+        });
+        then(20, () -> logInventory("ORDEN después"));
+        then(5, () -> {
+            // Ratón sobre el botón de ordenar para la captura del tooltip.
+            var a = (com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) menuScreen();
+            double scale = Minecraft.getInstance().getWindow().getGuiScale();
+            moveMouse((a.caricraft$leftPos() + 8 + 8 * 18 + 16 - 5) * scale, (a.caricraft$topPos() + 84 - 7) * scale);
+        });
+        shot("o02_inventario_ordenado");
+        // Con algo en el ratón no se ordena.
+        then(10, () -> {
+            var screen = menuScreen();
+            var slot = slotWith(screen, "minecraft:diamond", true);
+            Minecraft.getInstance().gameMode.handleInventoryMouseClick(screen.getMenu().containerId, slot.index, 0,
+                    net.minecraft.world.inventory.ClickType.PICKUP, Minecraft.getInstance().player);
+        });
+        then(10, () -> ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.SORT_INVENTORY, menuScreen().getMenu().containerId + ":9", "")));
+        then(20, () -> {
+            logTrashResult();
+            var screen = menuScreen();
+            Minecraft.getInstance().gameMode.handleInventoryMouseClick(screen.getMenu().containerId, 35, 0,
+                    net.minecraft.world.inventory.ClickType.PICKUP, Minecraft.getInstance().player);
+        });
+        // Un cofre desordenado.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("setblock 2 -60 0 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:sand\",count:20},{Slot:5b,id:\"minecraft:iron_ingot\",count:7},"
+                    + "{Slot:9b,id:\"minecraft:sand\",count:50},{Slot:13b,id:\"minecraft:apple\",count:3},{Slot:21b,id:\"minecraft:iron_ingot\",count:60},"
+                    + "{Slot:26b,id:\"minecraft:stone_bricks\",count:9}]}");
+        });
+        then(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(2.5, -59.5, 0.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(2, -60, 0), false));
+        });
+        then(20, () -> {
+            var screen = Minecraft.getInstance().screen;
+            log("ORDEN cofre pantalla=" + (screen == null ? "null" : screen.getClass().getSimpleName()));
+            logChest("ORDEN cofre antes");
+        });
+        shot("o03_cofre_desordenado");
+        then(10, () -> ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.SORT_INVENTORY, menuScreen().getMenu().containerId + ":0", "")));
+        then(20, () -> logChest("ORDEN cofre después"));
+        shot("o04_cofre_ordenado");
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void logInventory(String label) {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        StringBuilder sb = new StringBuilder(label).append(":");
+        for (int i = 0; i < 36; i++) {
+            var stack = inventory.getItem(i);
+            if (!stack.isEmpty()) {
+                sb.append(" [").append(i).append("] ").append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())
+                        .append("×").append(stack.getCount());
+            }
+        }
+        log(sb.toString());
+    }
+
+    private static void logChest(String label) {
+        if (!(Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen)) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder(label).append(":");
+        for (var slot : screen.getMenu().slots) {
+            if (!(slot.container instanceof net.minecraft.world.entity.player.Inventory) && slot.hasItem()) {
+                sb.append(" [").append(slot.index).append("] ")
+                        .append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(slot.getItem().getItem()).getPath())
+                        .append("×").append(slot.getItem().getCount());
+            }
+        }
+        log(sb.toString());
     }
 
     private static net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> menuScreen() {
