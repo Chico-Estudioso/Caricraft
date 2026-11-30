@@ -40,6 +40,8 @@ La rareza es el coste de yunque de Minecraft (1 común, 2 poco común, 4 raro, 8
 Más barato que la mesa normal (30 niveles por un resultado al azar), pero acumular encantamientos encarece cada uno (+2 niveles por cada uno que ya tenga).
 
 ## Desencantador
+
+![Desencantador abierto con clic derecho en el afilador](img/taller_desencantador.png)
 - Lista lo que llevas con encantamientos. Al elegir uno, cada encantamiento tiene su botón «A un libro · N niv.».
 - Gasta **un libro** normal del inventario y la **mitad** de niveles de lo que costaría infundirlo (Afilado V: 6). El objeto se queda con el resto de encantamientos.
 - Un libro encantado con varios encantamientos se puede separar; uno con un solo encantamiento, no.
