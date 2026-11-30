@@ -1210,5 +1210,12 @@
   "caricraft.phone.elite.tier_locked.nether": "%s · opens when someone in the duo enters the Nether",
   "caricraft.phone.elite.tier_locked.end": "%s · opens when someone in the duo enters the End",
   "caricraft.phone.elite.locked": "Locked",
-  "caricraft.result.elite_tier_locked": "That unlocks in the %s tier of the Duo Challenge."
+  "caricraft.result.elite_tier_locked": "That unlocks in the %s tier of the Duo Challenge.",
+  "key.caricraft.sort": "Sort the hovered inventory",
+  "caricraft.sort.title": "Sort",
+  "caricraft.sort.help": "Merges and sorts the stacks. Also: %s over a slot",
+  "caricraft.result.sort_stale": "That inventory is no longer open.",
+  "caricraft.result.sort_carrying": "Put down what you're holding to sort.",
+  "caricraft.result.sort_unsupported": "This inventory can't be sorted.",
+  "caricraft.result.sort_full": "Merging the stacks wouldn't fit; nothing was changed."
 }

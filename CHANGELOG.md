@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Ordenar inventario** (ver `docs/SORT.md`): botón pequeño sobre cada inventario ordenable (el tuyo y el del cofre, barril, caja de shulker…), **clic central** sobre un hueco o una tecla configurable. Junta los montones y ordena: herramientas y armaduras, bloques, comida y el resto. No toca la barra rápida ni la armadura, respeta el creativo y deja a Sophisticated con su propio orden. Lo hace el servidor. Protocolo de red 19.
 - **Tienda Élite por niveles del Desafío Dúo** (ver `docs/ELITE_SHOP.md`):
   - La app baja a **2.000 Carins**.
   - El catálogo (135 artículos) va en tres niveles: **Superficie** desde el principio (hierro y diamante sencillos, libros de nivel bajo, lo básico), **Infierno** al entrar en el Nether (diamante bien encantado, protección contra el fuego, **pociones**, varas de blaze…) y **Fin** al entrar en el End (netherita con Reparación, élitros, tótems, faro…).

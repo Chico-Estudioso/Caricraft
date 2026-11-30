@@ -344,6 +344,15 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Mochila de Sophisticated Backpacks: 64 de tierra dentro y Supr | La tierra desaparece de la mochila (sin cobrar: tope alcanzado) |
 | Ratón sobre la papelera | Tooltip con las teclas, «Clic sin nada: recuperar 64 × Tierra» y «podéis sacar 0 de 10 Carins» |
 
+**Ordenar inventario** (`tools/cobblemon_qa.py`, rol O, 2026-11-30):
+
+| Paso | Resultado |
+|---|---|
+| Inventario desordenado (tierra en tres montones, piedra en dos, espada, pan, troncos, diamantes, antorchas en la barra rápida) | — |
+| Ordenar | Espada de diamante, piedra 64 + 5, tierra 64 + 26, troncos, pan y diamantes desde el primer hueco; las antorchas siguen en la barra rápida |
+| Ordenar con diamantes en el ratón | «Suelta lo que llevas en el ratón para ordenar»; nada cambia |
+| Cofre con arena 20 + 50, hierro 7 + 60, manzanas y ladrillos repartidos | Arena 64 + 6, ladrillos, manzanas y hierro 64 + 3 en los seis primeros huecos |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
