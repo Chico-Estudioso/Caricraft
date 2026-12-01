@@ -172,6 +172,44 @@ final class CobblemonBackend implements PokemonBackend {
     }
 
     @Override
+    public String givePeculiar(ServerPlayer player, String species, String aspect, int level, java.util.Random random) {
+        Pokemon pokemon;
+        try {
+            pokemon = PokemonProperties.Companion.parse("species=" + speciesArg(species) + " level=" + level + " " + aspect).create();
+        } catch (RuntimeException e) {
+            CaricraftMod.LOGGER.warn("No se pudo crear el Pokémon peculiar {} {}", species, aspect, e);
+            return "";
+        }
+        List<Stats> stats = new ArrayList<>(IV_STATS);
+        Collections.shuffle(stats, random);
+        for (int i = 0; i < 3; i++) {
+            pokemon.getIvs().set(stats.get(i), 31);
+        }
+        // Habilidad oculta de su forma, si tiene.
+        for (com.cobblemon.mod.common.api.abilities.PotentialAbility potential : pokemon.getForm().getAbilities()) {
+            if (potential instanceof com.cobblemon.mod.common.pokemon.abilities.HiddenAbility hidden) {
+                pokemon.updateAbility(hidden.getTemplate().create(true, hidden.getPriority()));
+                break;
+            }
+        }
+        // Un movimiento huevo en el primer hueco libre (o en el último).
+        List<MoveTemplate> eggMoves = pokemon.getForm().getMoves().getEggMoves();
+        if (!eggMoves.isEmpty()) {
+            MoveTemplate egg = eggMoves.get(random.nextInt(eggMoves.size()));
+            int slot = 3;
+            for (int i = 0; i < 4; i++) {
+                if (pokemon.getMoveSet().get(i) == null) {
+                    slot = i;
+                    break;
+                }
+            }
+            pokemon.getMoveSet().setMove(slot, egg.create());
+        }
+        store(player).add(pokemon);
+        return pokemon.getSpecies().getResourceIdentifier().toString() + (pokemon.getAspects().contains(aspect) ? " " + aspect : "");
+    }
+
+    @Override
     public net.minecraft.nbt.CompoundTag save(Object pokemon, net.minecraft.core.RegistryAccess registries) {
         return ((Pokemon) pokemon).saveToNBT(registries, new net.minecraft.nbt.CompoundTag());
     }

@@ -98,6 +98,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptVillageDefense();
         } else if ("AP".equals(role)) {
             scriptVillageWork();
+        } else if ("RC".equals(role)) {
+            scriptRecruitCommerce();
         } else {
             scriptB();
         }
@@ -1903,15 +1905,15 @@ public final class QaAutomation implements ClientModInitializer {
             logRecentNotices(1);
             log("COMPAÑIA pantalla tras clic en el cofre=" + (Minecraft.getInstance().screen == null ? "ninguna" : Minecraft.getInstance().screen.getClass().getSimpleName()));
             Minecraft.getInstance().setScreen(null);
-            act(PhoneAction.COMPANY_HIRE, "");
+            cmd("caricraft compania contratar");
         });
         then(25, () -> {
             logRecentNotices(1);
-            act(PhoneAction.COMPANY_HIRE, "");
+            cmd("caricraft compania contratar");
         });
         then(25, () -> {
             logRecentNotices(1);
-            act(PhoneAction.COMPANY_HIRE, "");
+            cmd("caricraft compania contratar");
         });
         then(30, () -> {
             logRecentNotices(1);
@@ -3071,7 +3073,7 @@ public final class QaAutomation implements ClientModInitializer {
         for (int i = 0; i < 4; i++) {
             then(25, () -> {
                 Minecraft.getInstance().setScreen(null);
-                act(PhoneAction.COMPANY_HIRE, "");
+                cmd("caricraft compania contratar");
             });
         }
         then(30, () -> {
@@ -3295,7 +3297,7 @@ public final class QaAutomation implements ClientModInitializer {
         });
         // Aldea con un molinero.
         then(30, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Caritech"));
-        then(25, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(25, () -> cmd("caricraft compania contratar"));
         then(25, () -> cmd("caricraft compania corazones 50"));
         then(20, () -> {
             logRecentNotices(2);
@@ -3726,8 +3728,8 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Defensa"));
         then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Defensa"));
-        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
-        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(20, () -> cmd("caricraft compania contratar"));
+        then(20, () -> cmd("caricraft compania contratar"));
         then(40, () -> {
             logRecentNotices(3);
             log("DF compañeros=" + snap().company().companions().size());
@@ -3840,8 +3842,8 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Oficios"));
         then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Oficios"));
-        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
-        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(20, () -> cmd("caricraft compania contratar"));
+        then(20, () -> cmd("caricraft compania contratar"));
         then(40, () -> {
             logRecentNotices(3);
             log("AP vecinos=" + snap().company().companions().size());
@@ -3959,5 +3961,235 @@ public final class QaAutomation implements ClientModInitializer {
             }
         }
         return ripe;
+    }
+
+    /** Aldea 3, parte 2: tablón «Buscan aldea» por CariChat, llegada sin cama, puestos, comprador y mercado negro. */
+    private void scriptRecruitCommerce() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 20000");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("fill -16 -60 -16 16 -55 16 minecraft:air");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Mercado"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Mercado"));
+        then(20, () -> {
+            logRecentNotices(2);
+            cmd("caricraft compania contratar");
+            cmd("caricraft compania contratar");
+            cmd("caricraft compania contratar");
+        });
+        then(20, () -> {
+            cmd("caricraft compania corazones 25");
+            // Casa con una cama libre, granja, cuartel y banco: lo que puede respaldar la aldea.
+            cmd("setblock -8 -60 6 minecraft:red_bed[part=foot,facing=south]");
+            cmd("setblock -8 -60 7 minecraft:red_bed[part=head,facing=south]");
+            cmd("setblock -6 -60 6 minecraft:oak_door[half=lower]");
+            cmd("setblock -6 -59 6 minecraft:oak_door[half=upper]");
+            cmd("setblock -10 -60 8 minecraft:lantern");
+            cmd("fill 4 -61 4 8 -61 8 minecraft:farmland");
+            cmd("setblock 6 -61 6 minecraft:water");
+            cmd("setblock 10 -60 8 minecraft:chest");
+            cmd("fill 4 -60 4 8 -60 5 minecraft:wheat[age=7]");
+            cmd("setblock 6 -60 -8 minecraft:white_bed[part=foot,facing=south]");
+            cmd("setblock 6 -60 -7 minecraft:white_bed[part=head,facing=south]");
+            cmd("setblock 8 -60 -8 minecraft:white_bed[part=foot,facing=south]");
+            cmd("setblock 8 -60 -7 minecraft:white_bed[part=head,facing=south]");
+            cmd("setblock 7 -60 -10 minecraft:bell");
+            cmd("setblock -8 -60 -8 minecraft:lectern");
+            cmd("setblock -9 -60 -8 minecraft:gold_block");
+            cmd("setblock -10 -60 -8 minecraft:chest");
+        });
+        then(10, () -> cmd("tp @s -8 -60 4"));
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "house"));
+        then(10, () -> cmd("tp @s 10 -60 6"));
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "farm"));
+        then(10, () -> cmd("tp @s 7 -60 -6"));
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "barracks"));
+        then(10, () -> cmd("tp @s -9 -60 -6"));
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "bank"));
+        then(20, () -> {
+            logRecentNotices(4);
+            snap().company().manage().places().forEach(p -> log("RC sitio " + p.type() + " ok=" + p.ok()));
+            cmd("tp @s 0 -60 0");
+        });
+        // El tablón se llena en el siguiente repaso (cada 10 s).
+        then(240, () -> {
+            logRecentNotices(1);
+            snap().company().manage().candidates().forEach(c -> log("RC candidato " + c.name() + " busca=" + c.wish() + " forma="
+                    + c.personality() + " interés=" + c.interest() + " estado=" + c.state()));
+            log("RC hilos=" + snap().company().chat().threads().stream().filter(t -> t.candidate()).count());
+            phone().navigate(PhonePage.MANAGE);
+            phone().manageTab = "board";
+        });
+        shot("rc01_tablon");
+        then(10, () -> {
+            phone().navigate(PhonePage.CARICHAT);
+            phone().selectChat(candidateId());
+        });
+        recruitSay("¡Hola! ¿Qué tal?");
+        recruitSay("¿Qué buscas en una aldea?");
+        recruitSay("¿Y qué más te importa?");
+        then(10, () -> {
+            var c = candidate();
+            String pitch = String.join(" y ", c.revealed().stream().map(QaAutomation::topicWord).toList());
+            log("RC le importa " + c.revealed() + " → «" + pitch + "»");
+            act2(PhoneAction.CHAT_SEND, c.id(), "Aquí tenemos " + pitch);
+        });
+        then(100, () -> logCandidateReply());
+        then(10, () -> act2(PhoneAction.CHAT_SEND, candidateId(), "Somos muchos vecinos"));
+        then(100, () -> logCandidateReply());
+        then(10, () -> act2(PhoneAction.CHAT_SEND, candidateId(), "Hay campo y un río precioso"));
+        then(100, () -> logCandidateReply());
+        shot("rc02_carichat");
+        // Si no se ha convencido del todo hoy, se fuerza para probar la llegada.
+        then(10, () -> {
+            var c = candidate();
+            log("RC tras hablar interés=" + c.interest() + " estado=" + c.state());
+            if (!"coming".equals(c.state())) {
+                cmd("caricraft compania convencer");
+            }
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            arriving = candidate().id();
+            cmd("caricraft compania llegar");
+        });
+        then(240, () -> {
+            logRecentNotices(2);
+            var arrived = snap().company().manage().residents().stream().filter(r -> r.id().equals(arriving)).findFirst();
+            log("RC llegada vecino=" + arrived.map(r -> r.name() + " casa='" + r.home() + "' cargado=" + r.loaded()).orElse("no"));
+            log("RC vecinos=" + snap().company().companions().size());
+        });
+        // Puestos: la primera vecina pasa a granjera y vende lo suyo.
+        then(10, () -> act2(PhoneAction.COMPANY_JOB, companionId(0), "farmer"));
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().company().commerce().stalls().forEach(st -> log("RC puesto " + st.name() + " -" + st.discount() + "% " + st.goods().stream()
+                    .map(g -> g.count() + "x" + g.item() + "=" + g.price() + "(" + g.basePrice() + ") quedan " + g.left()).toList()));
+            log("RC saldo antes=" + snap().balance());
+            act2(PhoneAction.GOODS_BUY, companionId(0), "0");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            var g = snap().company().commerce().stalls().get(0).goods().get(0);
+            log("RC comprado " + g.item() + " en inventario=" + itemCount(g.item()) + " saldo=" + snap().balance() + " quedan=" + g.left());
+        });
+        // Comprador: hoy viene (comando), vende trigo del inventario y del cofre.
+        then(10, () -> {
+            cmd("caricraft compania comprador");
+            cmd("give @s minecraft:wheat 64");
+            cmd("give @s minecraft:oak_log 32");
+        });
+        then(20, () -> {
+            var c = snap().company().commerce();
+            log("RC comprador hoy=" + c.buyerToday() + " tope=" + c.buyerRoom() + " extra=" + c.buyerBonus() + " tesorería="
+                    + snap().company().town().treasury());
+            phone().navigate(PhonePage.VILLAGE);
+            phone().townTab = "commerce";
+        });
+        shot("rc03_comercio");
+        then(10, () -> act2(PhoneAction.BUYER_SELL, "minecraft:wheat", "inventory"));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("RC tras vender trigo=" + itemCount("minecraft:wheat") + " tesorería=" + snap().company().town().treasury()
+                    + " tope=" + snap().company().commerce().buyerRoom());
+            act2(PhoneAction.BUYER_SELL, "*", "inventory");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("RC tras vender todo troncos=" + itemCount("minecraft:oak_log") + " tesorería=" + snap().company().town().treasury());
+            log("RC retirar hoy=" + snap().company().commerce().withdrawRoom() + " saldo=" + snap().balance());
+            act(PhoneAction.TOWN_COLLECT, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("RC tras retirar saldo=" + snap().balance() + " tesorería=" + snap().company().town().treasury());
+            act(PhoneAction.TOWN_COLLECT, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("caricraft compania mercado_negro");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            var c = snap().company().commerce();
+            log("RC mercado negro abierto=" + c.blackOpen() + " quedan ticks=" + c.blackLeft());
+            for (int i = 0; i < c.black().size(); i++) {
+                var o = c.black().get(i);
+                log("RC rareza " + i + " " + o.kind() + " " + o.count() + "x" + o.item() + " " + o.extra() + " = " + o.price());
+            }
+            act2(PhoneAction.BLACK_BUY, "0", "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("RC tótems=" + itemCount("minecraft:totem_of_undying") + " pokémon antes=" + snap().cobbleverse().party().size());
+            var c = snap().company().commerce();
+            for (int i = 0; i < c.black().size(); i++) {
+                if ("pokemon".equals(c.black().get(i).kind()) || "book".equals(c.black().get(i).kind())) {
+                    act2(PhoneAction.BLACK_BUY, String.valueOf(i), "");
+                }
+            }
+        });
+        then(30, () -> {
+            logRecentNotices(2);
+            log("RC libros=" + itemCount("minecraft:enchanted_book") + " pokémon después=" + snap().cobbleverse().party().size());
+            snap().company().commerce().black().forEach(o -> log("RC rareza " + o.kind() + " vendida=" + o.sold()));
+            phone().navigate(PhonePage.VILLAGE);
+            phone().townTab = "commerce";
+        });
+        then(100, () -> phone().scrollTo(330));
+        shot("rc04_mercado_negro");
+        then(10, () -> phone().scrollTo(100_000));
+        shot("rc05_puestos");
+        then(20, () -> log("RC fin"));
+    }
+
+    private String arriving = "";
+
+    private static PhoneSnapshot.CandidateView candidate() {
+        return snap().company().manage().candidates().stream().filter(c -> c.id().equals(chatTarget)).findFirst()
+                .orElse(snap().company().manage().candidates().get(0));
+    }
+
+    private static String chatTarget = "";
+
+    private static String candidateId() {
+        if (chatTarget.isEmpty()) {
+            chatTarget = snap().company().manage().candidates().get(0).id();
+        }
+        return chatTarget;
+    }
+
+    private void recruitSay(String text) {
+        then(10, () -> act2(PhoneAction.CHAT_SEND, candidateId(), text));
+        then(100, () -> logCandidateReply());
+    }
+
+    private static void logCandidateReply() {
+        var chat = snap().company().chat();
+        if (!chat.messages().isEmpty()) {
+            var last = chat.messages().get(chat.messages().size() - 1);
+            log("RC respuesta " + (last.npc() ? last.text() + " " + last.args() : "(sin respuesta) " + last.text()));
+        }
+        var c = candidate();
+        log("RC interés=" + c.interest() + " estado=" + c.state() + " pistas=" + c.revealed() + " mensajes=" + c.talksLeft());
+    }
+
+    private static String topicWord(String topic) {
+        return switch (topic) {
+            case "home" -> "una casa con cama libre";
+            case "work" -> "trabajo";
+            case "safety" -> "guardias y un cuartel";
+            case "money" -> "un banco";
+            case "friends" -> "muchos vecinos";
+            case "nature" -> "campo y granjas";
+            default -> "pokemon";
+        };
     }
 }

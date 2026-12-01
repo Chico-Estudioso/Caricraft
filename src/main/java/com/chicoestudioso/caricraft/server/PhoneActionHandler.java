@@ -208,6 +208,13 @@ public final class PhoneActionHandler {
                 case COMPANY_SUMMON -> com.chicoestudioso.caricraft.server.company.CompanyManager.summon(mod, player, payload.arg1());
                 case TOWN_EXPAND -> payload.arg1().length() <= 128
                         ? com.chicoestudioso.caricraft.server.company.VillageDefense.expand(mod, player, payload.arg1()) : invalid();
+                case RECRUIT_AD -> com.chicoestudioso.caricraft.server.company.Recruitment.ad(mod, player);
+                case GOODS_BUY -> payload.arg1().length() <= 64 && payload.arg2().length() <= 4
+                        ? com.chicoestudioso.caricraft.server.company.VillageCommerce.buyGood(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case BUYER_SELL -> payload.arg1().length() <= 128 && ("inventory".equals(payload.arg2()) || "chest".equals(payload.arg2()))
+                        ? com.chicoestudioso.caricraft.server.company.VillageCommerce.sell(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case BLACK_BUY -> payload.arg1().length() <= 4
+                        ? com.chicoestudioso.caricraft.server.company.VillageCommerce.buyBlack(mod, player, payload.arg1()) : invalid();
                 case MECH_TOTEM -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.totem(mod, player, payload.arg1());
                 case MINTER_COLLECT -> payload.arg1().length() <= 128
                         ? com.chicoestudioso.caricraft.server.caritech.Minters.collect(mod, player, payload.arg1()) : invalid();

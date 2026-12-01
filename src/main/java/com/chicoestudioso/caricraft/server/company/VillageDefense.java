@@ -95,6 +95,7 @@ public final class VillageDefense {
                     mod.notify(player, true, d.lastRaidFlawless ? "caricraft.notify.raid_won_flawless" : "caricraft.notify.raid_won",
                             List.of(village, String.valueOf(reward), String.valueOf(d.raidDeaths)));
                 }
+                VillageCommerce.openBlackMarket(mod, party, d.lastRaidFlawless);
             }
             case LOST -> online.forEach(p -> mod.notify(p, false, "caricraft.notify.raid_lost", List.of(village, String.valueOf(d.raidDeaths))));
             case ALONE -> online.forEach(p -> mod.notify(p, true, "caricraft.notify.raid_alone", List.of(village)));

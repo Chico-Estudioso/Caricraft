@@ -92,6 +92,10 @@ public final class CompanyManager {
             if (server.getTickCount() % 200 == 0) {
                 respawnRecovered(server);
                 daily(server);
+                CaricraftServer mod = CaricraftServer.get();
+                if (mod != null && mod.core().company().enabled()) {
+                    Recruitment.tick(mod, server);
+                }
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> morning(handler.getPlayer()));
@@ -360,7 +364,7 @@ public final class CompanyManager {
         return level(server, dimension);
     }
 
-    private static CompanionEntity spawn(ServerLevel level, Party party, Companion c, double x, double y, double z) {
+    static CompanionEntity spawn(ServerLevel level, Party party, Companion c, double x, double y, double z) {
         CompanionEntity entity = ModEntities.COMPANION.create(level);
         if (entity == null) {
             return null;
@@ -410,6 +414,14 @@ public final class CompanyManager {
     }
 
     public static ActionResult hire(CaricraftServer mod, ServerPlayer player) {
+        if (mod.core().recruit().enabled()) {
+            return ActionResult.fail("company_hire_board");
+        }
+        return hireNow(mod, player);
+    }
+
+    /** Contrata ya, pagando (sin reclutamiento, o desde el comando de administración). */
+    public static ActionResult hireNow(CaricraftServer mod, ServerPlayer player) {
         Party party = mod.core().partyOf(player.getUUID());
         if (party == null) {
             return ActionResult.fail("no_profile");
@@ -993,9 +1005,16 @@ public final class CompanyManager {
         return result;
     }
 
+    /** El alcalde saca de la tesorería al monedero lo que se pueda hoy (tope por nivel, el doble con banquero). */
     public static ActionResult collect(CaricraftServer mod, ServerPlayer player) {
         Party party = mod.core().partyOf(player.getUUID());
-        return party == null ? ActionResult.fail("no_profile") : mod.core().town().collect(party, player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        long now = mod.core().clock().now();
+        CompanyState state = party.company();
+        return mod.core().commerce().withdraw(party, player.getUUID(), TownService.level(state, now), TownService.hasBanker(state, now),
+                mod.core().day());
     }
 
     public static ActionResult loan(CaricraftServer mod, ServerPlayer player, String amount) {
@@ -1106,7 +1125,8 @@ public final class CompanyManager {
             OPEN_THREAD.remove(player.getUUID());
             return ActionResult.ok("chat_closed");
         }
-        if (!ChatLog.VILLAGE.equals(thread) && (parse(thread) == null || party.company().get(parse(thread)) == null)) {
+        if (!ChatLog.VILLAGE.equals(thread) && (parse(thread) == null || party.company().get(parse(thread)) == null
+                && com.chicoestudioso.caricraft.core.company.RecruitService.find(party.company(), parse(thread)) == null)) {
             return ActionResult.fail("company_unknown");
         }
         OPEN_THREAD.put(player.getUUID(), thread);
@@ -1130,13 +1150,18 @@ public final class CompanyManager {
         CompanyState state = party.company();
         boolean group = ChatLog.VILLAGE.equals(thread);
         Companion direct = group ? null : state.get(parse(thread));
-        if (!group && direct == null) {
+        var candidate = group || direct != null || parse(thread) == null ? null
+                : com.chicoestudioso.caricraft.core.company.RecruitService.find(state, parse(thread));
+        if (!group && direct == null && candidate == null) {
             return ActionResult.fail("company_unknown");
         }
         long now = mod.core().clock().now();
         long day = mod.core().day();
         state.chat().post(thread, player.getUUID().toString(), player.getGameProfile().getName(), false, clean, List.of(), now);
         state.chat().markRead(player.getUUID(), thread);
+        if (candidate != null) {
+            return Recruitment.pitch(mod, player, party, candidate, clean);
+        }
         com.chicoestudioso.caricraft.core.company.ChatIntent intent = com.chicoestudioso.caricraft.core.company.ChatIntent.detect(clean);
         List<Companion> responders = group ? mod.core().chat().groupResponders(party, player.getUUID(), now, RANDOM) : List.of(direct);
         long delay = 30 + RANDOM.nextInt(40);
@@ -1166,13 +1191,19 @@ public final class CompanyManager {
     }
 
     /** Un compañero escribe en CariChat dentro de {@code delayTicks} (mientras, sale «escribiendo…»). */
-    private static void npcSays(CaricraftServer mod, Party party, Companion c, String thread, String key, List<String> args, long delayTicks,
-                                boolean alert) {
+    static void npcSays(CaricraftServer mod, Party party, Companion c, String thread, String key, List<String> args, long delayTicks,
+                        boolean alert) {
         if (c == null) {
             return;
         }
-        PENDING.add(new PendingMessage(party.id(), thread, c.id().toString(), c.name(), key, List.copyOf(args),
-                mod.server().getTickCount() + Math.max(1, delayTicks), alert || !ChatLog.VILLAGE.equals(thread)));
+        npcSaysAs(mod, party, c.id().toString(), c.name(), thread, key, args, delayTicks, alert || !ChatLog.VILLAGE.equals(thread));
+    }
+
+    /** Escribe en CariChat alguien que aún no es compañero (un candidato del tablón). */
+    static void npcSaysAs(CaricraftServer mod, Party party, String fromId, String fromName, String thread, String key, List<String> args,
+                          long delayTicks, boolean alert) {
+        PENDING.add(new PendingMessage(party.id(), thread, fromId, fromName, key, List.copyOf(args),
+                mod.server().getTickCount() + Math.max(1, delayTicks), alert));
     }
 
     private static void deliverPending(MinecraftServer server) {
@@ -1326,7 +1357,7 @@ public final class CompanyManager {
         return 2;
     }
 
-    private static void notifyParty(CaricraftServer mod, Party party, String key, List<String> args) {
+    static void notifyParty(CaricraftServer mod, Party party, String key, List<String> args) {
         for (UUID member : party.members()) {
             ServerPlayer online = mod.server().getPlayerList().getPlayer(member);
             if (online != null) {
@@ -1348,7 +1379,7 @@ public final class CompanyManager {
     public static PhoneSnapshot.CompanyView view(CaricraftServer mod, ServerPlayer player, Party party) {
         CompanyService service = mod.core().company();
         if (!service.enabled() || party == null) {
-            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0, null, null);
+            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0, null, null, null);
         }
         var settings = service.settings();
         long now = mod.core().clock().now();
@@ -1371,7 +1402,8 @@ public final class CompanyManager {
         }
         return new PhoneSnapshot.CompanyView(true, village, service.hireCost(party), settings.maxCompanions, settings.jobHearts, companions,
                 townView(mod, party, me, now, day), familyView(mod, party, me, now), chatView(party, me), settings.marryHearts,
-                settings.interactRange, hasRing(player), settings.maxChildren, defenseView(mod, party), manageView(mod, party));
+                settings.interactRange, hasRing(player), settings.maxChildren, defenseView(mod, party), manageView(mod, party),
+                VillageCommerce.view(mod, player, party));
     }
 
     private static PhoneSnapshot.ManageView manageView(CaricraftServer mod, Party party) {
@@ -1408,7 +1440,9 @@ public final class CompanyManager {
         boolean cobblemon = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon");
         List<String> types = java.util.Arrays.stream(com.chicoestudioso.caricraft.core.company.BuildingType.values())
                 .filter(t -> cobblemon || !t.cobblemon()).map(com.chicoestudioso.caricraft.core.company.BuildingType::id).toList();
-        return new PhoneSnapshot.ManageView(cobblemon, residents, places, beds, types);
+        var recruit = mod.core().recruit();
+        return new PhoneSnapshot.ManageView(cobblemon, residents, places, beds, types, recruit.enabled(), Recruitment.views(mod, party),
+                recruit.adCost(party), recruit.room(party.company()));
     }
 
     private static PhoneSnapshot.DefenseView defenseView(CaricraftServer mod, Party party) {
@@ -1520,6 +1554,16 @@ public final class CompanyManager {
         for (Companion c : party.company().companions()) {
             threads.add(threadView(chat, me, c.id().toString(), c.name(), false, c));
         }
+        for (var candidate : party.company().candidates()) {
+            if (candidate.state() == com.chicoestudioso.caricraft.core.company.Candidate.State.GONE) {
+                continue;
+            }
+            String id = candidate.id().toString();
+            ChatLog.Message last = chat.last(id);
+            threads.add(new PhoneSnapshot.ThreadView(id, candidate.name(), false, candidate.seed(), candidate.female(), Profession.NONE.id(), 0,
+                    last == null ? "" : last.text(), last != null && last.npc(), last == null ? List.of() : last.args(),
+                    last == null ? "" : last.fromName(), last == null ? 0 : last.time(), chat.unread(me, id), true));
+        }
         threads.sort((a, b) -> Long.compare(b.time(), a.time()));
         String open = OPEN_THREAD.get(me);
         List<PhoneSnapshot.MessageView> messages = new ArrayList<>();
@@ -1543,7 +1587,7 @@ public final class CompanyManager {
         return new PhoneSnapshot.ThreadView(id, title, group, c == null ? 0 : c.skinSeed(), c != null && c.female(),
                 c == null ? "" : (c.child() ? Profession.NONE : c.profession()).id(), c == null ? 0 : c.parentSeed(),
                 last == null ? "" : last.text(), last != null && last.npc(), last == null ? List.of() : last.args(),
-                last == null ? "" : last.fromName(), last == null ? 0 : last.time(), chat.unread(me, id));
+                last == null ? "" : last.fromName(), last == null ? 0 : last.time(), chat.unread(me, id), false);
     }
 
     private static int distance(ServerPlayer player, String here, String dimension, int x, int y, int z) {

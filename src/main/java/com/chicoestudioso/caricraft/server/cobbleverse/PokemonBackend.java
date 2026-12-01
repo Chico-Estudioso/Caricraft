@@ -37,6 +37,16 @@ public interface PokemonBackend {
 
     boolean speciesExists(String species);
 
+    /**
+     * Pokémon «peculiar» del mercado negro: forma regional ({@code aspect}, p. ej. {@code alolan}), habilidad oculta, un
+     * movimiento huevo y 3 IV perfectos. Se le da al jugador (o al PC).
+     *
+     * @return especie entregada (con su forma), o vacío si no se pudo crear
+     */
+    default String givePeculiar(ServerPlayer player, String species, String aspect, int level, java.util.Random random) {
+        return "";
+    }
+
     /** Crea un Pokémon sin dárselo a nadie (se entrega con {@link #restore}). */
     Object create(String species, int level, boolean shiny, int perfectIvs, List<String> moves);
 

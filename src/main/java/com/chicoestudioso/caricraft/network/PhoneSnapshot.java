@@ -154,7 +154,7 @@ public record PhoneSnapshot(
      */
     public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions,
                               TownView town, FamilyView family, ChatView chat, int marryHearts, int interactRange, boolean hasRing,
-                              int maxChildren, DefenseView defense, ManageView manage) {
+                              int maxChildren, DefenseView defense, ManageView manage, CommerceView commerce) {
     }
 
     /**
@@ -162,7 +162,39 @@ public record PhoneSnapshot(
      * camas de las casas y los tipos que se pueden declarar.
      */
     public record ManageView(boolean cobblemon, List<ResidentView> residents, List<PlaceView> places, List<BedView> beds,
-                             List<String> types) {
+                             List<String> types, boolean recruitment, List<CandidateView> candidates, long adCost, int room) {
+    }
+
+    /**
+     * Alguien del tablón «Buscan aldea».
+     *
+     * @param state    looking, coming o gone
+     * @param revealed temas que le importan y ya ha contado
+     * @param arriveIn ticks hasta que llega (si viene de camino)
+     */
+    public record CandidateView(String id, String name, boolean female, long seed, String wish, String personality, int interest,
+                                String state, List<String> revealed, int talksLeft, long daysLeft, long arriveIn) {
+    }
+
+    /**
+     * Comercio de la aldea.
+     *
+     * @param wages        sueldos e impuestos activados
+     * @param buyerPrices  lo que paga el comprador por cada 64 (ya con su extra), «objeto=precio»
+     * @param blackLeft    ticks que le quedan abierto al mercado negro
+     */
+    public record CommerceView(boolean wages, long withdrawRoom, long withdrawLimit, List<StallView> stalls, boolean buyerToday,
+                               long buyerRoom, double buyerBonus, List<String> buyerPrices, boolean blackOpen, long blackLeft,
+                               boolean blackFlawless, List<BlackOfferView> black) {
+    }
+
+    public record StallView(String id, String name, boolean female, String profession, int discount, List<GoodView> goods) {
+    }
+
+    public record GoodView(String item, int count, long price, long basePrice, int left) {
+    }
+
+    public record BlackOfferView(String kind, String item, int count, long price, long basePrice, String extra, boolean sold) {
     }
 
     /**
@@ -272,8 +304,10 @@ public record PhoneSnapshot(
     }
 
     /** @param preview último mensaje (texto del jugador o clave de traducción si {@code previewNpc}) */
+    /** @param candidate es alguien del tablón «Buscan aldea» (aún no vive en la aldea) */
     public record ThreadView(String id, String title, boolean group, long seed, boolean female, String profession, long parentSeed,
-                             String preview, boolean previewNpc, List<String> previewArgs, String previewFrom, long time, int unread) {
+                             String preview, boolean previewNpc, List<String> previewArgs, String previewFrom, long time, int unread,
+                             boolean candidate) {
     }
 
     /** @param text texto del jugador, o clave de traducción si {@code npc} */

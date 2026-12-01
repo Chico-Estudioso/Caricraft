@@ -7,8 +7,9 @@ Se manejan desde tres apps gratuitas del CariPhone (sección «Dúo») y en pers
 | Dónde | Para qué |
 |---|---|
 | **Pantalla del compañero** (clic derecho sobre él) | Charlar, bromear, abrazar, coquetear… Órdenes, oficio, pedir matrimonio, tener hijos y su ficha |
-| App **Compañía** | Tu familia, la aldea, contratar y la ficha de cada uno |
-| App **Aldea** | Inaugurarla y ser alcalde: nivel, impuestos, banco y oficios |
+| App **Compañía** | Tu familia, la aldea y la ficha de cada uno |
+| App **Cari & Company** | Gestión: oficios, puestos, camas, convocar, construcciones y el tablón «Buscan aldea» |
+| App **Aldea** | Inaugurarla y ser alcalde: nivel, comercio, banco y oficios |
 | App **CariChat** | Mensajes con cada compañero y el grupo de la aldea |
 
 El código es nuestro (no se ha copiado nada de MCA, que es GPL-3.0) y las skins también: se pintan en el cliente a partir de la semilla de cada compañero, sin imágenes de terceros. No hay IA ni servicios externos: lo que dicen sale de frases escritas a mano.
@@ -18,7 +19,7 @@ El código es nuestro (no se ha copiado nada de MCA, que es GPL-3.0) y las skins
 ## Cómo empezar
 1. **Fundar la aldea**: en la app Compañía, «Fundar la aldea aquí» (o inaugurarla directamente en la app Aldea). El centro es donde estás y el radio, 48 bloques (`company.villageRadius`). «Mover la aldea aquí» la cambia de sitio (y hay que volver a elegir el cofre).
 2. **Elegir el cofre**: clic derecho con el CariPhone en un cofre o barril de la aldea. Ahí dejarán los compañeros lo que consigan.
-3. **Contratar**: el primero cuesta 150 Carins y cada uno 50 más que el anterior (`hireCost`, `hireCostStep`); como mucho 8 contratados por dúo (`maxCompanions`). Los hijos no cuentan.
+3. **Convencer a vecinos nuevos**: los aldeanos no aparecen solos. En **Cari & Company → Tablón** hay gente que busca aldea; se le escribe por CariChat y, si se le convence, llega la noche siguiente (ver «Reclutamiento»). Como mucho 8 vecinos por dúo (`maxCompanions`); los hijos no cuentan.
 
 ## Pantalla del compañero
 ![Pantalla de interacción](img/compania_pantalla.png)
@@ -176,6 +177,69 @@ La app de gestión de la aldea (sección Dúo del CariPhone):
 |---|---|
 | ![Vecinos](img/gestion_vecinos.png) | ![Edificios](img/gestion_construcciones.png) |
 
+## Reclutamiento: el tablón «Buscan aldea»
+Los aldeanos **no aparecen solos** en el mundo: hay que convencerlos.
+
+- **Tablón:** en Cari & Company → Tablón salen hasta **3 personas** que buscan aldea. Cada una tiene su nombre, aspecto, forma de ser y el oficio que le gustaría.
+  - Cada día llega gente nueva si cabe más gente en la aldea.
+  - Quien lleva **3 días** sin que nadie le convenza se va. Mientras su interés sube, se queda.
+  - Al llegar, se presenta en su conversación de CariChat.
+- **Convencer por CariChat** (palabras clave, sin IA). A cada uno le importan **dos temas** y le disgusta otro:
+
+| Tema | Palabras (ejemplos) | La aldea lo respalda si… |
+|---|---|---|
+| Casa propia | casa, cama, hogar | hay una cama libre en una casa declarada |
+| Trabajo | trabajo, oficio, granja, mina | está declarada la construcción del oficio que busca |
+| Seguridad | seguro, guardias, cuartel | hay guardias, un cuartel o se ganó un asedio |
+| Prosperidad | dinero, banco, negocio | la aldea es pueblo o más, o tiene banco |
+| Vecinos | vecinos, amigos, comunidad | viven 3 adultos o más |
+| Naturaleza | campo, río, árboles | hay granja, muelle, aserradero o bonguriera |
+| Pokémon (CobbleCari) | pokemon, guardería, bonguri | hay guardería, puesto de caza o bonguriera |
+
+- **Cómo responde:**
+  - si no le hablas de nada, primero saluda y luego da **pistas** de lo que le importa (salen en el tablón);
+  - lo que le importa **y la aldea respalda** sube mucho su interés (+45);
+  - lo que le importa pero la aldea no tiene, lo dice («no veo ninguna cama libre…») y no suma: arréglalo y vuelve a contárselo;
+  - otros temas suman algo (+8) y lo que le disgusta resta (−15);
+  - repetir no suma, y contesta **6 mensajes al día**;
+  - un **insulto** le echa: se va a buscar otra aldea.
+  - Los amables se convencen antes; los gruñones, después.
+- **Llegada:** con el interés a 100 se muda y llega a la **siguiente puesta de sol** al centro de la aldea (si está cargada; si no, cuando alguien se acerque). Llega **sin cama** hasta que se le asigne una en Cari & Company, sin oficio y con 5 corazones de más.
+- **Anuncio:** «Poner anuncio» (150 Carins y 50 más por vecino, `hireCost` y `hireCostStep`) cambia a quien aún no ha hablado contigo por gente nueva.
+- Con `recruitment` desactivado se vuelve a contratar pagando desde la app Compañía.
+
+| Tablón «Buscan aldea» | Convencer por CariChat |
+|---|---|
+| ![Tablón](img/reclutar_tablon.png) | ![CariChat](img/reclutar_chat.png) |
+
+## Comercio de la aldea
+En la app Aldea → **Comercio**:
+
+- **Tesorería:** el alcalde saca al monedero hasta **50 Carins por nivel de la aldea al día** (`withdrawPerLevel`), el doble con banquero.
+- **Comprador de mercancías:**
+  - viene **día sí, día no** (los días pares);
+  - compra lo de la tabla del comerciante (cosechas, madera, pescado, piedra, minerales…) al **cuádruple** de lo que paga el comerciante (`buyerMultiplier`): 64 de trigo, 12 Carins; 64 troncos, 16; 64 de hierro en bruto, 64. Desde tu inventario o del cofre de la aldea, con un botón o cosa a cosa;
+  - paga en la **tesorería**: +10 % con el mercado declarado y +10 % si hay comerciante;
+  - como mucho **150 Carins por nivel** en cada visita (`buyerCapPerLevel`), y sin pasar el tope de la tesorería.
+- **Puestos de los vecinos:** cada vecino con oficio vende de **2 a 4 cosas de lo suyo**, que cambian cada día:
+  - el granjero, pan y zanahorias doradas;
+  - el pescador, tesoros de pesca;
+  - el cazador, plumas y cuero;
+  - el bongurero, bonguris y Poké Balls…
+  - **Descuento:** 5 % por nivel de la aldea y hasta un 20 % por sus corazones, como mucho un **35 %**.
+  - **2 de cada cosa al día.** Lo que pagas se gasta: no va a la tesorería.
+- **Mercado negro:** al ganar un **asedio**, un mercader encapuchado abre un día de juego con 6 rarezas, una de cada:
+  - tótem de inmortalidad;
+  - libro de nivel superior al normal (Filo VI, Eficiencia VI, Protección V…);
+  - chatarra de netherita;
+  - 12 orbes mecánicos baratos y 6 almas (con Caritech);
+  - un **Pokémon peculiar** (con CobbleCari): forma regional, habilidad oculta, un movimiento huevo y 3 IV perfectos.
+  - **−15 %** si el asedio se ganó sin perder a nadie.
+
+| Comercio | Mercado negro |
+|---|---|
+| ![Comercio](img/aldea_comercio.png) | ![Mercado negro](img/aldea_mercado_negro.png) |
+
 ## App Aldea: alcalde, impuestos y banco
 ![App Aldea](img/aldea_impuestos.png)
 
@@ -192,12 +256,14 @@ Escribe el nombre y pulsa **Inaugurar**: quien lo hace es el **alcalde**. Si no 
 
 Los vecinos son todos los compañeros (también los niños). Las **casas se cuentan por camas** dentro del radio de la aldea.
 
-### Sueldos e impuestos
+### Sueldos e impuestos (opcionales)
+**Desactivados por defecto** (`wages`): la aldea gana dinero con el **comprador de mercancías** (ver «Comercio de la aldea») y la pestaña Tasas no sale. Si se activan, solo cuentan desde el **nivel 3** (villa, `wagesMinLevel`) y funcionan así.
+
 Cada día a las **00:00** (la hora del servidor, `timeZone`) se cierra el día:
 - Cada trabajador cobra un **sueldo** según lo que ha trabajado ese día: **3 Carins y uno más por cada 6 tareas**. El guardia cobra 8 y 2 más por monstruo; el comerciante y el banquero, 10 fijos. Como mucho 20 al día (`wageCap`). Sin oficio, de niño o sin haber trabajado, nada.
 - El **impuesto** (lo pone el alcalde, de 5 en 5 hasta el máximo del nivel) va a la **tesorería**.
 - Sin banco, la tesorería admite **300 Carins** (`treasuryCap`); con banco, 2.000 por nivel (`bankTreasuryPerLevel`). Lo que pasa del tope se pierde.
-- El alcalde **recauda** la tesorería al monedero del dúo («impuestos» en la Cartera).
+- El alcalde **saca** de la tesorería al monedero del dúo, con un tope al día (ver «Comercio de la aldea»).
 - Sin impuestos los trabajadores están más contentos. Por encima del 10 % se quejan (ánimo) y por encima del 20 % además pierden un corazón al día. Subir el impuesto les enfada y lo comentan en el grupo.
 - El resumen de los últimos 7 días sale en la pestaña Impuestos.
 
@@ -311,12 +377,17 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `/caricraft compania asedio` | 2 | La próxima noche de desafío será un asedio (para probarlo) |
 | `/caricraft compania crecer` | 2 | Bebés listos para el suelo y niños mayores ya |
 | `/caricraft compania cerrar_dia` | 2 | Cierra el día de la aldea ya (sueldos e impuestos) |
+| `/caricraft compania contratar` | 2 | Contrata ya un vecino pagando (sin tablón, para probar o administrar) |
+| `/caricraft compania convencer` | 2 | El primero del tablón se deja convencer (llega esta noche) |
+| `/caricraft compania llegar` | 2 | Los convencidos llegan ya |
+| `/caricraft compania comprador` | 2 | El comprador de mercancías viene hoy |
+| `/caricraft compania mercado_negro` | 2 | Abre el mercado negro (como tras un asedio ganado) |
 
 ## Configuración (`config/caricraft.json`, bloque `company`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
 | `enabled` | `true` | Activa las apps y los compañeros |
-| `hireCost` / `hireCostStep` | 150 / 50 | Precio del primer compañero y lo que sube cada uno |
+| `hireCost` / `hireCostStep` | 150 / 50 | Precio del anuncio en el tablón (o de contratar sin reclutamiento) y lo que sube por vecino |
 | `maxCompanions` | 8 | Contratados por dúo (sin contar hijos) |
 | `villageRadius` | 48 | Radio de la aldea |
 | `startHearts` / `jobHearts` | 5 / 10 | Corazones al llegar y para tener oficio |
@@ -333,6 +404,10 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `loanPerLevel` / `loanFee` | 250 / 0,1 | Préstamo por nivel y comisión |
 | `merchantCapPerLevel` / `merchantPrices` | 30 / tabla | Ventas del comerciante |
 | `freeTools` | `false` | Si es `true`, los oficios trabajan sin herramienta (como antes de Aldea 3) |
+| `recruitment` | `true` | Vecinos nuevos desde el tablón «Buscan aldea» (si es `false`, se contrata pagando) |
+| `wages` / `wagesMinLevel` | `false` / 3 | Sueldos e impuestos, y nivel de la aldea desde el que cuentan |
+| `buyerCapPerLevel` / `buyerMultiplier` | 150 / 4,0 | Lo más que paga el comprador de mercancías en cada visita (por nivel) y cuánto más que el comerciante |
+| `withdrawPerLevel` | 50 | Lo que el alcalde puede sacar al día de la tesorería, por nivel (el doble con banquero) |
 
 ## Código
 - `core/company`:
@@ -341,10 +416,13 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
   - `TownService`: inaugurar, nivel, sueldos, impuestos, comerciante y banco.
   - `ChatService` y `ChatIntent`: respuestas de CariChat por intención.
   - Datos: `CompanyState`, `Companion` (ánimo, recuerdos, pareja, familia, trabajo del día), `Town`, `Baby`, `ChatLog`, `Memory`, `Personality`, `Interaction`, `Profession`, `Look`, `Village`.
-  - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`).
+  - `RecruitService`, `Candidate` y `RecruitTopic`: el tablón «Buscan aldea», la persuasión por palabras clave y la llegada.
+  - `CommerceService` y `TownMarket`: puestos con descuento, comprador de mercancías, retirada del alcalde y mercado negro.
+  - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`, `RecruitCommerceTest`).
 - `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
 - Defensa y construcciones: `core/company/DefenseRules`, `TownDefense`, `Building` (tamaño, capacidad y coste de ampliar) y `BuildingType` (requisitos, radio, capacidad y oficio de cada construcción), con `VillageDefenseTest`; `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
 - `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.
 - `server/company/CompanyManager`: une entidades y fichas, acciones del móvil, `/marry`, cierre diario, charlas del grupo, respuestas con retraso y la vista de las apps.
 - `client/company`: `CompanionScreen` (pantalla de interacción), `CompanionSkins` (skins por capas, también de los oficios nuevos e hijos que se parecen a su padre o madre) y `CompanionRenderer`.
-- `client/phone`: `CompanyPages`, `VillagePages`, `ManagePages` (app Cari & Company) y `ChatPages`. Acciones `COMPANY_*`, `FAMILY_*`, `TOWN_*` y `CHAT_*`, y `PhoneSnapshot.CompanyView` con `TownView`, `FamilyView` y `ChatView` (protocolo de red 26).
+- `server/company/Recruitment` (tablón diario, respuestas y llegadas) y `VillageCommerce` (puestos, comprador y mercado negro).
+- `client/phone`: `CompanyPages`, `VillagePages`, `CommercePages` (pestaña Comercio), `ManagePages` (app Cari & Company) y `ChatPages`. Acciones `COMPANY_*`, `FAMILY_*`, `TOWN_*` y `CHAT_*`, y `PhoneSnapshot.CompanyView` con `TownView`, `FamilyView` y `ChatView` (protocolo de red 27).

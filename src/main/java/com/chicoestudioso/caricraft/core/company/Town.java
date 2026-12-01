@@ -30,6 +30,8 @@ public final class Town {
     final List<DayLog> log = new ArrayList<>();
     /** Asedios y construcciones declaradas. */
     public final TownDefense defense = new TownDefense();
+    /** Puestos de los vecinos, comprador de mercancías, retirada del alcalde y mercado negro. */
+    public final TownMarket market = new TownMarket();
 
     /**
      * @param wages  sueldos de todos los trabajadores

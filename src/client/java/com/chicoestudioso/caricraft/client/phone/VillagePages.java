@@ -18,7 +18,8 @@ final class VillagePages {
     private static final int GOLD = 0xFFE9C46A;
     private static final int BUTTON_H = 13;
     private static final int GAP = 3;
-    private static final List<String> TABS = List.of("summary", "defense", "taxes", "bank", "jobs");
+    private static final List<String> TABS = List.of("summary", "commerce", "defense", "bank", "jobs");
+    private static final List<String> TABS_WAGES = List.of("summary", "commerce", "defense", "taxes", "bank", "jobs");
 
     private VillagePages() {
     }
@@ -43,18 +44,26 @@ final class VillagePages {
             y += ui.wrapped(Component.translatable("caricraft.town.why"), x, y, w, t.textDim());
             return y - top;
         }
-        // Pestañas
-        int tabW = (w - GAP * (TABS.size() - 1)) / TABS.size();
-        for (int i = 0; i < TABS.size(); i++) {
-            String tab = TABS.get(i);
-            ui.button(x + i * (tabW + GAP), y, tabW, BUTTON_H + 2, Component.translatable("caricraft.town.tab." + tab),
+        // Pestañas (Tasas solo con los sueldos activados); con más de 5, en dos filas.
+        boolean wages = company.commerce() != null && company.commerce().wages();
+        List<String> tabs = wages ? TABS_WAGES : TABS;
+        if (!tabs.contains(s.townTab)) {
+            s.townTab = "summary";
+        }
+        int perRow = tabs.size() > 4 ? 3 : tabs.size();
+        int tabW = (w - GAP * (perRow - 1)) / perRow;
+        for (int i = 0; i < tabs.size(); i++) {
+            String tab = tabs.get(i);
+            ui.button(x + (i % perRow) * (tabW + GAP), y + (i / perRow) * (BUTTON_H + 2 + GAP), tabW, BUTTON_H + 2,
+                    Component.translatable("caricraft.town.tab." + tab),
                     tab.equals(s.townTab) ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY, () -> {
                         s.townTab = tab;
                         s.townConfirm = null;
                     });
         }
-        y += BUTTON_H + 7;
+        y += ((tabs.size() + perRow - 1) / perRow) * (BUTTON_H + 2 + GAP) + 4;
         y += switch (s.townTab) {
+            case "commerce" -> CommercePages.commerce(s, snap, company, town, x, y, w);
             case "taxes" -> taxes(s, snap, company, town, x, y, w);
             case "bank" -> bank(s, snap, town, x, y, w);
             case "jobs" -> jobs(s, company, town, x, y, w);
@@ -129,8 +138,9 @@ final class VillagePages {
         Component money = Component.translatable("caricraft.town.treasury_line", PhoneText.number(town.treasury()),
                 PhoneText.number(town.treasuryCap()), PhoneText.number(town.estimatedTaxes()));
         y += card(ui, x, y, w, "minecraft:gold_ingot", money, GOLD);
-        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.town.collect", PhoneText.number(town.treasury())),
-                mayor && town.treasury() > 0 ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.TOWN_COLLECT, ""));
+        long can = company.commerce() == null ? town.treasury() : Math.min(town.treasury(), company.commerce().withdrawRoom());
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.town.collect", PhoneText.number(can)),
+                mayor && can > 0 ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.TOWN_COLLECT, ""));
         y += BUTTON_H + 6;
         if (!mayor) {
             y += ui.wrapped(Component.translatable("caricraft.town.only_mayor", town.mayorName()), x, y, w, t.textDim()) + 4;

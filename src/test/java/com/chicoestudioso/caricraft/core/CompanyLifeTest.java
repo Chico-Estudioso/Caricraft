@@ -237,6 +237,9 @@ class CompanyLifeTest {
     @Test
     void mayorSetsTaxesAndCollectsFromWorkersWages() {
         TestFixture f = fixture();
+        // Con los sueldos activados (por defecto vienen apagados) y desde el primer nivel.
+        f.config.company.wages = true;
+        f.config.company.wagesMinLevel = 1;
         f.formDuo();
         Party party = f.state.partyOf(f.alice);
         TownService town = f.core.town();
@@ -294,6 +297,9 @@ class CompanyLifeTest {
     @Test
     void bankLendsWithFeeAndTaxesPayItBack() {
         TestFixture f = fixture();
+        // Con los sueldos activados (por defecto vienen apagados) y desde el primer nivel.
+        f.config.company.wages = true;
+        f.config.company.wagesMinLevel = 1;
         Party party = f.state.partyOf(f.alice);
         TownService town = f.core.town();
         town.inaugurate(party, f.alice, "Alice", "", 0);

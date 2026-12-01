@@ -179,7 +179,15 @@ public enum PhoneAction {
     /** Gestión: convocar a un vecino junto al jugador. arg1 = id. */
     COMPANY_SUMMON,
     /** Gestión: ampliar una construcción. arg1 = su clave. */
-    TOWN_EXPAND;
+    TOWN_EXPAND,
+    /** Reclutamiento: poner un anuncio en el tablón «Buscan aldea» (gente nueva por Carins). */
+    RECRUIT_AD,
+    /** Aldea: comprar en el puesto de un vecino. arg1 = id del vecino, arg2 = índice de la mercancía. */
+    GOODS_BUY,
+    /** Aldea: vender al comprador de mercancías. arg1 = id del objeto o «*» para todo, arg2 = inventory | chest. */
+    BUYER_SELL,
+    /** Aldea: comprar en el mercado negro. arg1 = índice. */
+    BLACK_BUY;
 
     private static final PhoneAction[] VALUES = values();
 
