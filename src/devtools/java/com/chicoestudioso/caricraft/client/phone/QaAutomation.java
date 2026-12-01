@@ -92,6 +92,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptMechInfuser();
         } else if ("CM".equals(role)) {
             scriptCaritechMachines();
+        } else if ("PK".equals(role)) {
+            scriptPokemonFight();
         } else {
             scriptB();
         }
@@ -1781,6 +1783,7 @@ public final class QaAutomation implements ClientModInitializer {
             log("TALLER espada sin abrir: " + enchants("minecraft:diamond_sword"));
             cmd("caricraft desafio categoria infierno");
             cmd("caricraft desafio nivel 10");
+            cmd("caricraft desafio gracia 20");
         });
         then(40, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
         then(20, () -> log("TALLER candado tras nivel 10 en el Infierno: " + (snap().workshop().infuserLock() == null ? "abierto" : "cerrado")));
@@ -3645,4 +3648,52 @@ public final class QaAutomation implements ClientModInitializer {
         shot("cm04_maquinas");
         then(20, () -> log("CM fin"));
     }
+    /** Pokémon en el desafío: Charizard de nivel 50 contra mobs del desafío de nivel 10 (ataque, kills y PS que pierde). */
+    private void scriptPokemonFight() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:night_vision 99999 0 true");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("pokegive charizard level=50");
+        });
+        then(20, () -> act(PhoneAction.CHALLENGE_BRING_FORWARD, ""));
+        then(10, () -> {
+            cmd("caricraft desafio nivel 10");
+            cmd("caricraft desafio gracia 20");
+            cmd("time set 14000");
+        });
+        then(40, () -> cmd("caricraft desafio pokemon"));
+        then(60, () -> {
+            cmd("kill @e[type=!minecraft:player,type=!cobblemon:pokemon,distance=..80]");
+            cmd("summon minecraft:zombie 0 -60 8 {NoAI:1b,Tags:[\"qa1\"],Rotation:[180f,0f]}");
+        });
+        then(20, () -> {
+            cmd("data get entity @e[tag=qa1,limit=1] Health");
+            cmd("data get entity @e[type=cobblemon:pokemon,distance=..12,limit=1,sort=nearest] Pokemon.Health");
+        });
+        shot("pk01_rayo");
+        then(100, () -> cmd("data get entity @e[tag=qa1,limit=1] Health"));
+        then(100, () -> {
+            cmd("data get entity @e[tag=qa1,limit=1] Health");
+            log("PK tras 10 s: bajas=" + snap().challenge().nightKills() + " total=" + snap().challenge().totalKills());
+            cmd("execute unless entity @e[tag=qa1] run say el zombi ha caido");
+        });
+        // Zombi con IA: el Charizard le ataca, va a por él y le pega (la defensa cuenta).
+        then(20, () -> cmd("summon minecraft:zombie 3 -60 6 {Tags:[\"qa2\"],Rotation:[180f,0f]}"));
+        then(10, () -> cmd("data get entity @e[type=cobblemon:pokemon,distance=..12,limit=1,sort=nearest] Pokemon.Health"));
+        shot("pk02_pelea");
+        for (int i = 0; i < 4; i++) {
+            then(60, () -> {
+                cmd("data get entity @e[type=cobblemon:pokemon,distance=..12,limit=1,sort=nearest] Pokemon.Health");
+                cmd("data get entity @e[tag=qa2,limit=1] Health");
+            });
+        }
+        then(20, () -> log("PK final: bajas=" + snap().challenge().nightKills()));
+        then(20, () -> log("PK fin"));
+    }
+
 }

@@ -811,9 +811,53 @@ public final class CaricraftConfig {
         }
     }
 
+    /** Pokémon que luchan en las noches de desafío (ver docs/CHALLENGE.md). */
+    public static final class PokemonFightConfig {
+        /** Activado: los Pokémon sacados atacan a los mobs del desafío cercanos y estos les quitan PS. */
+        public boolean enabled = true;
+        /** Pokémon que luchan como mucho por jugador. */
+        public int maxPerPlayer = 2;
+        /** Bloques alrededor del entrenador en los que buscan mobs. */
+        public int range = 12;
+        /** Multiplicador general del daño de los Pokémon. */
+        public double damageMultiplier = 1.0;
+        /** Parte del refuerzo de vida de los mobs que acompaña al daño del Pokémon (0,7 = 70 %). */
+        public double scaleShare = 0.7;
+        /** Daño contra los jefes del desafío (0,5 = la mitad). */
+        public double bossFactor = 0.5;
+        /** Multiplicador del daño que reciben los Pokémon de los mobs. */
+        public double takenMultiplier = 1.0;
+        /** Parte de la armadura de los mobs que ignoran sus ataques. */
+        public double armorPierce = 0.5;
+        /** Experiencia que gana el Pokémon por cada mob que derrota (más el nivel del mob). */
+        public int xpPerKill = 4;
+
+        PokemonFightConfig validate() {
+            maxPerPlayer = clamp(maxPerPlayer, 0, 6);
+            range = clamp(range, 4, 32);
+            damageMultiplier = range(damageMultiplier, 0, 20, 1.0);
+            scaleShare = range(scaleShare, 0, 2, 0.7);
+            bossFactor = range(bossFactor, 0, 5, 0.5);
+            takenMultiplier = range(takenMultiplier, 0, 20, 1.0);
+            armorPierce = range(armorPierce, 0, 1, 0.5);
+            xpPerKill = clamp(xpPerKill, 0, 1000);
+            return this;
+        }
+
+        private static double range(double value, double min, double max, double fallback) {
+            return value >= min && value <= max ? value : fallback;
+        }
+
+        public com.chicoestudioso.caricraft.core.challenge.PokemonCombat.Settings settings() {
+            return new com.chicoestudioso.caricraft.core.challenge.PokemonCombat.Settings(damageMultiplier, scaleShare, bossFactor, takenMultiplier);
+        }
+    }
+
     public static final class ChallengeConfig {
         /** Activa el Desafío Dúo. Si es falso, la app y sus misiones desaparecen. */
         public boolean enabled = true;
+        /** Pokémon que luchan contra los mobs del desafío (con Cobblemon). */
+        public PokemonFightConfig pokemon = new PokemonFightConfig();
         /** Cada cuántas noches hay un desafío obligatorio. */
         public int intervalNights = 3;
         /** Mobs vanilla que aparecen solo durante el desafío (deben quitarse de la lista de MobsBeGone). */
@@ -894,6 +938,10 @@ public final class CaricraftConfig {
         public TierConfig end = TierConfig.end();
 
         ChallengeConfig validate() {
+            if (pokemon == null) {
+                pokemon = new PokemonFightConfig();
+            }
+            pokemon.validate();
             intervalNights = clamp(intervalNights, 1, 30);
             killReward = Math.max(0, Math.min(1000, killReward));
             nightReward = Math.max(0, Math.min(100_000, nightReward));

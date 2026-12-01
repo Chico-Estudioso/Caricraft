@@ -221,6 +221,8 @@ public final class ChallengeManager {
                     CaricraftMod.LOGGER.debug("Fin del desafío: {} mobs retirados", removed);
                 }
                 for (ServerPlayer player : online) {
+                    com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.onChallengeNightEnd(player,
+                            event.kind() == ChallengeEvent.Kind.SURVIVED);
                     despawnAround(player, mod.core().config().challenge.radius);
                     if (event.kind() == ChallengeEvent.Kind.SURVIVED) {
                         mod.notify(player, true, "caricraft.notify.challenge_survived",

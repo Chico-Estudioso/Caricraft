@@ -144,6 +144,8 @@ public final class CaricraftCommands {
                                 .executes(CaricraftCommands::challengeStop))
                         .then(Commands.literal("jefe").requires(src -> src.hasPermission(2))
                                 .executes(CaricraftCommands::challengeBoss))
+                        .then(Commands.literal("pokemon").requires(src -> src.hasPermission(2))
+                                .executes(CaricraftCommands::challengePokemon))
                         .then(Commands.literal("cofre").requires(src -> src.hasPermission(2))
                                 .executes(ctx -> challengeChest(ctx, null))
                                 .then(Commands.literal("emboscada").executes(ctx -> challengeChest(ctx,
@@ -441,6 +443,17 @@ public final class CaricraftCommands {
     }
 
     /** Administración/QA: saca ya el jefe del desafío (con el desafío en marcha). */
+    /** {@code /caricraft desafio pokemon}: saca al primer Pokémon del equipo para probar el combate del desafío. */
+    private static int challengePokemon(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        String name = com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.sendOutFirst(ctx.getSource().getPlayerOrException());
+        if (name.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("caricraft.command.pokemon_none"));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.pokemon_out", name), false);
+        return 1;
+    }
+
     private static int challengeBoss(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         CaricraftServer mod = CaricraftServer.get();
         if (mod == null) {

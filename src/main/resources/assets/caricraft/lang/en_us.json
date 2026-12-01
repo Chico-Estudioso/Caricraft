@@ -1977,5 +1977,7 @@
   "caricraft.mech.totem_infuse": "Mechanize to level %s (%s orbs)",
   "caricraft.mech.totem_tooltip": "Mechanized totem · level %s/2",
   "caricraft.mech.kind.totem": "totem",
-  "caricraft.mech.kindtitle.totem": "Totem"
+  "caricraft.mech.kindtitle.totem": "Totem",
+  "caricraft.command.pokemon_none": "You have no healthy Pokémon in your party to send out (or Cobblemon is missing).",
+  "caricraft.command.pokemon_out": "You sent out %s."
 }
