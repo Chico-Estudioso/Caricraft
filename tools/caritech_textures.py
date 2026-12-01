@@ -286,4 +286,136 @@ def orb(p):
         p[x, y] = rgba((24, 60, 58))
     p[4, 4] = rgba((230, 255, 250)); p[5, 4] = rgba((200, 250, 240))
 item(orb, "mechanical_orb")
+
+# --------------------------------------------------------------- acuñadora (Carins pasivos de noche)
+mint_side = stripe(casing(100, (92, 84, 60)), "gold", 2, 2)
+mp = mint_side.load()
+for y in range(6, 14):
+    for x in range(4, 12):
+        mp[x, y] = rgba((30, 26, 18))
+for (x, y) in [(6, 8), (7, 8), (8, 8), (9, 8), (5, 9), (10, 9), (5, 10), (10, 10), (6, 11), (7, 11), (8, 11), (9, 11)]:
+    mp[x, y] = rgba((250, 210, 70))
+mp[7, 9] = rgba((200, 150, 40)); mp[8, 10] = rgba((200, 150, 40))
+save(mint_side, "block/minter_side")
+mint_top = stripe(casing(101, (92, 84, 60)), "gold", 7, 2)
+tp = mint_top.load()
+for x in range(5, 11):
+    tp[x, 7] = rgba((20, 20, 24))  # ranura de la moneda
+tp[2, 2] = rgba((230, 230, 255)); tp[13, 2] = rgba((200, 200, 240))  # estrellas
+save(mint_top, "block/minter_top")
+
+# --------------------------------------------------------------- procesador de menas
+proc_side = stripe(casing(110), "iron", 2, 2)
+pp = proc_side.load()
+for y in range(5, 14):
+    for x in range(3, 13):
+        pp[x, y] = rgba((40, 42, 48))
+for i in range(4, 12):
+    pp[i, 8 + (i % 2)] = rgba((150, 154, 160)); pp[i, 11 - (i % 2)] = rgba((150, 154, 160))
+for (x, y, c) in [(5, 6, (214, 124, 72)), (9, 6, (250, 214, 70)), (7, 12, (95, 226, 222))]:
+    pp[x, y] = rgba(c)
+save(proc_side, "block/ore_processor_side")
+proc_top = casing(111)
+tp = proc_top.load()
+for y in range(4, 12):
+    for x in range(4, 12):
+        tp[x, y] = rgba((24, 26, 30)) if (x + y) % 2 else rgba((60, 62, 70))
+save(proc_top, "block/ore_processor_top")
+
+# --------------------------------------------------------------- destilador de pociones
+dist_side = stripe(casing(120, (100, 96, 110)), "diamond", 2, 2)
+dp = dist_side.load()
+for y in range(5, 14):
+    for x in range(5, 11):
+        d = abs(x - 7.5)
+        if y > 7 or d < 1.6:
+            dp[x, y] = rgba((210, 236, 240)) if (x in (5, 10) or y == 13) else rgba((170, 80, 200) if y > 9 else (190, 220, 230))
+save(dist_side, "block/potion_distiller_side")
+dist_top = casing(121, (100, 96, 110))
+tp = dist_top.load()
+for y in range(5, 11):
+    for x in range(5, 11):
+        tp[x, y] = rgba((60, 120, 200))
+tp[7, 7] = rgba((170, 210, 255)); tp[8, 8] = rgba((170, 210, 255))
+save(dist_top, "block/potion_distiller_top")
+
+# --------------------------------------------------------------- terminal Caritech (puesto del técnico)
+term_side = stripe(casing(130), "diamond", 12, 2)
+tp = term_side.load()
+for y in range(2, 10):
+    for x in range(2, 14):
+        tp[x, y] = rgba((18, 30, 34))
+for (x, y) in [(3, 3), (4, 3), (5, 3), (3, 5), (4, 5), (6, 5), (7, 5), (3, 7), (4, 7), (5, 7), (6, 7)]:
+    tp[x, y] = rgba((60, 230, 180))
+for x in range(9, 13):
+    tp[x, 4] = rgba((46, 209, 110)); tp[x, 6] = rgba((46, 209, 110))
+save(term_side, "block/caritech_terminal_side")
+save(stripe(casing(131), "diamond", 7, 2), "block/caritech_terminal_top")
+
+# --------------------------------------------------------------- concentrados y almas
+CONCENTRATES = {"coal": (58, 58, 58), "copper": (224, 122, 69), "iron": (216, 175, 147), "gold": (245, 209, 64),
+                "lapis": (47, 95, 208), "redstone": (208, 40, 28), "quartz": (234, 226, 214), "emerald": (46, 209, 110),
+                "diamond": (95, 226, 222), "netherite": (90, 63, 56)}
+for name, c in CONCENTRATES.items():
+    def conc(p, c=c):
+        dark = tuple(max(0, v - 70) for v in c)
+        light = tuple(min(255, v + 70) for v in c)
+        shape = [(7, 2), (8, 2), (6, 3), (9, 3), (5, 4), (10, 4), (4, 5), (11, 5), (3, 6), (12, 6), (3, 7), (12, 7), (3, 8), (12, 8),
+                 (4, 9), (11, 9), (5, 10), (10, 10), (6, 11), (9, 11), (7, 12), (8, 12)]
+        for y in range(3, 12):
+            for x in range(4, 12):
+                if abs(x - 7.5) + abs(y - 7.2) <= 5.2:
+                    p[x, y] = rgba(c)
+        for (x, y) in shape:
+            p[x, y] = rgba(dark)
+        for (x, y) in [(6, 5), (7, 4), (6, 6)]:
+            p[x, y] = rgba(light)
+        p[10, 13] = rgba((150, 150, 150)); p[11, 13] = rgba((110, 110, 110)); p[4, 13] = rgba((150, 150, 150))
+    item(conc, f"concentrate_{name}")
+
+SOULS = {"zombie": (92, 138, 74), "husk": (194, 166, 107), "drowned": (62, 156, 154), "skeleton": (217, 217, 217),
+         "stray": (157, 187, 196), "spider": (91, 74, 62), "cave_spider": (31, 90, 99), "witch": (107, 58, 140),
+         "slime": (111, 192, 90), "enderman": (42, 26, 58)}
+for name, c in SOULS.items():
+    def soul(p, c=c):
+        glow = tuple(min(255, v + 90) for v in c)
+        for y in range(2, 15):
+            for x in range(3, 13):
+                d = math.hypot(x - 7.5, (y - 9.0) * 1.1)
+                if y >= 9 and d <= 4.6 or y < 9 and abs(x - 7.5 + (9 - y) * 0.35) <= (y - 1) * 0.55:
+                    p[x, y] = rgba(c, 220)
+        for (x, y) in [(6, 9), (9, 9)]:
+            p[x, y] = rgba((250, 250, 255))
+        for (x, y) in [(7, 11), (8, 11)]:
+            p[x, y] = rgba((20, 20, 24))
+        for (x, y) in [(5, 7), (6, 5), (9, 12)]:
+            p[x, y] = rgba(glow)
+    item(soul, f"soul_{name}")
+
+# --------------------------------------------------------------- Técnico de Caritech (capa de oficio del aldeano, 64×64)
+tech = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+tp = tech.load()
+# Gafas en la cara (cabeza: cara delantera en x 8..15, y 8..17)
+for x in range(8, 16):
+    tp[x, 11] = rgba((40, 42, 48))
+for (x, y) in [(9, 11), (10, 11), (13, 11), (14, 11)]:
+    tp[x, y] = rgba((80, 230, 220))
+# Cinta de las gafas por los lados y la nuca (y 11)
+for x in list(range(0, 8)) + list(range(16, 32)):
+    tp[x, 11] = rgba((40, 42, 48))
+# Delantal turquesa sobre la túnica (túnica: delante en x 6..13, y 44..61)
+for y in range(46, 62):
+    for x in range(6, 14):
+        tp[x, y] = rgba((46, 196, 182) if (x + y) % 7 else (30, 150, 140))
+for x in range(6, 14):
+    tp[x, 46] = rgba((226, 180, 72))
+tp[9, 52] = rgba((226, 180, 72)); tp[10, 52] = rgba((226, 180, 72))
+# Pecho del cuerpo (x 22..29, y 26..37): cinturón de herramientas
+for x in range(22, 30):
+    tp[x, 36] = rgba((96, 70, 44)); tp[x, 37] = rgba((96, 70, 44))
+tp[24, 35] = rgba((190, 194, 200)); tp[27, 35] = rgba((214, 124, 72))
+os.makedirs(f"{OUT}/entity/villager/profession", exist_ok=True)
+os.makedirs(f"{OUT}/entity/zombie_villager/profession", exist_ok=True)
+tech.save(f"{OUT}/entity/villager/profession/caritech_technician.png")
+tech.save(f"{OUT}/entity/zombie_villager/profession/caritech_technician.png")
 print("ok")

@@ -152,7 +152,13 @@ public final class ExchangeService {
             giveBack.run();
             return ActionResult.fail("invalid_amount");
         }
-        party.exchangeEarned().merge(String.valueOf(day()), carins, Long::sum);
+        recordEarned(party, carins);
         return ActionResult.ok(okKey, carins, amount);
+    }
+
+    /** Apunta Carins sacados hoy con el cambio (también los del Técnico de Caritech, que comparten el tope). */
+    public void recordEarned(Party party, long carins) {
+        party.exchangeEarned().keySet().removeIf(key -> !key.equals(String.valueOf(day())));
+        party.exchangeEarned().merge(String.valueOf(day()), carins, Long::sum);
     }
 }

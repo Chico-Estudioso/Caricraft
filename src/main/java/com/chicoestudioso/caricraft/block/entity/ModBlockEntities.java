@@ -22,6 +22,13 @@ public final class ModBlockEntities {
     public static final BlockEntityType<VillageMillBlockEntity> VILLAGE_MILL = BlockEntityType.Builder.of(VillageMillBlockEntity::new,
             ModBlocks.VILLAGE_MILL).build(null);
 
+    public static final BlockEntityType<MinterBlockEntity> MINTER = BlockEntityType.Builder.of(MinterBlockEntity::new,
+            ModBlocks.MINTER).build(null);
+    public static final BlockEntityType<OreProcessorBlockEntity> ORE_PROCESSOR = BlockEntityType.Builder.of(OreProcessorBlockEntity::new,
+            ModBlocks.ORE_PROCESSOR).build(null);
+    public static final BlockEntityType<PotionDistillerBlockEntity> POTION_DISTILLER = BlockEntityType.Builder.of(PotionDistillerBlockEntity::new,
+            ModBlocks.POTION_DISTILLER).build(null);
+
     private ModBlockEntities() {
     }
 
@@ -32,6 +39,9 @@ public final class ModBlockEntities {
         reg("sculk_resonator", SCULK_RESONATOR);
         reg("ranch_generator", RANCH_GENERATOR);
         reg("village_mill", VILLAGE_MILL);
+        reg("minter", MINTER);
+        reg("ore_processor", ORE_PROCESSOR);
+        reg("potion_distiller", POTION_DISTILLER);
         // Energía para la API común: cualquier mod que la use (Oritech, Tech Reborn…) se conecta a Caritech.
         energy(BATTERY);
         energy(SOLAR_PANEL);
@@ -39,6 +49,9 @@ public final class ModBlockEntities {
         energy(SCULK_RESONATOR);
         energy(RANCH_GENERATOR);
         energy(VILLAGE_MILL);
+        energy(MINTER);
+        energy(ORE_PROCESSOR);
+        energy(POTION_DISTILLER);
     }
 
     private static <T extends MachineBlockEntity> void energy(BlockEntityType<T> type) {

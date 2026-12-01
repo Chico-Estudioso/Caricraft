@@ -46,6 +46,8 @@ public final class AppCatalog {
     public static final String CC_RADAR = "cc_radar";
     /** Caritech: Infusor mecánico (Carins y luego materiales dentro de la app). */
     public static final String MECH_INFUSER = "mech_infuser";
+    /** Caritech: acuñadoras del dúo (gratis). */
+    public static final String MINTERS = "minters";
 
     private final Map<String, ShopItem> items = new LinkedHashMap<>();
 
@@ -96,6 +98,7 @@ public final class AppCatalog {
         catalog.register(app(CARICAMP, 400, "minecraft:campfire", 0xFFFB5607));
         catalog.register(app(CARIBOX, 400, "minecraft:ender_chest", 0xFF3D5A80));
         if (config.caritech.enabled) {
+            catalog.register(builtin(MINTERS, "caricraft:minter", 0xFFD4A017));
             catalog.register(app(MECH_INFUSER, 800, "caricraft:mechanical_orb", 0xFF2EC4B6));
         }
         if (config.savings.enabled) {

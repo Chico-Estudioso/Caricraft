@@ -20,6 +20,7 @@ import net.minecraft.world.item.component.CustomData;
 public final class MechItems {
     public static final String TAG = "caricraft_mech";
     public static final String RUNE = "caricraft_rune";
+    public static final String TOTEM = "caricraft_totem";
 
     private MechItems() {
     }
@@ -103,5 +104,19 @@ public final class MechItems {
                 root.putString(RUNE, rune);
             }
         });
+    }
+
+    /** Nivel de mecanización de un tótem de inmortalidad (0 a 2). */
+    public static int totemLevel(ItemStack stack) {
+        if (!stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) {
+            return 0;
+        }
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data == null || !data.contains(TOTEM) ? 0 : Math.max(0, Math.min(2, data.getUnsafe().getInt(TOTEM)));
+    }
+
+    public static void setTotemLevel(ItemStack stack, int level) {
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, root -> root.putInt(TOTEM, level));
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
     }
 }

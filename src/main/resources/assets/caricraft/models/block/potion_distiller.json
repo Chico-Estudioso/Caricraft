@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/potion_distiller_side",
+    "top": "caricraft:block/potion_distiller_top",
+    "bottom": "caricraft:block/potion_distiller_top"
+  }
+}

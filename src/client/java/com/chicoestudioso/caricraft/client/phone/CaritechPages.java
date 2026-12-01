@@ -160,7 +160,10 @@ final class CaritechPages {
         Component kind = Component.translatable("caricraft.mech.kind." + item.kind());
         Component status;
         int statusColor;
-        if (item.blocked()) {
+        if ("totem".equals(item.kind())) {
+            status = Component.translatable("caricraft.mech.totem_level", item.level());
+            statusColor = item.level() > 0 ? TEAL : t.textDim();
+        } else if (item.blocked()) {
             status = Component.translatable("caricraft.mech.blocked", kind);
             statusColor = t.bad();
         } else if (item.mechanized()) {
@@ -198,6 +201,18 @@ final class CaritechPages {
         PhoneTheme t = ui.theme;
         int top = y;
         y += itemCard(s, v, item, x, y, w, true) + 5;
+        if ("totem".equals(item.kind())) {
+            y += ui.wrapped(Component.translatable("caricraft.mech.totem_help"), x, y, w, t.textDim()) + 4;
+            if (item.nextCost() > 0) {
+                ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.mech.totem_infuse", item.level() + 1, item.nextCost()),
+                        v.orbs() >= item.nextCost() ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
+                        () -> s.send(PhoneAction.MECH_TOTEM, String.valueOf(item.slot())));
+                y += BUTTON_H + 4;
+            } else {
+                y += ui.wrapped(Component.translatable("caricraft.mech.maxed", 2), x, y, w, TEAL) + 4;
+            }
+            return y - top;
+        }
         if (item.blocked()) {
             return y - top + ui.wrapped(Component.translatable("caricraft.mech.blocked_help",
                     Component.translatable("caricraft.mech.kind." + item.kind())), x, y, w, t.textDim());
@@ -332,5 +347,47 @@ final class CaritechPages {
         }
         return Math.abs(value - Math.round(value)) < 1e-6 ? String.valueOf(Math.round(value))
                 : String.format(Locale.ROOT, "%.2f", value).replaceAll("0+$", "").replace('.', ',');
+    }
+
+    /** App Acuñadoras: las del dúo, lo que llevan acuñado y recogerlo (solo de noche). */
+    static int minters(PhoneScreen s, PhoneSnapshot snap, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        PhoneSnapshot.CaritechView v = snap.caritech();
+        if (v == null || !v.enabled()) {
+            return ui.wrapped(Component.translatable("caricraft.mech.closed"), x, y, w, t.textDim());
+        }
+        int gold = 0xFFD4A017;
+        Component head = Component.translatable(v.night() ? "caricraft.minters.night" : "caricraft.minters.day");
+        int hh = Math.max(26, ui.wrappedHeight(head, w - 30) + 8);
+        ui.round(x, y, x + w, y + hh, PhoneTheme.mix(gold, t.card(), v.night() ? 0.55f : 0.25f));
+        ui.item("caricraft:minter", x + 4, y + 4);
+        ui.wrapped(head, x + 24, y + 4, w - 30, t.text());
+        y += hh + 4;
+        y += ui.wrapped(Component.translatable("caricraft.minters.help", v.minters().size(), v.maxMinters()), x, y, w, t.textDim()) + 5;
+        for (PhoneSnapshot.MinterView m : v.minters()) {
+            Component where = Component.translatable("caricraft.minters.where", m.x(), m.y(), m.z(), PhoneText.dimensionName(m.dimension()), m.placer());
+            Component inside = m.loaded()
+                    ? Component.translatable("caricraft.minters.inside", PhoneText.number(m.minted()), PhoneText.number(m.cap()),
+                    PhoneText.number(m.working() ? m.rate() : 0))
+                    : Component.translatable("caricraft.minters.unloaded");
+            Component collect = Component.translatable("caricraft.minters.collect");
+            int bw = ui.buttonWidth(collect);
+            int tw = w - bw - 12;
+            int h = Math.max(24, ui.wrappedHeight(where, tw) + ui.wrappedHeight(inside, tw) + 8);
+            ui.round(x, y, x + w, y + h, t.card());
+            int cy = y + 4;
+            cy += ui.wrapped(where, x + 4, cy, tw, t.text());
+            ui.wrapped(inside, x + 4, cy, tw, m.loaded() ? gold : t.textDim());
+            boolean can = v.night() && m.loaded() && m.minted() > 0;
+            ui.button(x + w - bw - 4, y + (h - BUTTON_H) / 2, bw, BUTTON_H, collect, can ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
+                    () -> s.send(PhoneAction.MINTER_COLLECT, m.key()));
+            y += h + 3;
+        }
+        if (v.minters().isEmpty()) {
+            y += ui.wrapped(Component.translatable("caricraft.minters.none"), x, y, w, t.textDim());
+        }
+        return y - top;
     }
 }

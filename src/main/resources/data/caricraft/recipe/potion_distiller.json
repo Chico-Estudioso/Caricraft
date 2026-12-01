@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GCG",
+    "BMB",
+    "GOG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    },
+    "B": {
+      "item": "minecraft:brewing_stand"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    }
+  },
+  "result": {
+    "id": "caricraft:potion_distiller",
+    "count": 1
+  }
+}
