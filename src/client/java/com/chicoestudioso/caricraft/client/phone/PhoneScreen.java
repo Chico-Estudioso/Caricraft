@@ -50,6 +50,8 @@ public class PhoneScreen extends Screen {
     /** Cari &amp; Company: pestaña y vecino abierto. */
     String manageTab = "residents";
     String manageFocus;
+    /** Desafío: tabla de incrementos de poder desplegada. */
+    boolean challengePowerOpen = true;
     String mechConfirm = "";
     /** Compañía: compañero con la lista de oficios abierta, y el que está a un clic de despedir. */
     String companyFocus;

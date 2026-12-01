@@ -221,7 +221,17 @@ public final class CaricraftCommands {
                         // Días de gracia ya pasados (0 = empieza ahora la gracia).
                         .then(Commands.literal("gracia").requires(src -> src.hasPermission(2))
                                 .then(Commands.argument("dias", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
-                                        .executes(CaricraftCommands::challengeGrace))))
+                                        .executes(CaricraftCommands::challengeGrace)))
+                        .then(Commands.literal("pases").requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("pases", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 10))
+                                        .executes(ctx -> {
+                                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "pases");
+                                            party.challenge().restorePasses(n, party.challenge().passProgress(), party.challenge().skipped());
+                                            CaricraftServer.get().markDirty();
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Desafío] Pases para saltar noche: " + n), true);
+                                            return 1;
+                                        }))))
                 .then(com.chicoestudioso.caricraft.server.quests.QuestCommands.node())
                 .then(Commands.literal("limpieza").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::cleanerStatus)

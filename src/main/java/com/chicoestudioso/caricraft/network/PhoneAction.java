@@ -187,7 +187,9 @@ public enum PhoneAction {
     /** Aldea: vender al comprador de mercancías. arg1 = id del objeto o «*» para todo, arg2 = inventory | chest. */
     BUYER_SELL,
     /** Aldea: comprar en el mercado negro. arg1 = índice. */
-    BLACK_BUY;
+    BLACK_BUY,
+    /** Desafío: usar un pase para saltar la próxima noche obligatoria (Carins). */
+    CHALLENGE_SKIP;
 
     private static final PhoneAction[] VALUES = values();
 

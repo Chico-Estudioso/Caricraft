@@ -876,6 +876,13 @@ public final class CaricraftConfig {
         public PokemonFightConfig pokemon = new PokemonFightConfig();
         /** Cada cuántas noches hay un desafío obligatorio. */
         public int intervalNights = 3;
+        /** Noches superadas para ganar un pase de saltar noche (0 = sin pases). */
+        public int skipEveryNights = 3;
+        /** Pases que se pueden guardar como mucho. */
+        public int maxSkipPasses = 2;
+        /** Lo que cuesta además usar un pase: base + por nivel del desafío. */
+        public long skipBaseCost = 50;
+        public long skipCostPerLevel = 10;
         /** Mobs vanilla que aparecen solo durante el desafío (deben quitarse de la lista de MobsBeGone). */
         public List<String> mobs = new ArrayList<>(List.of(
                 "minecraft:zombie", "minecraft:husk", "minecraft:drowned", "minecraft:skeleton", "minecraft:stray",

@@ -248,7 +248,32 @@ public final class SnapshotBuilder {
                 service.xpForLevel(service.level(party)),
                 service.level(party) >= config.maxLevel ? -1 : service.xpForLevel(service.level(party) + 1),
                 com.chicoestudioso.caricraft.server.challenge.ChallengeChests.views(party), bossesView(mod, party),
-                tierView(mod, party));
+                tierView(mod, party), powerView(mod, party));
+    }
+
+    private static PhoneSnapshot.PowerStep step(ChallengeService.Power p) {
+        var sc = p.scaling();
+        return new PhoneSnapshot.PowerStep(p.level(), sc.healthFactor(), sc.damageFactor(), sc.gearLevel(), sc.effectLevel(), sc.absorption(),
+                sc.fireResistance(), p.elite(), p.horde(), p.squads(), p.squadSize());
+    }
+
+    /** Incrementos de poder (este nivel y el siguiente) y pases para saltar noches. */
+    private static PhoneSnapshot.PowerView powerView(CaricraftServer mod, Party party) {
+        ChallengeService service = mod.core().challenge();
+        CaricraftConfig.ChallengeConfig config = mod.core().config().challenge;
+        int level = service.level(party);
+        ChallengeService.Power now = service.power(party, level);
+        ChallengeService.Power next = level >= config.maxLevel ? null : service.power(party, level + 1);
+        boolean cobblemon = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon") && config.pokemon.enabled;
+        double share = config.pokemon.scaleShare;
+        var defense = party.company().town().defense;
+        boolean raidNext = defense.raidNext && party.company().town().inaugurated();
+        var state = party.challenge();
+        return new PhoneSnapshot.PowerView(step(now), next == null ? null : step(next),
+                cobblemon ? com.chicoestudioso.caricraft.core.challenge.PokemonCombat.scale(now.scaling().healthFactor(), share) : 0,
+                cobblemon && next != null ? com.chicoestudioso.caricraft.core.challenge.PokemonCombat.scale(next.scaling().healthFactor(), share) : 0,
+                state.passes(), config.maxSkipPasses, state.passProgress(), config.skipEveryNights, service.skipCost(party), raidNext,
+                state.skipped());
     }
 
     private static PhoneSnapshot.TierView tierView(CaricraftServer mod, Party party) {

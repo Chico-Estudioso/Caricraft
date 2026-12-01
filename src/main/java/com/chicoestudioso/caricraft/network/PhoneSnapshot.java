@@ -475,7 +475,23 @@ public record PhoneSnapshot(
                                 long nightCarins, long killReward, long nightReward, boolean blockSleep,
                                 List<String> blockedMobs, int wave, int effectiveLevel, boolean waves,
                                 List<CacheView> caches, long xp, long xpLevelStart, long xpNextLevel, List<ChestView> chests,
-                                BossesView bosses, TierView tier) {
+                                BossesView bosses, TierView tier, PowerView power) {
+    }
+
+    /**
+     * Incrementos de poder del desafío y pases para saltar noches.
+     *
+     * @param next        lo que habrá al subir de nivel ({@code null} en el nivel máximo)
+     * @param pokemonNow  escala del daño de los Pokémon (CobbleCari) a este nivel; 0 sin Cobblemon
+     * @param raidNext    la próxima noche de desafío es un asedio a la aldea (no se puede saltar)
+     */
+    public record PowerView(PowerStep now, PowerStep next, double pokemonNow, double pokemonNext, int passes, int maxPasses,
+                            int passProgress, int passEvery, long skipCost, boolean raidNext, int skipped) {
+    }
+
+    /** Refuerzo de los mobs a un nivel. */
+    public record PowerStep(int level, double health, double damage, int gear, int effects, int absorption, boolean fireResistance,
+                            double elite, double horde, int squads, int squadSize) {
     }
 
     /**

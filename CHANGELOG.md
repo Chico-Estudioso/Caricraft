@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **App Desafío** (ver `docs/CHALLENGE.md`):
+  - **Incrementos de poder:** tabla con cómo salen ahora los mobs y qué añade el siguiente nivel (vida, daño, equipo, efectos, absorción, élites, hordas y escuadrones) y la escala del daño de tus Pokémon.
+  - **Pases para saltar noches:** uno cada 3 noches superadas, como mucho 2. Usarlo cuesta 50 + 10 × nivel Carins y salta la próxima noche obligatoria (sin premio). Los asedios a la aldea no se pueden saltar.
+  - Comando `/caricraft desafio pases <n>`. Protocolo de red 28.
 - **Aldea 3 (parte 2): reclutamiento y comercio** (ver `docs/COMPANY.md`):
   - **Los aldeanos ya no aparecen solos ni se contratan pagando.** Tablón «Buscan aldea» en Cari & Company con gente que busca dónde vivir. Se les convence **por CariChat** (palabras clave, sin IA) hablándoles de lo que les importa y la aldea tiene de verdad: casa con cama libre, su puesto de trabajo, seguridad, prosperidad, vecinos, naturaleza o Pokémon. Dan pistas, dicen lo que falta y un insulto les echa. Convencidos, llegan a la **siguiente puesta de sol**, sin cama hasta que se les asigne. «Poner anuncio» trae gente nueva por Carins.
   - **Comercio** (app Aldea → Comercio): **puestos** de cada vecino con 2–4 cosas de su oficio que cambian cada día (descuento por nivel y corazones, hasta −35 %); **comprador de mercancías** día sí, día no, que paga en la tesorería (+10 % con mercado, +10 % con comerciante); el alcalde saca un **tope al día** (50 por nivel, el doble con banquero).

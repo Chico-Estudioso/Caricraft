@@ -21,6 +21,10 @@ public final class ChallengeState {
     long xp;
     /** Guardado antes de que existiera la experiencia: su nivel sale de las noches superadas (una sola vez). */
     boolean legacyLevel;
+    /** Pases para saltar una noche obligatoria, noches superadas hacia el siguiente y noches saltadas en total. */
+    int passes;
+    int passProgress;
+    int skipped;
     /** Categoría alcanzada (nunca baja). */
     ChallengeTier tier = ChallengeTier.OVERWORLD;
     /** Día en que el grupo empezó a jugar (para los días de gracia), o {@link #UNSET}. */
@@ -49,6 +53,25 @@ public final class ChallengeState {
     }
 
     /** Solo para cargar desde disco. */
+    public int passes() {
+        return passes;
+    }
+
+    public int passProgress() {
+        return passProgress;
+    }
+
+    public int skipped() {
+        return skipped;
+    }
+
+    /** Solo para cargar desde disco. */
+    public void restorePasses(int passes, int progress, int skipped) {
+        this.passes = Math.max(0, passes);
+        this.passProgress = Math.max(0, progress);
+        this.skipped = Math.max(0, skipped);
+    }
+
     public void restoreBosses(java.util.List<BossRecord> records) {
         bosses.clear();
         bosses.addAll(records);

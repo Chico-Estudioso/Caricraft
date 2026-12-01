@@ -153,6 +153,29 @@ public final class ChallengeManager {
 
     // ------------------------------------------------------------------ ciclo
 
+    /**
+     * Usa un pase para saltar la próxima noche obligatoria. Los asedios a la aldea no se pueden saltar. Avisa al
+     * compañero del dúo.
+     */
+    public static com.chicoestudioso.caricraft.core.ActionResult skip(CaricraftServer mod, net.minecraft.server.level.ServerPlayer player) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return com.chicoestudioso.caricraft.core.ActionResult.fail("no_profile");
+        }
+        boolean raidNext = party.company().town().defense.raidNext && party.company().town().inaugurated();
+        var result = mod.core().challenge().skipNight(party, day(mod.server()), raidNext);
+        if (result.success()) {
+            for (java.util.UUID member : party.members()) {
+                net.minecraft.server.level.ServerPlayer online = mod.server().getPlayerList().getPlayer(member);
+                if (online != null && !online.getUUID().equals(player.getUUID())) {
+                    mod.notify(online, true, "caricraft.notify.challenge_skipped", java.util.List.of(player.getGameProfile().getName()));
+                }
+            }
+            mod.markDirty();
+        }
+        return result;
+    }
+
     public static long day(MinecraftServer server) {
         return ChallengeService.dayIndex(server.overworld().getDayTime());
     }
