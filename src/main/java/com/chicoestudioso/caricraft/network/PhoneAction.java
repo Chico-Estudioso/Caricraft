@@ -145,7 +145,23 @@ public enum PhoneAction {
     /** CariChat: abrir una conversación (id del compañero o «village»); vacío para cerrarla. */
     CHAT_OPEN,
     /** CariChat: enviar un mensaje. arg1 = conversación, arg2 = texto. */
-    CHAT_SEND;
+    CHAT_SEND,
+    /** Infusor mecánico: entregar los bloques de diamante y esmeralda para estrenarlo. */
+    MECH_DELIVER,
+    /** Infusor mecánico: comprar orbes. arg1 = «1» o «16». */
+    MECH_BUY_ORBS,
+    /** Infusor mecánico: pagar la siguiente infusión (o mecanizar por primera vez). arg1 = hueco del inventario. */
+    MECH_INFUSE,
+    /** Infusor mecánico: volver a tirar las 3 opciones. arg1 = hueco. */
+    MECH_REROLL,
+    /** Infusor mecánico: elegir una opción. arg1 = hueco, arg2 = 0, 1 o 2. */
+    MECH_CHOOSE,
+    /** Infusor mecánico: desmontar (devuelve la mitad de los orbes). arg1 = hueco. */
+    MECH_DISASSEMBLE,
+    /** Infusor mecánico: runa de color. arg1 = hueco, arg2 = color (o vacío para quitarla). */
+    MECH_RUNE,
+    /** Infusor mecánico: liberar el hueco de un tipo cuya herramienta se perdió (sin devolver orbes). arg1 = tipo. */
+    MECH_RELEASE;
 
     private static final PhoneAction[] VALUES = values();
 

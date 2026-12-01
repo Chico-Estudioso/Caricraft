@@ -98,6 +98,18 @@ public final class CaricraftConfig {
     /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
     /** Caritech: energía (Team Reborn Energy), cables, baterías y generadores. Ver docs/CARITECH.md. */
     public static final class CaritechConfig {
+        /** Activa la sección Caritech del CariPhone (Infusor mecánico y orbes). Los bloques existen siempre. */
+        public boolean enabled = true;
+        /** Bloques de diamante que se entregan dentro de la app para estrenar el Infusor mecánico (tras pagarlo). */
+        public int mechDiamondBlocks = 3;
+        /** Bloques de esmeralda que se entregan dentro de la app para estrenar el Infusor mecánico. */
+        public int mechEmeraldBlocks = 3;
+        /** Carins por un orbe mecánico en el Infusor mecánico. */
+        public long orbPrice = 20;
+        /** Carins por un paquete de 16 orbes. */
+        public long orbPackPrice = 280;
+        /** Carins por poner (o cambiar) una runa de color a una herramienta mecanizada. */
+        public long runePrice = 150;
         /** E por tick a mediodía del panel solar (el avanzado, cuatro veces). */
         public long solarRate = 16;
         /** E por tick del aerogenerador a la altura del mar con todo despejado (sube con la altura y con mal tiempo). */
@@ -126,6 +138,11 @@ public final class CaricraftConfig {
             vibrationMaxPerSecond = Math.max(0, Math.min(1_000_000, vibrationMaxPerSecond));
             ranchPerPokemon = Math.max(0, Math.min(100_000, ranchPerPokemon));
             ranchMaxPokemon = clamp(ranchMaxPokemon, 0, 64);
+            mechDiamondBlocks = clamp(mechDiamondBlocks, 0, 64);
+            mechEmeraldBlocks = clamp(mechEmeraldBlocks, 0, 64);
+            orbPrice = Math.max(1, Math.min(100_000, orbPrice));
+            orbPackPrice = Math.max(1, Math.min(1_000_000, orbPackPrice));
+            runePrice = Math.max(0, Math.min(100_000, runePrice));
             ranchRadius = clamp(ranchRadius, 2, 16);
             millPerWorker = Math.max(0, Math.min(100_000, millPerWorker));
             upgradeMax = clamp(upgradeMax, 0, 16);

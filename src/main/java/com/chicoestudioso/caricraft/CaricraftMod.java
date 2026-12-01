@@ -23,6 +23,7 @@ public final class CaricraftMod implements ModInitializer {
         com.chicoestudioso.caricraft.block.entity.ModBlockEntities.register();
         com.chicoestudioso.caricraft.item.CaritechItems.register();
         com.chicoestudioso.caricraft.server.caritech.CableNetworks.register();
+        com.chicoestudioso.caricraft.server.caritech.MechCombat.register();
         CaricraftNetworking.registerPayloadTypes();
         PhoneActionHandler.register();
         com.chicoestudioso.caricraft.server.lens.PhotoUploads.register();

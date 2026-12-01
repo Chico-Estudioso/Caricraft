@@ -190,6 +190,16 @@ public final class PhoneActionHandler {
                 case TOWN_MAYOR -> com.chicoestudioso.caricraft.server.company.CompanyManager.transferMayor(mod, player);
                 case CHAT_OPEN -> com.chicoestudioso.caricraft.server.company.CompanyManager.chatOpen(mod, player, payload.arg1());
                 case CHAT_SEND -> com.chicoestudioso.caricraft.server.company.CompanyManager.chatSend(mod, player, payload.arg1(), payload.arg2());
+                case MECH_DELIVER -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.deliver(mod, player);
+                case MECH_BUY_ORBS -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.buyOrbs(mod, player, payload.arg1());
+                case MECH_INFUSE -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.infuse(mod, player, payload.arg1());
+                case MECH_REROLL -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.reroll(mod, player, payload.arg1());
+                case MECH_CHOOSE -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.choose(mod, player, payload.arg1(), payload.arg2());
+                case MECH_DISASSEMBLE -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.disassemble(mod, player, payload.arg1());
+                case MECH_RUNE -> payload.arg2().length() <= 16
+                        ? com.chicoestudioso.caricraft.server.caritech.MechInfuser.rune(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case MECH_RELEASE -> payload.arg1().length() <= 16
+                        ? com.chicoestudioso.caricraft.server.caritech.MechInfuser.release(mod, player, payload.arg1()) : invalid();
                 case PHOTO_PAGE -> {
                     try {
                         PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));

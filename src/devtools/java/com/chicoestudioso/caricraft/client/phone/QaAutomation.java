@@ -88,6 +88,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptLife();
         } else if ("CT".equals(role)) {
             scriptCaritech();
+        } else if ("MI".equals(role)) {
+            scriptMechInfuser();
         } else {
             scriptB();
         }
@@ -2260,7 +2262,7 @@ public final class QaAutomation implements ClientModInitializer {
         closePhone();
         // Recompensa en el Fin: el doble de Carins.
         then(10, () -> {
-            cmd("kill @e[type=minecraft:zombie]");
+            cmd("kill @e[tag=qa_target]");
             cmd("summon minecraft:zombie ~ ~ ~3 {NoAI:1b}");
         });
         then(20, () -> cmd("damage @e[type=minecraft:zombie,limit=1,sort=nearest] 1000 minecraft:player_attack by @s"));
@@ -2274,7 +2276,7 @@ public final class QaAutomation implements ClientModInitializer {
     /** Saca un zombi quieto delante y escribe su vida máxima, sus efectos y sus etiquetas (los lee el servidor). */
     private void measure(String label) {
         then(10, () -> {
-            cmd("kill @e[type=minecraft:zombie]");
+            cmd("kill @e[tag=qa_target]");
             log("MEDIDA " + label);
         });
         then(10, () -> cmd("summon minecraft:zombie ~ ~ ~4 {NoAI:1b,Rotation:[180f,0f]}"));
@@ -3349,5 +3351,141 @@ public final class QaAutomation implements ClientModInitializer {
         });
         shot("ct03_vista");
         then(20, () -> log("CARITECH fin"));
+    }
+    /** Infusor mecánico: compra en dos pasos, orbes, mecanizar, elegir, runa, «una por tipo» y desmontar. */
+    private void scriptMechInfuser() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 6000");
+            cmd("item replace entity @s hotbar.0 with minecraft:iron_sword");
+            cmd("item replace entity @s hotbar.1 with minecraft:diamond_pickaxe");
+            cmd("item replace entity @s hotbar.2 with minecraft:bow");
+            cmd("give @s minecraft:diamond_block 3");
+            cmd("give @s minecraft:emerald_block 2");
+        });
+        then(30, () -> act(PhoneAction.BUY_ITEM, "mech_infuser"));
+        then(20, () -> {
+            logRecentNotices(1);
+            phone().navigate(PhonePage.MECH_INFUSER);
+        });
+        shot("mi01_materiales");
+        then(10, () -> act(PhoneAction.MECH_DELIVER, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("give @s minecraft:emerald_block 1");
+        });
+        then(20, () -> act(PhoneAction.MECH_DELIVER, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("MECH listo=" + snap().mech().ready() + " bloques diamante=" + itemCount("minecraft:diamond_block")
+                    + " esmeralda=" + itemCount("minecraft:emerald_block"));
+        });
+        for (int i = 0; i < 6; i++) {
+            then(6, () -> act(PhoneAction.MECH_BUY_ORBS, "16"));
+        }
+        then(20, () -> log("MECH orbes=" + itemCount("caricraft:mechanical_orb") + " saldo=" + snap().balance()));
+        then(5, () -> phone().navigate(PhonePage.MECH_INFUSER));
+        shot("mi02_lista");
+        // Espada: primera infusión, volver a tirar y elegir; luego varios niveles más.
+        then(10, () -> act(PhoneAction.MECH_INFUSE, "0"));
+        then(20, () -> {
+            logRecentNotices(1);
+            phone().mechSlot = 0;
+            log("MECH opciones=" + snap().mech().items().get(0).pending());
+        });
+        then(90, () -> log("MECH espera al aviso"));
+        shot("mi03_opciones");
+        then(10, () -> act(PhoneAction.MECH_REROLL, "0"));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("MECH tras tirar=" + snap().mech().items().get(0).pending() + " orbes=" + itemCount("caricraft:mechanical_orb"));
+            act2(PhoneAction.MECH_CHOOSE, "0", "0");
+        });
+        for (int i = 0; i < 7; i++) {
+            then(12, () -> act(PhoneAction.MECH_INFUSE, "0"));
+            then(12, () -> {
+                var item = snap().mech().items().get(0);
+                int best = 0;
+                for (int k = 0; k < item.pending().size(); k++) {
+                    if (item.pending().get(k).startsWith("damage:")) {
+                        best = k;
+                    }
+                }
+                act2(PhoneAction.MECH_CHOOSE, "0", String.valueOf(best));
+            });
+        }
+        then(20, () -> {
+            var item = snap().mech().items().get(0);
+            log("MECH espada nivel=" + item.level() + " elecciones=" + item.picks() + " gastado→devolvería=" + item.refund()
+                    + " orbes=" + itemCount("caricraft:mechanical_orb"));
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        then(20, () -> cmd("attribute @s minecraft:generic.attack_damage get"));
+        then(10, () -> cmd("attribute @s minecraft:generic.entity_interaction_range get"));
+        then(90, () -> phone().mechSlot = 0);
+        shot("mi04_detalle");
+        // Runa roja
+        then(10, () -> act2(PhoneAction.MECH_RUNE, "0", "red"));
+        then(20, () -> {
+            logRecentNotices(1);
+            var stack = Minecraft.getInstance().player.getInventory().getItem(0);
+            log("MECH nombre=" + stack.getHoverName().getString() + " color=" + stack.getHoverName().getStyle().getColor());
+        });
+        shot("mi05_runa");
+        // Una por tipo: otra espada sale bloqueada.
+        then(10, () -> cmd("item replace entity @s hotbar.3 with minecraft:diamond_sword"));
+        then(20, () -> act(PhoneAction.MECH_INFUSE, "3"));
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().mech().items().forEach(i -> log("MECH objeto hueco=" + i.slot() + " " + i.item() + " bloqueado=" + i.blocked()
+                    + " mia=" + i.mine()));
+        });
+        // Pico: mecanizar y dejar una mejora sin elegir (para la descripción).
+        then(10, () -> act(PhoneAction.MECH_INFUSE, "1"));
+        then(20, () -> {
+            phone().mechSlot = -1;
+            log("MECH pico opciones=" + snap().mech().items().stream().filter(i -> i.slot() == 1).findFirst().get().pending());
+        });
+        shot("mi06_lista_final");
+        // Ataque a un zombi con la espada mecanizada (crítico y partículas de la runa).
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("summon minecraft:villager ~ ~ ~2 {NoAI:1b,Health:200f,Tags:[\"qa_target\"],attributes:[{id:\"minecraft:generic.max_health\",base:200d}]}");
+            cmd("tp @s ~ ~ ~ 0 10");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        for (int i = 0; i < 6; i++) {
+            then(14, () -> {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) {
+                    mc.gameMode.attack(mc.player, hit.getEntity());
+                    mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+            });
+        }
+        then(10, () -> cmd("data get entity @e[tag=qa_target,limit=1] Health"));
+        shot("mi07_golpe");
+        // Desmontar la espada.
+        then(10, () -> {
+            log("MECH orbes antes de desmontar=" + itemCount("caricraft:mechanical_orb"));
+            act(PhoneAction.MECH_DISASSEMBLE, "0");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("MECH orbes después=" + itemCount("caricraft:mechanical_orb") + " huecos=" + snap().mech().slots());
+            cmd("kill @e[tag=qa_target]");
+        });
+        then(20, () -> cmd("attribute @s minecraft:generic.attack_damage get"));
+        then(20, () -> act(PhoneAction.MECH_INFUSE, "3"));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("MECH fin");
+        });
     }
 }

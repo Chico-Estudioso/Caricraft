@@ -35,6 +35,7 @@ public final class CaricraftClient implements ClientModInitializer {
                 "key.caricraft.open_phone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
 
         ClientTrash.register();
+        com.chicoestudioso.caricraft.client.phone.MechTooltip.register();
         ClientSort.register();
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.chicoestudioso.caricraft.entity.ModEntities.COMPANION,
                 com.chicoestudioso.caricraft.client.company.CompanionRenderer::new);

@@ -265,4 +265,25 @@ for tier in ["iron", "gold", "diamond"]:
         for (x, y) in [(12, 2), (12, 3), (11, 3), (13, 3), (12, 4)]:
             p[x, y] = rgba((120, 255, 120))
     item(kit, f"cable_kit_{tier}")
+
+def orb(p):
+    """Orbe mecánico: esfera turquesa con brillo y un engranaje de latón dentro."""
+    import math
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            if d > 6.6:
+                continue
+            light = max(0.0, 1.0 - math.hypot(x - 5.5, y - 5.0) / 9.0)
+            base = (30, 150, 140) if d > 5.4 else (46, 196, 182)
+            p[x, y] = rgba(tuple(min(255, int(c + 90 * light)) for c in base))
+    brass, dark = (226, 180, 72), (150, 108, 34)
+    for (x, y) in [(7, 5), (8, 5), (6, 6), (9, 6), (5, 7), (10, 7), (5, 8), (10, 8), (6, 9), (9, 9), (7, 10), (8, 10)]:
+        p[x, y] = rgba(brass)
+    for (x, y) in [(7, 4), (8, 4), (4, 7), (4, 8), (11, 7), (11, 8), (7, 11), (8, 11)]:
+        p[x, y] = rgba(dark)
+    for (x, y) in [(7, 7), (8, 7), (7, 8), (8, 8)]:
+        p[x, y] = rgba((24, 60, 58))
+    p[4, 4] = rgba((230, 255, 250)); p[5, 4] = rgba((200, 250, 240))
+item(orb, "mechanical_orb")
 print("ok")

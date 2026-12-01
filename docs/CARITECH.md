@@ -102,6 +102,64 @@ El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna
 | Mejora de capacidad | 140 |
 | 2 kits de cable de hierro | 90 |
 
+## Infusor mecánico (sección Caritech del CariPhone)
+El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `caritech.enabled` está activado (lo está por defecto). Su primera app es el **Infusor mecánico**: mecaniza herramientas con **orbes mecánicos**, al estilo de las mejoras de Brotato.
+
+| Estreno con materiales | Las 3 opciones de una infusión | Herramienta mecanizada |
+|---|---|---|
+| ![Estreno](img/infusor_mecanico_materiales.png) | ![Opciones](img/infusor_mecanico_opciones.png) | ![Detalle](img/infusor_mecanico_detalle.png) |
+
+### Comprarlo (dos pasos)
+1. En la Tienda del CariPhone se paga la app: **800 Carins** (para el dúo).
+2. Al abrirla pide **3 bloques de diamante y 3 de esmeralda** (`mechDiamondBlocks`, `mechEmeraldBlocks`). Con «Entregar los materiales» el servidor los comprueba y los quita del inventario de quien pulsa. Desde ese momento el dúo entero puede usarla.
+
+### Orbes mecánicos
+- Se compran en la propia app: **1 por 20 Carins** o **16 por 280** (`orbPrice`, `orbPackPrice`). Van al inventario (si no caben, caen al suelo).
+- Solo existen con Caritech activado. Son un objeto normal: se pueden guardar, dar o tirar.
+
+### Mecanizar
+- Valen **espadas, hachas, picos, palas, azadas, arcos, ballestas, tridentes y mazas** (también los de otros mods que se llamen `*_sword`, `*_pickaxe`…). **Sin armaduras**.
+- Cada jugador puede tener **una herramienta mecanizada de cada tipo**: una espada, un pico, un arco… Si intentas mecanizar otra del mismo tipo, sale bloqueada hasta que desmontes la anterior (o liberes su hueco si la perdiste; eso no devuelve orbes).
+- **Infusión:** pagas los orbes del siguiente nivel y salen **3 estadísticas al azar** del tipo de la herramienta, cada una con su **rareza**. Eliges una y sube un nivel, **hasta el 20**. Lo pagado no se pierde si cierras la app: las opciones se quedan guardadas en la herramienta hasta que elijas.
+- **Volver a tirar** cuesta 1 orbe la primera vez y uno más cada vez dentro de la misma infusión.
+- **Coste:** `2 + nivel + nivel²/10` orbes: 3 para el nivel 1, 22 para el 10 y 62 para el 20. Del 1 al 10 son 109 orbes (unos 2.200 Carins) y del 1 al 20, unos 530.
+
+| Rareza | Color | Probabilidad en el nivel 1 | En el 10 | En el 20 |
+|---|---|---|---|---|
+| Común | gris | 83,5 % | 53,6 % | 15 % |
+| Rara | azul | 16,5 % | 30 % | 40 % |
+| Épica | morado | — | 15 % | 30 % |
+| Legendaria | rojo | — | 1,4 % | 15 % |
+
+### Estadísticas
+| Estadística | Común / rara / épica / legendaria | Tope | Herramientas |
+|---|---|---|---|
+| Daño | +0,5 / +1 / +1,5 / +2,5 | +12 | cuerpo a cuerpo |
+| Velocidad de ataque | +3 / 5 / 8 / 12 % | +60 % | cuerpo a cuerpo |
+| Alcance | +0,1 / 0,2 / 0,3 / 0,5 bloques | +2 | cuerpo a cuerpo |
+| Robo de vida | 1 / 2 / 3 / 5 % del daño | 20 % | cuerpo a cuerpo |
+| Perforación de armadura | 3 / 5 / 8 / 12 % | 60 % | armas (también arco y ballesta) |
+| Golpe crítico (×1,5) | 2 / 4 / 6 / 9 % | 50 % | armas |
+| Daño a los mobs del desafío | +4 / 7 / 10 / 15 % | +100 % | armas |
+| Daño de flecha | +5 / 8 / 12 / 18 % | +100 % | arco, ballesta y tridente |
+| No gastar flecha | 5 / 10 / 15 / 25 % | 75 % | arco, ballesta y tridente |
+| Velocidad de minado | +2 / 4 / 6 / 10 | +40 | pico, pala, azada y hacha |
+| Alcance con bloques | +0,25 / 0,5 / 0,75 / 1 | +3 | herramientas |
+| Experiencia extra en menas | 5 / 8 / 12 / 18 % | 100 % | herramientas |
+| Suerte | +0,25 / 0,5 / 1 / 1,5 | +5 | herramientas |
+| No gastar durabilidad | 5 / 8 / 12 / 18 % | 75 % | todas |
+
+- Una estadística que ya está en su tope no vuelve a salir.
+- Daño, velocidad, alcance, velocidad de minado, alcance con bloques y suerte son **atributos de Minecraft**: se ponen al jugador mientras lleva la herramienta en la mano principal (se ven con `/attribute`). El resto lo calcula el servidor al golpear, al disparar, al gastar durabilidad y al romper menas.
+- La mecanización va guardada **en la propia herramienta** y se ve en su descripción (nivel y estadísticas con el color de su rareza). Pasar de diamante a netherita en la mesa de herrería **la conserva**.
+
+### Desmontar
+- Desde la app, con dos toques: la herramienta queda como nueva, recuperas **la mitad de los orbes gastados** (infusiones y tiradas) y el hueco de su tipo queda libre. Así puedes pasar de una espada de hierro a una de netherita.
+
+### Runas de color
+- **150 Carins** (`runePrice`): roja, naranja, dorada, verde, cian, azul, morada, rosa o blanca. El nombre de la herramienta sale de ese color (también con nombre puesto en el yunque) y al golpear suelta partículas de ese color. Quitarla es gratis y la runa se queda aunque desmontes la herramienta.
+- El brillo de encantamiento no se tiñe: cambiarlo exige tocar el renderizado del juego.
+
 ## Configuración (`config/caricraft.json`, bloque `caritech`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
@@ -111,6 +169,12 @@ El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna
 | `ranchPerPokemon` / `ranchMaxPokemon` / `ranchRadius` | 2 / 16 / 8 | Generador de rancho |
 | `millPerWorker` | 16 | E/t por molinero |
 | `upgradeMax` / `speedUpgradeBonus` | 4 / 0,5 | Mejoras |
+| `enabled` | `true` | Sección Caritech del CariPhone (Infusor mecánico y orbes). Los bloques existen siempre |
+| `mechDiamondBlocks` / `mechEmeraldBlocks` | 3 / 3 | Bloques que se entregan para estrenar el Infusor mecánico |
+| `orbPrice` / `orbPackPrice` | 20 / 280 | Carins de 1 orbe y de 16 |
+| `runePrice` | 150 | Carins de una runa de color |
+
+El precio de la app sale en `prices` como el resto: `"mech_infuser": 800`.
 
 ## Código
 - `core/energy`: `EnergyTier` (niveles) y `EnergyRules` (generación, mejoras y reparto). Java puro con tests (`EnergyRulesTest`).
@@ -119,4 +183,7 @@ El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna
 - `server/caritech/CableNetworks`: redes de cables (se calculan al usarlas y se rehacen si cambia una conexión), su depósito y el reparto cada tick.
 - `item`: `WrenchItem`, `UpgradeItem`, `CableKitItem` y `CaritechItems` (pestaña del creativo).
 - `integration/cobblemon/CobblemonRanch`: cuenta los Pokémon de los rediles para el generador de rancho.
+- `core/mech`: `MechKind` (tipos), `MechStat` (estadísticas, valores y topes), `MechRarity`, `MechRules` (costes, rarezas, tiradas, elegir y devolver), `MechData` (lo guardado en la herramienta) y `MechRunes`. Java puro con tests (`MechRulesTest`).
+- `server/caritech/MechInfuser` (la app: estreno, orbes, infusiones, runas y desmontar), `MechItems` (datos en la herramienta) y `MechCombat` (atributos y efectos en partida). Mixins: `LivingEntityMechMixin` (crítico, flechas, desafío y perforación), `EnchantmentHelperMechMixin` (durabilidad y flechas) e `ItemStackRuneMixin` (color del nombre).
+- Cliente: `CaritechPages` (la app) y `MechTooltip` (descripción de la herramienta).
 - Texturas generadas por código con estilo de mod técnico clásico: `python3 tools/caritech_textures.py src/main/resources/assets/caricraft/textures` (el panel solar avanzado sale del normal con marco dorado).

@@ -44,6 +44,8 @@ public final class PlayerProfile {
     private long marriedAt;
     /** Último bebé con su pareja (ms). */
     private long lastBabyAt;
+    /** Infusor mecánico: tipo de herramienta → id de la que tiene mecanizada (una por tipo). */
+    private final java.util.Map<String, String> mechSlots = new java.util.LinkedHashMap<>();
 
     public PlayerProfile(UUID uuid, String name) {
         this.uuid = uuid;
@@ -233,5 +235,9 @@ public final class PlayerProfile {
 
     public void setLastBabyAt(long lastBabyAt) {
         this.lastBabyAt = lastBabyAt;
+    }
+
+    public java.util.Map<String, String> mechSlots() {
+        return mechSlots;
     }
 }

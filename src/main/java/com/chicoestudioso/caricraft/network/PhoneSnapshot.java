@@ -41,7 +41,41 @@ public record PhoneSnapshot(
         EliteView elite,
         TrashView trash,
         WorkshopView workshop,
-        CompanyView company) {
+        CompanyView company,
+        MechView mech) {
+
+    /**
+     * Infusor mecánico de Caritech.
+     *
+     * @param owned     el dúo ha pagado la app
+     * @param ready     ya se entregaron los bloques de diamante y esmeralda
+     * @param slots     tipo → nivel de la herramienta que el jugador tiene mecanizada de ese tipo (-1 si no la lleva encima)
+     * @param items     herramientas del inventario que se pueden mecanizar o que ya lo están
+     */
+    public record MechView(boolean enabled, boolean owned, boolean ready, int diamondBlocks, int emeraldBlocks, int needDiamond,
+                           int needEmerald, int orbs, long orbPrice, long orbPackPrice, long runePrice, int maxLevel,
+                           Map<String, Integer> slots, List<MechItem> items) {
+        public static MechView closed() {
+            return new MechView(false, false, false, 0, 0, 0, 0, 0, 0, 0, 0, 0, Map.of(), List.of());
+        }
+    }
+
+    /**
+     * Herramienta del inventario en el Infusor mecánico.
+     *
+     * @param slot     hueco del inventario
+     * @param kind     tipo (sword, pickaxe…)
+     * @param mine     está mecanizada y ocupa el hueco de su tipo del jugador
+     * @param blocked  no se puede mecanizar porque el jugador ya tiene otra de ese tipo
+     * @param picks    elecciones hechas ({@code estadística:rareza})
+     * @param pending  opciones pagadas sin elegir
+     * @param nextCost orbes de la siguiente infusión (0 en el nivel máximo)
+     * @param refund   orbes que se devuelven al desmontar
+     * @param rune     color de la runa ("" sin runa)
+     */
+    public record MechItem(int slot, String item, String kind, boolean mechanized, boolean mine, boolean blocked, int level,
+                           List<String> picks, List<String> pending, int rerollCost, int nextCost, int refund, String rune) {
+    }
 
     /**
      * Papelera del inventario.

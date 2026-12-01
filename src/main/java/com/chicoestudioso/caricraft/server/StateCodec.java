@@ -198,6 +198,9 @@ public final class StateCodec {
         challenge.put("bosses", bosses);
         tag.put("challenge", challenge);
         tag.put("routine", writeRoutine(party.routine()));
+        CompoundTag caritech = new CompoundTag();
+        caritech.putBoolean("mechReady", party.caritech().mechReady);
+        tag.put("caritech", caritech);
         CompoundTag savings = new CompoundTag();
         savings.putLong("balance", party.savings().balance());
         savings.putLong("day", party.savings().day());
@@ -336,6 +339,7 @@ public final class StateCodec {
         if (tag.contains("routine", Tag.TAG_COMPOUND)) {
             readRoutine(tag.getCompound("routine"), party.routine());
         }
+        party.caritech().mechReady = tag.getCompound("caritech").getBoolean("mechReady");
         if (tag.contains("savings", Tag.TAG_COMPOUND)) {
             CompoundTag sv = tag.getCompound("savings");
             party.savings().restore(sv.getLong("balance"), sv.contains("day") ? sv.getLong("day") : Long.MIN_VALUE, sv.getLong("min"),
@@ -552,6 +556,9 @@ public final class StateCodec {
             tag.putLong("marriedAt", profile.marriedAt());
         }
         tag.putLong("lastBaby", profile.lastBabyAt());
+        CompoundTag mech = new CompoundTag();
+        profile.mechSlots().forEach(mech::putString);
+        tag.put("mech", mech);
         return tag;
     }
 
@@ -582,6 +589,10 @@ public final class StateCodec {
             profile.marry(tag.getUUID("spouse"), tag.getString("spouseName"), tag.getBoolean("spouseNpc"), tag.getLong("marriedAt"));
         }
         profile.setLastBabyAt(tag.getLong("lastBaby"));
+        CompoundTag mech = tag.getCompound("mech");
+        for (String key : mech.getAllKeys()) {
+            profile.mechSlots().put(key, mech.getString(key));
+        }
         return profile;
     }
 

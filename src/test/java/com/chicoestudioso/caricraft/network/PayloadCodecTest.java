@@ -136,7 +136,10 @@ class PayloadCodecTest {
                         new PhoneSnapshot.ChatView(List.of(new PhoneSnapshot.ThreadView("village", "Villa Cari", true, 0, false, "", 0,
                                 "caricraft.chat.event.payday", true, List.of("4", "40", "12"), "Lucía", 1000L, 2)), "village",
                                 List.of(new PhoneSnapshot.MessageView("x", "Alex", false, true, "¡Hola!", List.of(), 999L)), List.of("Lucía")),
-                        80, 8, true, 6));
+                        80, 8, true, 6),
+                new PhoneSnapshot.MechView(true, true, true, 3, 1, 3, 3, 40, 20, 280, 150, 20, Map.of("sword", 4, "pickaxe", -1),
+                        List.of(new PhoneSnapshot.MechItem(0, "minecraft:diamond_sword", "sword", true, true, false, 4,
+                                List.of("damage:rare", "crit:epic"), List.of("reach:common", "lifesteal:rare", "damage:legendary"), 2, 8, 9, "red"))));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

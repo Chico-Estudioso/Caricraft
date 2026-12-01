@@ -27,6 +27,8 @@ public final class CaritechItems {
     public static final Item CABLE_KIT_IRON = new CableKitItem(EnergyTier.IRON, new Item.Properties().stacksTo(16));
     public static final Item CABLE_KIT_GOLD = new CableKitItem(EnergyTier.GOLD, new Item.Properties().stacksTo(16));
     public static final Item CABLE_KIT_DIAMOND = new CableKitItem(EnergyTier.DIAMOND, new Item.Properties().stacksTo(16));
+    /** Orbe mecánico: lo que gasta el Infusor mecánico. Se compra con Carins en la app. */
+    public static final Item MECHANICAL_ORB = new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
 
     private CaritechItems() {
     }
@@ -41,6 +43,7 @@ public final class CaritechItems {
         reg("cable_kit_iron", CABLE_KIT_IRON);
         reg("cable_kit_gold", CABLE_KIT_GOLD);
         reg("cable_kit_diamond", CABLE_KIT_DIAMOND);
+        reg("mechanical_orb", MECHANICAL_ORB);
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CaricraftConstants.id("caritech"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(com.chicoestudioso.caricraft.block.ModBlocks.SOLAR_PANEL))
                 .title(Component.translatable("itemGroup.caricraft.caritech"))
