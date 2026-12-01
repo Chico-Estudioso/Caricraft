@@ -1,17 +1,29 @@
-"""Genera los entrenadores de la Mini Liga de CobbleCari (formato de equipo de rctapi). Diseño propio.
+"""Herramienta de la plantilla de entrenadores de la Mini Liga de CobbleCari (Caricraft).
 
-Ocho personajes que aparecen en todas las categorías: en cada una llevan la etapa evolutiva más alta que su nivel máximo
-permite (la misma regla que se aplica a los Pokémon del jugador, con los datos de evolución de Cobblemon) y un equipo más
-grande y mejor preparado cuanto más alta es la categoría.
+La plantilla es UN solo fichero JSON: src/main/resources/data/caricraft/league/trainers.json (la que trae el mod). Un
+servidor puede usar la suya copiándola a config/caricraft_league.json y ejecutando /caricraft liga recargar.
+El formato está explicado en docs/LEAGUE_TRAINERS.md y en la clave "_guide" de la propia plantilla.
 
-Uso: python3 tools/league_trainers.py [ruta al JAR de Cobblemon]
-     (escribe src/main/resources/data/caricraft/league/trainers.json, que también se puede ampliar a mano)
+Uso:
+  python3 tools/league_trainers.py check [plantilla.json] [--jar JAR_DE_COBBLEMON]
+      Revisa una plantilla con los datos reales de Cobblemon (especies, etapas por nivel, habilidades, movimientos,
+      objetos, sexo, IV/EV, naturalezas...). Sin ruta, revisa la del mod. Devuelve 1 si hay errores.
+  python3 tools/league_trainers.py generate --force [--jar JAR_DE_COBBLEMON]
+      Vuelve a crear los 48 entrenadores base (8 personajes x 6 categorías). OJO: sobrescribe trainers.json entero,
+      así que borra lo que se haya añadido a mano. Solo hace falta si se cambian los personajes de este fichero.
+  python3 tools/league_trainers.py guide
+      Actualiza solo la clave "_guide" de trainers.json (sin tocar los entrenadores).
+
+Diseño propio: ocho personajes que aparecen en todas las categorías; en cada una llevan la etapa evolutiva más alta que
+su nivel máximo permite (la misma regla que se aplica a los Pokémon del jugador) y un equipo más grande y mejor preparado
+cuanto más alta es la categoría.
 """
 import glob
 import json
 import os
 import sys
 import zipfile
+import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "src", "main", "resources", "data", "caricraft", "league")
@@ -110,36 +122,205 @@ ACES = {
 }
 
 STATS = ("hp", "atk", "def", "spa", "spd", "spe")
+NATURES = ["hardy", "lonely", "brave", "adamant", "naughty", "bold", "docile", "relaxed", "impish", "lax", "timid", "hasty",
+           "serious", "jolly", "naive", "modest", "mild", "quiet", "bashful", "rash", "calm", "gentle", "sassy", "careful", "quirky"]
+GENDERS = ["MALE", "FEMALE", "GENDERLESS"]
+TERA_TYPES = ["normal", "fire", "water", "grass", "electric", "ice", "fighting", "poison", "ground", "flying", "psychic", "bug",
+              "rock", "ghost", "dragon", "dark", "steel", "fairy", "stellar"]
+TIER_IDS = [t[0] for t in TIERS]
+TIER_MAX = {t[0]: t[1] for t in TIERS}
+TEMPLATE_PATH = os.path.join(OUT, "trainers.json")
+# Recomendaciones por categoría (no obligatorias; son las que siguen los entrenadores base).
+TIER_HINTS = {
+    "bronze": "nivel máximo 20 · 3 Pokémon · IV 12 · sin EV · sin objeto · IA casi al máximo",
+    "silver": "nivel máximo 35 · 4 Pokémon · IV 20 · 128 EV en dos estadísticas · sin objeto · IA casi al máximo",
+    "gold": "nivel máximo 50 · 5 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+    "platinum": "nivel máximo 65 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+    "master": "nivel máximo 80 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+    "champion": "nivel máximo 100 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo · solo se abre tras vencer "
+                "a los campeones de las 4 regiones de COBBLEVERSE",
+}
+
+GUIDE = {
+    "about": "Entrenadores de la Mini Liga de CobbleCari (Caricraft). Este bloque '_guide' es solo documentación: el mod no lo "
+             "lee (cualquier clave que empiece por '_' se ignora, también dentro de un entrenador o de un Pokémon, así que "
+             "sirven de comentario). Guía completa con ejemplos y un texto para pedírselo a otra IA: docs/LEAGUE_TRAINERS.md.",
+    "where": "La plantilla del mod está en src/main/resources/data/caricraft/league/trainers.json. Para cambiarla en un "
+             "servidor sin recompilar: copiarla a config/caricraft_league.json, editarla y usar /caricraft liga recargar "
+             "(dice cuántos entrenadores se cargaron y por qué se descartó cada uno que falle).",
+    "how_to_add": [
+        "1. Copia un entrenador de la lista 'trainers' (o el de '_guide.template') y pégalo al final de la lista, con una coma entre entrenadores.",
+        "2. Ponle un 'id' nuevo que no exista (recomendado: categoría_personaje, p. ej. gold_nuria).",
+        "3. Elige su 'tier' (categoría) según la dificultad: bronze < silver < gold < platinum < master < champion.",
+        "4. Escribe su 'name' y su equipo 'team' (de 1 a 6 Pokémon) con los campos de 'pokemon_fields'.",
+        "5. Cada Pokémon va al nivel máximo de su categoría y tiene que ser una etapa que exista a ese nivel.",
+        "6. Revisa el fichero: python3 tools/league_trainers.py check ruta/al/fichero.json (o /caricraft liga recargar en el servidor).",
+    ],
+    "trainer_fields": {
+        "id": "OBLIGATORIO · texto único, en minúsculas y sin espacios (p. ej. 'gold_nuria'). Si se repite, el segundo se descarta.",
+        "tier": "OBLIGATORIO · categoría (liga) a la que pertenece: bronze, silver, gold, platinum, master o champion. "
+                "Marca la dificultad y el nivel máximo (ver 'tiers').",
+        "name": "OBLIGATORIO · nombre visible en el combate y en el CariPhone (p. ej. 'Nuria, la jardinera').",
+        "character": "opcional · personaje al que pertenece (p. ej. 'nuria'). Sirve para que el mismo personaje aparezca "
+                     "mejorado en varias categorías. Si falta, se usa el id.",
+        "team": "OBLIGATORIO · lista de 1 a 6 Pokémon (ver 'pokemon_fields'). El orden es el de salida al combate.",
+        "ai": "opcional · IA de RCT solo para este entrenador; si falta, se usa la de su categoría en 'tiers'. "
+              "Formato: {\"type\": \"rct\", \"data\": {\"moveBias\": 1.0, \"statusMoveBias\": 0.65, \"switchBias\": 1.0, \"maxSelectMargin\": 0.0}}.",
+        "battleTheme": "opcional · música del combate (id de un sonido, p. ej. 'cobblemon:battle.pvn.default').",
+    },
+    "pokemon_fields": {
+        "species": "OBLIGATORIO · especie de Cobblemon en minúsculas y sin espacios ni guiones raros: 'charizard', "
+                   "'mrmime', 'ironvaliant'. Sin 'cobblemon:' (se añade solo).",
+        "level": "recomendado · nivel; usa el nivel máximo de la categoría. Si falta, se pone el máximo; si lo pasa, se baja al máximo.",
+        "gender": "recomendado · sexo: MALE (macho), FEMALE (hembra) o GENDERLESS (sin sexo), en mayúsculas. Tiene que ser "
+                  "posible para la especie (Chansey solo FEMALE, Magnemite solo GENDERLESS). Si falta o no es posible, el mod "
+                  "elige uno válido.",
+        "nature": "recomendado · naturaleza en minúsculas e inglés: ver 'values.natures'. Si falta, al azar.",
+        "ability": "recomendado · habilidad en minúsculas, inglés y sin espacios: 'intimidate', 'swiftswim', 'hugepower'. "
+                   "Puede ser la oculta. Tiene que poder tenerla la especie.",
+        "moveset": "OBLIGATORIO · de 1 a 4 movimientos en minúsculas, inglés y sin espacios ni guiones: 'flamethrower', "
+                   "'uturn', 'closecombat', 'willowisp'. Deberían ser movimientos que la especie puede aprender.",
+        "ivs": "recomendado · IV de 0 a 31 por estadística: {\"hp\":31,\"atk\":31,\"def\":31,\"spa\":31,\"spd\":31,\"spe\":31}. "
+               "Las que falten valen 0.",
+        "evs": "recomendado · EV de 0 a 252 por estadística y 510 como mucho en total: {\"atk\":252,\"spe\":252,\"hp\":4}. "
+               "Las que falten valen 0. {} = sin EV.",
+        "heldItem": "opcional · objeto equipado: un id ('life_orb', 'leftovers', 'choice_scarf') o una lista de ids (se usa el "
+                    "primero que exista). Sin prefijo se entiende 'cobblemon:'; los objetos de Minecraft necesitan "
+                    "'minecraft:' (p. ej. 'minecraft:stick').",
+        "shiny": "opcional · true para que sea variocolor (solo estético). Por defecto false.",
+        "aspects": "opcional · formas: [\"alolan\"], [\"galarian\"], [\"hisuian\"], [\"paldean\"]… (p. ej. Ninetales de Alola: "
+                   "species 'ninetales' + aspects [\"alolan\"]).",
+        "nickname": "opcional · mote (texto).",
+    },
+    "tiers": TIER_HINTS,
+    "rules": [
+        "Nivel: como mucho el máximo de la categoría (bronze 20, silver 35, gold 50, platinum 65, master 80, champion 100).",
+        "Etapa: solo especies que existan a ese nivel por su evolución (Charizard evoluciona al 36: no vale en bronze ni silver; "
+        "Charmeleon, al 16, sí vale en bronze). Si no, el entrenador se descarta al cargar.",
+        "Evoluciones sin nivel (piedra, amistad, intercambio) se permiten, pero los entrenadores base no las usan antes de silver.",
+        "Sin legendarios, míticos ni ultraentes (no es obligatorio, pero es la norma de la liga; el comprobador avisa).",
+        "Cada categoría necesita al menos 5 entrenadores (cada semana salen 5 al azar). Cuantos más, más variedad.",
+        "Los objetos de la mochila no se usan en la liga.",
+    ],
+    "values": {
+        "natures": NATURES,
+        "stats": list(STATS),
+        "gender": GENDERS,
+    },
+    "ai_help": "IA de RCT (type 'rct'): moveBias y switchBias de 0 a 1 (1 = elige siempre el mejor movimiento / cambio), "
+               "statusMoveBias de 0 a 1 (cuánto usa movimientos de estado), maxSelectMargin (0 = sin margen de error). "
+               "Bronze y silver vienen 'casi al máximo' (0.95 / 0.6 / 0.95 / 0.05) y el resto 'al máximo' (1.0 / 0.65 / 1.0 / 0.0). "
+               "Para subir o bajar la dificultad de una categoría, cambia su 'ai' en 'tiers'.",
+    "template": {
+        "id": "gold_nuria",
+        "tier": "gold",
+        "character": "nuria",
+        "name": "Nuria, la jardinera",
+        "team": [
+            {"species": "venusaur", "level": 50, "gender": "FEMALE", "nature": "modest", "ability": "chlorophyll",
+             "moveset": ["gigadrain", "sludgebomb", "sleeppowder", "synthesis"],
+             "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
+             "evs": {"spa": 252, "spe": 252, "hp": 4}, "heldItem": "black_sludge"},
+            {"species": "ninetales", "aspects": ["alolan"], "level": 50, "gender": "FEMALE", "nature": "timid",
+             "ability": "snowwarning", "moveset": ["blizzard", "moonblast", "auroraveil", "freezedry"],
+             "ivs": {"hp": 31, "atk": 31, "def": 31, "spa": 31, "spd": 31, "spe": 31},
+             "evs": {"spa": 252, "spe": 252, "hp": 4}, "heldItem": "light_clay"},
+        ],
+    },
+}
 
 
-def cobblemon_jar():
-    if len(sys.argv) > 1:
-        return sys.argv[1]
-    found = glob.glob(os.path.join(ROOT, ".gradle", "loom-cache", "remapped_mods", "**", "fabric-*1.21.1.jar"), recursive=True)
-    found = [f for f in found if "cobblemon" in f]
-    if not found:
-        sys.exit("No encuentro el JAR de Cobblemon; pásalo como argumento.")
-    return found[0]
+def cobblemon_jar(args):
+    if "--jar" in args:
+        return args[args.index("--jar") + 1]
+    patterns = [os.path.join(ROOT, ".gradle", "loom-cache", "remapped_mods", "**", "*.jar"),
+                os.path.join(ROOT, "build", "loom-cache", "remapped_working", "*.jar")]
+    for pattern in patterns:
+        found = [f for f in glob.glob(pattern, recursive=True) if "cobblemon" in f.lower() and "fabric" in f.lower()
+                 and "sources" not in f]
+        if found:
+            return found[0]
+    sys.exit("No encuentro el JAR de Cobblemon (ejecuta antes ./gradlew build o pásalo con --jar).")
+
+
+class Cobblemon:
+    """Lo que hace falta de los datos de Cobblemon para revisar entrenadores."""
+
+    def __init__(self, jar):
+        self.species = {}
+        self.lang = {}
+        with zipfile.ZipFile(jar) as z:
+            for name in z.namelist():
+                if name.startswith("data/cobblemon/species/") and name.endswith(".json"):
+                    self.species[os.path.basename(name)[:-5]] = json.loads(z.read(name))
+            self.lang = json.loads(z.read("assets/cobblemon/lang/en_us.json"))
+        self.pre = {}
+        for species, d in self.species.items():
+            for evo in d.get("evolutions", []) or []:
+                result = str(evo.get("result", "")).split(" ")[0]
+                level = 0
+                for req in evo.get("requirements", []) or []:
+                    if req.get("variant") == "level":
+                        level = max(level, int(req.get("minLevel", 0)))
+                self.pre.setdefault(result, (species, level))
+
+    def min_level(self, species):
+        return min_level(species, self.pre)
+
+    def data(self, species, aspects=()):
+        """Datos de la especie o, si se piden aspectos (alolan, galarian…), los de esa forma encima de los de la especie."""
+        base = self.species.get(species, {})
+        for form in base.get("forms", []) or []:
+            if aspects and set(form.get("aspects", []) or []) & set(aspects):
+                return {**base, **{k: v for k, v in form.items() if k in ("abilities", "moves", "maleRatio")}}
+        return base
+
+    def has_form(self, species, aspects):
+        return any(set(f.get("aspects", []) or []) & set(aspects) for f in self.species.get(species, {}).get("forms", []) or [])
+
+    def learnable(self, species, aspects=()):
+        out = set()
+        for entry in self.data(species, aspects).get("moves", []) or []:
+            out.add(entry.split(":", 1)[-1])
+        return out
+
+    def levelup(self, species, max_level):
+        """Movimientos que aprende subiendo de nivel hasta max_level, del más alto al más bajo."""
+        out = []
+        for entry in self.species.get(species, {}).get("moves", []) or []:
+            head, _, move = entry.partition(":")
+            if head.isdigit() and int(head) <= max_level:
+                out.append((int(head), move))
+        out.sort(key=lambda x: -x[0])
+        return [m for _, m in out]
+
+    def ability_list(self, species):
+        return list(self.species.get(species, {}).get("abilities", []) or [])
+
+    def abilities(self, species, aspects=()):
+        return {a.split(":", 1)[-1] for a in self.data(species, aspects).get("abilities", []) or []}
+
+    def male_ratio(self, species):
+        return float(self.species.get(species, {}).get("maleRatio", 0.5))
+
+    def labels(self, species):
+        return set(self.species.get(species, {}).get("labels", []) or [])
+
+    def move_exists(self, move):
+        return f"cobblemon.move.{move}" in self.lang
+
+    def ability_exists(self, ability):
+        return f"cobblemon.ability.{ability}" in self.lang
+
+    def item_exists(self, item):
+        if ":" in item and not item.startswith("cobblemon:"):
+            return None  # de Minecraft u otro mod: no se puede comprobar aquí
+        return f"item.cobblemon.{item.split(':', 1)[-1]}" in self.lang
 
 
 def load_species(jar):
-    """especie → (preevolución, nivel que pide la evolución desde ella, o 0 si no es por nivel)."""
-    data = {}
-    with zipfile.ZipFile(jar) as z:
-        for name in z.namelist():
-            if name.startswith("data/cobblemon/species/") and name.endswith(".json"):
-                d = json.loads(z.read(name))
-                data[os.path.basename(name)[:-5]] = d
-    pre = {}
-    for species, d in data.items():
-        for evo in d.get("evolutions", []) or []:
-            result = str(evo.get("result", "")).split(" ")[0]
-            level = 0
-            for req in evo.get("requirements", []) or []:
-                if req.get("variant") == "level":
-                    level = max(level, int(req.get("minLevel", 0)))
-            pre.setdefault(result, (species, level))
-    return data, pre
+    c = Cobblemon(jar)
+    return c.species, c.pre
 
 
 def min_level(species, pre):
@@ -174,66 +355,275 @@ def pick_stage(stages, max_level, pre):
     return best
 
 
-def build(character, name, lines, tier, pre):
+# Movimientos flojos que no se usan para rellenar huecos.
+WEAK_MOVES = {"growl", "tailwhip", "leer", "sandattack", "splash", "harden", "defensecurl", "focusenergy", "smokescreen",
+              "withdraw", "stringshot", "poisonpowder", "kinesis", "teleport", "celebrate", "babydolleyes", "charm",
+              "tickle", "featherdance", "screech", "minimize", "doubleteam", "lockon", "mindreader", "odorsleuth",
+              "foresight", "helpinghand", "followme", "afteryou", "sweetscent", "playnice", "confide", "lunge",
+              "astonish", "absorb", "wrap", "bind", "constrict", "leechlife", "peck", "pound", "scratch", "tackle",
+              "ember", "watergun", "thundershock", "gust", "lick", "bubble", "powdersnow", "fairywind", "growth",
+              "endure", "detect", "protect", "rest", "sleeptalk", "snore", "camouflage", "conversion", "mimic"}
+
+
+def stage_ability(cob, species, final, wanted):
+    """La habilidad pedida si la especie la tiene; si no, la del mismo hueco (normal u oculta) de su lista."""
+    own = cob.ability_list(species)
+    names = [a.split(":", 1)[-1] for a in own]
+    if wanted in names or not own:
+        return wanted
+    final_list = cob.ability_list(final)
+    hidden = any(a == "h:" + wanted for a in final_list)
+    if hidden:
+        for a in own:
+            if a.startswith("h:"):
+                return a[2:]
+    plain = [a for a in own if not a.startswith("h:")]
+    idx = next((i for i, a in enumerate(a for a in final_list if not a.startswith("h:")) if a == wanted), 0)
+    return (plain[idx] if idx < len(plain) else (plain or own)[0]).split(":", 1)[-1]
+
+
+def stage_moves(cob, species, wanted, max_level):
+    """Los movimientos pedidos que la especie aprende; los huecos, con sus mejores movimientos por nivel."""
+    learn = cob.learnable(species)
+    moves = [m for m in wanted if m in learn]
+    for m in cob.levelup(species, max_level):
+        if len(moves) >= 4:
+            break
+        if m not in moves and m not in WEAK_MOVES:
+            moves.append(m)
+    return moves[:4] or wanted[:4]
+
+
+def gender_for(cob, species, key):
+    ratio = cob.male_ratio(species)
+    if ratio < 0:
+        return "GENDERLESS"
+    roll = (zlib.crc32(key.encode()) % 1000) / 1000.0
+    return "MALE" if roll < ratio else "FEMALE"
+
+
+def build(cob, trainer_id, lines, tier, character):
     tier_id, max_level, size, iv, ev, ai, items = tier
     chosen = lines[:size]
     if tier_id == "champion":
         chosen = [ACES[character]] + lines[:size - 1]
     team = []
-    for ln in chosen:
-        species = pick_stage(ln["stages"], max_level, pre)
+    for i, ln in enumerate(chosen):
+        species = pick_stage(ln["stages"], max_level, cob.pre)
+        final = ln["stages"][-1]
         evs = {}
         if ev:
             for stat in ln["evs"].split(","):
                 evs[stat] = ev
             spare = next(s for s in ("hp", "spe", "def", "spd", "atk", "spa") if s not in evs)
             evs[spare] = 4 if ev == 252 else 0
-        entry = {"species": species, "level": max_level, "nature": ln["nature"], "ability": ln["ability"],
-                 "moveset": ln["moves"], "ivs": {s: iv for s in STATS}, "evs": evs}
+            evs = {k: v for k, v in evs.items() if v > 0}
+        entry = {"species": species, "level": max_level, "gender": gender_for(cob, species, f"{trainer_id}#{i}"),
+                 "nature": ln["nature"], "ability": stage_ability(cob, species, final, ln["ability"]),
+                 "moveset": stage_moves(cob, species, ln["moves"], max_level),
+                 "ivs": {s: iv for s in STATS}, "evs": evs}
         if items and ln["item"]:
-            entry["heldItem"] = [ln["item"]]
+            entry["heldItem"] = ln["item"]
         team.append(entry)
-    return {"name": name, "team": team}
+    return team
 
 
-INFO = [
-    "Entrenadores de la Mini Liga de CobbleCari (Caricraft). Se pueden añadir más copiando el formato.",
-    "Guía completa para añadirlos (también para otra IA): docs/LEAGUE_TRAINERS.md.",
-    "Cada entrenador: id único, tier (bronze, silver, gold, platinum, master o champion), character (personaje: el mismo en",
-    "todas las categorías en las que aparezca), name (lo que se ve en el combate), team (de 1 a 6 Pokémon en el formato de",
-    "rctapi) y, si se quiere, ai (si no, la de su categoría en 'tiers'). Los Pokémon van al nivel máximo de su categoría",
-    "y solo pueden ser etapas que existan a ese nivel (Charizard, que evoluciona al 36, no vale en Bronce, máximo 20).",
-    "Para usarlo en un servidor sin recompilar: copiarlo a config/caricraft_league.json y /caricraft liga recargar.",
-]
+def write(doc):
+    with open(TEMPLATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
-def main():
-    jar = cobblemon_jar()
-    data, pre = load_species(jar)
-    os.makedirs(OUT, exist_ok=True)
-    for old in glob.glob(os.path.join(OUT, "*.json")):
-        os.remove(old)
+def generate(args):
+    if "--force" not in args and os.path.exists(TEMPLATE_PATH):
+        sys.exit("trainers.json ya existe y 'generate' lo sobrescribiría entero (se perdería lo añadido a mano).\n"
+                 "Si de verdad quieres regenerar los entrenadores base: python3 tools/league_trainers.py generate --force")
+    cob = Cobblemon(cobblemon_jar(args))
     trainers = []
-    problems = []
     for character, name, lines in CHARACTERS:
         for ln in lines + [ACES[character]]:
             for s in ln["stages"]:
-                if s not in data:
-                    problems.append(f"{character}: especie desconocida {s}")
+                if s not in cob.species:
+                    print("AVISO", character, "especie desconocida", s)
         for tier in TIERS:
-            model = build(character, name, lines, tier, pre)
-            trainers.append({"id": f"{tier[0]}_{character}", "tier": tier[0], "character": character, "name": name,
-                             "team": model["team"]})
-    doc = {"_info": INFO, "format": 1,
+            tid = f"{tier[0]}_{character}"
+            trainers.append({"id": tid, "tier": tier[0], "character": character, "name": name,
+                             "team": build(cob, tid, lines, tier, character)})
+    doc = {"_guide": GUIDE, "format": 1,
            "tiers": {t[0]: {"maxLevel": t[1], "ai": t[5]} for t in TIERS},
            "trainers": trainers}
-    with open(os.path.join(OUT, "trainers.json"), "w", encoding="utf-8") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-    for p in problems:
-        print("AVISO", p)
-    print(len(trainers), "entrenadores en trainers.json")
+    write(doc)
+    print(len(trainers), "entrenadores en", TEMPLATE_PATH)
+    return check([TEMPLATE_PATH] + args)
+
+
+def guide(args):
+    with open(TEMPLATE_PATH, encoding="utf-8") as f:
+        doc = json.load(f)
+    doc.pop("_info", None)
+    rest = {k: v for k, v in doc.items() if k != "_guide"}
+    write({"_guide": GUIDE, **rest})
+    print("_guide actualizado en", TEMPLATE_PATH)
+    return 0
+
+
+def check(args):
+    """Revisa una plantilla. Errores = el mod descartaría al entrenador; avisos = se carga, pero conviene corregirlo."""
+    paths = [a for a in args if a.endswith(".json")]
+    path = paths[0] if paths else TEMPLATE_PATH
+    cob = Cobblemon(cobblemon_jar(args))
+    errors, warnings = [], []
+    try:
+        with open(path, encoding="utf-8") as f:
+            doc = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"ERROR: {path} no es un JSON válido: {e}")
+        return 1
+    tiers = doc.get("tiers", {})
+    for t in TIER_IDS:
+        if t not in tiers:
+            warnings.append(f"'tiers' no tiene '{t}' (se usará la IA por defecto de rctapi)")
+        elif tiers[t].get("maxLevel") not in (None, TIER_MAX[t]):
+            warnings.append(f"tiers.{t}.maxLevel es {tiers[t].get('maxLevel')}, pero el mod usa {TIER_MAX[t]} (no se puede cambiar aquí)")
+    seen = set()
+    per_tier = {t: 0 for t in TIER_IDS}
+    for n, t in enumerate(doc.get("trainers", []), 1):
+        if not isinstance(t, dict):
+            errors.append(f"entrada {n}: no es un objeto {{ … }}")
+            continue
+        tid = str(t.get("id", "")).strip()
+        label = tid or f"entrada {n}"
+
+        def err(msg):
+            errors.append(f"{label}: {msg}")
+
+        def warn(msg):
+            warnings.append(f"{label}: {msg}")
+
+        if not tid:
+            err("falta 'id'")
+        elif tid in seen:
+            err("el id está repetido")
+        seen.add(tid)
+        tier = str(t.get("tier", "")).lower()
+        if tier not in TIER_IDS:
+            err(f"'tier' = '{t.get('tier')}' no vale: usa {', '.join(TIER_IDS)}")
+            continue
+        per_tier[tier] += 1
+        if not str(t.get("name", "")).strip():
+            warn("sin 'name' (se verá el id)")
+        team = t.get("team", [])
+        if not isinstance(team, list) or not 1 <= len(team) <= 6:
+            err("'team' tiene que llevar de 1 a 6 Pokémon")
+            continue
+        max_level = TIER_MAX[tier]
+        names = [str(m.get("species", "")).split(":")[-1].lower() for m in team if isinstance(m, dict)]
+        if len(set(names)) != len(names):
+            warn("repite especie dentro del equipo")
+        for i, mon in enumerate(team, 1):
+            where = f"Pokémon {i}"
+            if not isinstance(mon, dict):
+                err(f"{where} no es un objeto {{ … }}")
+                continue
+            species = str(mon.get("species", "")).split(":")[-1].lower()
+            where = f"Pokémon {i} ({species or '¿?'})"
+            if species not in cob.species:
+                err(f"{where}: la especie no existe en Cobblemon")
+                continue
+            level = mon.get("level", max_level)
+            if not isinstance(level, int) or level < 1:
+                err(f"{where}: 'level' tiene que ser un número entero")
+                continue
+            if level > max_level:
+                warn(f"{where}: nivel {level} > {max_level}; el mod lo bajará a {max_level}")
+                level = max_level
+            elif level < max_level:
+                warn(f"{where}: nivel {level}; lo normal es el máximo de la categoría ({max_level})")
+            need = cob.min_level(species)
+            if need > level:
+                err(f"{where}: esa etapa existe desde el nivel {need} y va al {level} (usa una etapa anterior)")
+            if cob.labels(species) & {"legendary", "mythical", "ultra_beast"}:
+                warn(f"{where}: es legendario/mítico/ultraente (la liga no los usa)")
+            aspects = [a for a in mon.get("aspects", []) or [] if isinstance(a, str)]
+            if aspects and not cob.has_form(species, aspects):
+                warn(f"{where}: {species} no tiene la forma {aspects} (se usará la normal)")
+            gender = mon.get("gender")
+            ratio = cob.male_ratio(species)
+            if gender is None:
+                warn(f"{where}: sin 'gender' (el mod elegirá uno)")
+            elif gender not in GENDERS:
+                err(f"{where}: 'gender' = '{gender}': usa MALE, FEMALE o GENDERLESS (en mayúsculas)")
+            elif (gender == "GENDERLESS") != (ratio < 0) or (gender == "MALE" and ratio == 0) or (gender == "FEMALE" and ratio == 1):
+                warn(f"{where}: esa especie no puede ser {gender} (el mod lo corregirá)")
+            nature = mon.get("nature")
+            if nature is not None and str(nature).split(":")[-1] not in NATURES:
+                err(f"{where}: naturaleza '{nature}' desconocida")
+            ability = mon.get("ability")
+            if ability:
+                ab = str(ability).split(":")[-1]
+                if not cob.ability_exists(ab):
+                    err(f"{where}: habilidad '{ability}' desconocida")
+                elif ab not in cob.abilities(species, aspects):
+                    warn(f"{where}: {species} no tiene la habilidad '{ab}' (puede: {', '.join(sorted(cob.abilities(species, aspects)))})")
+            moves = mon.get("moveset", [])
+            if not isinstance(moves, list) or not 1 <= len(moves) <= 4:
+                err(f"{where}: 'moveset' tiene que llevar de 1 a 4 movimientos")
+                moves = []
+            if len(set(moves)) != len(moves):
+                warn(f"{where}: movimientos repetidos")
+            learn = cob.learnable(species, aspects)
+            for mv in moves:
+                m = str(mv).split(":")[-1]
+                if not cob.move_exists(m):
+                    err(f"{where}: movimiento '{mv}' desconocido")
+                elif learn and m not in learn:
+                    warn(f"{where}: {species} no aprende '{m}'")
+            for key, cap in (("ivs", 31), ("evs", 252)):
+                stats = mon.get(key, {})
+                if not isinstance(stats, dict):
+                    err(f"{where}: '{key}' tiene que ser un objeto {{\"hp\": …}}")
+                    continue
+                for stat, value in stats.items():
+                    if stat not in STATS:
+                        err(f"{where}: '{key}.{stat}' no existe; usa {', '.join(STATS)}")
+                    elif not isinstance(value, int) or not 0 <= value <= cap:
+                        err(f"{where}: '{key}.{stat}' = {value}; tiene que estar entre 0 y {cap}")
+                if key == "evs" and sum(v for v in stats.values() if isinstance(v, int)) > 510:
+                    err(f"{where}: los EV suman más de 510")
+            held = mon.get("heldItem")
+            if held:
+                for item in held if isinstance(held, list) else [held]:
+                    ok = cob.item_exists(str(item))
+                    if ok is False:
+                        err(f"{where}: objeto '{item}' desconocido")
+            for aspect in mon.get("aspects", []) or []:
+                if not isinstance(aspect, str):
+                    err(f"{where}: 'aspects' tiene que ser una lista de textos")
+    for t, count in per_tier.items():
+        if count < 5:
+            warnings.append(f"la categoría {t} tiene {count} entrenadores (cada semana se eligen 5)")
+    for w in warnings:
+        print("AVISO ", w)
+    for e in errors:
+        print("ERROR ", e)
+    total = len(doc.get("trainers", []))
+    print(f"{path}: {total} entrenadores · {len(errors)} errores · {len(warnings)} avisos")
+    return 1 if errors else 0
+
+
+def main():
+    args = sys.argv[1:]
+    command = args[0] if args else "check"
+    rest = args[1:]
+    if command == "check":
+        return check(rest)
+    if command == "generate":
+        return generate(rest)
+    if command == "guide":
+        return guide(rest)
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

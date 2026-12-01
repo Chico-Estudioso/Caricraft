@@ -1,13 +1,163 @@
 {
-  "_info": [
-    "Entrenadores de la Mini Liga de CobbleCari (Caricraft). Se pueden añadir más copiando el formato.",
-    "Guía completa para añadirlos (también para otra IA): docs/LEAGUE_TRAINERS.md.",
-    "Cada entrenador: id único, tier (bronze, silver, gold, platinum, master o champion), character (personaje: el mismo en",
-    "todas las categorías en las que aparezca), name (lo que se ve en el combate), team (de 1 a 6 Pokémon en el formato de",
-    "rctapi) y, si se quiere, ai (si no, la de su categoría en 'tiers'). Los Pokémon van al nivel máximo de su categoría",
-    "y solo pueden ser etapas que existan a ese nivel (Charizard, que evoluciona al 36, no vale en Bronce, máximo 20).",
-    "Para usarlo en un servidor sin recompilar: copiarlo a config/caricraft_league.json y /caricraft liga recargar."
-  ],
+  "_guide": {
+    "about": "Entrenadores de la Mini Liga de CobbleCari (Caricraft). Este bloque '_guide' es solo documentación: el mod no lo lee (cualquier clave que empiece por '_' se ignora, también dentro de un entrenador o de un Pokémon, así que sirven de comentario). Guía completa con ejemplos y un texto para pedírselo a otra IA: docs/LEAGUE_TRAINERS.md.",
+    "where": "La plantilla del mod está en src/main/resources/data/caricraft/league/trainers.json. Para cambiarla en un servidor sin recompilar: copiarla a config/caricraft_league.json, editarla y usar /caricraft liga recargar (dice cuántos entrenadores se cargaron y por qué se descartó cada uno que falle).",
+    "how_to_add": [
+      "1. Copia un entrenador de la lista 'trainers' (o el de '_guide.template') y pégalo al final de la lista, con una coma entre entrenadores.",
+      "2. Ponle un 'id' nuevo que no exista (recomendado: categoría_personaje, p. ej. gold_nuria).",
+      "3. Elige su 'tier' (categoría) según la dificultad: bronze < silver < gold < platinum < master < champion.",
+      "4. Escribe su 'name' y su equipo 'team' (de 1 a 6 Pokémon) con los campos de 'pokemon_fields'.",
+      "5. Cada Pokémon va al nivel máximo de su categoría y tiene que ser una etapa que exista a ese nivel.",
+      "6. Revisa el fichero: python3 tools/league_trainers.py check ruta/al/fichero.json (o /caricraft liga recargar en el servidor)."
+    ],
+    "trainer_fields": {
+      "id": "OBLIGATORIO · texto único, en minúsculas y sin espacios (p. ej. 'gold_nuria'). Si se repite, el segundo se descarta.",
+      "tier": "OBLIGATORIO · categoría (liga) a la que pertenece: bronze, silver, gold, platinum, master o champion. Marca la dificultad y el nivel máximo (ver 'tiers').",
+      "name": "OBLIGATORIO · nombre visible en el combate y en el CariPhone (p. ej. 'Nuria, la jardinera').",
+      "character": "opcional · personaje al que pertenece (p. ej. 'nuria'). Sirve para que el mismo personaje aparezca mejorado en varias categorías. Si falta, se usa el id.",
+      "team": "OBLIGATORIO · lista de 1 a 6 Pokémon (ver 'pokemon_fields'). El orden es el de salida al combate.",
+      "ai": "opcional · IA de RCT solo para este entrenador; si falta, se usa la de su categoría en 'tiers'. Formato: {\"type\": \"rct\", \"data\": {\"moveBias\": 1.0, \"statusMoveBias\": 0.65, \"switchBias\": 1.0, \"maxSelectMargin\": 0.0}}.",
+      "battleTheme": "opcional · música del combate (id de un sonido, p. ej. 'cobblemon:battle.pvn.default')."
+    },
+    "pokemon_fields": {
+      "species": "OBLIGATORIO · especie de Cobblemon en minúsculas y sin espacios ni guiones raros: 'charizard', 'mrmime', 'ironvaliant'. Sin 'cobblemon:' (se añade solo).",
+      "level": "recomendado · nivel; usa el nivel máximo de la categoría. Si falta, se pone el máximo; si lo pasa, se baja al máximo.",
+      "gender": "recomendado · sexo: MALE (macho), FEMALE (hembra) o GENDERLESS (sin sexo), en mayúsculas. Tiene que ser posible para la especie (Chansey solo FEMALE, Magnemite solo GENDERLESS). Si falta o no es posible, el mod elige uno válido.",
+      "nature": "recomendado · naturaleza en minúsculas e inglés: ver 'values.natures'. Si falta, al azar.",
+      "ability": "recomendado · habilidad en minúsculas, inglés y sin espacios: 'intimidate', 'swiftswim', 'hugepower'. Puede ser la oculta. Tiene que poder tenerla la especie.",
+      "moveset": "OBLIGATORIO · de 1 a 4 movimientos en minúsculas, inglés y sin espacios ni guiones: 'flamethrower', 'uturn', 'closecombat', 'willowisp'. Deberían ser movimientos que la especie puede aprender.",
+      "ivs": "recomendado · IV de 0 a 31 por estadística: {\"hp\":31,\"atk\":31,\"def\":31,\"spa\":31,\"spd\":31,\"spe\":31}. Las que falten valen 0.",
+      "evs": "recomendado · EV de 0 a 252 por estadística y 510 como mucho en total: {\"atk\":252,\"spe\":252,\"hp\":4}. Las que falten valen 0. {} = sin EV.",
+      "heldItem": "opcional · objeto equipado: un id ('life_orb', 'leftovers', 'choice_scarf') o una lista de ids (se usa el primero que exista). Sin prefijo se entiende 'cobblemon:'; los objetos de Minecraft necesitan 'minecraft:' (p. ej. 'minecraft:stick').",
+      "shiny": "opcional · true para que sea variocolor (solo estético). Por defecto false.",
+      "aspects": "opcional · formas: [\"alolan\"], [\"galarian\"], [\"hisuian\"], [\"paldean\"]… (p. ej. Ninetales de Alola: species 'ninetales' + aspects [\"alolan\"]).",
+      "nickname": "opcional · mote (texto)."
+    },
+    "tiers": {
+      "bronze": "nivel máximo 20 · 3 Pokémon · IV 12 · sin EV · sin objeto · IA casi al máximo",
+      "silver": "nivel máximo 35 · 4 Pokémon · IV 20 · 128 EV en dos estadísticas · sin objeto · IA casi al máximo",
+      "gold": "nivel máximo 50 · 5 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+      "platinum": "nivel máximo 65 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+      "master": "nivel máximo 80 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo",
+      "champion": "nivel máximo 100 · 6 Pokémon · IV 31 · EV 252/252/4 · con objeto · IA al máximo · solo se abre tras vencer a los campeones de las 4 regiones de COBBLEVERSE"
+    },
+    "rules": [
+      "Nivel: como mucho el máximo de la categoría (bronze 20, silver 35, gold 50, platinum 65, master 80, champion 100).",
+      "Etapa: solo especies que existan a ese nivel por su evolución (Charizard evoluciona al 36: no vale en bronze ni silver; Charmeleon, al 16, sí vale en bronze). Si no, el entrenador se descarta al cargar.",
+      "Evoluciones sin nivel (piedra, amistad, intercambio) se permiten, pero los entrenadores base no las usan antes de silver.",
+      "Sin legendarios, míticos ni ultraentes (no es obligatorio, pero es la norma de la liga; el comprobador avisa).",
+      "Cada categoría necesita al menos 5 entrenadores (cada semana salen 5 al azar). Cuantos más, más variedad.",
+      "Los objetos de la mochila no se usan en la liga."
+    ],
+    "values": {
+      "natures": [
+        "hardy",
+        "lonely",
+        "brave",
+        "adamant",
+        "naughty",
+        "bold",
+        "docile",
+        "relaxed",
+        "impish",
+        "lax",
+        "timid",
+        "hasty",
+        "serious",
+        "jolly",
+        "naive",
+        "modest",
+        "mild",
+        "quiet",
+        "bashful",
+        "rash",
+        "calm",
+        "gentle",
+        "sassy",
+        "careful",
+        "quirky"
+      ],
+      "stats": [
+        "hp",
+        "atk",
+        "def",
+        "spa",
+        "spd",
+        "spe"
+      ],
+      "gender": [
+        "MALE",
+        "FEMALE",
+        "GENDERLESS"
+      ]
+    },
+    "ai_help": "IA de RCT (type 'rct'): moveBias y switchBias de 0 a 1 (1 = elige siempre el mejor movimiento / cambio), statusMoveBias de 0 a 1 (cuánto usa movimientos de estado), maxSelectMargin (0 = sin margen de error). Bronze y silver vienen 'casi al máximo' (0.95 / 0.6 / 0.95 / 0.05) y el resto 'al máximo' (1.0 / 0.65 / 1.0 / 0.0). Para subir o bajar la dificultad de una categoría, cambia su 'ai' en 'tiers'.",
+    "template": {
+      "id": "gold_nuria",
+      "tier": "gold",
+      "character": "nuria",
+      "name": "Nuria, la jardinera",
+      "team": [
+        {
+          "species": "venusaur",
+          "level": 50,
+          "gender": "FEMALE",
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": "black_sludge"
+        },
+        {
+          "species": "ninetales",
+          "aspects": [
+            "alolan"
+          ],
+          "level": 50,
+          "gender": "FEMALE",
+          "nature": "timid",
+          "ability": "snowwarning",
+          "moveset": [
+            "blizzard",
+            "moonblast",
+            "auroraveil",
+            "freezedry"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": "light_clay"
+        }
+      ]
+    }
+  },
   "format": 1,
   "tiers": {
     "bronze": {
@@ -93,6 +243,7 @@
         {
           "species": "pidgeotto",
           "level": 20,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -114,13 +265,14 @@
         {
           "species": "staravia",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
             "bravebird",
-            "closecombat",
             "uturn",
-            "quickattack"
+            "quickattack",
+            "endeavor"
           ],
           "ivs": {
             "hp": 12,
@@ -135,13 +287,14 @@
         {
           "species": "corvisquire",
           "level": 20,
+          "gender": "MALE",
           "nature": "impish",
-          "ability": "pressure",
+          "ability": "keeneye",
           "moveset": [
             "bravebird",
-            "bodypress",
             "roost",
-            "defog"
+            "defog",
+            "pluck"
           ],
           "ivs": {
             "hp": 12,
@@ -164,6 +317,7 @@
         {
           "species": "pidgeotto",
           "level": 35,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -182,13 +336,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "staraptor",
           "level": 35,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -207,20 +361,20 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "corvisquire",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "impish",
-          "ability": "pressure",
+          "ability": "keeneye",
           "moveset": [
             "bravebird",
-            "bodypress",
             "roost",
-            "defog"
+            "defog",
+            "drillpeck"
           ],
           "ivs": {
             "hp": 20,
@@ -232,13 +386,13 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         },
         {
           "species": "skarmory",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "sturdy",
           "moveset": [
@@ -257,8 +411,7 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         }
       ]
@@ -272,6 +425,7 @@
         {
           "species": "pidgeot",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -293,13 +447,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "staraptor",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -321,13 +474,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "corviknight",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "pressure",
           "moveset": [
@@ -349,13 +501,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "skarmory",
           "level": 50,
+          "gender": "MALE",
           "nature": "impish",
           "ability": "sturdy",
           "moveset": [
@@ -377,13 +528,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "rocky_helmet"
-          ]
+          "heldItem": "rocky_helmet"
         },
         {
           "species": "noivern",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "infiltrator",
           "moveset": [
@@ -405,9 +555,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         }
       ]
     },
@@ -420,6 +568,7 @@
         {
           "species": "pidgeot",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -441,13 +590,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "staraptor",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -469,13 +617,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "corviknight",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "pressure",
           "moveset": [
@@ -497,13 +644,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "skarmory",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "sturdy",
           "moveset": [
@@ -525,13 +671,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "rocky_helmet"
-          ]
+          "heldItem": "rocky_helmet"
         },
         {
           "species": "noivern",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "infiltrator",
           "moveset": [
@@ -553,20 +698,19 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         },
         {
           "species": "honchkrow",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "moxie",
           "moveset": [
             "bravebird",
             "suckerpunch",
-            "knockoff",
-            "roost"
+            "roost",
+            "comeuppance"
           ],
           "ivs": {
             "hp": 31,
@@ -581,9 +725,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         }
       ]
     },
@@ -596,6 +738,7 @@
         {
           "species": "pidgeot",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -617,13 +760,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "staraptor",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -645,13 +787,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "corviknight",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "pressure",
           "moveset": [
@@ -673,13 +814,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "skarmory",
           "level": 80,
+          "gender": "MALE",
           "nature": "impish",
           "ability": "sturdy",
           "moveset": [
@@ -701,13 +841,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "rocky_helmet"
-          ]
+          "heldItem": "rocky_helmet"
         },
         {
           "species": "noivern",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "infiltrator",
           "moveset": [
@@ -729,20 +868,19 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         },
         {
           "species": "honchkrow",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "moxie",
           "moveset": [
             "bravebird",
             "suckerpunch",
-            "knockoff",
-            "roost"
+            "roost",
+            "comeuppance"
           ],
           "ivs": {
             "hp": 31,
@@ -757,9 +895,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         }
       ]
     },
@@ -772,6 +908,7 @@
         {
           "species": "talonflame",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "galewings",
           "moveset": [
@@ -793,13 +930,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "pidgeot",
           "level": 100,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "keeneye",
           "moveset": [
@@ -821,13 +957,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "staraptor",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -849,13 +984,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "corviknight",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "impish",
           "ability": "pressure",
           "moveset": [
@@ -877,13 +1011,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "skarmory",
           "level": 100,
+          "gender": "MALE",
           "nature": "impish",
           "ability": "sturdy",
           "moveset": [
@@ -905,13 +1038,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "rocky_helmet"
-          ]
+          "heldItem": "rocky_helmet"
         },
         {
           "species": "noivern",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "infiltrator",
           "moveset": [
@@ -933,9 +1065,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         }
       ]
     },
@@ -948,8 +1078,9 @@
         {
           "species": "larvitar",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "adamant",
-          "ability": "sandstream",
+          "ability": "guts",
           "moveset": [
             "stoneedge",
             "crunch",
@@ -969,6 +1100,7 @@
         {
           "species": "gible",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -990,6 +1122,7 @@
         {
           "species": "sandshrew",
           "level": 20,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1019,8 +1152,9 @@
         {
           "species": "pupitar",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "adamant",
-          "ability": "sandstream",
+          "ability": "shedskin",
           "moveset": [
             "stoneedge",
             "crunch",
@@ -1037,13 +1171,13 @@
           },
           "evs": {
             "hp": 128,
-            "atk": 128,
-            "spe": 0
+            "atk": 128
           }
         },
         {
           "species": "gabite",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -1062,13 +1196,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "sandslash",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1087,13 +1221,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "golem",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "sturdy",
           "moveset": [
@@ -1112,8 +1246,7 @@
           },
           "evs": {
             "hp": 128,
-            "atk": 128,
-            "spe": 0
+            "atk": 128
           }
         }
       ]
@@ -1127,8 +1260,9 @@
         {
           "species": "pupitar",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
-          "ability": "sandstream",
+          "ability": "shedskin",
           "moveset": [
             "stoneedge",
             "crunch",
@@ -1148,13 +1282,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "smooth_rock"
-          ]
+          "heldItem": "smooth_rock"
         },
         {
           "species": "garchomp",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -1176,13 +1309,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "sandslash",
           "level": 50,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1208,6 +1340,7 @@
         {
           "species": "golem",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "sturdy",
           "moveset": [
@@ -1229,13 +1362,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "custap_berry"
-          ]
+          "heldItem": "custap_berry"
         },
         {
           "species": "rhyperior",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "solidrock",
           "moveset": [
@@ -1257,9 +1389,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -1272,6 +1402,7 @@
         {
           "species": "tyranitar",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "sandstream",
           "moveset": [
@@ -1293,13 +1424,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "smooth_rock"
-          ]
+          "heldItem": "smooth_rock"
         },
         {
           "species": "garchomp",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -1321,13 +1451,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "sandslash",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1353,6 +1482,7 @@
         {
           "species": "golem",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "sturdy",
           "moveset": [
@@ -1374,13 +1504,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "custap_berry"
-          ]
+          "heldItem": "custap_berry"
         },
         {
           "species": "rhyperior",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "solidrock",
           "moveset": [
@@ -1402,13 +1531,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "excadrill",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -1430,9 +1558,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         }
       ]
     },
@@ -1445,6 +1571,7 @@
         {
           "species": "tyranitar",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "sandstream",
           "moveset": [
@@ -1466,13 +1593,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "smooth_rock"
-          ]
+          "heldItem": "smooth_rock"
         },
         {
           "species": "garchomp",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -1494,13 +1620,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "sandslash",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1526,6 +1651,7 @@
         {
           "species": "golem",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "sturdy",
           "moveset": [
@@ -1547,13 +1673,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "custap_berry"
-          ]
+          "heldItem": "custap_berry"
         },
         {
           "species": "rhyperior",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "solidrock",
           "moveset": [
@@ -1575,13 +1700,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "excadrill",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -1603,9 +1727,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         }
       ]
     },
@@ -1618,6 +1740,7 @@
         {
           "species": "krookodile",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -1639,13 +1762,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "tyranitar",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "sandstream",
           "moveset": [
@@ -1667,13 +1789,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "smooth_rock"
-          ]
+          "heldItem": "smooth_rock"
         },
         {
           "species": "garchomp",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "roughskin",
           "moveset": [
@@ -1695,13 +1816,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "sandslash",
           "level": 100,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "sandrush",
           "moveset": [
@@ -1727,6 +1847,7 @@
         {
           "species": "golem",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "sturdy",
           "moveset": [
@@ -1748,13 +1869,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "custap_berry"
-          ]
+          "heldItem": "custap_berry"
         },
         {
           "species": "rhyperior",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "solidrock",
           "moveset": [
@@ -1776,9 +1896,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -1791,6 +1909,7 @@
         {
           "species": "ivysaur",
           "level": 20,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -1812,13 +1931,13 @@
         {
           "species": "grotle",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
-            "woodhammer",
-            "earthquake",
-            "stoneedge",
-            "shellsmash"
+            "shellsmash",
+            "curse",
+            "razorleaf"
           ],
           "ivs": {
             "hp": 12,
@@ -1833,13 +1952,14 @@
         {
           "species": "bayleef",
           "level": 20,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
             "gigadrain",
-            "dragontail",
             "synthesis",
-            "leechseed"
+            "leechseed",
+            "reflect"
           ],
           "ivs": {
             "hp": 12,
@@ -1862,6 +1982,7 @@
         {
           "species": "venusaur",
           "level": 35,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -1880,13 +2001,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "torterra",
           "level": 35,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
@@ -1905,13 +2026,13 @@
           },
           "evs": {
             "hp": 128,
-            "atk": 128,
-            "spe": 0
+            "atk": 128
           }
         },
         {
           "species": "meganium",
           "level": 35,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
@@ -1930,13 +2051,13 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         },
         {
           "species": "vileplume",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "effectspore",
           "moveset": [
@@ -1955,8 +2076,7 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         }
       ]
@@ -1970,6 +2090,7 @@
         {
           "species": "venusaur",
           "level": 50,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -1991,13 +2112,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "torterra",
           "level": 50,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
@@ -2019,13 +2139,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "meganium",
           "level": 50,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
@@ -2047,13 +2166,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "vileplume",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "effectspore",
           "moveset": [
@@ -2075,13 +2193,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "roserade",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2103,9 +2220,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "focus_sash"
-          ]
+          "heldItem": "focus_sash"
         }
       ]
     },
@@ -2118,6 +2233,7 @@
         {
           "species": "venusaur",
           "level": 65,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -2139,13 +2255,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "torterra",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
@@ -2167,13 +2282,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "meganium",
           "level": 65,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
@@ -2195,13 +2309,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "vileplume",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "effectspore",
           "moveset": [
@@ -2223,13 +2336,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "roserade",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2251,13 +2363,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "focus_sash"
-          ]
+          "heldItem": "focus_sash"
         },
         {
           "species": "jumpluff",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "infiltrator",
           "moveset": [
@@ -2291,6 +2402,7 @@
         {
           "species": "venusaur",
           "level": 80,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -2312,13 +2424,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "torterra",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
@@ -2340,13 +2451,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "meganium",
           "level": 80,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
@@ -2368,13 +2478,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "vileplume",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "effectspore",
           "moveset": [
@@ -2396,13 +2505,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "roserade",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2424,13 +2532,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "focus_sash"
-          ]
+          "heldItem": "focus_sash"
         },
         {
           "species": "jumpluff",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "infiltrator",
           "moveset": [
@@ -2464,6 +2571,7 @@
         {
           "species": "decidueye",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "longreach",
           "moveset": [
@@ -2485,13 +2593,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "venusaur",
           "level": 100,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "chlorophyll",
           "moveset": [
@@ -2513,13 +2620,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "torterra",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "overgrow",
           "moveset": [
@@ -2541,13 +2647,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "meganium",
           "level": 100,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "overgrow",
           "moveset": [
@@ -2569,13 +2674,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "vileplume",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "effectspore",
           "moveset": [
@@ -2597,13 +2701,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "black_sludge"
-          ]
+          "heldItem": "black_sludge"
         },
         {
           "species": "roserade",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2625,9 +2728,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "focus_sash"
-          ]
+          "heldItem": "focus_sash"
         }
       ]
     },
@@ -2640,6 +2741,7 @@
         {
           "species": "wartortle",
           "level": 20,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -2661,6 +2763,7 @@
         {
           "species": "gyarados",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -2682,13 +2785,14 @@
         {
           "species": "horsea",
           "level": 20,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
             "hydropump",
-            "dracometeor",
             "icebeam",
-            "raindance"
+            "raindance",
+            "dragonbreath"
           ],
           "ivs": {
             "hp": 12,
@@ -2711,6 +2815,7 @@
         {
           "species": "wartortle",
           "level": 35,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -2729,13 +2834,13 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         },
         {
           "species": "gyarados",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -2754,13 +2859,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "kingdra",
           "level": 35,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
@@ -2779,13 +2884,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "starmie",
           "level": 35,
+          "gender": "GENDERLESS",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2804,8 +2909,7 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         }
       ]
@@ -2819,6 +2923,7 @@
         {
           "species": "blastoise",
           "level": 50,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -2840,13 +2945,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "gyarados",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -2868,13 +2972,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "kingdra",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
@@ -2896,13 +2999,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "starmie",
           "level": 50,
+          "gender": "GENDERLESS",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -2924,13 +3026,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "azumarill",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "hugepower",
           "moveset": [
@@ -2952,9 +3053,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         }
       ]
     },
@@ -2967,6 +3066,7 @@
         {
           "species": "blastoise",
           "level": 65,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -2988,13 +3088,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "gyarados",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -3016,13 +3115,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "kingdra",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
@@ -3044,13 +3142,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "starmie",
           "level": 65,
+          "gender": "GENDERLESS",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -3072,13 +3169,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "azumarill",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "hugepower",
           "moveset": [
@@ -3100,13 +3196,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "greninja",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "protean",
           "moveset": [
@@ -3128,9 +3223,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         }
       ]
     },
@@ -3143,6 +3236,7 @@
         {
           "species": "blastoise",
           "level": 80,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -3164,13 +3258,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "gyarados",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -3192,13 +3285,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "kingdra",
           "level": 80,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
@@ -3220,13 +3312,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "starmie",
           "level": 80,
+          "gender": "GENDERLESS",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -3248,13 +3339,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "azumarill",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "hugepower",
           "moveset": [
@@ -3276,13 +3366,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "greninja",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "protean",
           "moveset": [
@@ -3304,9 +3393,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_specs"
-          ]
+          "heldItem": "choice_specs"
         }
       ]
     },
@@ -3319,6 +3406,7 @@
         {
           "species": "lapras",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "waterabsorb",
           "moveset": [
@@ -3340,13 +3428,12 @@
             "spa": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "blastoise",
           "level": 100,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "raindish",
           "moveset": [
@@ -3368,13 +3455,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "white_herb"
-          ]
+          "heldItem": "white_herb"
         },
         {
           "species": "gyarados",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "intimidate",
           "moveset": [
@@ -3396,13 +3482,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "kingdra",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "swiftswim",
           "moveset": [
@@ -3424,13 +3509,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "starmie",
           "level": 100,
+          "gender": "GENDERLESS",
           "nature": "timid",
           "ability": "naturalcure",
           "moveset": [
@@ -3452,13 +3536,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "azumarill",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "hugepower",
           "moveset": [
@@ -3480,9 +3563,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         }
       ]
     },
@@ -3495,13 +3576,14 @@
         {
           "species": "charmeleon",
           "level": 20,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
             "fireblast",
-            "airslash",
             "focusblast",
-            "roost"
+            "firefang",
+            "dragonbreath"
           ],
           "ivs": {
             "hp": 12,
@@ -3516,13 +3598,14 @@
         {
           "species": "growlithe",
           "level": 20,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
             "flareblitz",
-            "extremespeed",
             "closecombat",
-            "morningsun"
+            "morningsun",
+            "agility"
           ],
           "ivs": {
             "hp": 12,
@@ -3537,6 +3620,7 @@
         {
           "species": "ponyta",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -3566,13 +3650,14 @@
         {
           "species": "charmeleon",
           "level": 35,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
             "fireblast",
-            "airslash",
             "focusblast",
-            "roost"
+            "flamethrower",
+            "slash"
           ],
           "ivs": {
             "hp": 20,
@@ -3584,13 +3669,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "arcanine",
           "level": 35,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -3609,13 +3694,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "ponyta",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -3634,13 +3719,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "raichu",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "lightningrod",
           "moveset": [
@@ -3659,8 +3744,7 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         }
       ]
@@ -3674,6 +3758,7 @@
         {
           "species": "charizard",
           "level": 50,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
@@ -3695,13 +3780,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "arcanine",
           "level": 50,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -3723,13 +3807,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "rapidash",
           "level": 50,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -3755,6 +3838,7 @@
         {
           "species": "raichu",
           "level": 50,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "lightningrod",
           "moveset": [
@@ -3776,13 +3860,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "luxray",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -3804,9 +3887,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         }
       ]
     },
@@ -3819,6 +3900,7 @@
         {
           "species": "charizard",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
@@ -3840,13 +3922,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "arcanine",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -3868,13 +3949,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "rapidash",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -3900,6 +3980,7 @@
         {
           "species": "raichu",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "lightningrod",
           "moveset": [
@@ -3921,13 +4002,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "luxray",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -3949,13 +4029,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "magnezone",
           "level": 65,
+          "gender": "GENDERLESS",
           "nature": "modest",
           "ability": "magnetpull",
           "moveset": [
@@ -3977,9 +4056,7 @@
             "spa": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -3992,6 +4069,7 @@
         {
           "species": "charizard",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
@@ -4013,13 +4091,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "arcanine",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -4041,13 +4118,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "rapidash",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -4073,6 +4149,7 @@
         {
           "species": "raichu",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "lightningrod",
           "moveset": [
@@ -4094,13 +4171,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "luxray",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -4122,13 +4198,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "magnezone",
           "level": 80,
+          "gender": "GENDERLESS",
           "nature": "modest",
           "ability": "magnetpull",
           "moveset": [
@@ -4150,9 +4225,7 @@
             "spa": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -4165,6 +4238,7 @@
         {
           "species": "volcarona",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "flamebody",
           "moveset": [
@@ -4186,13 +4260,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "charizard",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "solarpower",
           "moveset": [
@@ -4214,13 +4287,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "arcanine",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -4242,13 +4314,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "rapidash",
           "level": 100,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "flashfire",
           "moveset": [
@@ -4274,6 +4345,7 @@
         {
           "species": "raichu",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "lightningrod",
           "moveset": [
@@ -4295,13 +4367,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "luxray",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "intimidate",
           "moveset": [
@@ -4323,9 +4394,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         }
       ]
     },
@@ -4338,13 +4407,14 @@
         {
           "species": "machop",
           "level": 20,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
             "dynamicpunch",
-            "stoneedge",
             "knockoff",
-            "bulletpunch"
+            "bulletpunch",
+            "scaryface"
           ],
           "ivs": {
             "hp": 12,
@@ -4359,13 +4429,14 @@
         {
           "species": "riolu",
           "level": 20,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
             "aurasphere",
-            "flashcannon",
             "nastyplot",
-            "vacuumwave"
+            "vacuumwave",
+            "rocksmash"
           ],
           "ivs": {
             "hp": 12,
@@ -4380,13 +4451,14 @@
         {
           "species": "mankey",
           "level": 20,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
             "closecombat",
-            "ragefist",
             "uturn",
-            "bulkup"
+            "bulkup",
+            "swagger"
           ],
           "ivs": {
             "hp": 12,
@@ -4409,6 +4481,7 @@
         {
           "species": "machamp",
           "level": 35,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
@@ -4427,13 +4500,13 @@
           },
           "evs": {
             "hp": 128,
-            "atk": 128,
-            "spe": 0
+            "atk": 128
           }
         },
         {
           "species": "lucario",
           "level": 35,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
@@ -4452,13 +4525,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "annihilape",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
@@ -4477,13 +4550,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "hitmonchan",
           "level": 35,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "ironfist",
           "moveset": [
@@ -4502,8 +4575,7 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         }
       ]
@@ -4517,6 +4589,7 @@
         {
           "species": "machamp",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
@@ -4538,13 +4611,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "lucario",
           "level": 50,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
@@ -4566,13 +4638,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "annihilape",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
@@ -4594,13 +4665,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hitmonchan",
           "level": 50,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "ironfist",
           "moveset": [
@@ -4622,13 +4692,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "conkeldurr",
           "level": 50,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "guts",
           "moveset": [
@@ -4650,9 +4719,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "flame_orb"
-          ]
+          "heldItem": "flame_orb"
         }
       ]
     },
@@ -4665,6 +4732,7 @@
         {
           "species": "machamp",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
@@ -4686,13 +4754,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "lucario",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
@@ -4714,13 +4781,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "annihilape",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
@@ -4742,13 +4808,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hitmonchan",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "ironfist",
           "moveset": [
@@ -4770,13 +4835,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "conkeldurr",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "guts",
           "moveset": [
@@ -4798,13 +4862,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "flame_orb"
-          ]
+          "heldItem": "flame_orb"
         },
         {
           "species": "hariyama",
           "level": 65,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "thickfat",
           "moveset": [
@@ -4826,9 +4889,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -4841,6 +4902,7 @@
         {
           "species": "machamp",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
@@ -4862,13 +4924,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "lucario",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
@@ -4890,13 +4951,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "annihilape",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
@@ -4918,13 +4978,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hitmonchan",
           "level": 80,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "ironfist",
           "moveset": [
@@ -4946,13 +5005,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "conkeldurr",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "guts",
           "moveset": [
@@ -4974,13 +5032,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "flame_orb"
-          ]
+          "heldItem": "flame_orb"
         },
         {
           "species": "hariyama",
           "level": 80,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "thickfat",
           "moveset": [
@@ -5002,9 +5059,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         }
       ]
     },
@@ -5017,6 +5072,7 @@
         {
           "species": "kommoo",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "bulletproof",
           "moveset": [
@@ -5038,13 +5094,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "throat_spray"
-          ]
+          "heldItem": "throat_spray"
         },
         {
           "species": "machamp",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "noguard",
           "moveset": [
@@ -5066,13 +5121,12 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "sitrus_berry"
-          ]
+          "heldItem": "sitrus_berry"
         },
         {
           "species": "lucario",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "innerfocus",
           "moveset": [
@@ -5094,13 +5148,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "annihilape",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "defiant",
           "moveset": [
@@ -5122,13 +5175,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hitmonchan",
           "level": 100,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "ironfist",
           "moveset": [
@@ -5150,13 +5202,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "assault_vest"
-          ]
+          "heldItem": "assault_vest"
         },
         {
           "species": "conkeldurr",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "guts",
           "moveset": [
@@ -5178,9 +5229,7 @@
             "atk": 252,
             "spe": 4
           },
-          "heldItem": [
-            "flame_orb"
-          ]
+          "heldItem": "flame_orb"
         }
       ]
     },
@@ -5193,13 +5242,14 @@
         {
           "species": "kadabra",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
             "psychic",
             "shadowball",
-            "focusblast",
-            "calmmind"
+            "calmmind",
+            "psychocut"
           ],
           "ivs": {
             "hp": 12,
@@ -5214,13 +5264,14 @@
         {
           "species": "kirlia",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
-            "moonblast",
             "psychic",
             "mysticalfire",
-            "calmmind"
+            "calmmind",
+            "psybeam"
           ],
           "ivs": {
             "hp": 12,
@@ -5235,13 +5286,14 @@
         {
           "species": "gastly",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "timid",
-          "ability": "cursedbody",
+          "ability": "levitate",
           "moveset": [
             "shadowball",
             "sludgebomb",
-            "focusblast",
-            "nastyplot"
+            "nastyplot",
+            "curse"
           ],
           "ivs": {
             "hp": 12,
@@ -5264,6 +5316,7 @@
         {
           "species": "alakazam",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
@@ -5282,13 +5335,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "gardevoir",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
@@ -5307,13 +5360,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "gengar",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "cursedbody",
           "moveset": [
@@ -5332,13 +5385,13 @@
           },
           "evs": {
             "spa": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "slowpoke",
           "level": 35,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "regenerator",
           "moveset": [
@@ -5357,8 +5410,7 @@
           },
           "evs": {
             "hp": 128,
-            "def": 128,
-            "spe": 0
+            "def": 128
           }
         }
       ]
@@ -5372,6 +5424,7 @@
         {
           "species": "alakazam",
           "level": 50,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
@@ -5393,13 +5446,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "gardevoir",
           "level": 50,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
@@ -5421,13 +5473,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "gengar",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "cursedbody",
           "moveset": [
@@ -5449,13 +5500,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "slowbro",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "regenerator",
           "moveset": [
@@ -5477,13 +5527,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "togekiss",
           "level": 50,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "serenegrace",
           "moveset": [
@@ -5505,9 +5554,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         }
       ]
     },
@@ -5520,6 +5567,7 @@
         {
           "species": "alakazam",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
@@ -5541,13 +5589,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "gardevoir",
           "level": 65,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
@@ -5569,13 +5616,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "gengar",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "cursedbody",
           "moveset": [
@@ -5597,13 +5643,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "slowbro",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "bold",
           "ability": "regenerator",
           "moveset": [
@@ -5625,13 +5670,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "togekiss",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "serenegrace",
           "moveset": [
@@ -5653,13 +5697,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "espeon",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "magicbounce",
           "moveset": [
@@ -5693,6 +5736,7 @@
         {
           "species": "alakazam",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
@@ -5714,13 +5758,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "gardevoir",
           "level": 80,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
@@ -5742,13 +5785,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "gengar",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "timid",
           "ability": "cursedbody",
           "moveset": [
@@ -5770,13 +5812,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "slowbro",
           "level": 80,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "regenerator",
           "moveset": [
@@ -5798,13 +5839,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "togekiss",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "serenegrace",
           "moveset": [
@@ -5826,13 +5866,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "espeon",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "magicbounce",
           "moveset": [
@@ -5866,6 +5905,7 @@
         {
           "species": "hatterene",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "quiet",
           "ability": "magicbounce",
           "moveset": [
@@ -5887,13 +5927,12 @@
             "spa": 252,
             "spe": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "alakazam",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "magicguard",
           "moveset": [
@@ -5915,13 +5954,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "gardevoir",
           "level": 100,
+          "gender": "MALE",
           "nature": "modest",
           "ability": "trace",
           "moveset": [
@@ -5943,13 +5981,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "gengar",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "cursedbody",
           "moveset": [
@@ -5971,13 +6008,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "slowbro",
           "level": 100,
+          "gender": "MALE",
           "nature": "bold",
           "ability": "regenerator",
           "moveset": [
@@ -5999,13 +6035,12 @@
             "def": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "togekiss",
           "level": 100,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "serenegrace",
           "moveset": [
@@ -6027,9 +6062,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         }
       ]
     },
@@ -6042,13 +6075,14 @@
         {
           "species": "dratini",
           "level": 20,
+          "gender": "MALE",
           "nature": "adamant",
-          "ability": "multiscale",
+          "ability": "marvelscale",
           "moveset": [
             "dragondance",
             "extremespeed",
-            "earthquake",
-            "roost"
+            "agility",
+            "dragonrage"
           ],
           "ivs": {
             "hp": 12,
@@ -6063,13 +6097,14 @@
         {
           "species": "bagon",
           "level": 20,
+          "gender": "FEMALE",
           "nature": "naive",
-          "ability": "moxie",
+          "ability": "sheerforce",
           "moveset": [
             "dragondance",
             "outrage",
-            "earthquake",
-            "fireblast"
+            "fireblast",
+            "scaryface"
           ],
           "ivs": {
             "hp": 12,
@@ -6084,13 +6119,14 @@
         {
           "species": "axew",
           "level": 20,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
             "dragondance",
             "outrage",
-            "earthquake",
-            "poisonjab"
+            "poisonjab",
+            "dragonclaw"
           ],
           "ivs": {
             "hp": 12,
@@ -6113,13 +6149,14 @@
         {
           "species": "dragonair",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "adamant",
-          "ability": "multiscale",
+          "ability": "marvelscale",
           "moveset": [
             "dragondance",
             "extremespeed",
-            "earthquake",
-            "roost"
+            "aquatail",
+            "slam"
           ],
           "ivs": {
             "hp": 20,
@@ -6131,20 +6168,20 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "shelgon",
           "level": 35,
+          "gender": "MALE",
           "nature": "naive",
-          "ability": "moxie",
+          "ability": "overcoat",
           "moveset": [
             "dragondance",
             "outrage",
-            "earthquake",
-            "fireblast"
+            "fireblast",
+            "dragonclaw"
           ],
           "ivs": {
             "hp": 20,
@@ -6156,20 +6193,20 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "axew",
           "level": 35,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
             "dragondance",
             "outrage",
-            "earthquake",
-            "poisonjab"
+            "poisonjab",
+            "breakingswipe"
           ],
           "ivs": {
             "hp": 20,
@@ -6181,13 +6218,13 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         },
         {
           "species": "vibrava",
           "level": 35,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "levitate",
           "moveset": [
@@ -6206,8 +6243,7 @@
           },
           "evs": {
             "atk": 128,
-            "spe": 128,
-            "hp": 0
+            "spe": 128
           }
         }
       ]
@@ -6221,13 +6257,14 @@
         {
           "species": "dragonair",
           "level": 50,
+          "gender": "MALE",
           "nature": "adamant",
-          "ability": "multiscale",
+          "ability": "marvelscale",
           "moveset": [
             "dragondance",
             "extremespeed",
-            "earthquake",
-            "roost"
+            "safeguard",
+            "dragonrush"
           ],
           "ivs": {
             "hp": 31,
@@ -6242,13 +6279,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "salamence",
           "level": 50,
+          "gender": "MALE",
           "nature": "naive",
           "ability": "moxie",
           "moveset": [
@@ -6270,13 +6306,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "haxorus",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -6298,13 +6333,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "lum_berry"
-          ]
+          "heldItem": "lum_berry"
         },
         {
           "species": "flygon",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "levitate",
           "moveset": [
@@ -6326,13 +6360,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "altaria",
           "level": 50,
+          "gender": "FEMALE",
           "nature": "careful",
           "ability": "naturalcure",
           "moveset": [
@@ -6354,9 +6387,7 @@
             "spd": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         }
       ]
     },
@@ -6369,6 +6400,7 @@
         {
           "species": "dragonite",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "multiscale",
           "moveset": [
@@ -6390,13 +6422,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "salamence",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "naive",
           "ability": "moxie",
           "moveset": [
@@ -6418,13 +6449,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "haxorus",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -6446,13 +6476,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "lum_berry"
-          ]
+          "heldItem": "lum_berry"
         },
         {
           "species": "flygon",
           "level": 65,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "levitate",
           "moveset": [
@@ -6474,13 +6503,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "altaria",
           "level": 65,
+          "gender": "FEMALE",
           "nature": "careful",
           "ability": "naturalcure",
           "moveset": [
@@ -6502,13 +6530,12 @@
             "spd": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hydreigon",
           "level": 65,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "levitate",
           "moveset": [
@@ -6530,9 +6557,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         }
       ]
     },
@@ -6545,6 +6570,7 @@
         {
           "species": "dragonite",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "adamant",
           "ability": "multiscale",
           "moveset": [
@@ -6566,13 +6592,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "salamence",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "naive",
           "ability": "moxie",
           "moveset": [
@@ -6594,13 +6619,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "haxorus",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -6622,13 +6646,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "lum_berry"
-          ]
+          "heldItem": "lum_berry"
         },
         {
           "species": "flygon",
           "level": 80,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "levitate",
           "moveset": [
@@ -6650,13 +6673,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "altaria",
           "level": 80,
+          "gender": "MALE",
           "nature": "careful",
           "ability": "naturalcure",
           "moveset": [
@@ -6678,13 +6700,12 @@
             "spd": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         },
         {
           "species": "hydreigon",
           "level": 80,
+          "gender": "MALE",
           "nature": "timid",
           "ability": "levitate",
           "moveset": [
@@ -6706,9 +6727,7 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         }
       ]
     },
@@ -6721,6 +6740,7 @@
         {
           "species": "dragapult",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "infiltrator",
           "moveset": [
@@ -6742,13 +6762,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_band"
-          ]
+          "heldItem": "choice_band"
         },
         {
           "species": "dragonite",
           "level": 100,
+          "gender": "MALE",
           "nature": "adamant",
           "ability": "multiscale",
           "moveset": [
@@ -6770,13 +6789,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "heavy_duty_boots"
-          ]
+          "heldItem": "heavy_duty_boots"
         },
         {
           "species": "salamence",
           "level": 100,
+          "gender": "MALE",
           "nature": "naive",
           "ability": "moxie",
           "moveset": [
@@ -6798,13 +6816,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "life_orb"
-          ]
+          "heldItem": "life_orb"
         },
         {
           "species": "haxorus",
           "level": 100,
+          "gender": "MALE",
           "nature": "jolly",
           "ability": "moldbreaker",
           "moveset": [
@@ -6826,13 +6843,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "lum_berry"
-          ]
+          "heldItem": "lum_berry"
         },
         {
           "species": "flygon",
           "level": 100,
+          "gender": "FEMALE",
           "nature": "jolly",
           "ability": "levitate",
           "moveset": [
@@ -6854,13 +6870,12 @@
             "spe": 252,
             "hp": 4
           },
-          "heldItem": [
-            "choice_scarf"
-          ]
+          "heldItem": "choice_scarf"
         },
         {
           "species": "altaria",
           "level": 100,
+          "gender": "MALE",
           "nature": "careful",
           "ability": "naturalcure",
           "moveset": [
@@ -6882,9 +6897,7 @@
             "spd": 252,
             "spe": 4
           },
-          "heldItem": [
-            "leftovers"
-          ]
+          "heldItem": "leftovers"
         }
       ]
     }

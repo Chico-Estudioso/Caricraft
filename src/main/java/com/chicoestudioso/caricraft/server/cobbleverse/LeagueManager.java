@@ -106,8 +106,16 @@ public final class LeagueManager {
         if (ROSTER.isEmpty()) {
             return new LoadReport(source, 0, problems);
         }
-        java.util.Set<String> loaded = backend.init(server, MODELS, problems);
-        ROSTER.removeIf(t -> !loaded.contains(t.id()));
+        java.util.Set<String> loaded;
+        try {
+            loaded = backend.init(server, MODELS, problems);
+        } catch (Throwable t) { // p. ej. una versión de rctapi con otra API: la liga se apaga, el resto sigue
+            CaricraftMod.LOGGER.error("Mini Liga: rctapi no aceptó los entrenadores; la liga queda desactivada.", t);
+            problems.add("rctapi falló al cargar los entrenadores (" + t + "); ¿versión distinta de la probada?");
+            loaded = java.util.Set.of();
+        }
+        java.util.Set<String> ready = loaded;
+        ROSTER.removeIf(t -> !ready.contains(t.id()));
         if (!listening) {
             listening = true;
             backend.onResult(LeagueManager::onResult);
