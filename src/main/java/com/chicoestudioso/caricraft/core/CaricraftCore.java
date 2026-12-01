@@ -62,6 +62,7 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.company.FamilyService family;
     private final com.chicoestudioso.caricraft.core.company.TownService town;
     private final com.chicoestudioso.caricraft.core.company.ChatService chat;
+    private final com.chicoestudioso.caricraft.core.cobbleverse.BannerService banners;
     private final com.chicoestudioso.caricraft.core.company.RecruitService recruit;
     private final com.chicoestudioso.caricraft.core.company.CommerceService commerce;
     private final com.chicoestudioso.caricraft.core.energy.EnergyRules energy;
@@ -81,6 +82,7 @@ public final class CaricraftCore {
                          Clock clock) {
         this.cobbleverse = new com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseService(config, cobbleverseCatalog, clock);
         this.luck = new com.chicoestudioso.caricraft.core.cobbleverse.LuckService(cobbleverse);
+        this.banners = new com.chicoestudioso.caricraft.core.cobbleverse.BannerService(config);
         this.hunt = new com.chicoestudioso.caricraft.core.cobbleverse.HuntService(config);
         this.duoDex = new com.chicoestudioso.caricraft.core.cobbleverse.DuoDexService();
         this.expeditions = new com.chicoestudioso.caricraft.core.cobbleverse.ExpeditionService(config);
@@ -128,6 +130,10 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.TownService town() {
         return town;
+    }
+
+    public com.chicoestudioso.caricraft.core.cobbleverse.BannerService banners() {
+        return banners;
     }
 
     public com.chicoestudioso.caricraft.core.company.ChatService chat() {

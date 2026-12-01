@@ -625,9 +625,21 @@ public final class CaricraftConfig {
     }
 
     /** Parte Cobbleverse del Mercado. Necesita Cobblemon; la tienda y la venta, también CobbleDollars. */
+    /** Paneles destacados de CobbleCari (gacha). */
+    public static final class BannerConfig {
+        public boolean enabled = true;
+        /** CobbleDollars por una tirada y por diez. */
+        public long singlePrice = 20_000;
+        public long tenPrice = 180_000;
+        /** Tiradas por jugador y día. */
+        public int dailyPulls = 20;
+    }
+
     public static final class CobbleverseConfig {
         /** Activa la parte Cobbleverse (y los objetos de Cobblemon en el Mercado de Carins). Desactivado por defecto. */
         public boolean enabled = false;
+        /** Paneles destacados (gacha) en el CobbleCentro. */
+        public BannerConfig banners = new BannerConfig();
         /** Regalo misterioso diario para cada jugador. */
         public boolean mysteryGift = true;
         /** Tienda en CobbleDollars (Pokémon especiales y objetos raros). */

@@ -47,6 +47,18 @@ public interface PokemonBackend {
         return "";
     }
 
+    /**
+     * Pokémon destacado de un panel de CobbleCari: 6 IV perfectos, 252 EV en {@code evs} y 4 en {@code third}, naturaleza,
+     * habilidad oculta, {@code move} (aunque no pueda aprenderlo) en el primer hueco, mote dorado y la marca
+     * {@code caricraft_featured} (para su aura de partículas).
+     *
+     * @return especie entregada, o vacío si no se pudo crear
+     */
+    default String giveFeatured(ServerPlayer player, String species, String move, String nature, List<String> evs, String third,
+                                boolean shiny, int level) {
+        return "";
+    }
+
     /** Crea un Pokémon sin dárselo a nadie (se entrega con {@link #restore}). */
     Object create(String species, int level, boolean shiny, int perfectIvs, List<String> moves);
 

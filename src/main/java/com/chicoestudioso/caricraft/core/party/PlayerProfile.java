@@ -46,6 +46,8 @@ public final class PlayerProfile {
     private long lastBabyAt;
     /** Infusor mecánico: tipo de herramienta → id de la que tiene mecanizada (una por tipo). */
     private final java.util.Map<String, String> mechSlots = new java.util.LinkedHashMap<>();
+    /** Paneles destacados de CobbleCari: tiradas desde el último destacado, por panel. */
+    private final java.util.Map<String, Integer> bannerPity = new java.util.LinkedHashMap<>();
     /** Acuñadoras que ha puesto («dimensión|x|y|z»): el dúo tiene un tope entre todos sus miembros. */
     private final java.util.Set<String> minters = new java.util.LinkedHashSet<>();
 
@@ -237,6 +239,10 @@ public final class PlayerProfile {
 
     public void setLastBabyAt(long lastBabyAt) {
         this.lastBabyAt = lastBabyAt;
+    }
+
+    public java.util.Map<String, Integer> bannerPity() {
+        return bannerPity;
     }
 
     public java.util.Map<String, String> mechSlots() {

@@ -232,6 +232,21 @@ public final class CaricraftCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal("[Desafío] Pases para saltar noche: " + n), true);
                                             return 1;
                                         }))))
+                .then(Commands.literal("panel").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("pity")
+                                .then(Commands.argument("tiradas", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 79))
+                                        .executes(ctx -> {
+                                            var player = ctx.getSource().getPlayerOrException();
+                                            var core = CaricraftServer.get().core();
+                                            var profile = core.state().profiles().get(player.getUUID());
+                                            var banner = com.chicoestudioso.caricraft.core.cobbleverse.BannerService.current(core.cobbleverse().day());
+                                            int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tiradas");
+                                            profile.bannerPity().put(banner.id(), n);
+                                            CaricraftServer.get().markDirty();
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] Panel " + banner.id() + ": " + n
+                                                    + " tiradas sin el destacado."), true);
+                                            return 1;
+                                        }))))
                 .then(com.chicoestudioso.caricraft.server.quests.QuestCommands.node())
                 .then(Commands.literal("limpieza").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::cleanerStatus)

@@ -138,7 +138,7 @@ public final class LuckManager {
     }
 
     /** Comprueba que la parte está activa y devuelve el saldo, o un fallo. */
-    private static ActionResult precheck(CaricraftServer mod, ServerPlayer player, boolean enabled, OptionalLong[] balance) {
+    static ActionResult precheck(CaricraftServer mod, ServerPlayer player, boolean enabled, OptionalLong[] balance) {
         if (!CobbleverseManager.active(mod) || !enabled) {
             return ActionResult.fail("cv_disabled");
         }

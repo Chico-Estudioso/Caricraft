@@ -102,6 +102,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptRecruitCommerce();
         } else if ("CP".equals(role)) {
             scriptChallengePasses();
+        } else if ("GA".equals(role)) {
+            scriptBanners();
         } else {
             scriptB();
         }
@@ -4250,4 +4252,64 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(20, () -> log("CP fin"));
     }
+
+    /** CobbleCari: paneles destacados (gacha) con garantizado, destacado con aura y premios. */
+    private void scriptBanners() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("clear @s");
+            cmd("cobbledollars give @s 1000000");
+        });
+        then(80, () -> phone().openCobbleCentro());
+        then(40, () -> {
+            var b = snap().cobbleverse().banner();
+            log("GA panel=" + b.id() + " especie=" + b.species() + " mov=" + b.move() + " naturaleza=" + b.nature() + " quedan días="
+                    + b.daysLeft() + " pity=" + b.pity() + " próxima=" + b.nextChance() + " tiradas hoy=" + b.pullsLeft());
+            cc().select(CobbleCentroScreen.Tab.BANNERS);
+        });
+        shot("ga01_panel");
+        // Primero el garantizado (con el equipo vacío, sale el primero), luego 10 tiradas normales.
+        then(10, () -> cmd("caricraft panel pity 79"));
+        then(20, () -> act(PhoneAction.CV_BANNER_PULL, "1"));
+        then(40, () -> {
+            logRecentNotices(1);
+            var cv = snap().cobbleverse();
+            log("GA tras garantizado: pity=" + cv.banner().pity() + " último=" + cv.banner().last().results());
+            act(PhoneAction.CV_BANNER_PULL, "10");
+        });
+        then(40, () -> {
+            logRecentNotices(1);
+            var b = snap().cobbleverse().banner();
+            log("GA tras 10: pity=" + b.pity() + " quedan=" + b.pullsLeft() + " resultados=" + b.last().results().stream()
+                    .map(r -> r.tier() + ":" + (r.species().isEmpty() ? r.count() + "x" + r.item() : r.species() + (r.shiny() ? "*" : ""))).toList());
+            snap().cobbleverse().party().forEach(m -> log("GA equipo " + m.species() + " mote='" + m.nickname() + "' nivel=" + m.level()
+                    + " IV=" + m.ivTotal() + " aspectos=" + m.aspects()));
+        });
+        shot("ga02_resultado");
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("caricraft desafio pokemon");
+        });
+        then(60, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.level.entitiesForRendering().forEach(e -> {
+                String type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
+                if ("cobblemon:pokemon".equals(type) && e.distanceTo(mc.player) < 16) {
+                    double dx = e.getX() - mc.player.getX();
+                    double dz = e.getZ() - mc.player.getZ();
+                    float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90);
+                    cmd("tp @s " + (e.getX() - Math.cos(Math.toRadians(yaw + 90)) * 3.5) + " " + e.getY() + " "
+                            + (e.getZ() - Math.sin(Math.toRadians(yaw + 90)) * 3.5) + " " + yaw + " 15");
+                    log("GA fuera " + e.getName().getString());
+                }
+            });
+        });
+        then(40, () -> { });
+        shot("ga03_aura");
+        then(20, () -> log("GA fin"));
+    }
+
 }

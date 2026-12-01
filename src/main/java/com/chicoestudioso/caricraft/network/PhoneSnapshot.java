@@ -573,7 +573,29 @@ public record PhoneSnapshot(
                                   int wondersPerDay, int wonderPool, WonderView lastWonder, LuckView luck, int giftsLeft,
                                   int giftsPerDay, HealView heal, HuntView hunt, ExpeditionView expedition, DexView dex,
                                   List<ShinyAlertView> shinyAlerts, boolean shinyCompass, int levelCap, boolean levelCapSpawns,
-                                  int legendaryMinLevelCap, TrainerView trainer) {
+                                  int legendaryMinLevelCap, TrainerView trainer, BannerView banner) {
+    }
+
+    /**
+     * Panel destacado de CobbleCari (gacha).
+     *
+     * @param pity        tiradas desde el último destacado en este panel
+     * @param nextChance  probabilidad del destacado en la próxima tirada
+     */
+    public record BannerView(String id, String species, String move, String nature, List<String> evs, int daysLeft, int pity,
+                             double nextChance, int softPity, int hardPity, int pullsLeft, int dailyPulls, long singlePrice,
+                             long tenPrice, double shinyChance, List<BannerPrizeView> prizes, BannerPullsView last) {
+    }
+
+    public record BannerPrizeView(String id, String tier, String item, int count, String species, int level, int perfectIvs) {
+    }
+
+    /** Últimas tiradas (para la animación). */
+    public record BannerPullsView(long time, String banner, List<BannerResultView> results) {
+    }
+
+    /** @param tier featured, epic, rare o common; {@code count} es el nivel si es un Pokémon */
+    public record BannerResultView(String tier, String item, int count, String species, boolean shiny) {
     }
 
     /**

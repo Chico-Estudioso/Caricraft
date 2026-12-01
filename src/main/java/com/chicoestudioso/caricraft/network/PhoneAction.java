@@ -189,7 +189,9 @@ public enum PhoneAction {
     /** Aldea: comprar en el mercado negro. arg1 = índice. */
     BLACK_BUY,
     /** Desafío: usar un pase para saltar la próxima noche obligatoria (Carins). */
-    CHALLENGE_SKIP;
+    CHALLENGE_SKIP,
+    /** CobbleCari: tirar en el panel destacado. arg1 = 1 o 10. */
+    CV_BANNER_PULL;
 
     private static final PhoneAction[] VALUES = values();
 

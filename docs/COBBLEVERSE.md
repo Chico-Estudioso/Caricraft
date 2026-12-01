@@ -40,6 +40,41 @@ La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) 
 
 *Captura con datos de ejemplo en el entorno de desarrollo (sin Cobblemon, por eso los iconos y los nombres de movimientos salen genéricos; en el juego salen las Poké Balls y los nombres traducidos).*
 
+## Paneles destacados (gacha)
+Pestaña **Paneles** del CobbleCentro. Cada **3 días** cambia el panel y su **Pokémon destacado**:
+
+| Destacado | Movimiento que no puede aprender | Naturaleza y EV |
+|---|---|---|
+| Garchomp | Velocidad Extrema | Alegre · Ataque y Velocidad |
+| Gengar | Espora | Miedosa · At. esp. y Velocidad |
+| Scizor | Danza Dragón | Firme · PS y Ataque |
+| Gyarados | Rompecoraza | Alegre · Ataque y Velocidad |
+| Lucario | Danza Aleteo | Miedosa · At. esp. y Velocidad |
+| Umbreon | Ovocuración | Osada · PS y Defensa |
+| Metagross | Cambio de Marcha | Alegre · Ataque y Velocidad |
+| Togekiss | Geocontrol | Miedosa · At. esp. y Velocidad |
+
+- **El destacado:**
+  - 6 IV perfectos y 252/252/4 EV con naturaleza a juego;
+  - habilidad oculta y ese movimiento en su primer hueco;
+  - un **10 %** de que salga variocolor;
+  - llega al nivel del tope de RCT del jugador (como mucho 50);
+  - con un **mote dorado** («★ Garchomp») y un **aura de chispas doradas** propia cuando está fuera de la Poké Ball. No se cambia la textura del Pokémon.
+- **Tiradas:**
+  - **₽20.000** una, o **₽180.000** diez;
+  - como mucho **20 al día** por jugador.
+- **Probabilidades:**
+  - destacado, **0,8 %**;
+  - desde la tirada **60** sin él sube un 6 % por tirada, y en la **80** sale seguro;
+  - la cuenta es de cada panel y cada jugador, y se guarda aunque el panel cambie y vuelva;
+  - si no sale el destacado: épico 8 % (caramelos, cápsula habilidad o un Pokémon con 3 IV y 10 % de variocolor), raro 22 % (Ultra Balls, caramelo raro, revivir, un Pokémon con 2 IV) y común el resto (Poké Balls, pociones, bayas, caramelos pequeños).
+- Si algo no se puede entregar, se devuelve su parte del precio.
+- Admin: `/caricraft panel pity <n>` pone la cuenta del panel actual (79 = la siguiente tirada es el destacado).
+
+| Panel | Destacado con su aura |
+|---|---|
+| ![Panel](img/cobblecari_panel.png) | ![Aura](img/cobblecari_aura.png) |
+
 ## Cajas, tragaperras, mejoras y fusiones
 Pestañas **Cajas**, **Suerte** y **Mejoras** del CobbleCentro. Todo se paga en CobbleDollars; el servidor cobra antes, decide el resultado y, si la entrega falla, devuelve el dinero. El cliente solo anima lo que le llega.
 
@@ -235,6 +270,7 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 | `wonderPlayerChance` | 0.25 | Probabilidad de recibir el Pokémon de otro jugador (si hay alguno en la bolsa); si no, uno de la pool grande |
 | `wonderPoolSize` | 100 | Pokémon que caben en la bolsa de intercambios |
 | `crates` / `slots` / `upgrades` / `fusions` | `true` | Cajas, tragaperras, mejoras de Pokémon y fusiones de objetos |
+| `banners.enabled` / `singlePrice` / `tenPrice` / `dailyPulls` | `true` / 20.000 / 180.000 / 20 | Paneles destacados (gacha) |
 | `shinyAlerts` / `shinyAlertMinutes` | `true` / 5 | Aviso de variocolor con brújula y cuánto dura |
 | `pocketHeal` / `pocketHealPrice` / `pocketHealCooldownMinutes` | `true` / 1500 / 15 | Centro Pokémon de bolsillo |
 | `dailyHunt` | `true` | Caza del día |

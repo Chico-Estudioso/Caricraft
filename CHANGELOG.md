@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Paneles destacados de CobbleCari** (gacha, ver `docs/COBBLEVERSE.md`): pestaña Paneles en el CobbleCentro. Cada 3 días cambia el destacado (Garchomp con Velocidad Extrema, Gengar con Espora…). Llega con 6 IV, EV y naturaleza a juego, habilidad oculta, un movimiento que no puede aprender, 10 % de variocolor, mote dorado y aura de chispas propia. Las tiradas cuestan ₽20.000 una o ₽180.000 diez, hasta 20 al día. El destacado sale con un 0,8 %, la probabilidad sube desde la tirada 60 y es seguro en la 80, con la cuenta por panel y jugador. El resto son premios épicos, raros y comunes. Comando `/caricraft panel pity <n>`. Protocolo de red 29.
 - **App Desafío** (ver `docs/CHALLENGE.md`):
   - **Incrementos de poder:** tabla con cómo salen ahora los mobs y qué añade el siguiente nivel (vida, daño, equipo, efectos, absorción, élites, hordas y escuadrones) y la escala del daño de tus Pokémon.
   - **Pases para saltar noches:** uno cada 3 noches superadas, como mucho 2. Usarlo cuesta 50 + 10 × nivel Carins y salta la próxima noche obligatoria (sin premio). Los asedios a la aldea no se pueden saltar.

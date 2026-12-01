@@ -94,7 +94,8 @@ public final class CobbleverseManager {
                 partyOf == null || !config.shinyAlerts ? List.of() : ShinyAlerts.views(partyOf), profile.shinyCompass(),
                 com.chicoestudioso.caricraft.integration.rct.RctBridge.levelCap(player).orElse(0),
                 config.levelCapSpawns && com.chicoestudioso.caricraft.integration.rct.RctBridge.available(), config.legendaryMinLevelCap,
-                safe("trainer", () -> DuoPokemonManager.trainerView(mod, player, profile)));
+                safe("trainer", () -> DuoPokemonManager.trainerView(mod, player, profile)),
+                safe("banner", () -> BannerManager.view(mod, player, profile, day)));
     }
 
     private static final java.util.Set<String> FAILED_VIEWS = new java.util.HashSet<>();
