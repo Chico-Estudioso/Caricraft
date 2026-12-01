@@ -73,6 +73,10 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case MERCHANT -> 0xFF7B2D8E;   // túnica morada
             case BANKER -> 0xFF1F2937;     // traje oscuro (con camisa blanca y corbata)
             case MILLER -> 0xFFC9B48A;     // camisa de lino (con delantal enharinado)
+            case QUARRYMAN -> 0xFF8A8F94;  // blusón gris de cantero
+            case NURSERY -> 0xFFF4A6C8;    // bata rosa
+            case HUNTER -> 0xFF4E5D2F;     // chaqueta de caza
+            case APRICORN -> 0xFFE76F51;   // delantal de recolector
             case NONE -> SHIRTS[shirt];
         };
     }

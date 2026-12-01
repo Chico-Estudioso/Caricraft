@@ -37,6 +37,8 @@ public final class AppCatalog {
     public static final String COMPANY = "company";
     public static final String VILLAGE = "village";
     public static final String CARICHAT = "carichat";
+    /** Cari &amp; Company: gestión de vecinos, puestos, casas y construcciones (gratis). */
+    public static final String MANAGE = "manage";
     public static final String SAVINGS = "savings";
     /** Tienda Élite: objetos potentes por muchos Carins. */
     public static final String ELITE = "elite";
@@ -84,6 +86,7 @@ public final class AppCatalog {
             catalog.register(builtin(COMPANY, "minecraft:bell", 0xFF2D6A4F));
             catalog.register(builtin(VILLAGE, "minecraft:lectern", 0xFF6A4C93));
             catalog.register(builtin(CARICHAT, "minecraft:paper", 0xFF25D366));
+            catalog.register(builtin(MANAGE, "minecraft:cartography_table", 0xFF8D6E63));
         }
         catalog.register(app(CHRONICLES, 250, "minecraft:book", 0xFF8E5A3C));
         catalog.register(app(EXPLORER, 400, "minecraft:compass", 0xFF3A86FF));

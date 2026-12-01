@@ -4,21 +4,60 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Tipos de construcción que se pueden declarar en la aldea y lo mínimo que piden alrededor de quien la declara (en un
- * radio). Los grupos de bloques los cuenta el servidor: {@code soil} tierra o hierba, {@code fence} vallas o muros,
- * {@code light} cualquier fuente de luz…
+ * Tipos de construcción que se pueden declarar en la aldea: lo mínimo que piden alrededor de quien la declara (en su
+ * radio), el grupo de bloques que mide su <b>capacidad</b> (cuanto más, más trabajo hay) y el oficio que trabaja en ella
+ * (su puesto). Los grupos los cuenta el servidor: {@code soil} tierra o hierba al aire, {@code fence} vallas o muros,
+ * {@code light} fuentes de luz, {@code bed} camas, {@code door} puertas, {@code farmland} tierra de cultivo, {@code water}
+ * agua, {@code log} troncos, {@code stone} piedra, {@code chest} cofres, {@code barrel} barriles, {@code sign} carteles,
+ * {@code lectern} atriles, {@code gold} bloques de oro, {@code bell} campanas, {@code crafting} mesas de trabajo,
+ * {@code mill} molinos de Caritech, {@code pasture} rediles de Cobblemon, {@code fletching} mesas de flechas y
+ * {@code apricorn} bonguris.
  */
 public enum BuildingType {
     /** Cementerio: donde se colocan las lápidas para revivir a los aldeanos. */
-    GRAVEYARD("graveyard", 6, Map.of("soil", 9, "fence", 4, "light", 1));
+    GRAVEYARD("graveyard", 6, null, "soil", needs("soil", 9, "fence", 4, "light", 1)),
+    /** Casa: camas para los aldeanos. */
+    HOUSE("house", 5, null, "bed", needs("bed", 1, "door", 1, "light", 1)),
+    FARM("farm", 6, Profession.FARMER, "farmland", needs("farmland", 9, "water", 1, "chest", 1)),
+    SAWMILL("sawmill", 8, Profession.LUMBERJACK, "log", needs("crafting", 1, "chest", 1, "log", 4)),
+    DOCK("dock", 6, Profession.FISHER, "water", needs("water", 12, "chest", 1)),
+    MINE("mine", 6, Profession.MINER, "stone", needs("stone", 30, "light", 1, "chest", 1)),
+    QUARRY("quarry", 7, Profession.QUARRYMAN, "stone", needs("stone", 25, "chest", 1)),
+    BARRACKS("barracks", 5, Profession.GUARD, "bed", needs("bed", 2, "bell", 1)),
+    MARKET("market", 5, Profession.MERCHANT, "barrel", needs("barrel", 2, "sign", 1)),
+    BANK("bank", 5, Profession.BANKER, "gold", needs("lectern", 1, "gold", 1, "chest", 1)),
+    MILL("mill", 5, Profession.MILLER, "mill", needs("mill", 1)),
+    WAREHOUSE("warehouse", 5, Profession.GATHERER, "chest", needs("chest", 2, "barrel", 1)),
+    /** CobbleCari: guardería con un redil. */
+    NURSERY("nursery", 7, Profession.NURSERY, "pasture", needs("pasture", 1, "fence", 4)),
+    /** CobbleCari: puesto de caza. */
+    HUNTING_POST("hunting_post", 5, Profession.HUNTER, "fletching", needs("fletching", 1, "chest", 1)),
+    /** CobbleCari: bonguriera (árboles de bonguri). */
+    APRICORN_GROVE("apricorn_grove", 7, Profession.APRICORN, "apricorn", needs("apricorn", 4, "chest", 1));
+
+    /** Tamaño máximo al ampliar (cada nivel, +2 bloques de radio). */
+    public static final int MAX_SIZE = 4;
 
     private final String id;
     private final int radius;
+    private final Profession worker;
+    private final String capacityGroup;
     private final Map<String, Integer> needs;
 
-    BuildingType(String id, int radius, Map<String, Integer> needs) {
+    /** Lo que pide, en el orden en que se escribe (el mensaje de «falta» enseña lo que hay en ese mismo orden). */
+    private static Map<String, Integer> needs(Object... groupAndCount) {
+        Map<String, Integer> needs = new LinkedHashMap<>();
+        for (int i = 0; i < groupAndCount.length; i += 2) {
+            needs.put((String) groupAndCount[i], (Integer) groupAndCount[i + 1]);
+        }
+        return needs;
+    }
+
+    BuildingType(String id, int radius, Profession worker, String capacityGroup, Map<String, Integer> needs) {
         this.id = id;
         this.radius = radius;
+        this.worker = worker;
+        this.capacityGroup = capacityGroup;
         this.needs = new LinkedHashMap<>(needs);
     }
 
@@ -26,12 +65,32 @@ public enum BuildingType {
         return id;
     }
 
+    /** Radio con el tamaño 1. */
     public int radius() {
         return radius;
     }
 
+    /** Radio con ese tamaño (1 a 4): +2 bloques por nivel. */
+    public int radius(int size) {
+        return radius + 2 * (Math.max(1, Math.min(MAX_SIZE, size)) - 1);
+    }
+
+    /** Oficio que trabaja aquí, o {@code null}. */
+    public Profession worker() {
+        return worker;
+    }
+
+    public String capacityGroup() {
+        return capacityGroup;
+    }
+
     public Map<String, Integer> needs() {
         return needs;
+    }
+
+    /** Si hace falta CobbleCari (Cobblemon) para declararla. */
+    public boolean cobblemon() {
+        return this == NURSERY || this == HUNTING_POST || this == APRICORN_GROVE;
     }
 
     /** Lo que falta ({@code grupo → cuántos más}); vacío si cumple. */
@@ -44,6 +103,16 @@ public enum BuildingType {
             }
         });
         return missing;
+    }
+
+    /** Puesto de un oficio, o {@code null} si no necesita ninguno (sin oficio). */
+    public static BuildingType workplaceOf(Profession profession) {
+        for (BuildingType type : values()) {
+            if (type.worker == profession) {
+                return type;
+            }
+        }
+        return null;
     }
 
     public static BuildingType byId(String id) {

@@ -14,13 +14,15 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 
 /**
- * Equipo de un compañero en un cofre de una fila: casco, peto, grebas, botas, arma y 4 huecos de flechas. Mientras está
+ * Equipo de un compañero en un cofre de una fila: casco, peto, grebas, botas, arma, herramienta del oficio y 3 huecos de
+ * flechas. Mientras está
  * abierto, el equipo sale del compañero (no se puede duplicar); al cerrarlo se le pone lo que vale y lo que no (un bloque
  * en el hueco del casco, una manzana como arma…) vuelve al jugador.
  */
 public final class CompanionEquipment implements Container {
     static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     public static final int WEAPON = 4;
+    public static final int TOOL = 5;
     public static final int SIZE = 9;
 
     private final CompanionEntity mob;
@@ -39,6 +41,11 @@ public final class CompanionEquipment implements Container {
         for (int i = 0; i < mob.kit.getContainerSize(); i++) {
             items.set(WEAPON + i, mob.kit.removeItemNoUpdate(i));
         }
+    }
+
+    /** Herramientas de oficio: azada, hacha, pico, pala o caña de pescar. */
+    public static boolean tool(ItemStack stack) {
+        return stack.getItem() instanceof net.minecraft.world.item.DiggerItem || stack.getItem() instanceof net.minecraft.world.item.FishingRodItem;
     }
 
     public static boolean weapon(ItemStack stack) {
@@ -64,12 +71,17 @@ public final class CompanionEquipment implements Container {
             } else if (i == WEAPON) {
                 fits = weapon(stack);
                 if (fits) {
-                    mob.kit.setItem(0, stack);
+                    mob.kit.setItem(CompanionEntity.KIT_WEAPON, stack);
+                }
+            } else if (i == TOOL) {
+                fits = tool(stack);
+                if (fits) {
+                    mob.kit.setItem(CompanionEntity.KIT_TOOL, stack);
                 }
             } else {
                 fits = CompanionDefense.ammoFor(stack);
                 if (fits) {
-                    mob.kit.setItem(i - WEAPON, stack);
+                    mob.kit.setItem(i - TOOL + 1, stack);
                 }
             }
             if (!fits && !player.getInventory().add(stack) && !stack.isEmpty()) {

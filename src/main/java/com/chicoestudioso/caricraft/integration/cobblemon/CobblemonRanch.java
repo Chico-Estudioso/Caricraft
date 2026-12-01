@@ -36,4 +36,27 @@ final class CobblemonRanch implements RanchProbe {
         }
         return new int[]{pokemon, electric};
     }
+
+    private static final com.cobblemon.mod.common.api.pokemon.experience.SidemodExperienceSource NURSERY =
+            new com.cobblemon.mod.common.api.pokemon.experience.SidemodExperienceSource("caricraft");
+
+    @Override
+    public int nurse(ServerLevel level, BlockPos center, int radius) {
+        int cared = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius / 2, -radius), center.offset(radius, radius / 2, radius))) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PokemonPastureBlockEntity pasture)) {
+                continue;
+            }
+            for (PokemonPastureBlockEntity.Tethering tethering : pasture.getTetheredPokemon()) {
+                Pokemon mon = tethering.getPokemon();
+                if (mon == null) {
+                    continue;
+                }
+                mon.incrementFriendship(2, true);
+                mon.addExperience(NURSERY, 20);
+                cared++;
+            }
+        }
+        return cared;
+    }
 }

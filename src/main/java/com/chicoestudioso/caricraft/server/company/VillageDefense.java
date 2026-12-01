@@ -295,11 +295,59 @@ public final class VillageDefense {
                     if (state.getLightEmission() > 0) {
                         counts.merge("light", 1, Integer::sum);
                     }
-                    if (state.is(BlockTags.BEDS)) {
+                    if (state.is(BlockTags.BEDS) && state.hasProperty(net.minecraft.world.level.block.BedBlock.PART)
+                            && state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
                         counts.merge("bed", 1, Integer::sum);
                     }
                     if (state.is(BlockTags.DOORS)) {
                         counts.merge("door", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
+                        counts.merge("farmland", 1, Integer::sum);
+                    }
+                    if (level.getFluidState(pos).is(net.minecraft.world.level.material.Fluids.WATER)) {
+                        counts.merge("water", 1, Integer::sum);
+                    }
+                    if (state.is(BlockTags.LOGS)) {
+                        counts.merge("log", 1, Integer::sum);
+                    }
+                    if (state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                        counts.merge("stone", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.CHEST) || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)) {
+                        counts.merge("chest", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.BARREL)) {
+                        counts.merge("barrel", 1, Integer::sum);
+                    }
+                    if (state.is(BlockTags.ALL_SIGNS)) {
+                        counts.merge("sign", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.LECTERN)) {
+                        counts.merge("lectern", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)) {
+                        counts.merge("gold", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.BELL)) {
+                        counts.merge("bell", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE)) {
+                        counts.merge("crafting", 1, Integer::sum);
+                    }
+                    if (state.is(net.minecraft.world.level.block.Blocks.FLETCHING_TABLE)) {
+                        counts.merge("fletching", 1, Integer::sum);
+                    }
+                    if (state.is(ModBlocks.VILLAGE_MILL)) {
+                        counts.merge("mill", 1, Integer::sum);
+                    }
+                    ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                    if ("cobblemon".equals(id.getNamespace())) {
+                        if ("pasture".equals(id.getPath())) {
+                            counts.merge("pasture", 1, Integer::sum);
+                        } else if (id.getPath().endsWith("_apricorn")) {
+                            counts.merge("apricorn", 1, Integer::sum);
+                        }
                     }
                 }
             }
@@ -314,6 +362,9 @@ public final class VillageDefense {
         Village v = party == null ? null : party.company().village();
         if (type == null) {
             return ActionResult.fail("invalid_request");
+        }
+        if (type.cobblemon() && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon")) {
+            return ActionResult.fail("town_build_cobblemon");
         }
         if (v == null) {
             return ActionResult.fail("company_no_village");
@@ -334,7 +385,9 @@ public final class VillageDefense {
         TownDefense d = party.company().town().defense;
         d.buildings.removeIf(b -> b.type().equals(type.id()) && b.dimension().equals(dimension)
                 && Math.abs(b.x() - pos.getX()) <= type.radius() && Math.abs(b.z() - pos.getZ()) <= type.radius());
-        d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true));
+        d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true, 1,
+                counts.getOrDefault(type.capacityGroup(), 0)));
+        CompanyManager.refreshAll(mod.server(), party);
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 2, 1, 2, 0.02);
         mod.markDirty();
         return ActionResult.ok("town_build_ok", "caricraft.building." + type.id());
@@ -351,8 +404,65 @@ public final class VillageDefense {
             if (type == null || level == null || !level.isLoaded(pos)) {
                 continue;
             }
-            d.buildings.set(i, b.withOk(type.missing(scan(level, pos, type.radius())).isEmpty()));
+            Map<String, Integer> counts = scan(level, pos, b.radius());
+            d.buildings.set(i, b.withState(type.missing(counts).isEmpty(), counts.getOrDefault(type.capacityGroup(), 0)));
         }
+    }
+
+    /** Amplía una construcción (+2 bloques de radio, hasta el tamaño 4): más zona y más trabajo. Cuesta 150 Carins por tamaño. */
+    public static ActionResult expand(CaricraftServer mod, ServerPlayer player, String key) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("company_no_village");
+        }
+        TownDefense d = party.company().town().defense;
+        for (int i = 0; i < d.buildings.size(); i++) {
+            Building b = d.buildings.get(i);
+            if (!b.key().equals(key)) {
+                continue;
+            }
+            long cost = b.expandCost();
+            if (cost <= 0) {
+                return ActionResult.fail("town_expand_max");
+            }
+            EconomyService.Result paid = mod.core().economy().debit(party.wallet(), cost, "village_expand", b.type());
+            if (paid == EconomyService.Result.INSUFFICIENT_FUNDS) {
+                return ActionResult.fail("insufficient_funds", cost - party.wallet().balance());
+            }
+            if (paid != EconomyService.Result.OK) {
+                return ActionResult.fail("invalid_amount");
+            }
+            Building bigger = b.withSize(b.size() + 1);
+            ServerLevel level = CompanyManager.levelOf(mod.server(), b.dimension());
+            BuildingType type = b.kind();
+            BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+            if (level != null && type != null && level.isLoaded(pos)) {
+                Map<String, Integer> counts = scan(level, pos, bigger.radius());
+                bigger = bigger.withState(type.missing(counts).isEmpty(), counts.getOrDefault(type.capacityGroup(), 0));
+            }
+            d.buildings.set(i, bigger);
+            CompanyManager.refreshAll(mod.server(), party);
+            mod.markDirty();
+            return ActionResult.ok("town_expanded", "caricraft.building." + b.type(), bigger.size(), bigger.radius(), cost);
+        }
+        return ActionResult.fail("invalid_request");
+    }
+
+    /** Construcción en buen estado del tipo pedido más cercana a un punto (para el puesto de un oficio), o {@code null}. */
+    public static Building nearest(Party party, BuildingType type, String dimension, int x, int z) {
+        Building best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Building b : party.company().town().defense.buildings) {
+            if (!b.ok() || !b.type().equals(type.id()) || !b.dimension().equals(dimension)) {
+                continue;
+            }
+            double distance = Math.pow(b.x() - x, 2) + Math.pow(b.z() - z, 2);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = b;
+            }
+        }
+        return best;
     }
 
     // ------------------------------------------------------------------ curar

@@ -642,6 +642,7 @@ public final class StateCodec {
                 one.putUUID("follow", c.following());
             }
             one.putLong("recovers", c.recoversAt());
+            one.putString("home", c.home());
             one.putString("dim", c.lastDimension());
             one.putInt("x", c.lastX());
             one.putInt("y", c.lastY());
@@ -762,6 +763,8 @@ public final class StateCodec {
             one.putString("dim", b.dimension());
             one.putIntArray("pos", new int[]{b.x(), b.y(), b.z()});
             one.putBoolean("ok", b.ok());
+            one.putInt("size", b.size());
+            one.putInt("capacity", b.capacity());
             buildings.add(one);
         }
         tag.put("buildings", buildings);
@@ -786,7 +789,7 @@ public final class StateCodec {
             int[] pos = one.getIntArray("pos");
             if (pos.length == 3) {
                 d.buildings.add(new com.chicoestudioso.caricraft.core.company.Building(one.getString("type"), one.getString("dim"),
-                        pos[0], pos[1], pos[2], one.getBoolean("ok")));
+                        pos[0], pos[1], pos[2], one.getBoolean("ok"), one.contains("size") ? one.getInt("size") : 1, one.getInt("capacity")));
             }
         }
     }
@@ -886,6 +889,7 @@ public final class StateCodec {
             c.restore(com.chicoestudioso.caricraft.core.company.Profession.of(one.getString("job")), one.getInt("hearts"),
                     one.hasUUID("follow") ? one.getUUID("follow") : null, one.getLong("recovers"));
             c.seenAt(one.getString("dim"), one.getInt("x"), one.getInt("y"), one.getInt("z"));
+            c.setHome(one.getString("home"));
             CompoundTag talk = one.getCompound("talk");
             for (String key : talk.getAllKeys()) {
                 try {

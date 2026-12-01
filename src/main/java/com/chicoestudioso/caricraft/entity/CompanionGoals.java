@@ -219,9 +219,15 @@ final class CompanionGoals {
 
         private boolean working() {
             Profession p = mob.profession();
-            return mob.following == null && mob.village != null && !mob.isBaby() && used(mob) < 8
+            return mob.following == null && mob.stayAt == null && mob.village != null && !mob.isBaby() && used(mob) < 8
+                    && !mob.defending() && mob.workplace() != null && mob.hasTool()
                     && (p == Profession.FARMER || p == Profession.LUMBERJACK || p == Profession.GATHERER || p == Profession.FISHER
-                    || p == Profession.MINER);
+                    || p == Profession.MINER || p == Profession.QUARRYMAN || p == Profession.APRICORN);
+        }
+
+        /** Radio de búsqueda: el de su puesto (al menos el de siempre). */
+        private int scan() {
+            return Math.max(SCAN, mob.workRadius);
         }
 
         @Override
@@ -239,7 +245,8 @@ final class CompanionGoals {
                 case LUMBERJACK -> target = findTree();
                 case GATHERER -> item = findItem();
                 case FISHER -> target = findWater();
-                case MINER -> target = findStone();
+                case MINER, QUARRYMAN -> target = findStone();
+                case APRICORN -> target = findApricorn();
                 default -> {
                 }
             }
@@ -251,7 +258,7 @@ final class CompanionGoals {
             timeout = 600;
             actTimer = switch (mob.profession()) {
                 case FISHER -> 200 + mob.getRandom().nextInt(300);
-                case MINER -> 60;
+                case MINER, QUARRYMAN -> 60;
                 default -> 10;
             };
             moveToTarget();
@@ -288,7 +295,7 @@ final class CompanionGoals {
             mob.getLookControl().setLookAt(where);
             double reach = switch (mob.profession()) {
                 case FISHER -> 5.0;
-                case LUMBERJACK, MINER -> 3.0;
+                case LUMBERJACK, MINER, QUARRYMAN, APRICORN -> 3.0;
                 default -> 2.0;
             };
             if (mob.distanceToSqr(where) > reach * reach) {
@@ -298,7 +305,7 @@ final class CompanionGoals {
                 return;
             }
             mob.getNavigation().stop();
-            if (mob.profession() == Profession.MINER && actTimer % 10 == 0) {
+            if ((mob.profession() == Profession.MINER || mob.profession() == Profession.QUARRYMAN) && actTimer % 10 == 0) {
                 mob.swing(InteractionHand.MAIN_HAND);
                 mob.level().playSound(null, target, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.5F, 0.9F);
             }
@@ -312,6 +319,8 @@ final class CompanionGoals {
                 case GATHERER -> pickUp();
                 case FISHER -> fish();
                 case MINER -> mine();
+                case QUARRYMAN -> quarry();
+                case APRICORN -> pickApricorn();
                 default -> target = null;
             }
         }
@@ -321,9 +330,9 @@ final class CompanionGoals {
         private BlockPos findCrop() {
             BlockPos best = null;
             double bestDistance = Double.MAX_VALUE;
-            BlockPos origin = mob.blockPosition();
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 3, SCAN))) {
-                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+            BlockPos origin = mob.workCenter();
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 3, SCAN))) {
+                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
                     continue;
                 }
                 BlockState state = mob.level().getBlockState(pos);
@@ -366,11 +375,11 @@ final class CompanionGoals {
 
         /** Base de un árbol de verdad: troncos sobre tierra con hojas naturales (no puestas por un jugador) arriba. */
         private BlockPos findTree() {
-            BlockPos origin = mob.blockPosition();
+            BlockPos origin = mob.workCenter();
             BlockPos best = null;
             double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -2, -SCAN), origin.offset(SCAN, 4, SCAN))) {
-                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -2, -SCAN), origin.offset(scan(), 4, SCAN))) {
+                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
                     continue;
                 }
                 BlockState state = mob.level().getBlockState(pos);
@@ -479,11 +488,11 @@ final class CompanionGoals {
         // ---------------------------------------------------------------- pescador
 
         private BlockPos findWater() {
-            BlockPos origin = mob.blockPosition();
+            BlockPos origin = mob.workCenter();
             BlockPos best = null;
             double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 2, SCAN))) {
-                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 2, SCAN))) {
+                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
                     continue;
                 }
                 if (mob.level().getFluidState(pos).is(Fluids.WATER) && mob.level().getBlockState(pos.above()).isAir()) {
@@ -518,11 +527,11 @@ final class CompanionGoals {
 
         /** Piedra al descubierto dentro de la aldea (una cantera o la pared de una cueva). No la rompe. */
         private BlockPos findStone() {
-            BlockPos origin = mob.blockPosition();
+            BlockPos origin = mob.workCenter();
             BlockPos best = null;
             double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 3, SCAN))) {
-                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 3, SCAN))) {
+                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
                     continue;
                 }
                 BlockState state = mob.level().getBlockState(pos);
@@ -574,11 +583,90 @@ final class CompanionGoals {
             }
             target = null;
         }
+    
+        // ---------------------------------------------------------------- cantero
+
+        /** Saca piedras variadas de la cantera (sin romper el bloque: la cantera dura para siempre). */
+        private void quarry() {
+            if (mob.level() instanceof ServerLevel level && level.getBlockState(target).is(BlockTags.BASE_STONE_OVERWORLD)) {
+                int roll = mob.getRandom().nextInt(100);
+                ItemStack found = roll < 30 ? new ItemStack(Items.COBBLESTONE, 4) : roll < 45 ? new ItemStack(Items.ANDESITE, 3)
+                        : roll < 60 ? new ItemStack(Items.DIORITE, 3) : roll < 75 ? new ItemStack(Items.GRANITE, 3)
+                        : roll < 85 ? new ItemStack(Items.GRAVEL, 3) : roll < 95 ? new ItemStack(Items.TUFF, 2) : new ItemStack(Items.FLINT, 2);
+                store(mob, List.of(found));
+                level.playSound(null, target, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F);
+                level.levelEvent(2001, target, Block.getId(level.getBlockState(target)));
+                worked(mob, 1);
+                actTimer = 300;
+                return;
+            }
+            target = null;
+        }
+
+        // ---------------------------------------------------------------- recolector de bonguris (CobbleCari)
+
+        /** Bonguri maduro (bloque {@code cobblemon:*_apricorn} con la edad al máximo) en su bonguriera. */
+        private BlockPos findApricorn() {
+            BlockPos origin = mob.workCenter();
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -scan()), origin.offset(scan(), 6, scan()))) {
+                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = mob.level().getBlockState(pos);
+                if (ripeApricorn(state)) {
+                    double distance = pos.distSqr(mob.blockPosition());
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        }
+
+        private static boolean ripeApricorn(BlockState state) {
+            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+            if (!"cobblemon".equals(id.getNamespace()) || !id.getPath().endsWith("_apricorn")) {
+                return false;
+            }
+            for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
+                if ("age".equals(property.getName()) && property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty age) {
+                    return state.getValue(age) >= age.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(3);
+                }
+            }
+            return false;
+        }
+
+        /** Coge el bonguri (vuelve a crecer) y lo guarda. */
+        private void pickApricorn() {
+            if (mob.level() instanceof ServerLevel level) {
+                BlockState state = level.getBlockState(target);
+                if (ripeApricorn(state)) {
+                    net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                    for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
+                        if ("age".equals(property.getName()) && property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty age) {
+                            level.setBlock(target, state.setValue(age, 0), Block.UPDATE_ALL);
+                        }
+                    }
+                    net.minecraft.world.item.Item fruit = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+                    if (fruit != Items.AIR) {
+                        store(mob, List.of(new ItemStack(fruit)));
+                    }
+                    mob.swing(InteractionHand.MAIN_HAND);
+                    level.playSound(null, target, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 1.1F);
+                    worked(mob, 1);
+                }
+            }
+            target = null;
+        }
     }
 
     /** Apunta trabajo hecho para el sueldo del día. */
     static void worked(CompanionEntity mob, int units) {
         com.chicoestudioso.caricraft.server.company.CompanyManager.onWork(mob, units);
+        mob.useTool(units);
     }
 
     // ------------------------------------------------------------------ comerciante
@@ -596,7 +684,8 @@ final class CompanionGoals {
 
         @Override
         public boolean canUse() {
-            if (mob.profession() != Profession.MERCHANT || mob.chest == null || mob.following != null || mob.isBaby() || --check > 0) {
+            if (mob.profession() != Profession.MERCHANT || mob.chest == null || mob.workplace() == null || mob.following != null || mob.isBaby()
+                    || --check > 0) {
                 return false;
             }
             check = 1200;
@@ -638,7 +727,7 @@ final class CompanionGoals {
 
     // ------------------------------------------------------------------ banquero
 
-    /** El banquero atiende la sucursal: se queda cerca del centro de la aldea. */
+    /** El banquero atiende la sucursal: se queda en el banco (su puesto). */
     static final class Post extends Goal {
         private final CompanionEntity mob;
         private int check;
@@ -651,19 +740,20 @@ final class CompanionGoals {
 
         @Override
         public boolean canUse() {
-            if (mob.profession() != Profession.BANKER || mob.village == null || mob.following != null || mob.isBaby() || --check > 0) {
+            if (mob.profession() != Profession.BANKER || mob.workplace() == null || mob.following != null || mob.isBaby() || --check > 0) {
                 return false;
             }
             check = 100;
             if (++shift % 6 == 0) {
                 worked(mob, 1); // media hora de ventanilla cada tanto
             }
-            return mob.distanceToSqr(Vec3.atBottomCenterOf(mob.village)) > 4 * 4;
+            return mob.distanceToSqr(Vec3.atBottomCenterOf(mob.workplace())) > 4 * 4;
         }
 
         @Override
         public void start() {
-            mob.getNavigation().moveTo(mob.village.getX() + 0.5, mob.village.getY(), mob.village.getZ() + 0.5, 0.6);
+            BlockPos bank = mob.workplace();
+            mob.getNavigation().moveTo(bank.getX() + 0.5, bank.getY(), bank.getZ() + 0.5, 0.6);
         }
 
         @Override
@@ -693,7 +783,8 @@ final class CompanionGoals {
         }
 
         private boolean active() {
-            return mob.profession() == Profession.MILLER && mob.village != null && mob.following == null && !mob.isBaby();
+            return mob.profession() == Profession.MILLER && mob.village != null && mob.workplace() != null && mob.following == null
+                    && mob.stayAt == null && !mob.isBaby() && !mob.defending();
         }
 
         @Override
@@ -707,7 +798,7 @@ final class CompanionGoals {
         }
 
         private BlockPos findMill() {
-            BlockPos origin = mob.blockPosition();
+            BlockPos origin = mob.workCenter();
             BlockPos best = null;
             double bestDistance = Double.MAX_VALUE;
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -4, -SCAN), origin.offset(SCAN, 4, SCAN))) {
@@ -768,6 +859,119 @@ final class CompanionGoals {
             } else {
                 mill = null; // molino lleno: busca otro más tarde
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ puestos sin bloques que trabajar
+
+    /**
+     * Cuidador de guardería y cazador (CobbleCari): van a su puesto y, cada rato que pasan allí, la guardería da amistad y
+     * experiencia a los Pokémon de los rediles de su zona y el cazador trae materiales de Pokémon. Más zona (rediles),
+     * más Pokémon cuidados.
+     */
+    static final class Station extends Goal {
+        private final CompanionEntity mob;
+        private int check;
+        private int shift;
+
+        Station(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean station() {
+            Profession p = mob.profession();
+            return (p == Profession.NURSERY || p == Profession.HUNTER) && mob.workplace() != null && mob.hasTool() && mob.following == null
+                    && mob.stayAt == null && !mob.isBaby() && !mob.defending();
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!station() || --check > 0) {
+                return false;
+            }
+            check = 100;
+            BlockPos at = mob.workplace();
+            boolean there = mob.distanceToSqr(Vec3.atBottomCenterOf(at)) <= (mob.workRadius + 1) * (mob.workRadius + 1);
+            if (there && ++shift % (mob.profession() == Profession.NURSERY ? 24 : 36) == 0) {
+                work();
+            }
+            return !there;
+        }
+
+        private void work() {
+            if (!(mob.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (mob.profession() == Profession.NURSERY) {
+                com.chicoestudioso.caricraft.server.caritech.RanchProbe probe = com.chicoestudioso.caricraft.server.caritech.RanchProbe.get();
+                int cared = probe == null ? 0 : probe.nurse(level, mob.workplace(), mob.workRadius);
+                if (cared > 0) {
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, mob.getX(), mob.getY() + 2, mob.getZ(), 3, 0.4, 0.2, 0.4, 0.02);
+                    worked(mob, Math.min(4, cared));
+                }
+                return;
+            }
+            // Cazador: materiales que en COBBLEVERSE dan los Pokémon (no hay animales vanilla).
+            int roll = mob.getRandom().nextInt(100);
+            ItemStack found = roll < 20 ? new ItemStack(Items.FEATHER, 3) : roll < 40 ? new ItemStack(Items.LEATHER, 2)
+                    : roll < 55 ? new ItemStack(Items.STRING, 3) : roll < 70 ? new ItemStack(Items.BONE, 2)
+                    : roll < 80 ? new ItemStack(Items.RABBIT_HIDE, 2) : roll < 90 ? new ItemStack(Items.INK_SAC, 2)
+                    : roll < 97 ? new ItemStack(Items.SLIME_BALL) : new ItemStack(Items.ENDER_PEARL);
+            store(mob, List.of(found));
+            mob.swing(InteractionHand.MAIN_HAND);
+            worked(mob, 1);
+        }
+
+        @Override
+        public void start() {
+            BlockPos at = mob.workplace();
+            mob.getNavigation().moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.7);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return station() && !mob.getNavigation().isDone();
+        }
+    }
+
+    // ------------------------------------------------------------------ dormir en casa
+
+    /** De noche (si no defiende) vuelve a su cama, si tiene casa. */
+    static final class GoHome extends Goal {
+        private final CompanionEntity mob;
+        private int check;
+
+        GoHome(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        private boolean night() {
+            long t = Math.floorMod(mob.level().getDayTime(), 24000L);
+            return t >= 13000 && t < 23000;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (--check > 0) {
+                return false;
+            }
+            check = 60;
+            BlockPos home = mob.home();
+            return home != null && night() && !mob.defending() && mob.following == null && mob.stayAt == null && !mob.isBaby()
+                    && mob.distanceToSqr(Vec3.atBottomCenterOf(home)) > 3 * 3;
+        }
+
+        @Override
+        public void start() {
+            BlockPos home = mob.home();
+            mob.getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.7);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.home() != null && night() && !mob.defending() && !mob.getNavigation().isDone();
         }
     }
 }
