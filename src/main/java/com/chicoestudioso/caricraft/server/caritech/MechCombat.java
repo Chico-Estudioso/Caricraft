@@ -42,6 +42,19 @@ import java.util.Map;
 public final class MechCombat {
     private static final Map<MechStat, Holder<Attribute>> ATTRIBUTES = new EnumMap<>(MechStat.class);
     private static final int SYNC_EVERY = 5;
+    /** Perforación del golpe que se está dando ahora (la ponen los Pokémon del desafío alrededor de su ataque). */
+    public static final ThreadLocal<Double> POKEMON_PIERCE = ThreadLocal.withInitial(() -> 0.0);
+
+    /** Daño que recibe una entidad: lo pone la integración de Cobblemon para los Pokémon del desafío (si no, se queda igual). */
+    public interface DamageScaler {
+        float scale(LivingEntity target, DamageSource source, float amount);
+    }
+
+    private static DamageScaler pokemonScaler = (target, source, amount) -> amount;
+
+    public static void setPokemonScaler(DamageScaler scaler) {
+        pokemonScaler = scaler;
+    }
     private static int tick;
 
     static {
@@ -127,6 +140,7 @@ public final class MechCombat {
         if (amount <= 0 || target.level().isClientSide()) {
             return amount;
         }
+        amount = pokemonScaler.scale(target, source, amount);
         ItemStack weapon = weapon(source);
         if (weapon == null) {
             return amount;
@@ -166,10 +180,20 @@ public final class MechCombat {
         if (afterArmor >= raw || target.level().isClientSide()) {
             return afterArmor;
         }
+        double pokemon = POKEMON_PIERCE.get();
+        if (pokemon > 0) {
+            return (float) (afterArmor + (raw - afterArmor) * pokemon);
+        }
         ItemStack weapon = weapon(source);
         MechData mech = weapon == null ? null : MechItems.read(weapon);
         double pierce = mech == null ? 0 : mech.total(MechStat.ARMOR_PIERCE);
         return pierce <= 0 ? afterArmor : (float) (afterArmor + (raw - afterArmor) * pierce);
+    }
+
+    /** Pokémon del desafío: también ignoran parte de la protección de los encantamientos y de Resistencia. */
+    public static float pierceMagic(float raw, float afterMagic) {
+        double pokemon = POKEMON_PIERCE.get();
+        return pokemon <= 0 || afterMagic >= raw ? afterMagic : (float) (afterMagic + (raw - afterMagic) * pokemon);
     }
 
     private static void afterDamage(LivingEntity target, DamageSource source, float base, float taken, boolean blocked) {

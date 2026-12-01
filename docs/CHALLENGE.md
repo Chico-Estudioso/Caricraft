@@ -167,6 +167,33 @@ Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap` y 
 - La app Desafío muestra el jefe pendiente o el próximo, la vida del que está en combate y cuántos trofeos lleváis.
 - `/caricraft desafio jefe` (nivel 2, con la noche de desafío en marcha) lo saca ya para probar.
 
+## Tus Pokémon también luchan (CobbleCari)
+Con Cobblemon instalado, los Pokémon que tengas **sacados** te ayudan en las noches de desafío. Se ajusta en `challenge.pokemon` (y se apaga con `enabled: false`).
+
+- **Quién lucha:** hasta **2 Pokémon por jugador** (`maxPerPlayer`), los más cercanos. No luchan si están en un combate Pokémon o debilitados.
+- **A quién atacan:** al mob del desafío más cercano a menos de **12 bloques** de su entrenador (`range`). Atacan **a distancia**, con un rayo de partículas del color de su tipo, y se acercan si el mob está lejos.
+- **Daño por golpe:** `(2 + nivel × 0,15) × (mejor de Ataque y At. Esp. / 100)^0,6 × escala × eficacia`.
+  - La **escala** acompaña al refuerzo de los mobs: `1 + 0,7 × (vida del mob − 1)` (`scaleShare`). Así un Pokémon fuerte sigue sirviendo en el desafío alto y uno flojo no arrasa al principio.
+  - Ejemplos: un Garchomp de nivel 50 hace unos **24** por golpe a un zombi de nivel 10 de la Superficie (que tiene 44 de vida); un inicial de nivel 15, unos **2–3** a un zombi de nivel 3.
+  - Ignoran la **mitad de la armadura** del mob y la mitad de lo que quitan sus encantamientos de protección y la Resistencia (`armorPierce`). A los **jefes** les hacen la mitad (`bossFactor`).
+- **Cadencia:** un golpe cada `2 − Velocidad / 200` segundos, como mucho cada 0,8 s.
+- **Ventaja de tipo** (×1,5, o ×0,5 si no les hace casi nada; si pasan las dos cosas, ×1):
+
+| Mob | Tipos fuertes | Tipos flojos |
+|---|---|---|
+| Zombi, esqueleto, esqueleto glacial | Fuego, Lucha | Veneno |
+| Momia | Fuego, Lucha, Agua | Veneno |
+| Ahogado | Fuego, Lucha, Eléctrico, Planta | Veneno |
+| Araña, araña de cueva | Fuego, Volador | — |
+| Bruja | Psíquico, Siniestro | — |
+| Slime | Hielo, Fuego | — |
+| Enderman | Fantasma, Siniestro | — |
+
+- **Los mobs también les pegan:** los mobs a los que ataca un Pokémon van a por él. Cobblemon pasa a PS el daño que recibe el Pokémon; con los mobs del desafío, Caricraft lo cambia por `daño del mob × 100 / (100 + mejor defensa)` PS (`takenMultiplier`, 1), así que la defensa del Pokémon cuenta. A 0 PS se **debilita** y vuelve a su Poké Ball; se cura como siempre (Centro Pokémon, pociones…).
+- **Premios:** las kills cuentan como tuyas (Carins, experiencia de desafío y misiones). El Pokémon gana **4 + nivel del mob** de experiencia por cada mob que derrota (`xpPerKill`) y, si la noche se supera, **+1 de amistad** cada uno de los que lucharon.
+- **Prueba en partida:** un Charizard de nivel 50 contra un zombi de nivel 10 con armadura de diamante y Protección IV le quita unos 13 de vida por golpe y lo tumba en unos 4 segundos; un zombi de ese nivel le quita unos 9 PS por golpe (de 147).
+- Admin: `/caricraft desafio pokemon` saca al primer Pokémon sano del equipo (para probarlo).
+
 ## Misiones de caza
 `first_challenge`, `night_hunter`, `duo_survivors`, `duo_trophies`, `elite_hunters`, `daily_hunt`, `weekly_hunt`, `milestone_hunter` y `milestone_nights` (ver `default_missions.json`). Usan:
 - `KILL_ENTITY` con el objetivo `challenge` (solo cuentan los mobs del desafío).

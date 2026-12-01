@@ -2016,5 +2016,7 @@
   "caricraft.mech.totem_infuse": "Mecanizar al nivel %s (%s orbes)",
   "caricraft.mech.totem_tooltip": "Tótem mecanizado · nivel %s/2",
   "caricraft.mech.kind.totem": "tótem",
-  "caricraft.mech.kindtitle.totem": "Tótem"
+  "caricraft.mech.kindtitle.totem": "Tótem",
+  "caricraft.command.pokemon_none": "No tienes ningún Pokémon sano en el equipo para sacar (o falta Cobblemon).",
+  "caricraft.command.pokemon_out": "Has sacado a %s."
 }

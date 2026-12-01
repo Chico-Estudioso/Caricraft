@@ -21,6 +21,7 @@ public final class CobblemonCompat {
         }
         try {
             CobblemonHooks.register();
+            PokemonAssist.register();
             backend = new CobblemonBackend();
             // Caritech: el generador de rancho cuenta los Pokémon de los rediles.
             com.chicoestudioso.caricraft.server.caritech.RanchProbe.set(new CobblemonRanch());
@@ -41,5 +42,17 @@ public final class CobblemonCompat {
     /** Equipo, PC y creación de Pokémon para la tienda Cobbleverse, o {@code null} sin Cobblemon. */
     public static com.chicoestudioso.caricraft.server.cobbleverse.PokemonBackend backend() {
         return backend;
+    }
+
+    /** Fin de una noche de desafío para un jugador: amistad para los Pokémon que lucharon si se superó. */
+    public static void onChallengeNightEnd(net.minecraft.server.level.ServerPlayer player, boolean survived) {
+        if (active) {
+            PokemonAssist.onNightEnd(player, survived);
+        }
+    }
+
+    /** Admin: saca al primer Pokémon sano del equipo. Devuelve su nombre, o "" si no hay ninguno (o falta Cobblemon). */
+    public static String sendOutFirst(net.minecraft.server.level.ServerPlayer player) {
+        return active ? PokemonAssist.sendOutFirst(player) : "";
     }
 }

@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- **Pokémon en las noches de desafío** (CobbleCari, ver `docs/CHALLENGE.md`): hasta 2 Pokémon sacados por jugador atacan a distancia a los mobs del desafío, con daño según su nivel y su mejor ataque que acompaña al refuerzo del desafío (70 %), ventaja de tipo, la mitad de la armadura y de la protección ignoradas y la mitad a los jefes. Los mobs a los que atacan van a por ellos y les quitan PS reales según su defensa; a 0 se debilitan. Ganan experiencia por kill y amistad al superar la noche. Configurable en `challenge.pokemon`. Comando `/caricraft desafio pokemon` para probarlo.
+- **Arreglo:** la perforación de armadura del Infusor mecánico no hacía nada (Minecraft reescribe el daño dentro del método); ahora se calcula con el daño de antes de la armadura.
 - **Caritech 3: máquinas** (ver `docs/CARITECH.md`):
   - **Acuñadora**: gasta mucha energía (512 E/t) y acuña Carins poco a poco (unos 49 al día). Solo se recoge de noche y se acumula hasta 3 días; la luna llena da ×1,5 y la nueva ×0,5. Dos por dúo. App nueva **Acuñadoras** en la sección Caritech para verlas y recogerlas desde el móvil.
   - **Procesador de menas**: menas (2) y minerales en bruto (1) a **concentrados** (10 tipos), con tolvas.
