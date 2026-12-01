@@ -577,6 +577,8 @@ public final class StateCodec {
         league.putInt("lastRank", profile.leagueLastRank());
         league.putLong("closed", profile.leagueClosed());
         league.put("beaten", strings(profile.leagueBeaten()));
+        league.putLong("pendingDollars", profile.leaguePendingDollars());
+        league.put("pendingItems", strings(profile.leaguePendingItems()));
         tag.put("league", league);
         tag.put("minters", strings(profile.minters()));
         return tag;
@@ -626,6 +628,8 @@ public final class StateCodec {
             profile.setLeagueLastRank(league.getInt("lastRank"));
             profile.setLeagueClosed(league.getLong("closed"));
             profile.leagueBeaten().addAll(readStrings(league.getList("beaten", Tag.TAG_STRING)));
+            profile.setLeaguePendingDollars(league.getLong("pendingDollars"));
+            profile.leaguePendingItems().addAll(readStrings(league.getList("pendingItems", Tag.TAG_STRING)));
         }
         CompoundTag pity = tag.getCompound("bannerPity");
         for (String key : pity.getAllKeys()) {

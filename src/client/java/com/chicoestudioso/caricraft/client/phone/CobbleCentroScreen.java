@@ -49,6 +49,7 @@ public class CobbleCentroScreen extends Screen {
         WORKSHOP("workshop", "cobblemon:exp_candy_l"),
         SHOP("shop", "cobblemon:poke_ball"),
         BANNERS("banners", "cobblemon:master_ball"),
+        LEAGUE("league", "cobblemon:ability_patch"),
         CRATES("crates", "cobblemon:gilded_chest"),
         SLOTS("slots", "cobblemon:lucky_egg"),
         WONDER("wonder", "cobblemon:link_cable"),
@@ -73,6 +74,8 @@ public class CobbleCentroScreen extends Screen {
     final CobbleDuoPages duo = new CobbleDuoPages(this);
     /** Paneles destacados (gacha). */
     final CobbleBannerPages banners = new CobbleBannerPages(this);
+    /** Mini Liga semanal. */
+    final CobbleLeaguePages league = new CobbleLeaguePages(this);
     private final Screen parent;
     Tab tab = lastTab;
     private int scroll;
@@ -290,6 +293,7 @@ public class CobbleCentroScreen extends Screen {
                 case WORKSHOP -> duo.workshop(cv, cx, cy - scroll, cw, partialTick);
                 case SHOP -> shop(cv, cx, cy - scroll, cw, partialTick);
                 case BANNERS -> banners.banners(cv, cx, cy - scroll, cw, partialTick);
+                case LEAGUE -> league.league(cv, cx, cy - scroll, cw);
                 case CRATES -> luck.crates(cv, cx, cy - scroll, cw);
                 case SLOTS -> luck.slots(cv, cx, cy - scroll, cw);
                 case WONDER -> wonder(cv, cx, cy - scroll, cw, partialTick);
@@ -319,6 +323,7 @@ public class CobbleCentroScreen extends Screen {
         var luck = cv.luck();
         return switch (each) {
             case BANNERS -> cv.banner() != null;
+            case LEAGUE -> cv.league() != null;
             case CRATES -> luck != null && !luck.crates().isEmpty();
             case SLOTS -> luck != null && luck.slots() != null;
             case UPGRADES -> luck != null && (!luck.upgrades().isEmpty() || !luck.fusions().isEmpty());
@@ -338,6 +343,8 @@ public class CobbleCentroScreen extends Screen {
         return switch (each) {
             case HOME -> cv.giftEnabled() && cv.giftAvailable() ? String.valueOf(Math.max(1, cv.giftsLeft())) : "";
             case WONDER -> cv.wonderEnabled() && cv.wondersLeft() > 0 ? String.valueOf(cv.wondersLeft()) : "";
+            case LEAGUE -> cv.league() != null && (cv.league().pending().carins() > 0 || cv.league().pending().dollars() > 0
+                    || !cv.league().pending().items().isEmpty()) ? "!" : "";
             case EXPEDITION -> cv.expedition() != null && cv.expedition().away() != null
                     && cv.expedition().away().stream().anyMatch(PhoneSnapshot.AwayView::ready) ? "!" : "";
             default -> "";

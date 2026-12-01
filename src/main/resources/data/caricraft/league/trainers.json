@@ -1,0 +1,6892 @@
+{
+  "_info": [
+    "Entrenadores de la Mini Liga de CobbleCari (Caricraft). Se pueden añadir más copiando el formato.",
+    "Guía completa para añadirlos (también para otra IA): docs/LEAGUE_TRAINERS.md.",
+    "Cada entrenador: id único, tier (bronze, silver, gold, platinum, master o champion), character (personaje: el mismo en",
+    "todas las categorías en las que aparezca), name (lo que se ve en el combate), team (de 1 a 6 Pokémon en el formato de",
+    "rctapi) y, si se quiere, ai (si no, la de su categoría en 'tiers'). Los Pokémon van al nivel máximo de su categoría",
+    "y solo pueden ser etapas que existan a ese nivel (Charizard, que evoluciona al 36, no vale en Bronce, máximo 20).",
+    "Para usarlo en un servidor sin recompilar: copiarlo a config/caricraft_league.json y /caricraft liga recargar."
+  ],
+  "format": 1,
+  "tiers": {
+    "bronze": {
+      "maxLevel": 20,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 0.95,
+          "statusMoveBias": 0.6,
+          "switchBias": 0.95,
+          "maxSelectMargin": 0.05
+        }
+      }
+    },
+    "silver": {
+      "maxLevel": 35,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 0.95,
+          "statusMoveBias": 0.6,
+          "switchBias": 0.95,
+          "maxSelectMargin": 0.05
+        }
+      }
+    },
+    "gold": {
+      "maxLevel": 50,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 1.0,
+          "statusMoveBias": 0.65,
+          "switchBias": 1.0,
+          "maxSelectMargin": 0.0
+        }
+      }
+    },
+    "platinum": {
+      "maxLevel": 65,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 1.0,
+          "statusMoveBias": 0.65,
+          "switchBias": 1.0,
+          "maxSelectMargin": 0.0
+        }
+      }
+    },
+    "master": {
+      "maxLevel": 80,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 1.0,
+          "statusMoveBias": 0.65,
+          "switchBias": 1.0,
+          "maxSelectMargin": 0.0
+        }
+      }
+    },
+    "champion": {
+      "maxLevel": 100,
+      "ai": {
+        "type": "rct",
+        "data": {
+          "moveBias": 1.0,
+          "statusMoveBias": 0.65,
+          "switchBias": 1.0,
+          "maxSelectMargin": 0.0
+        }
+      }
+    }
+  },
+  "trainers": [
+    {
+      "id": "bronze_lia",
+      "tier": "bronze",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "pidgeotto",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "staravia",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "corvisquire",
+          "level": 20,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_lia",
+      "tier": "silver",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "pidgeotto",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "staraptor",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "corvisquire",
+          "level": 35,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "skarmory",
+          "level": 35,
+          "nature": "impish",
+          "ability": "sturdy",
+          "moveset": [
+            "bravebird",
+            "spikes",
+            "roost",
+            "whirlwind"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_lia",
+      "tier": "gold",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "pidgeot",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "staraptor",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "corviknight",
+          "level": 50,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "skarmory",
+          "level": 50,
+          "nature": "impish",
+          "ability": "sturdy",
+          "moveset": [
+            "bravebird",
+            "spikes",
+            "roost",
+            "whirlwind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "rocky_helmet"
+          ]
+        },
+        {
+          "species": "noivern",
+          "level": 50,
+          "nature": "timid",
+          "ability": "infiltrator",
+          "moveset": [
+            "dracometeor",
+            "hurricane",
+            "flamethrower",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_lia",
+      "tier": "platinum",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "pidgeot",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "staraptor",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "corviknight",
+          "level": 65,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "skarmory",
+          "level": 65,
+          "nature": "impish",
+          "ability": "sturdy",
+          "moveset": [
+            "bravebird",
+            "spikes",
+            "roost",
+            "whirlwind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "rocky_helmet"
+          ]
+        },
+        {
+          "species": "noivern",
+          "level": 65,
+          "nature": "timid",
+          "ability": "infiltrator",
+          "moveset": [
+            "dracometeor",
+            "hurricane",
+            "flamethrower",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        },
+        {
+          "species": "honchkrow",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "moxie",
+          "moveset": [
+            "bravebird",
+            "suckerpunch",
+            "knockoff",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_lia",
+      "tier": "master",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "pidgeot",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "staraptor",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "corviknight",
+          "level": 80,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "skarmory",
+          "level": 80,
+          "nature": "impish",
+          "ability": "sturdy",
+          "moveset": [
+            "bravebird",
+            "spikes",
+            "roost",
+            "whirlwind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "rocky_helmet"
+          ]
+        },
+        {
+          "species": "noivern",
+          "level": 80,
+          "nature": "timid",
+          "ability": "infiltrator",
+          "moveset": [
+            "dracometeor",
+            "hurricane",
+            "flamethrower",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        },
+        {
+          "species": "honchkrow",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "moxie",
+          "moveset": [
+            "bravebird",
+            "suckerpunch",
+            "knockoff",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_lia",
+      "tier": "champion",
+      "character": "lia",
+      "name": "Lía, la de los cielos",
+      "team": [
+        {
+          "species": "talonflame",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "galewings",
+          "moveset": [
+            "bravebird",
+            "flareblitz",
+            "uturn",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "pidgeot",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "keeneye",
+          "moveset": [
+            "bravebird",
+            "uturn",
+            "quickattack",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "staraptor",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "bravebird",
+            "closecombat",
+            "uturn",
+            "quickattack"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "corviknight",
+          "level": 100,
+          "nature": "impish",
+          "ability": "pressure",
+          "moveset": [
+            "bravebird",
+            "bodypress",
+            "roost",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "skarmory",
+          "level": 100,
+          "nature": "impish",
+          "ability": "sturdy",
+          "moveset": [
+            "bravebird",
+            "spikes",
+            "roost",
+            "whirlwind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "rocky_helmet"
+          ]
+        },
+        {
+          "species": "noivern",
+          "level": 100,
+          "nature": "timid",
+          "ability": "infiltrator",
+          "moveset": [
+            "dracometeor",
+            "hurricane",
+            "flamethrower",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_teo",
+      "tier": "bronze",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "larvitar",
+          "level": 20,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "gible",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "sandshrew",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_teo",
+      "tier": "silver",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "pupitar",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "atk": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "gabite",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "sandslash",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "golem",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moveset": [
+            "stoneedge",
+            "earthquake",
+            "explosion",
+            "stealthrock"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "atk": 128,
+            "spe": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_teo",
+      "tier": "gold",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "pupitar",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "smooth_rock"
+          ]
+        },
+        {
+          "species": "garchomp",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "sandslash",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "golem",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moveset": [
+            "stoneedge",
+            "earthquake",
+            "explosion",
+            "stealthrock"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "custap_berry"
+          ]
+        },
+        {
+          "species": "rhyperior",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "solidrock",
+          "moveset": [
+            "rockwrecker",
+            "earthquake",
+            "megahorn",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_teo",
+      "tier": "platinum",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "tyranitar",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "smooth_rock"
+          ]
+        },
+        {
+          "species": "garchomp",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "sandslash",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "golem",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moveset": [
+            "stoneedge",
+            "earthquake",
+            "explosion",
+            "stealthrock"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "custap_berry"
+          ]
+        },
+        {
+          "species": "rhyperior",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "solidrock",
+          "moveset": [
+            "rockwrecker",
+            "earthquake",
+            "megahorn",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "excadrill",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "earthquake",
+            "ironhead",
+            "rockslide",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_teo",
+      "tier": "master",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "tyranitar",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "smooth_rock"
+          ]
+        },
+        {
+          "species": "garchomp",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "sandslash",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "golem",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moveset": [
+            "stoneedge",
+            "earthquake",
+            "explosion",
+            "stealthrock"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "custap_berry"
+          ]
+        },
+        {
+          "species": "rhyperior",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "solidrock",
+          "moveset": [
+            "rockwrecker",
+            "earthquake",
+            "megahorn",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "excadrill",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "earthquake",
+            "ironhead",
+            "rockslide",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_teo",
+      "tier": "champion",
+      "character": "teo",
+      "name": "Teo, el montañero",
+      "team": [
+        {
+          "species": "krookodile",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "earthquake",
+            "knockoff",
+            "stoneedge",
+            "gunkshot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "tyranitar",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "sandstream",
+          "moveset": [
+            "stoneedge",
+            "crunch",
+            "earthquake",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "smooth_rock"
+          ]
+        },
+        {
+          "species": "garchomp",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "roughskin",
+          "moveset": [
+            "earthquake",
+            "dragonclaw",
+            "stoneedge",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "sandslash",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "sandrush",
+          "moveset": [
+            "earthquake",
+            "stoneedge",
+            "knockoff",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "golem",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "sturdy",
+          "moveset": [
+            "stoneedge",
+            "earthquake",
+            "explosion",
+            "stealthrock"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "custap_berry"
+          ]
+        },
+        {
+          "species": "rhyperior",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "solidrock",
+          "moveset": [
+            "rockwrecker",
+            "earthquake",
+            "megahorn",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_sara",
+      "tier": "bronze",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "ivysaur",
+          "level": 20,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "grotle",
+          "level": 20,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "bayleef",
+          "level": 20,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_sara",
+      "tier": "silver",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "venusaur",
+          "level": 35,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "torterra",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "atk": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "meganium",
+          "level": 35,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "vileplume",
+          "level": 35,
+          "nature": "bold",
+          "ability": "effectspore",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "strengthsap",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_sara",
+      "tier": "gold",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "venusaur",
+          "level": 50,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "torterra",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "meganium",
+          "level": 50,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "vileplume",
+          "level": 50,
+          "nature": "bold",
+          "ability": "effectspore",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "strengthsap",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "roserade",
+          "level": 50,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "leafstorm",
+            "sludgebomb",
+            "spikes",
+            "toxicspikes"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "focus_sash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_sara",
+      "tier": "platinum",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "venusaur",
+          "level": 65,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "torterra",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "meganium",
+          "level": 65,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "vileplume",
+          "level": 65,
+          "nature": "bold",
+          "ability": "effectspore",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "strengthsap",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "roserade",
+          "level": 65,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "leafstorm",
+            "sludgebomb",
+            "spikes",
+            "toxicspikes"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "focus_sash"
+          ]
+        },
+        {
+          "species": "jumpluff",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "infiltrator",
+          "moveset": [
+            "acrobatics",
+            "leechseed",
+            "uturn",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spe": 252,
+            "def": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "master_sara",
+      "tier": "master",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "venusaur",
+          "level": 80,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "torterra",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "meganium",
+          "level": 80,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "vileplume",
+          "level": 80,
+          "nature": "bold",
+          "ability": "effectspore",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "strengthsap",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "roserade",
+          "level": 80,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "leafstorm",
+            "sludgebomb",
+            "spikes",
+            "toxicspikes"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "focus_sash"
+          ]
+        },
+        {
+          "species": "jumpluff",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "infiltrator",
+          "moveset": [
+            "acrobatics",
+            "leechseed",
+            "uturn",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spe": 252,
+            "def": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "champion_sara",
+      "tier": "champion",
+      "character": "sara",
+      "name": "Sara, la botánica",
+      "team": [
+        {
+          "species": "decidueye",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "longreach",
+          "moveset": [
+            "spiritshackle",
+            "leafblade",
+            "shadowsneak",
+            "swordsdance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "venusaur",
+          "level": 100,
+          "nature": "modest",
+          "ability": "chlorophyll",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "sleeppowder",
+            "synthesis"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "torterra",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "overgrow",
+          "moveset": [
+            "woodhammer",
+            "earthquake",
+            "stoneedge",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "meganium",
+          "level": 100,
+          "nature": "bold",
+          "ability": "overgrow",
+          "moveset": [
+            "gigadrain",
+            "dragontail",
+            "synthesis",
+            "leechseed"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "vileplume",
+          "level": 100,
+          "nature": "bold",
+          "ability": "effectspore",
+          "moveset": [
+            "gigadrain",
+            "sludgebomb",
+            "strengthsap",
+            "sleeppowder"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "black_sludge"
+          ]
+        },
+        {
+          "species": "roserade",
+          "level": 100,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "leafstorm",
+            "sludgebomb",
+            "spikes",
+            "toxicspikes"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "focus_sash"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_dani",
+      "tier": "bronze",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "wartortle",
+          "level": 20,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "gyarados",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "horsea",
+          "level": 20,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_dani",
+      "tier": "silver",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "wartortle",
+          "level": 35,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "gyarados",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "kingdra",
+          "level": 35,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "starmie",
+          "level": 35,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "hydropump",
+            "psyshock",
+            "icebeam",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_dani",
+      "tier": "gold",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "blastoise",
+          "level": 50,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "gyarados",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "kingdra",
+          "level": 50,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "starmie",
+          "level": 50,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "hydropump",
+            "psyshock",
+            "icebeam",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "azumarill",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "hugepower",
+          "moveset": [
+            "aquajet",
+            "playrough",
+            "knockoff",
+            "bellydrum"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_dani",
+      "tier": "platinum",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "blastoise",
+          "level": 65,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "gyarados",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "kingdra",
+          "level": 65,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "starmie",
+          "level": 65,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "hydropump",
+            "psyshock",
+            "icebeam",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "azumarill",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "hugepower",
+          "moveset": [
+            "aquajet",
+            "playrough",
+            "knockoff",
+            "bellydrum"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "greninja",
+          "level": 65,
+          "nature": "timid",
+          "ability": "protean",
+          "moveset": [
+            "hydropump",
+            "darkpulse",
+            "icebeam",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_dani",
+      "tier": "master",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "blastoise",
+          "level": 80,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "gyarados",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "kingdra",
+          "level": 80,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "starmie",
+          "level": 80,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "hydropump",
+            "psyshock",
+            "icebeam",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "azumarill",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "hugepower",
+          "moveset": [
+            "aquajet",
+            "playrough",
+            "knockoff",
+            "bellydrum"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "greninja",
+          "level": 80,
+          "nature": "timid",
+          "ability": "protean",
+          "moveset": [
+            "hydropump",
+            "darkpulse",
+            "icebeam",
+            "uturn"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_specs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_dani",
+      "tier": "champion",
+      "character": "dani",
+      "name": "Dani, el marinero",
+      "team": [
+        {
+          "species": "lapras",
+          "level": 100,
+          "nature": "modest",
+          "ability": "waterabsorb",
+          "moveset": [
+            "freezedry",
+            "hydropump",
+            "thunderbolt",
+            "icebeam"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spa": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "blastoise",
+          "level": 100,
+          "nature": "bold",
+          "ability": "raindish",
+          "moveset": [
+            "scald",
+            "icebeam",
+            "rapidspin",
+            "shellsmash"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "white_herb"
+          ]
+        },
+        {
+          "species": "gyarados",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "intimidate",
+          "moveset": [
+            "waterfall",
+            "earthquake",
+            "dragondance",
+            "icefang"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "kingdra",
+          "level": 100,
+          "nature": "modest",
+          "ability": "swiftswim",
+          "moveset": [
+            "hydropump",
+            "dracometeor",
+            "icebeam",
+            "raindance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "starmie",
+          "level": 100,
+          "nature": "timid",
+          "ability": "naturalcure",
+          "moveset": [
+            "hydropump",
+            "psyshock",
+            "icebeam",
+            "rapidspin"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "azumarill",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "hugepower",
+          "moveset": [
+            "aquajet",
+            "playrough",
+            "knockoff",
+            "bellydrum"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_rocio",
+      "tier": "bronze",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "charmeleon",
+          "level": 20,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "growlithe",
+          "level": 20,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "ponyta",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_rocio",
+      "tier": "silver",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "charmeleon",
+          "level": 35,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "arcanine",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "ponyta",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "raichu",
+          "level": 35,
+          "nature": "timid",
+          "ability": "lightningrod",
+          "moveset": [
+            "thunderbolt",
+            "grassknot",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_rocio",
+      "tier": "gold",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "charizard",
+          "level": 50,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "arcanine",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "rapidash",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "raichu",
+          "level": 50,
+          "nature": "timid",
+          "ability": "lightningrod",
+          "moveset": [
+            "thunderbolt",
+            "grassknot",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "luxray",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "wildcharge",
+            "crunch",
+            "icefang",
+            "voltswitch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_rocio",
+      "tier": "platinum",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "charizard",
+          "level": 65,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "arcanine",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "rapidash",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "raichu",
+          "level": 65,
+          "nature": "timid",
+          "ability": "lightningrod",
+          "moveset": [
+            "thunderbolt",
+            "grassknot",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "luxray",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "wildcharge",
+            "crunch",
+            "icefang",
+            "voltswitch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "magnezone",
+          "level": 65,
+          "nature": "modest",
+          "ability": "magnetpull",
+          "moveset": [
+            "thunderbolt",
+            "flashcannon",
+            "voltswitch",
+            "bodypress"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spa": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_rocio",
+      "tier": "master",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "charizard",
+          "level": 80,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "arcanine",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "rapidash",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "raichu",
+          "level": 80,
+          "nature": "timid",
+          "ability": "lightningrod",
+          "moveset": [
+            "thunderbolt",
+            "grassknot",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "luxray",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "wildcharge",
+            "crunch",
+            "icefang",
+            "voltswitch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "magnezone",
+          "level": 80,
+          "nature": "modest",
+          "ability": "magnetpull",
+          "moveset": [
+            "thunderbolt",
+            "flashcannon",
+            "voltswitch",
+            "bodypress"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spa": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_rocio",
+      "tier": "champion",
+      "character": "rocio",
+      "name": "Rocío, la de las chispas",
+      "team": [
+        {
+          "species": "volcarona",
+          "level": 100,
+          "nature": "timid",
+          "ability": "flamebody",
+          "moveset": [
+            "quiverdance",
+            "fierydance",
+            "bugbuzz",
+            "gigadrain"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "charizard",
+          "level": 100,
+          "nature": "timid",
+          "ability": "solarpower",
+          "moveset": [
+            "fireblast",
+            "airslash",
+            "focusblast",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "arcanine",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "flareblitz",
+            "extremespeed",
+            "closecombat",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "rapidash",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "flashfire",
+          "moveset": [
+            "flareblitz",
+            "highhorsepower",
+            "wildcharge",
+            "morningsun"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        },
+        {
+          "species": "raichu",
+          "level": 100,
+          "nature": "timid",
+          "ability": "lightningrod",
+          "moveset": [
+            "thunderbolt",
+            "grassknot",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "luxray",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "intimidate",
+          "moveset": [
+            "wildcharge",
+            "crunch",
+            "icefang",
+            "voltswitch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_hugo",
+      "tier": "bronze",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "machop",
+          "level": 20,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "riolu",
+          "level": 20,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "mankey",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_hugo",
+      "tier": "silver",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "machamp",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "atk": 128,
+            "spe": 0
+          }
+        },
+        {
+          "species": "lucario",
+          "level": 35,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "annihilape",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "hitmonchan",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "ironfist",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "icepunch",
+            "thunderpunch"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_hugo",
+      "tier": "gold",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "machamp",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "lucario",
+          "level": 50,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "annihilape",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hitmonchan",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "ironfist",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "icepunch",
+            "thunderpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "conkeldurr",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "guts",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "knockoff",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "flame_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_hugo",
+      "tier": "platinum",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "machamp",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "lucario",
+          "level": 65,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "annihilape",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hitmonchan",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "ironfist",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "icepunch",
+            "thunderpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "conkeldurr",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "guts",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "knockoff",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "flame_orb"
+          ]
+        },
+        {
+          "species": "hariyama",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "thickfat",
+          "moveset": [
+            "closecombat",
+            "knockoff",
+            "bulletpunch",
+            "heavyslam"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_hugo",
+      "tier": "master",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "machamp",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "lucario",
+          "level": 80,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "annihilape",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hitmonchan",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "ironfist",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "icepunch",
+            "thunderpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "conkeldurr",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "guts",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "knockoff",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "flame_orb"
+          ]
+        },
+        {
+          "species": "hariyama",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "thickfat",
+          "moveset": [
+            "closecombat",
+            "knockoff",
+            "bulletpunch",
+            "heavyslam"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_hugo",
+      "tier": "champion",
+      "character": "hugo",
+      "name": "Hugo, el karateka",
+      "team": [
+        {
+          "species": "kommoo",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "bulletproof",
+          "moveset": [
+            "clangingscales",
+            "closecombat",
+            "clangoroussoul",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "throat_spray"
+          ]
+        },
+        {
+          "species": "machamp",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "noguard",
+          "moveset": [
+            "dynamicpunch",
+            "stoneedge",
+            "knockoff",
+            "bulletpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "sitrus_berry"
+          ]
+        },
+        {
+          "species": "lucario",
+          "level": 100,
+          "nature": "timid",
+          "ability": "innerfocus",
+          "moveset": [
+            "aurasphere",
+            "flashcannon",
+            "nastyplot",
+            "vacuumwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "annihilape",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "defiant",
+          "moveset": [
+            "closecombat",
+            "ragefist",
+            "uturn",
+            "bulkup"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hitmonchan",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "ironfist",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "icepunch",
+            "thunderpunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "assault_vest"
+          ]
+        },
+        {
+          "species": "conkeldurr",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "guts",
+          "moveset": [
+            "drainpunch",
+            "machpunch",
+            "knockoff",
+            "icepunch"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "atk": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "flame_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_ines",
+      "tier": "bronze",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "kadabra",
+          "level": 20,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "kirlia",
+          "level": 20,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "gastly",
+          "level": 20,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_ines",
+      "tier": "silver",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "alakazam",
+          "level": 35,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "gardevoir",
+          "level": 35,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "gengar",
+          "level": 35,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "spa": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "slowpoke",
+          "level": 35,
+          "nature": "bold",
+          "ability": "regenerator",
+          "moveset": [
+            "scald",
+            "psyshock",
+            "slackoff",
+            "thunderwave"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "hp": 128,
+            "def": 128,
+            "spe": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_ines",
+      "tier": "gold",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "alakazam",
+          "level": 50,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "gardevoir",
+          "level": 50,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "gengar",
+          "level": 50,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "slowbro",
+          "level": 50,
+          "nature": "bold",
+          "ability": "regenerator",
+          "moveset": [
+            "scald",
+            "psyshock",
+            "slackoff",
+            "thunderwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "togekiss",
+          "level": 50,
+          "nature": "timid",
+          "ability": "serenegrace",
+          "moveset": [
+            "airslash",
+            "dazzlinggleam",
+            "roost",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_ines",
+      "tier": "platinum",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "alakazam",
+          "level": 65,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "gardevoir",
+          "level": 65,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "gengar",
+          "level": 65,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "slowbro",
+          "level": 65,
+          "nature": "bold",
+          "ability": "regenerator",
+          "moveset": [
+            "scald",
+            "psyshock",
+            "slackoff",
+            "thunderwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "togekiss",
+          "level": 65,
+          "nature": "timid",
+          "ability": "serenegrace",
+          "moveset": [
+            "airslash",
+            "dazzlinggleam",
+            "roost",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "espeon",
+          "level": 65,
+          "nature": "timid",
+          "ability": "magicbounce",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "dazzlinggleam",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "master_ines",
+      "tier": "master",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "alakazam",
+          "level": 80,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "gardevoir",
+          "level": 80,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "gengar",
+          "level": 80,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "slowbro",
+          "level": 80,
+          "nature": "bold",
+          "ability": "regenerator",
+          "moveset": [
+            "scald",
+            "psyshock",
+            "slackoff",
+            "thunderwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "togekiss",
+          "level": 80,
+          "nature": "timid",
+          "ability": "serenegrace",
+          "moveset": [
+            "airslash",
+            "dazzlinggleam",
+            "roost",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "espeon",
+          "level": 80,
+          "nature": "timid",
+          "ability": "magicbounce",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "dazzlinggleam",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "champion_ines",
+      "tier": "champion",
+      "character": "ines",
+      "name": "Inés, la vidente",
+      "team": [
+        {
+          "species": "hatterene",
+          "level": 100,
+          "nature": "quiet",
+          "ability": "magicbounce",
+          "moveset": [
+            "psychic",
+            "dazzlinggleam",
+            "mysticalfire",
+            "trickroom"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spa": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "alakazam",
+          "level": 100,
+          "nature": "timid",
+          "ability": "magicguard",
+          "moveset": [
+            "psychic",
+            "shadowball",
+            "focusblast",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "gardevoir",
+          "level": 100,
+          "nature": "modest",
+          "ability": "trace",
+          "moveset": [
+            "moonblast",
+            "psychic",
+            "mysticalfire",
+            "calmmind"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "gengar",
+          "level": 100,
+          "nature": "timid",
+          "ability": "cursedbody",
+          "moveset": [
+            "shadowball",
+            "sludgebomb",
+            "focusblast",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "slowbro",
+          "level": 100,
+          "nature": "bold",
+          "ability": "regenerator",
+          "moveset": [
+            "scald",
+            "psyshock",
+            "slackoff",
+            "thunderwave"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "def": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "togekiss",
+          "level": 100,
+          "nature": "timid",
+          "ability": "serenegrace",
+          "moveset": [
+            "airslash",
+            "dazzlinggleam",
+            "roost",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bronze_marco",
+      "tier": "bronze",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dratini",
+          "level": 20,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "bagon",
+          "level": 20,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        },
+        {
+          "species": "axew",
+          "level": 20,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 12,
+            "atk": 12,
+            "def": 12,
+            "spa": 12,
+            "spd": 12,
+            "spe": 12
+          },
+          "evs": {}
+        }
+      ]
+    },
+    {
+      "id": "silver_marco",
+      "tier": "silver",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dragonair",
+          "level": 35,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "shelgon",
+          "level": 35,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "axew",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        },
+        {
+          "species": "vibrava",
+          "level": 35,
+          "nature": "jolly",
+          "ability": "levitate",
+          "moveset": [
+            "earthquake",
+            "outrage",
+            "uturn",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 20,
+            "atk": 20,
+            "def": 20,
+            "spa": 20,
+            "spd": 20,
+            "spe": 20
+          },
+          "evs": {
+            "atk": 128,
+            "spe": 128,
+            "hp": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold_marco",
+      "tier": "gold",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dragonair",
+          "level": 50,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "salamence",
+          "level": 50,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "haxorus",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "lum_berry"
+          ]
+        },
+        {
+          "species": "flygon",
+          "level": 50,
+          "nature": "jolly",
+          "ability": "levitate",
+          "moveset": [
+            "earthquake",
+            "outrage",
+            "uturn",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "altaria",
+          "level": 50,
+          "nature": "careful",
+          "ability": "naturalcure",
+          "moveset": [
+            "dragondance",
+            "earthquake",
+            "roost",
+            "bravebird"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spd": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum_marco",
+      "tier": "platinum",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dragonite",
+          "level": 65,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "salamence",
+          "level": 65,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "haxorus",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "lum_berry"
+          ]
+        },
+        {
+          "species": "flygon",
+          "level": 65,
+          "nature": "jolly",
+          "ability": "levitate",
+          "moveset": [
+            "earthquake",
+            "outrage",
+            "uturn",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "altaria",
+          "level": 65,
+          "nature": "careful",
+          "ability": "naturalcure",
+          "moveset": [
+            "dragondance",
+            "earthquake",
+            "roost",
+            "bravebird"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spd": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hydreigon",
+          "level": 65,
+          "nature": "timid",
+          "ability": "levitate",
+          "moveset": [
+            "dracometeor",
+            "darkpulse",
+            "flashcannon",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "master_marco",
+      "tier": "master",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dragonite",
+          "level": 80,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "salamence",
+          "level": 80,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "haxorus",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "lum_berry"
+          ]
+        },
+        {
+          "species": "flygon",
+          "level": 80,
+          "nature": "jolly",
+          "ability": "levitate",
+          "moveset": [
+            "earthquake",
+            "outrage",
+            "uturn",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "altaria",
+          "level": 80,
+          "nature": "careful",
+          "ability": "naturalcure",
+          "moveset": [
+            "dragondance",
+            "earthquake",
+            "roost",
+            "bravebird"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spd": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        },
+        {
+          "species": "hydreigon",
+          "level": 80,
+          "nature": "timid",
+          "ability": "levitate",
+          "moveset": [
+            "dracometeor",
+            "darkpulse",
+            "flashcannon",
+            "nastyplot"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "spa": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "champion_marco",
+      "tier": "champion",
+      "character": "marco",
+      "name": "Marco, el domador de dragones",
+      "team": [
+        {
+          "species": "dragapult",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "infiltrator",
+          "moveset": [
+            "dragondarts",
+            "phantomforce",
+            "uturn",
+            "dragondance"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_band"
+          ]
+        },
+        {
+          "species": "dragonite",
+          "level": 100,
+          "nature": "adamant",
+          "ability": "multiscale",
+          "moveset": [
+            "dragondance",
+            "extremespeed",
+            "earthquake",
+            "roost"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "heavy_duty_boots"
+          ]
+        },
+        {
+          "species": "salamence",
+          "level": 100,
+          "nature": "naive",
+          "ability": "moxie",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "fireblast"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "life_orb"
+          ]
+        },
+        {
+          "species": "haxorus",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "moldbreaker",
+          "moveset": [
+            "dragondance",
+            "outrage",
+            "earthquake",
+            "poisonjab"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "lum_berry"
+          ]
+        },
+        {
+          "species": "flygon",
+          "level": 100,
+          "nature": "jolly",
+          "ability": "levitate",
+          "moveset": [
+            "earthquake",
+            "outrage",
+            "uturn",
+            "defog"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "atk": 252,
+            "spe": 252,
+            "hp": 4
+          },
+          "heldItem": [
+            "choice_scarf"
+          ]
+        },
+        {
+          "species": "altaria",
+          "level": 100,
+          "nature": "careful",
+          "ability": "naturalcure",
+          "moveset": [
+            "dragondance",
+            "earthquake",
+            "roost",
+            "bravebird"
+          ],
+          "ivs": {
+            "hp": 31,
+            "atk": 31,
+            "def": 31,
+            "spa": 31,
+            "spd": 31,
+            "spe": 31
+          },
+          "evs": {
+            "hp": 252,
+            "spd": 252,
+            "spe": 4
+          },
+          "heldItem": [
+            "leftovers"
+          ]
+        }
+      ]
+    }
+  ]
+}

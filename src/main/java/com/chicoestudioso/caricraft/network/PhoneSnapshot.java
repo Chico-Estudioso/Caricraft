@@ -573,7 +573,40 @@ public record PhoneSnapshot(
                                   int wondersPerDay, int wonderPool, WonderView lastWonder, LuckView luck, int giftsLeft,
                                   int giftsPerDay, HealView heal, HuntView hunt, ExpeditionView expedition, DexView dex,
                                   List<ShinyAlertView> shinyAlerts, boolean shinyCompass, int levelCap, boolean levelCapSpawns,
-                                  int legendaryMinLevelCap, TrainerView trainer, BannerView banner) {
+                                  int legendaryMinLevelCap, TrainerView trainer, BannerView banner, LeagueView league) {
+    }
+
+    /**
+     * Mini Liga de CobbleCari.
+     *
+     * @param lock      clave de por qué no puede combatir en su categoría (vacía si puede) y sus datos
+     * @param levelCap  level cap de COBBLEVERSE (0 sin RCT)
+     * @param position  su puesto esta semana (0 si aún no ha puntuado)
+     * @param table     tabla de recompensas de todas las categorías
+     */
+    public record LeagueView(String tier, int maxLevel, String lock, List<String> lockArgs, int levelCap, boolean champions,
+                             List<LeagueTrainerView> trainers, List<LeagueStandingView> standings, int position, int points,
+                             int battlesLeft, int minTeam, List<LeagueMonView> team, LeagueRewardView pending, int lastRank,
+                             int totalWins, List<LeagueTierView> table) {
+    }
+
+    public record LeagueTrainerView(String id, String character, String name, List<String> team, boolean beaten) {
+    }
+
+    public record LeagueStandingView(int position, String name, int points, int wins, boolean me) {
+    }
+
+    /** @param stageMinLevel nivel mínimo al que existe su etapa */
+    public record LeagueMonView(String species, int level, int battleLevel, int stageMinLevel, boolean eligible) {
+    }
+
+    /** @param items {@code "id*cantidad"} */
+    public record LeagueRewardView(long carins, long dollars, List<String> items) {
+    }
+
+    /** Fila de la tabla de recompensas: victoria, top 4 de la semana y ascenso. */
+    public record LeagueTierView(String tier, int maxLevel, LeagueRewardView win, List<LeagueRewardView> podium,
+                                 LeagueRewardView promotion) {
     }
 
     /**

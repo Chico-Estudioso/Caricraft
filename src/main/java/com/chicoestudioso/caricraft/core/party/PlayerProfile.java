@@ -57,6 +57,8 @@ public final class PlayerProfile {
     private int leagueLastRank = 0;
     private long leagueClosed = Long.MIN_VALUE;
     private final java.util.Set<String> leagueBeaten = new java.util.LinkedHashSet<>();
+    private long leaguePendingDollars;
+    private final java.util.List<String> leaguePendingItems = new java.util.ArrayList<>();
     /** Paneles destacados de CobbleCari: tiradas desde el último destacado, por panel. */
     private final java.util.Map<String, Integer> bannerPity = new java.util.LinkedHashMap<>();
     /** Acuñadoras que ha puesto («dimensión|x|y|z»): el dúo tiene un tope entre todos sus miembros. */
@@ -322,6 +324,19 @@ public final class PlayerProfile {
 
     public void setLeagueClosed(long value) {
         this.leagueClosed = value;
+    }
+
+    public long leaguePendingDollars() {
+        return leaguePendingDollars;
+    }
+
+    public void setLeaguePendingDollars(long value) {
+        this.leaguePendingDollars = value;
+    }
+
+    /** Objetos de la liga por cobrar ({@code "id*cantidad"}). */
+    public java.util.List<String> leaguePendingItems() {
+        return leaguePendingItems;
     }
 
     /** Entrenadores de la liga ganados esta semana. */
