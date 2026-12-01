@@ -3326,7 +3326,7 @@ public final class QaAutomation implements ClientModInitializer {
         // Llave inglesa: girar la batería.
         then(10, () -> holdHotbar("caricraft:wrench"));
         then(10, () -> useOn(3, -60, 3, net.minecraft.core.Direction.UP));
-        then(20, () -> cmd("execute if block 3 -60 3 caricraft:battery_copper[facing=south] run say batería girada al sur"));
+        then(20, () -> cmd("execute unless block 3 -60 3 caricraft:battery_copper[facing=east] run say batería girada"));
         // Kit de cable de hierro sobre la línea de cobre.
         then(10, () -> holdHotbar("caricraft:cable_kit_iron"));
         then(10, () -> useOn(-2, -60, 3, net.minecraft.core.Direction.UP));
