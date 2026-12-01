@@ -242,6 +242,15 @@ public final class TownService {
         return Math.min(settings().wageCap, wage);
     }
 
+    /** Sueldos (e impuestos) activados en la configuración: solo cuentan desde {@code wagesMinLevel} (3, villa). */
+    public boolean wagesEnabled() {
+        return settings().wages;
+    }
+
+    public boolean wagesActive(CompanyState state, long now) {
+        return settings().wages && level(state, now) >= settings().wagesMinLevel;
+    }
+
     /** Lo que deja un día cerrado. */
     public record Payday(long day, long wages, long taxes, long sales, long repaid, boolean closed) {
         static Payday none() {
@@ -267,9 +276,10 @@ public final class TownService {
         long closing = town.payday;
         long wages = 0;
         long taxes = 0;
+        boolean paying = wagesActive(state, now);
         for (Companion c : state.companions) {
             int units = c.workDay == closing ? c.workUnits : 0;
-            int wage = wage(c, units);
+            int wage = paying ? wage(c, units) : 0;
             c.lastWage = wage;
             wages += wage;
             if (town.inaugurated()) {

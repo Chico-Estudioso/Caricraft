@@ -62,6 +62,8 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.company.FamilyService family;
     private final com.chicoestudioso.caricraft.core.company.TownService town;
     private final com.chicoestudioso.caricraft.core.company.ChatService chat;
+    private final com.chicoestudioso.caricraft.core.company.RecruitService recruit;
+    private final com.chicoestudioso.caricraft.core.company.CommerceService commerce;
     private final com.chicoestudioso.caricraft.core.energy.EnergyRules energy;
 
     public CaricraftCore(CaricraftState state, CaricraftConfig config, MissionCatalog missionCatalog, Clock clock) {
@@ -107,6 +109,8 @@ public final class CaricraftCore {
         this.family = new com.chicoestudioso.caricraft.core.company.FamilyService(config, state);
         this.town = new com.chicoestudioso.caricraft.core.company.TownService(config, economy);
         this.chat = new com.chicoestudioso.caricraft.core.company.ChatService();
+        this.recruit = new com.chicoestudioso.caricraft.core.company.RecruitService(config, economy);
+        this.commerce = new com.chicoestudioso.caricraft.core.company.CommerceService(config, economy);
         this.energy = new com.chicoestudioso.caricraft.core.energy.EnergyRules(config.caritech);
         // Ventajas del evento semanal
         missions.setRewardBonus(def -> weekly.missionMultiplier(def, week()));
@@ -128,6 +132,14 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.ChatService chat() {
         return chat;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.RecruitService recruit() {
+        return recruit;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.CommerceService commerce() {
+        return commerce;
     }
 
     public com.chicoestudioso.caricraft.core.energy.EnergyRules energy() {

@@ -57,7 +57,12 @@ final class ChatPages {
                 String time = PhoneText.clock(thread.time());
                 ui.text(time, right - ui.font.width(time), y + 4, thread.unread() > 0 ? GREEN : t.textDim());
             }
-            ui.textClipped(title.copy().withStyle(ChatFormatting.BOLD), x + 28, y + 4, w - 70, t.text());
+            MutableComponent shown = title.copy().withStyle(ChatFormatting.BOLD);
+            if (thread.candidate()) {
+                shown.append(Component.literal(" · ").withStyle(ChatFormatting.RESET))
+                        .append(Component.translatable("caricraft.chat.candidate").withStyle(ChatFormatting.RESET));
+            }
+            ui.textClipped(shown, x + 28, y + 4, w - 70, t.text());
             Component preview = preview(snap, thread);
             int previewW = w - 36 - (thread.unread() > 0 ? 14 : 0);
             ui.textClipped(preview, x + 28, y + 16, previewW, t.textDim());
@@ -92,6 +97,13 @@ final class ChatPages {
             for (PhoneSnapshot.CompanionView c : snap.company().companions()) {
                 if (c.id().equals(from)) {
                     female = c.female();
+                }
+            }
+            if (snap.company().manage() != null) {
+                for (PhoneSnapshot.CandidateView c : snap.company().manage().candidates()) {
+                    if (c.id().equals(from)) {
+                        female = c.female();
+                    }
                 }
             }
         }

@@ -139,6 +139,54 @@ public final class CaricraftCommands {
                             CaricraftServer.get().markDirty();
                             ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] La próxima noche de desafío será un asedio."), true);
                             return 1;
+                        }))
+                        .then(Commands.literal("contratar").executes(ctx -> {
+                            var result = com.chicoestudioso.caricraft.server.company.CompanyManager.hireNow(CaricraftServer.get(),
+                                    ctx.getSource().getPlayerOrException());
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Contratar: " + result.key()), true);
+                            return result.success() ? 1 : 0;
+                        }))
+                        .then(Commands.literal("llegar").executes(ctx -> {
+                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                            int n = 0;
+                            for (var c : party.company().candidates()) {
+                                if (c.state() == com.chicoestudioso.caricraft.core.company.Candidate.State.COMING) {
+                                    c.restore(c.interest(), c.state(), 0, Long.MIN_VALUE, 0, c.hints(), new java.util.HashSet<>(c.told()));
+                                    n++;
+                                }
+                            }
+                            int arriving = n;
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Llegan ya " + arriving + " vecinos convencidos."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("convencer").executes(ctx -> {
+                            var server = ctx.getSource().getServer();
+                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                            for (var c : party.company().candidates()) {
+                                if (c.state() == com.chicoestudioso.caricraft.core.company.Candidate.State.LOOKING) {
+                                    c.restore(com.chicoestudioso.caricraft.core.company.Candidate.CONVINCED,
+                                            com.chicoestudioso.caricraft.core.company.Candidate.State.COMING,
+                                            com.chicoestudioso.caricraft.core.company.RecruitService.nextNightfall(server.overworld().getGameTime(),
+                                                    server.overworld().getDayTime()), c.talkDay(), c.talkCount(), c.hints(), new java.util.HashSet<>(c.told()));
+                                    CaricraftServer.get().markDirty();
+                                    ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] " + c.name() + " viene esta noche."), true);
+                                    return 1;
+                                }
+                            }
+                            return 0;
+                        }))
+                        .then(Commands.literal("comprador").executes(ctx -> {
+                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                            party.company().town().market.buyerVisitDay = CaricraftServer.get().core().day();
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] El comprador de mercancías viene hoy."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("mercado_negro").executes(ctx -> {
+                            var player = ctx.getSource().getPlayerOrException();
+                            var party = CaricraftServer.get().core().partyOf(player.getUUID());
+                            com.chicoestudioso.caricraft.server.company.VillageCommerce.openBlackMarket(CaricraftServer.get(), party, false);
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Mercado negro abierto."), true);
+                            return 1;
                         })))
                 .then(Commands.literal("desafio")
                         .executes(CaricraftCommands::challengeStatus)

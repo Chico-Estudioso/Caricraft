@@ -14,6 +14,9 @@ public final class CompanyState {
     /** Bebés que lleva alguien del dúo en el inventario (aún no son niños de la aldea). */
     final Map<UUID, Baby> babies = new LinkedHashMap<>();
     final ChatLog chat = new ChatLog();
+    /** Tablón «Buscan aldea»: gente a la que convencer (y los que ya vienen de camino). */
+    final List<Candidate> candidates = new ArrayList<>();
+    long boardDay = Long.MIN_VALUE;
 
     public Village village() {
         return village;
@@ -33,6 +36,21 @@ public final class CompanyState {
 
     public ChatLog chat() {
         return chat;
+    }
+
+    public List<Candidate> candidates() {
+        return candidates;
+    }
+
+    public long boardDay() {
+        return boardDay;
+    }
+
+    /** Solo para cargar desde disco. */
+    public void restoreBoard(List<Candidate> list, long day) {
+        candidates.clear();
+        candidates.addAll(list);
+        boardDay = day;
     }
 
     public Companion get(UUID id) {
@@ -72,6 +90,11 @@ public final class CompanyState {
             }
         }
         babies.putAll(other.babies);
+        for (Candidate candidate : other.candidates) {
+            if (candidate.state() == Candidate.State.COMING) {
+                candidates.add(candidate);
+            }
+        }
         town.mergeFrom(other.town);
         chat.mergeFrom(other.chat);
     }

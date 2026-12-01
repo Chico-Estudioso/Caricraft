@@ -33,8 +33,8 @@ final class ManagePages {
             return ui.wrapped(Component.translatable("caricraft.manage.no_village"), x, y, w, t.textDim());
         }
         PhoneSnapshot.ManageView m = company.manage();
-        int tabW = (w - GAP) / 2;
-        List<String> tabs = List.of("residents", "places");
+        List<String> tabs = m.recruitment() ? List.of("residents", "places", "board") : List.of("residents", "places");
+        int tabW = (w - GAP * (tabs.size() - 1)) / tabs.size();
         for (int i = 0; i < tabs.size(); i++) {
             String tab = tabs.get(i);
             ui.button(x + i * (tabW + GAP), y, tabW, BUTTON_H + 2, Component.translatable("caricraft.manage.tab." + tab),
@@ -44,8 +44,69 @@ final class ManagePages {
                     });
         }
         y += BUTTON_H + 7;
-        y += "places".equals(s.manageTab) ? places(s, snap, m, x, y, w) : residents(s, snap, m, x, y, w);
+        y += switch (s.manageTab) {
+            case "places" -> places(s, snap, m, x, y, w);
+            case "board" -> board(s, snap, m, x, y, w);
+            default -> residents(s, snap, m, x, y, w);
+        };
         return y - top;
+    }
+
+    // ------------------------------------------------------------------ tablón «Buscan aldea»
+
+    private static int board(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.ManageView m, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        y += ui.wrapped(Component.translatable("caricraft.manage.board_help"), x, y, w, t.textDim()) + 5;
+        if (m.candidates().isEmpty()) {
+            y += ui.wrapped(Component.translatable(m.room() <= 0 ? "caricraft.manage.board_full" : "caricraft.manage.board_empty"), x, y, w,
+                    t.textDim()) + 5;
+        }
+        for (PhoneSnapshot.CandidateView c : m.candidates()) {
+            boolean coming = "coming".equals(c.state());
+            Component wish = "none".equals(c.wish()) ? Component.translatable("caricraft.manage.wish_any")
+                    : Component.translatable("caricraft.manage.wish", Component.translatable(PhoneText.gendered(Profession.of(c.wish()).key(), c.female())));
+            Component likes = c.revealed().isEmpty() ? Component.translatable("caricraft.manage.likes_unknown")
+                    : Component.translatable("caricraft.manage.likes", String.join(", ", c.revealed().stream()
+                    .map(id -> Component.translatable("caricraft.recruit.topic." + id).getString()).toList()));
+            Component status = coming ? Component.translatable("caricraft.manage.coming", PhoneText.remaining(c.arriveIn() * 50))
+                    : Component.translatable("caricraft.manage.candidate_status", c.talksLeft(), c.daysLeft());
+            int h = 60;
+            Component write = Component.translatable("caricraft.manage.write");
+            int bw = ui.buttonWidth(write);
+            ui.round(x, y, x + w, y + h, coming ? PhoneTheme.mix(t.good(), t.card(), 0.25f) : t.card());
+            face(ui, c.seed(), c.female(), x + 4, y + 4, 20);
+            ui.textClipped(Component.literal(c.name()).withStyle(ChatFormatting.BOLD).append(" · ")
+                    .append(Component.translatable(PhoneText.gendered("caricraft.company.personality." + c.personality(), c.female()))),
+                    x + 28, y + 4, w - 36 - bw, t.text());
+            ui.textClipped(wish, x + 28, y + 14, w - 36 - bw, t.textDim());
+            ui.button(x + w - bw - 4, y + 5, bw, BUTTON_H + 2, write, PhoneUi.Style.PRIMARY, () -> {
+                s.navigate(PhonePage.CARICHAT);
+                s.selectChat(c.id());
+            });
+            ui.textClipped(likes, x + 4, y + 28, w - 8, c.revealed().isEmpty() ? t.textDim() : t.text());
+            ui.progressBar(x + 4, y + 40, w - 34, c.interest(), 100, coming ? t.good() : BROWN);
+            ui.textRight(Component.literal(c.interest() + "%"), x + w - 4, y + 38, t.textDim());
+            ui.textClipped(status, x + 4, y + 48, w - 8, coming ? t.good() : t.textDim());
+            y += h + 3;
+        }
+        y += 3;
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.manage.ad", PhoneText.number(m.adCost())),
+                m.room() > 0 && snap.balance() >= m.adCost() ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED,
+                () -> s.send(PhoneAction.RECRUIT_AD, ""));
+        y += BUTTON_H + 5;
+        y += ui.wrapped(Component.translatable("caricraft.manage.ad_help", m.room()), x, y, w, t.textDim());
+        return y - top;
+    }
+
+    /** Cara de la skin de un vecino o candidato. */
+    static void face(PhoneUi ui, long seed, boolean female, int x, int y, int size) {
+        ui.round(x - 1, y - 1, x + size + 1, y + size + 1, PhoneTheme.mix(BROWN, ui.theme.card(), 0.5f));
+        net.minecraft.resources.ResourceLocation skin = com.chicoestudioso.caricraft.client.company.CompanionSkins.texture(seed, female,
+                Profession.NONE, 0);
+        ui.g.blit(skin, x, y, size, size, 8, 8, 8, 8, 64, 64);
+        ui.g.blit(skin, x, y, size, size, 40, 8, 8, 8, 64, 64);
     }
 
     // ------------------------------------------------------------------ vecinos

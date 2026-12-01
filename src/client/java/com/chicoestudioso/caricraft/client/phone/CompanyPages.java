@@ -60,9 +60,19 @@ final class CompanyPages {
 
         // Contratar
         long hired = v.companions().stream().filter(c -> !c.born()).count();
-        boolean canHire = village != null && hired < v.max() && snap.balance() >= v.hireCost();
-        Component hire = Component.translatable("caricraft.company.hire", PhoneText.number(v.hireCost()), hired, v.max());
-        ui.button(x, y, w, BUTTON_H + 2, hire, canHire ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.COMPANY_HIRE, ""));
+        if (v.manage() != null && v.manage().recruitment()) {
+            // Ya no se contrata pagando: se convence a quien busca aldea desde el tablón.
+            long looking = v.manage().candidates().size();
+            ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.company.board_button", looking, hired, v.max()),
+                    village != null ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> {
+                        s.navigate(PhonePage.MANAGE);
+                        s.manageTab = "board";
+                    });
+        } else {
+            boolean canHire = village != null && hired < v.max() && snap.balance() >= v.hireCost();
+            Component hire = Component.translatable("caricraft.company.hire", PhoneText.number(v.hireCost()), hired, v.max());
+            ui.button(x, y, w, BUTTON_H + 2, hire, canHire ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.COMPANY_HIRE, ""));
+        }
         y += BUTTON_H + 6;
         y += ui.wrapped(Component.translatable("caricraft.company.help", v.jobHearts()), x, y, w, t.textDim()) + 4;
 

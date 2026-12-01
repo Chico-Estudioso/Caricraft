@@ -214,6 +214,18 @@ public final class CaricraftConfig {
         public boolean tombstones = true;
         /** Herramientas de oficio gratis (como antes). Si es falso, cada aldeano usa la que le da el jugador en su equipo y se gasta. */
         public boolean freeTools = false;
+        /** Los vecinos nuevos se convencen por CariChat desde el tablón «Buscan aldea» (en vez de contratarlos pagando). */
+        public boolean recruitment = true;
+        /** Sueldos e impuestos de los trabajadores (desactivados: la aldea gana con el comprador de mercancías). */
+        public boolean wages = false;
+        /** Con sueldos activados, nivel de la aldea desde el que cuentan (3 = villa). */
+        public int wagesMinLevel = 3;
+        /** Lo más que paga el comprador de mercancías en cada visita, por nivel de la aldea. */
+        public long buyerCapPerLevel = 150;
+        /** Lo que paga el comprador de mercancías respecto a la tabla del comerciante (compra al por mayor). */
+        public double buyerMultiplier = 4.0;
+        /** Lo que el alcalde puede sacar al día de la tesorería, por nivel de la aldea (el doble con banquero). */
+        public long withdrawPerLevel = 50;
         /** Corazones como mucho por jugador, compañero y día con las interacciones en persona. */
         public int interactHeartsPerDay = 15;
         /** Bloques como mucho para interactuar en persona. */

@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- **Aldea 3 (parte 2): reclutamiento y comercio** (ver `docs/COMPANY.md`):
+  - **Los aldeanos ya no aparecen solos ni se contratan pagando.** Tablón «Buscan aldea» en Cari & Company con gente que busca dónde vivir. Se les convence **por CariChat** (palabras clave, sin IA) hablándoles de lo que les importa y la aldea tiene de verdad: casa con cama libre, su puesto de trabajo, seguridad, prosperidad, vecinos, naturaleza o Pokémon. Dan pistas, dicen lo que falta y un insulto les echa. Convencidos, llegan a la **siguiente puesta de sol**, sin cama hasta que se les asigne. «Poner anuncio» trae gente nueva por Carins.
+  - **Comercio** (app Aldea → Comercio): **puestos** de cada vecino con 2–4 cosas de su oficio que cambian cada día (descuento por nivel y corazones, hasta −35 %); **comprador de mercancías** día sí, día no, que paga en la tesorería (+10 % con mercado, +10 % con comerciante); el alcalde saca un **tope al día** (50 por nivel, el doble con banquero).
+  - **Mercado negro** tras un asedio ganado: tótem, libro por encima del máximo, chatarra de netherita, orbes y almas, y un **Pokémon peculiar** (forma regional, habilidad oculta, movimiento huevo y 3 IV). −15 % si no cayó nadie.
+  - **Sueldos e impuestos opcionales**, desactivados por defecto (`company.wages`); si se activan, desde el nivel 3. Sin ellos, la pestaña Tasas no sale.
+  - Comandos de administración: `contratar`, `convencer`, `llegar`, `comprador` y `mercado_negro`. Protocolo de red 27.
 - **Aldea 3: construcciones, puestos y la app Cari & Company** (ver `docs/COMPANY.md`):
   - **Todos los oficios necesitan su puesto**: 13 construcciones nuevas que se declaran en la aldea (casa, granja, aserradero, muelle, mina, cantera, cuartel, mercado, **banco**, molino, almacén y, con Cobblemon, guardería, puesto de caza y bonguriera). Cada una pide sus bloques, se comprueba cada día y trabajan dentro de su zona.
   - **Ampliables** hasta el tamaño 4 (+2 bloques de radio cada vez, 150 Carins por tamaño): más zona, más capacidad y más trabajo.

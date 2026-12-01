@@ -711,7 +711,72 @@ public final class StateCodec {
         }
         tag.put("babies", babies);
         tag.put("chat", writeChat(company.chat()));
+        tag.put("board", writeBoard(company));
         return tag;
+    }
+
+    private static CompoundTag writeBoard(com.chicoestudioso.caricraft.core.company.CompanyState company) {
+        CompoundTag tag = new CompoundTag();
+        tag.putLong("day", company.boardDay());
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.Candidate c : company.candidates()) {
+            CompoundTag one = new CompoundTag();
+            one.putUUID("id", c.id());
+            one.putString("name", c.name());
+            one.putBoolean("female", c.female());
+            one.putLong("seed", c.seed());
+            one.putString("wish", c.wish().id());
+            one.putString("likes", String.join(",", c.likes().stream().map(com.chicoestudioso.caricraft.core.company.RecruitTopic::id).toList()));
+            one.putString("dislike", c.dislike() == null ? "" : c.dislike().id());
+            one.putLong("expires", c.expiresDay());
+            one.putInt("interest", c.interest());
+            one.putString("state", c.state().name());
+            one.putLong("arrive", c.arriveAt());
+            one.putLong("talkDay", c.talkDay());
+            one.putInt("talks", c.talkCount());
+            one.putInt("hints", c.hints());
+            one.putString("told", String.join(",", c.told().stream().map(com.chicoestudioso.caricraft.core.company.RecruitTopic::id).toList()));
+            list.add(one);
+        }
+        tag.put("candidates", list);
+        return tag;
+    }
+
+    private static java.util.List<com.chicoestudioso.caricraft.core.company.RecruitTopic> topics(String csv) {
+        java.util.List<com.chicoestudioso.caricraft.core.company.RecruitTopic> out = new java.util.ArrayList<>();
+        for (String id : csv.split(",")) {
+            com.chicoestudioso.caricraft.core.company.RecruitTopic t = com.chicoestudioso.caricraft.core.company.RecruitTopic.byId(id);
+            if (t != null) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    private static void readBoard(CompoundTag tag, com.chicoestudioso.caricraft.core.company.CompanyState company) {
+        java.util.List<com.chicoestudioso.caricraft.core.company.Candidate> list = new java.util.ArrayList<>();
+        net.minecraft.nbt.ListTag candidates = tag.getList("candidates", Tag.TAG_COMPOUND);
+        for (int i = 0; i < candidates.size(); i++) {
+            CompoundTag one = candidates.getCompound(i);
+            java.util.List<com.chicoestudioso.caricraft.core.company.RecruitTopic> likes = topics(one.getString("likes"));
+            if (!one.hasUUID("id") || likes.size() < 2) {
+                continue;
+            }
+            com.chicoestudioso.caricraft.core.company.Candidate c = new com.chicoestudioso.caricraft.core.company.Candidate(one.getUUID("id"),
+                    one.getString("name"), one.getBoolean("female"), one.getLong("seed"),
+                    com.chicoestudioso.caricraft.core.company.Profession.of(one.getString("wish")), likes,
+                    com.chicoestudioso.caricraft.core.company.RecruitTopic.byId(one.getString("dislike")), one.getLong("expires"));
+            com.chicoestudioso.caricraft.core.company.Candidate.State state;
+            try {
+                state = com.chicoestudioso.caricraft.core.company.Candidate.State.valueOf(one.getString("state"));
+            } catch (IllegalArgumentException e) {
+                state = com.chicoestudioso.caricraft.core.company.Candidate.State.LOOKING;
+            }
+            c.restore(one.getInt("interest"), state, one.getLong("arrive"), one.getLong("talkDay"), one.getInt("talks"), one.getInt("hints"),
+                    new java.util.HashSet<>(topics(one.getString("told"))));
+            list.add(c);
+        }
+        company.restoreBoard(list, tag.contains("day") ? tag.getLong("day") : Long.MIN_VALUE);
     }
 
     private static CompoundTag perPlayer(java.util.Map<java.util.UUID, long[]> map) {
@@ -741,7 +806,54 @@ public final class StateCodec {
         }
         tag.put("log", log);
         tag.put("defense", writeDefense(town.defense));
+        tag.put("market", writeMarket(town.market));
         return tag;
+    }
+
+    private static CompoundTag writeMarket(com.chicoestudioso.caricraft.core.company.TownMarket m) {
+        CompoundTag tag = new CompoundTag();
+        tag.putLong("goodsDay", m.goodsDay());
+        CompoundTag bought = new CompoundTag();
+        m.goodsBought().forEach(bought::putInt);
+        tag.put("bought", bought);
+        tag.putLong("buyerDay", m.buyerDay());
+        tag.putLong("buyerSold", m.buyerSold());
+        tag.putLong("withdrawDay", m.withdrawDay());
+        tag.putLong("withdrawn", m.withdrawn());
+        tag.putLong("blackUntil", m.blackUntil());
+        tag.putBoolean("blackFlawless", m.blackFlawless());
+        net.minecraft.nbt.ListTag black = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.TownMarket.BlackOffer o : m.black()) {
+            CompoundTag one = new CompoundTag();
+            one.putString("kind", o.kind());
+            one.putString("item", o.item());
+            one.putInt("count", o.count());
+            one.putLong("price", o.price());
+            one.putString("extra", o.extra());
+            one.putBoolean("sold", o.sold());
+            black.add(one);
+        }
+        tag.put("black", black);
+        return tag;
+    }
+
+    private static void readMarket(CompoundTag tag, com.chicoestudioso.caricraft.core.company.TownMarket m) {
+        java.util.Map<String, Integer> bought = new java.util.HashMap<>();
+        CompoundTag b = tag.getCompound("bought");
+        for (String key : b.getAllKeys()) {
+            bought.put(key, b.getInt(key));
+        }
+        java.util.List<com.chicoestudioso.caricraft.core.company.TownMarket.BlackOffer> black = new java.util.ArrayList<>();
+        net.minecraft.nbt.ListTag list = tag.getList("black", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag one = list.getCompound(i);
+            black.add(new com.chicoestudioso.caricraft.core.company.TownMarket.BlackOffer(one.getString("kind"), one.getString("item"),
+                    one.getInt("count"), one.getLong("price"), one.getString("extra"), one.getBoolean("sold")));
+        }
+        m.restore(tag.contains("goodsDay") ? tag.getLong("goodsDay") : Long.MIN_VALUE, bought,
+                tag.contains("buyerDay") ? tag.getLong("buyerDay") : Long.MIN_VALUE, tag.getLong("buyerSold"),
+                tag.contains("withdrawDay") ? tag.getLong("withdrawDay") : Long.MIN_VALUE, tag.getLong("withdrawn"),
+                tag.getLong("blackUntil"), tag.getBoolean("blackFlawless"), black);
     }
 
     private static CompoundTag writeDefense(com.chicoestudioso.caricraft.core.company.TownDefense d) {
@@ -808,6 +920,9 @@ public final class StateCodec {
                 tag.getInt("beds"), tag.contains("salesDay") ? tag.getLong("salesDay") : Long.MIN_VALUE, tag.getLong("sales"),
                 tag.getLong("totalTaxes"), log);
         readDefense(tag.getCompound("defense"), town.defense);
+        if (tag.contains("market", Tag.TAG_COMPOUND)) {
+            readMarket(tag.getCompound("market"), town.market);
+        }
     }
 
     private static CompoundTag writeChat(com.chicoestudioso.caricraft.core.company.ChatLog chat) {
@@ -956,6 +1071,9 @@ public final class StateCodec {
         }
         if (tag.contains("chat", Tag.TAG_COMPOUND)) {
             readChat(tag.getCompound("chat"), company.chat());
+        }
+        if (tag.contains("board", Tag.TAG_COMPOUND)) {
+            readBoard(tag.getCompound("board"), company);
         }
     }
 }
