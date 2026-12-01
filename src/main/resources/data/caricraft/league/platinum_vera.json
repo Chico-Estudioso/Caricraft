@@ -1,0 +1,180 @@
+{
+  "name": "Estratega Vera",
+  "ai": {
+    "type": "cbl",
+    "data": {
+      "skill": 4
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "gliscor",
+      "level": 75,
+      "nature": "impish",
+      "ability": "poisonheal",
+      "moveset": [
+        "earthquake",
+        "knockoff",
+        "protect",
+        "toxic"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      }
+    },
+    {
+      "species": "rotom",
+      "level": 75,
+      "nature": "timid",
+      "ability": "levitate",
+      "moveset": [
+        "thunderbolt",
+        "shadowball",
+        "voltswitch",
+        "willowisp"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "clefable",
+      "level": 75,
+      "nature": "bold",
+      "ability": "magicguard",
+      "moveset": [
+        "moonblast",
+        "flamethrower",
+        "softboiled",
+        "calmmind"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "swampert",
+      "level": 75,
+      "nature": "relaxed",
+      "ability": "torrent",
+      "moveset": [
+        "earthquake",
+        "waterfall",
+        "stealthrock",
+        "flipturn"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "scizor",
+      "level": 75,
+      "nature": "adamant",
+      "ability": "technician",
+      "moveset": [
+        "bulletpunch",
+        "uturn",
+        "knockoff",
+        "swordsdance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "choice_band"
+      ]
+    },
+    {
+      "species": "dragonite",
+      "level": 75,
+      "nature": "adamant",
+      "ability": "multiscale",
+      "moveset": [
+        "dragondance",
+        "extremespeed",
+        "earthquake",
+        "firepunch"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "heavy_duty_boots"
+      ]
+    }
+  ]
+}

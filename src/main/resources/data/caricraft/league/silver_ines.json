@@ -1,0 +1,121 @@
+{
+  "name": "Psíquica Inés",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.12
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "alakazam",
+      "level": 45,
+      "nature": "timid",
+      "ability": "magicguard",
+      "moveset": [
+        "psychic",
+        "shadowball",
+        "focusblast",
+        "calmmind"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "slowbro",
+      "level": 45,
+      "nature": "bold",
+      "ability": "regenerator",
+      "moveset": [
+        "scald",
+        "psyshock",
+        "slackoff",
+        "thunderwave"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "gardevoir",
+      "level": 45,
+      "nature": "modest",
+      "ability": "trace",
+      "moveset": [
+        "moonblast",
+        "psychic",
+        "mysticalfire",
+        "calmmind"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    },
+    {
+      "species": "hypno",
+      "level": 45,
+      "nature": "calm",
+      "ability": "insomnia",
+      "moveset": [
+        "psychic",
+        "thunderpunch",
+        "toxic",
+        "nastyplot"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "hp": 252,
+        "spd": 252,
+        "spe": 4
+      }
+    }
+  ]
+}

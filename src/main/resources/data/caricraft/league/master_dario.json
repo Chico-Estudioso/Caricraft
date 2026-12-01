@@ -1,0 +1,183 @@
+{
+  "name": "Maestro Darío",
+  "ai": {
+    "type": "cbl",
+    "data": {
+      "skill": 5
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "garchomp",
+      "level": 90,
+      "nature": "jolly",
+      "ability": "roughskin",
+      "moveset": [
+        "earthquake",
+        "scaleshot",
+        "stoneedge",
+        "swordsdance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "loaded_dice"
+      ]
+    },
+    {
+      "species": "volcarona",
+      "level": 90,
+      "nature": "timid",
+      "ability": "flamebody",
+      "moveset": [
+        "quiverdance",
+        "fierydance",
+        "bugbuzz",
+        "gigadrain"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "heavy_duty_boots"
+      ]
+    },
+    {
+      "species": "toxapex",
+      "level": 90,
+      "nature": "bold",
+      "ability": "regenerator",
+      "moveset": [
+        "scald",
+        "toxic",
+        "recover",
+        "haze"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "black_sludge"
+      ]
+    },
+    {
+      "species": "dragapult",
+      "level": 90,
+      "nature": "jolly",
+      "ability": "infiltrator",
+      "moveset": [
+        "dragondarts",
+        "phantomforce",
+        "uturn",
+        "dragondance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "choice_band"
+      ]
+    },
+    {
+      "species": "corviknight",
+      "level": 90,
+      "nature": "impish",
+      "ability": "pressure",
+      "moveset": [
+        "bravebird",
+        "bodypress",
+        "roost",
+        "defog"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "rotom",
+      "level": 90,
+      "nature": "bold",
+      "ability": "levitate",
+      "moveset": [
+        "hydropump",
+        "voltswitch",
+        "willowisp",
+        "painsplit"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    }
+  ]
+}

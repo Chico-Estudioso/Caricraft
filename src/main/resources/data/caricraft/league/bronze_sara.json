@@ -1,0 +1,90 @@
+{
+  "name": "Botánica Sara",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.2
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "ivysaur",
+      "level": 30,
+      "nature": "modest",
+      "ability": "overgrow",
+      "moveset": [
+        "razorleaf",
+        "sludge",
+        "leechseed",
+        "sleeppowder"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    },
+    {
+      "species": "gloom",
+      "level": 30,
+      "nature": "bold",
+      "ability": "chlorophyll",
+      "moveset": [
+        "megadrain",
+        "acid",
+        "stunspore",
+        "moonlight"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      }
+    },
+    {
+      "species": "skiploom",
+      "level": 30,
+      "nature": "jolly",
+      "ability": "chlorophyll",
+      "moveset": [
+        "bulletseed",
+        "acrobatics",
+        "leechseed",
+        "stunspore"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    }
+  ]
+}

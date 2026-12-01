@@ -1,0 +1,122 @@
+[
+  {
+    "id": "bronze_lia",
+    "tier": "bronze",
+    "name": "Novata Lía",
+    "size": 3
+  },
+  {
+    "id": "bronze_teo",
+    "tier": "bronze",
+    "name": "Montañero Teo",
+    "size": 3
+  },
+  {
+    "id": "bronze_sara",
+    "tier": "bronze",
+    "name": "Botánica Sara",
+    "size": 3
+  },
+  {
+    "id": "bronze_dani",
+    "tier": "bronze",
+    "name": "Marinero Dani",
+    "size": 3
+  },
+  {
+    "id": "silver_rocio",
+    "tier": "silver",
+    "name": "Cazadora Rocío",
+    "size": 4
+  },
+  {
+    "id": "silver_hugo",
+    "tier": "silver",
+    "name": "Karateka Hugo",
+    "size": 4
+  },
+  {
+    "id": "silver_ines",
+    "tier": "silver",
+    "name": "Psíquica Inés",
+    "size": 4
+  },
+  {
+    "id": "silver_marco",
+    "tier": "silver",
+    "name": "Domador Marco",
+    "size": 4
+  },
+  {
+    "id": "gold_alba",
+    "tier": "gold",
+    "name": "Capitana Alba (lluvia)",
+    "size": 5
+  },
+  {
+    "id": "gold_iker",
+    "tier": "gold",
+    "name": "Ranchero Iker (sol)",
+    "size": 5
+  },
+  {
+    "id": "gold_nora",
+    "tier": "gold",
+    "name": "Arqueóloga Nora (arena)",
+    "size": 5
+  },
+  {
+    "id": "gold_leo",
+    "tier": "gold",
+    "name": "Velocista Leo",
+    "size": 5
+  },
+  {
+    "id": "platinum_vera",
+    "tier": "platinum",
+    "name": "Estratega Vera",
+    "size": 6
+  },
+  {
+    "id": "platinum_oscar",
+    "tier": "platinum",
+    "name": "Dragonero Óscar",
+    "size": 6
+  },
+  {
+    "id": "platinum_luna",
+    "tier": "platinum",
+    "name": "Hada Luna",
+    "size": 6
+  },
+  {
+    "id": "platinum_ruben",
+    "tier": "platinum",
+    "name": "Acerero Rubén",
+    "size": 6
+  },
+  {
+    "id": "master_cari",
+    "tier": "master",
+    "name": "Maestra Cari",
+    "size": 6
+  },
+  {
+    "id": "master_dario",
+    "tier": "master",
+    "name": "Maestro Darío",
+    "size": 6
+  },
+  {
+    "id": "master_elena",
+    "tier": "master",
+    "name": "Maestra Elena",
+    "size": 6
+  },
+  {
+    "id": "master_carlos",
+    "tier": "master",
+    "name": "Maestro Carlos",
+    "size": 6
+  }
+]

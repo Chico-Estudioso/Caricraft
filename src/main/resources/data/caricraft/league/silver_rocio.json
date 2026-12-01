@@ -1,0 +1,121 @@
+{
+  "name": "Cazadora Rocío",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.12
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "arcanine",
+      "level": 45,
+      "nature": "adamant",
+      "ability": "intimidate",
+      "moveset": [
+        "flareblitz",
+        "extremespeed",
+        "crunch",
+        "willowisp"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "jolteon",
+      "level": 45,
+      "nature": "timid",
+      "ability": "voltabsorb",
+      "moveset": [
+        "thunderbolt",
+        "shadowball",
+        "voltswitch",
+        "thunderwave"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    },
+    {
+      "species": "vaporeon",
+      "level": 45,
+      "nature": "bold",
+      "ability": "waterabsorb",
+      "moveset": [
+        "scald",
+        "icebeam",
+        "wish",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "espeon",
+      "level": 45,
+      "nature": "timid",
+      "ability": "magicbounce",
+      "moveset": [
+        "psychic",
+        "shadowball",
+        "calmmind",
+        "morningsun"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    }
+  ]
+}

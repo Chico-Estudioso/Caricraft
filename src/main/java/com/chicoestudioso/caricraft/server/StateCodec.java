@@ -566,6 +566,18 @@ public final class StateCodec {
         CompoundTag pity = new CompoundTag();
         profile.bannerPity().forEach(pity::putInt);
         tag.put("bannerPity", pity);
+        CompoundTag league = new CompoundTag();
+        league.putString("tier", profile.leagueTier());
+        league.putLong("week", profile.leagueWeek());
+        league.putInt("points", profile.leaguePoints());
+        league.putLong("day", profile.leagueDay());
+        league.putInt("battles", profile.leagueBattles());
+        league.putInt("totalWins", profile.leagueTotalWins());
+        league.putLong("pending", profile.leaguePending());
+        league.putInt("lastRank", profile.leagueLastRank());
+        league.putLong("closed", profile.leagueClosed());
+        league.put("beaten", strings(profile.leagueBeaten()));
+        tag.put("league", league);
         tag.put("minters", strings(profile.minters()));
         return tag;
     }
@@ -602,6 +614,19 @@ public final class StateCodec {
             profile.mechSlots().put(key, mech.getString(key));
         }
         profile.minters().addAll(readStrings(tag.getList("minters", Tag.TAG_STRING)));
+        if (tag.contains("league", Tag.TAG_COMPOUND)) {
+            CompoundTag league = tag.getCompound("league");
+            profile.setLeagueTier(league.getString("tier").isEmpty() ? "bronze" : league.getString("tier"));
+            profile.setLeagueWeek(league.getLong("week"));
+            profile.setLeaguePoints(league.getInt("points"));
+            profile.setLeagueDay(league.getLong("day"));
+            profile.setLeagueBattles(league.getInt("battles"));
+            profile.setLeagueTotalWins(league.getInt("totalWins"));
+            profile.setLeaguePending(league.getLong("pending"));
+            profile.setLeagueLastRank(league.getInt("lastRank"));
+            profile.setLeagueClosed(league.getLong("closed"));
+            profile.leagueBeaten().addAll(readStrings(league.getList("beaten", Tag.TAG_STRING)));
+        }
         CompoundTag pity = tag.getCompound("bannerPity");
         for (String key : pity.getAllKeys()) {
             profile.bannerPity().put(key, pity.getInt(key));

@@ -1,0 +1,118 @@
+{
+  "name": "Domador Marco",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.12
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "gyarados",
+      "level": 45,
+      "nature": "jolly",
+      "ability": "intimidate",
+      "moveset": [
+        "waterfall",
+        "earthquake",
+        "dragondance",
+        "icefang"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "tauros",
+      "level": 45,
+      "nature": "jolly",
+      "ability": "sheerforce",
+      "moveset": [
+        "bodyslam",
+        "earthquake",
+        "rockslide",
+        "zenheadbutt"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    },
+    {
+      "species": "ninetales",
+      "level": 45,
+      "nature": "timid",
+      "ability": "flashfire",
+      "moveset": [
+        "flamethrower",
+        "extrasensory",
+        "willowisp",
+        "nastyplot"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    },
+    {
+      "species": "sandslash",
+      "level": 45,
+      "nature": "adamant",
+      "ability": "sandrush",
+      "moveset": [
+        "earthquake",
+        "rockslide",
+        "swordsdance",
+        "knockoff"
+      ],
+      "ivs": {
+        "hp": 22,
+        "atk": 22,
+        "def": 22,
+        "spa": 22,
+        "spd": 22,
+        "spe": 22
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    }
+  ]
+}

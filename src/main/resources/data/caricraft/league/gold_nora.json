@@ -1,0 +1,152 @@
+{
+  "name": "Arqueóloga Nora (arena)",
+  "ai": {
+    "type": "cbl",
+    "data": {
+      "skill": 3
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "tyranitar",
+      "level": 60,
+      "nature": "adamant",
+      "ability": "sandstream",
+      "moveset": [
+        "stoneedge",
+        "crunch",
+        "earthquake",
+        "dragondance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "smooth_rock"
+      ]
+    },
+    {
+      "species": "excadrill",
+      "level": 60,
+      "nature": "jolly",
+      "ability": "sandrush",
+      "moveset": [
+        "earthquake",
+        "ironhead",
+        "rapidspin",
+        "swordsdance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "hippowdon",
+      "level": 60,
+      "nature": "impish",
+      "ability": "sandstream",
+      "moveset": [
+        "earthquake",
+        "slackoff",
+        "stealthrock",
+        "whirlwind"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "skarmory",
+      "level": 60,
+      "nature": "impish",
+      "ability": "sturdy",
+      "moveset": [
+        "bravebird",
+        "roost",
+        "spikes",
+        "whirlwind"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "rocky_helmet"
+      ]
+    },
+    {
+      "species": "sandslash",
+      "level": 60,
+      "nature": "jolly",
+      "ability": "sandrush",
+      "moveset": [
+        "earthquake",
+        "stoneedge",
+        "knockoff",
+        "swordsdance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      }
+    }
+  ]
+}

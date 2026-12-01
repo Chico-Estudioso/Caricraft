@@ -46,6 +46,17 @@ public final class PlayerProfile {
     private long lastBabyAt;
     /** Infusor mecánico: tipo de herramienta → id de la que tiene mecanizada (una por tipo). */
     private final java.util.Map<String, String> mechSlots = new java.util.LinkedHashMap<>();
+    /** Mini Liga de CobbleCari: categoría (no se reinicia), semana y su ficha, premio por cobrar y último puesto. */
+    private String leagueTier = "bronze";
+    private long leagueWeek = Long.MIN_VALUE;
+    private int leaguePoints = 0;
+    private long leagueDay = Long.MIN_VALUE;
+    private int leagueBattles = 0;
+    private int leagueTotalWins = 0;
+    private long leaguePending = 0;
+    private int leagueLastRank = 0;
+    private long leagueClosed = Long.MIN_VALUE;
+    private final java.util.Set<String> leagueBeaten = new java.util.LinkedHashSet<>();
     /** Paneles destacados de CobbleCari: tiradas desde el último destacado, por panel. */
     private final java.util.Map<String, Integer> bannerPity = new java.util.LinkedHashMap<>();
     /** Acuñadoras que ha puesto («dimensión|x|y|z»): el dúo tiene un tope entre todos sus miembros. */
@@ -239,6 +250,83 @@ public final class PlayerProfile {
 
     public void setLastBabyAt(long lastBabyAt) {
         this.lastBabyAt = lastBabyAt;
+    }
+
+    public String leagueTier() {
+        return leagueTier;
+    }
+
+    public void setLeagueTier(String value) {
+        this.leagueTier = value;
+    }
+
+    public long leagueWeek() {
+        return leagueWeek;
+    }
+
+    public void setLeagueWeek(long value) {
+        this.leagueWeek = value;
+    }
+
+    public int leaguePoints() {
+        return leaguePoints;
+    }
+
+    public void setLeaguePoints(int value) {
+        this.leaguePoints = value;
+    }
+
+    public long leagueDay() {
+        return leagueDay;
+    }
+
+    public void setLeagueDay(long value) {
+        this.leagueDay = value;
+    }
+
+    public int leagueBattles() {
+        return leagueBattles;
+    }
+
+    public void setLeagueBattles(int value) {
+        this.leagueBattles = value;
+    }
+
+    public int leagueTotalWins() {
+        return leagueTotalWins;
+    }
+
+    public void setLeagueTotalWins(int value) {
+        this.leagueTotalWins = value;
+    }
+
+    public long leaguePending() {
+        return leaguePending;
+    }
+
+    public void setLeaguePending(long value) {
+        this.leaguePending = value;
+    }
+
+    public int leagueLastRank() {
+        return leagueLastRank;
+    }
+
+    public void setLeagueLastRank(int value) {
+        this.leagueLastRank = value;
+    }
+
+    public long leagueClosed() {
+        return leagueClosed;
+    }
+
+    public void setLeagueClosed(long value) {
+        this.leagueClosed = value;
+    }
+
+    /** Entrenadores de la liga ganados esta semana. */
+    public java.util.Set<String> leagueBeaten() {
+        return leagueBeaten;
     }
 
     public java.util.Map<String, Integer> bannerPity() {

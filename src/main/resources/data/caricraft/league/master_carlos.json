@@ -1,0 +1,183 @@
+{
+  "name": "Maestro Carlos",
+  "ai": {
+    "type": "cbl",
+    "data": {
+      "skill": 5
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "baxcalibur",
+      "level": 90,
+      "nature": "adamant",
+      "ability": "thermalexchange",
+      "moveset": [
+        "glaiverush",
+        "iciclecrash",
+        "earthquake",
+        "dragondance"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "atk": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "loaded_dice"
+      ]
+    },
+    {
+      "species": "annihilape",
+      "level": 90,
+      "nature": "careful",
+      "ability": "defiant",
+      "moveset": [
+        "ragefist",
+        "drainpunch",
+        "bulkup",
+        "taunt"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "spd": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "ironvaliant",
+      "level": 90,
+      "nature": "timid",
+      "ability": "quarkdrive",
+      "moveset": [
+        "moonblast",
+        "closecombat",
+        "knockoff",
+        "calmmind"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "life_orb"
+      ]
+    },
+    {
+      "species": "garganacl",
+      "level": 90,
+      "nature": "careful",
+      "ability": "purifyingsalt",
+      "moveset": [
+        "saltcure",
+        "recover",
+        "stealthrock",
+        "protect"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "spd": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    },
+    {
+      "species": "gholdengo",
+      "level": 90,
+      "nature": "modest",
+      "ability": "goodasgold",
+      "moveset": [
+        "makeitrain",
+        "shadowball",
+        "trick",
+        "focusblast"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "spa": 252,
+        "spe": 252,
+        "hp": 4
+      },
+      "heldItem": [
+        "choice_scarf"
+      ]
+    },
+    {
+      "species": "dondozo",
+      "level": 90,
+      "nature": "impish",
+      "ability": "unaware",
+      "moveset": [
+        "wavecrash",
+        "bodypress",
+        "rest",
+        "curse"
+      ],
+      "ivs": {
+        "hp": 31,
+        "atk": 31,
+        "def": 31,
+        "spa": 31,
+        "spd": 31,
+        "spe": 31
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      },
+      "heldItem": [
+        "leftovers"
+      ]
+    }
+  ]
+}

@@ -17,6 +17,12 @@ repositories {
         url = 'https://maven.impactdev.net/repository/development/'
         content { includeGroup 'com.cobblemon' }
     }
+    // Radical Cobblemon Trainers API (LGPL-3), solo compileOnly para la Mini Liga de CobbleCari.
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
     mavenCentral()
 }
 
@@ -107,6 +113,8 @@ dependencies {
 
     // Integración Cobblemon: SOLO en compilación. El core funciona sin Cobblemon.
     modCompileOnly("com.cobblemon:fabric:${project.cobblemon_version}") { transitive = false }
+    // Mini Liga: combates contra entrenadores con la API de RCT (rctapi). SOLO en compilación; sin ella la liga no sale.
+    modCompileOnly("maven.modrinth:rctapi:${project.rctapi_version}") { transitive = false }
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_stdlib_version}"
 
     // Cobblemon no arranca en el entorno de desarrollo (mappings de Mojang + reflexión de Kotlin).

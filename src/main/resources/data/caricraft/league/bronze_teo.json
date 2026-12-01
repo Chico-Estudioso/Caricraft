@@ -1,0 +1,90 @@
+{
+  "name": "Montañero Teo",
+  "ai": {
+    "type": "rct",
+    "data": {
+      "maxSelectMargin": 0.2
+    }
+  },
+  "battleRules": {
+    "maxItemUses": 0
+  },
+  "bag": [],
+  "team": [
+    {
+      "species": "graveler",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "sturdy",
+      "moveset": [
+        "rockslide",
+        "bulldoze",
+        "defensecurl",
+        "rollout"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "spe": 4
+      }
+    },
+    {
+      "species": "machoke",
+      "level": 30,
+      "nature": "adamant",
+      "ability": "guts",
+      "moveset": [
+        "lowkick",
+        "knockoff",
+        "bulkup",
+        "rocktomb"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "hp": 252,
+        "atk": 252,
+        "spe": 4
+      }
+    },
+    {
+      "species": "onix",
+      "level": 30,
+      "nature": "impish",
+      "ability": "sturdy",
+      "moveset": [
+        "rockslide",
+        "dig",
+        "screech",
+        "stealthrock"
+      ],
+      "ivs": {
+        "hp": 15,
+        "atk": 15,
+        "def": 15,
+        "spa": 15,
+        "spd": 15,
+        "spe": 15
+      },
+      "evs": {
+        "hp": 252,
+        "def": 252,
+        "spe": 4
+      }
+    }
+  ]
+}
