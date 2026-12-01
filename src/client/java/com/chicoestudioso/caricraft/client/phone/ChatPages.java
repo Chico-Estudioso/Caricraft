@@ -77,11 +77,29 @@ final class ChatPages {
         if (thread.preview().isEmpty()) {
             return Component.translatable("caricraft.chat.empty");
         }
-        Component text = thread.previewNpc() ? PhoneText.format(snap, thread.preview(), thread.previewArgs()) : Component.literal(thread.preview());
+        Component text = thread.previewNpc() ? npcText(snap, thread.group() ? null : thread.id(), thread.preview(), thread.previewArgs())
+                : Component.literal(thread.preview());
         if (thread.group() && !thread.previewFrom().isEmpty()) {
             return Component.literal(thread.previewFrom() + ": ").append(text);
         }
         return text;
+    }
+
+    /** Frase de un compañero, en femenino si es una compañera (la frase y los oficios que nombra). */
+    private static Component npcText(PhoneSnapshot snap, String from, String key, java.util.List<String> args) {
+        boolean female = false;
+        if (from != null && snap.company() != null) {
+            for (PhoneSnapshot.CompanionView c : snap.company().companions()) {
+                if (c.id().equals(from)) {
+                    female = c.female();
+                }
+            }
+        }
+        java.util.List<String> gendered = new java.util.ArrayList<>();
+        for (String arg : args) {
+            gendered.add(arg.startsWith("caricraft.") ? PhoneText.gendered(arg, female) : arg);
+        }
+        return PhoneText.format(snap, PhoneText.gendered(key, female), gendered);
     }
 
     private static void avatar(PhoneUi ui, PhoneSnapshot.ThreadView thread, int x, int y, int size) {
@@ -159,7 +177,7 @@ final class ChatPages {
 
     private static int bubble(PhoneUi ui, PhoneSnapshot snap, PhoneSnapshot.MessageView m, boolean group, int x, int y, int w) {
         PhoneTheme t = ui.theme;
-        Component text = m.npc() ? PhoneText.format(snap, m.text(), m.args()) : Component.literal(m.text());
+        Component text = m.npc() ? npcText(snap, m.from(), m.text(), m.args()) : Component.literal(m.text());
         int maxW = w * 4 / 5;
         int textW = Math.min(maxW - 10, Math.max(ui.font.width(text), 30));
         boolean showName = group && !m.mine();

@@ -187,10 +187,12 @@ public class CompanionScreen extends Screen {
         Profession profession = Profession.of(c.profession());
         MutableComponent name = Component.literal(c.name()).withStyle(ChatFormatting.BOLD);
         ui.textFit(name, x0 + leftW / 2, y0 + 9, leftW - 16, THEME.text());
-        Component role = c.child() ? Component.translatable("caricraft.company.child")
-                : Component.translatable(profession.key());
+        boolean f = c.female();
+        Component role = c.child() ? Component.translatable(PhoneText.gendered("caricraft.company.child", f))
+                : Component.translatable(PhoneText.gendered(profession.key(), f));
         ui.textFit(Component.translatable("caricraft.companion_screen.role", role,
-                Component.translatable("caricraft.company.personality." + c.personality())), x0 + leftW / 2, y0 + 20, leftW - 16, THEME.textDim());
+                Component.translatable(PhoneText.gendered("caricraft.company.personality." + c.personality(), f))), x0 + leftW / 2, y0 + 20,
+                leftW - 16, THEME.textDim());
         int infoY = y0 + panelH - 58;
         // Corazones
         ui.text(Component.literal("♥"), x0 + 10, infoY, HEART);
@@ -202,7 +204,8 @@ public class CompanionScreen extends Screen {
         int moodColor = mood >= 2 ? THEME.good() : mood > -2 ? THEME.textDim() : THEME.bad();
         ui.textClipped(Component.translatable("caricraft.companion_screen.mood", Component.translatable("caricraft.company.mood." + moodKey)),
                 x0 + 10, infoY + 11, leftW - 20, moodColor);
-        ui.textClipped(Component.translatable("caricraft.company.band." + c.band()), x0 + 10, infoY + 22, leftW - 20, THEME.textDim());
+        ui.textClipped(Component.translatable(PhoneText.gendered("caricraft.company.band." + c.band(), f)), x0 + 10, infoY + 22, leftW - 20,
+                THEME.textDim());
         Component relation = relation(c);
         if (relation != null) {
             ui.textClipped(relation, x0 + 10, infoY + 33, leftW - 20, 0xFFF4A6C8);
@@ -240,18 +243,26 @@ public class CompanionScreen extends Screen {
         // Bocadillo sobre la cabeza del compañero, en su panel.
         ClientPhoneState.Notification said = ClientPhoneState.lastCompanionResult();
         if (said != null && System.currentTimeMillis() - said.createdAt() < BUBBLE_MS) {
-            Component text = PhoneText.format(snap, said.key(), said.args());
+            // La frase (segundo dato) en femenino si es una compañera.
+            java.util.List<String> args = new java.util.ArrayList<>(said.args());
+            if (args.size() > 1 && args.get(1).startsWith("caricraft.")) {
+                args.set(1, PhoneText.gendered(args.get(1), c.female()));
+            }
+            Component text = PhoneText.format(snap, said.key(), args);
             int maxW = leftW - 20;
             int bw = Math.min(maxW, font.width(text) + 12);
             int bh = ui.wrappedHeight(text, bw - 10) + 6;
             int bx = x0 + (leftW - bw) / 2;
             int by = y0 + 32;
             int bg = said.success() ? (said.key().endsWith("_bad") ? 0xF06B2B2B : 0xF01F5F43) : 0xF05A1E1E;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 300); // por encima del modelo 3D
             ui.round(bx, by, bx + bw, by + bh, bg);
             // Piquito del bocadillo hacia el compañero.
             g.fill(bx + bw / 2 - 3, by + bh, bx + bw / 2 + 3, by + bh + 2, bg);
             g.fill(bx + bw / 2 - 1, by + bh + 2, bx + bw / 2 + 1, by + bh + 4, bg);
             ui.wrapped(text, bx + 5, by + 3, bw - 10, 0xFFFFFFFF);
+            g.pose().popPose();
         }
     }
 
@@ -260,10 +271,10 @@ public class CompanionScreen extends Screen {
             return Component.translatable(c.female() ? "caricraft.companion_screen.my_wife" : "caricraft.companion_screen.my_husband");
         }
         if (!c.spouseName().isEmpty()) {
-            return Component.translatable("caricraft.companion_screen.married_to", c.spouseName());
+            return Component.translatable(PhoneText.gendered("caricraft.companion_screen.married_to", c.female()), c.spouseName());
         }
         if (!c.parents().isEmpty()) {
-            return Component.translatable("caricraft.companion_screen.child_of", String.join(" & ", c.parents()));
+            return Component.translatable(PhoneText.gendered("caricraft.companion_screen.child_of", c.female()), String.join(" & ", c.parents()));
         }
         return null;
     }
@@ -325,7 +336,7 @@ public class CompanionScreen extends Screen {
             }
             int bx = x + (i % 3) * (colW + 4);
             int by = y + (i / 3) * 19;
-            ui.button(bx, by, colW, 16, Component.translatable(p.key()),
+            ui.button(bx, by, colW, 16, Component.translatable(PhoneText.gendered(p.key(), c.female())),
                     p == current ? Style.GOOD : allowed && !c.injured() ? Style.SECONDARY : Style.DISABLED, () -> {
                         if (p != current) {
                             act(PhoneAction.COMPANY_JOB, p.id());
@@ -394,7 +405,8 @@ public class CompanionScreen extends Screen {
     private void info(PhoneSnapshot.CompanionView c, PhoneSnapshot snap, int x, int y, int w) {
         Component status;
         if (c.injured()) {
-            status = Component.translatable("caricraft.company.injured", PhoneText.remaining(c.recoversAt() - snap.serverTime()));
+            status = Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
+                    PhoneText.remaining(c.recoversAt() - snap.serverTime()));
         } else if (c.followingMe()) {
             status = Component.translatable("caricraft.company.following_me");
         } else if (c.followingOther()) {
@@ -403,9 +415,10 @@ public class CompanionScreen extends Screen {
             status = Component.translatable("caricraft.company.at_village");
         }
         Component text = Component.translatable("caricraft.companion_screen.info",
-                Component.translatable("caricraft.company.personality." + c.personality()),
+                Component.translatable(PhoneText.gendered("caricraft.company.personality." + c.personality(), c.female())),
                 Component.translatable("caricraft.company.personality." + c.personality() + ".desc"),
-                c.child() ? Component.translatable("caricraft.company.child") : Component.translatable(Profession.of(c.profession()).key()),
+                c.child() ? Component.translatable(PhoneText.gendered("caricraft.company.child", c.female()))
+                        : Component.translatable(PhoneText.gendered(Profession.of(c.profession()).key(), c.female())),
                 c.workUnits(), c.lastWage(), status);
         ui.wrapped(text, x, y, w, THEME.text());
     }

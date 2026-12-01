@@ -163,7 +163,8 @@ final class CompanyPages {
         Profession profession = Profession.of(c.profession());
         Component status;
         if (c.injured()) {
-            status = Component.translatable("caricraft.company.injured", PhoneText.remaining(c.recoversAt() - snap.serverTime()));
+            status = Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
+                    PhoneText.remaining(c.recoversAt() - snap.serverTime()));
         } else if (c.followingMe()) {
             status = Component.translatable("caricraft.company.following_me");
         } else if (c.followingOther()) {
@@ -173,13 +174,16 @@ final class CompanyPages {
         } else {
             status = Component.translatable("caricraft.company.far");
         }
-        Component role = c.child() ? Component.translatable("caricraft.company.child_until", PhoneText.remaining(c.adultAt() - snap.serverTime()))
-                : Component.translatable(profession.key());
+        boolean f = c.female();
+        Component role = c.child() ? Component.translatable(PhoneText.gendered("caricraft.company.child_until", f),
+                PhoneText.remaining(c.adultAt() - snap.serverTime()))
+                : Component.translatable(PhoneText.gendered(profession.key(), f));
         Component line = Component.translatable("caricraft.company.profession_line", role,
-                Component.translatable("caricraft.company.personality." + c.personality()));
-        Component relation = !c.spouseName().isEmpty() ? Component.translatable(c.marriedToMe() ? "caricraft.company.married_me"
-                : "caricraft.company.married_to", c.spouseName())
-                : !c.parents().isEmpty() ? Component.translatable("caricraft.companion_screen.child_of", String.join(" & ", c.parents())) : null;
+                Component.translatable(PhoneText.gendered("caricraft.company.personality." + c.personality(), f)));
+        Component relation = !c.spouseName().isEmpty() ? Component.translatable(PhoneText.gendered(c.marriedToMe() ? "caricraft.company.married_me"
+                : "caricraft.company.married_to", f), c.spouseName())
+                : !c.parents().isEmpty() ? Component.translatable(PhoneText.gendered("caricraft.companion_screen.child_of", f),
+                String.join(" & ", c.parents())) : null;
         int relationH = relation == null ? 0 : 10;
         int buttonsH = 2 * BUTTON_H + GAP + 3 + (focused ? 3 * (BUTTON_H + GAP) + 2 : 0);
         int h = 6 + 10 + 10 + 7 + 10 + relationH + buttonsH + 2;
@@ -236,7 +240,8 @@ final class CompanyPages {
                 Profession p = all[i];
                 boolean current = p == profession;
                 boolean allowed = (p == Profession.NONE || c.hearts() >= v.jobHearts()) && (!p.needsTown() || town);
-                ui.button(x + 4 + (i % 3) * (jw + GAP), jy + (i / 3) * (BUTTON_H + GAP), jw, BUTTON_H, Component.translatable(p.key()),
+                ui.button(x + 4 + (i % 3) * (jw + GAP), jy + (i / 3) * (BUTTON_H + GAP), jw, BUTTON_H,
+                        Component.translatable(PhoneText.gendered(p.key(), f)),
                         current ? PhoneUi.Style.GOOD : allowed && ok ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED,
                         () -> {
                             if (!current) {
