@@ -132,6 +132,13 @@ public final class CaricraftCommands {
                                     : "[Compañía] Día cerrado: sueldos " + payday.wages() + ", impuestos " + payday.taxes() + ", ventas "
                                     + payday.sales() + ", devuelto " + payday.repaid()), true);
                             return 1;
+                        }))
+                        .then(Commands.literal("asedio").executes(ctx -> {
+                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                            party.company().town().defense.raidNext = true;
+                            CaricraftServer.get().markDirty();
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] La próxima noche de desafío será un asedio."), true);
+                            return 1;
                         })))
                 .then(Commands.literal("desafio")
                         .executes(CaricraftCommands::challengeStatus)

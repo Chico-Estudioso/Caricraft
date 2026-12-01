@@ -56,6 +56,18 @@ public class CompanionEntity extends PathfinderMob {
     };
 
     final SimpleContainer inventory = new SimpleContainer(9);
+    /** Equipo de defensa que le da el jugador: arma (0) y flechas (1 a 4). La armadura la lleva puesta. */
+    final SimpleContainer kit = new SimpleContainer(5);
+    /** Noche de desafío con equipo: defiende la aldea (lo decide el servidor). */
+    private boolean defending;
+    /** El arma del equipo está en la mano (y la herramienta del oficio, fuera). */
+    private boolean weaponOut;
+    /** «Quédate aquí»: sitio donde se queda quieto, o {@code null}. */
+    BlockPos stayAt;
+    /** Su casa (cama asignada), si tiene; si no, el centro de la aldea. */
+    BlockPos home;
+    /** Quién tiene abierto su equipo (solo uno a la vez). */
+    UUID equipViewer;
     /** Aldea y cofre (los pone el servidor desde la ficha del dúo; no se guardan en la entidad). */
     BlockPos village;
     int villageRadius;
@@ -131,10 +143,17 @@ public class CompanionEntity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new CompanionDefense.Flee(this));
+        goalSelector.addGoal(2, new CompanionDefense.Shoot(this));
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true) {
             @Override
             public boolean canUse() {
-                return isGuard() && super.canUse();
+                return fighter() && !CompanionDefense.ranged(getMainHandItem()) && getHealth() > CompanionDefense.FLEE_HEALTH && super.canUse();
+            }
+
+            @Override
+            public boolean canContinueToUse() {
+                return getHealth() > CompanionDefense.FLEE_HEALTH && super.canContinueToUse();
             }
         });
         goalSelector.addGoal(2, new PanicGoal(this, 0.9) {
@@ -144,6 +163,7 @@ public class CompanionEntity extends PathfinderMob {
             }
         });
         goalSelector.addGoal(3, new CompanionGoals.Follow(this));
+        goalSelector.addGoal(3, new CompanionDefense.Stay(this));
         goalSelector.addGoal(4, new CompanionGoals.Deposit(this));
         goalSelector.addGoal(4, new CompanionGoals.Sell(this));
         goalSelector.addGoal(5, new CompanionGoals.Work(this));
@@ -156,11 +176,12 @@ public class CompanionEntity extends PathfinderMob {
         targetSelector.addGoal(1, new HurtByTargetGoal(this) {
             @Override
             public boolean canUse() {
-                return isGuard() && super.canUse();
+                return fighter() && getHealth() > CompanionDefense.FLEE_HEALTH && super.canUse();
             }
         });
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true,
-                target -> isGuard() && (village == null || inVillage(target.blockPosition()))));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 10, true, false,
+                target -> target instanceof net.minecraft.world.entity.monster.Enemy && fighter()
+                        && getHealth() > CompanionDefense.FLEE_HEALTH && (village == null || nearVillage(target.blockPosition()))));
     }
 
     // ------------------------------------------------------------------ datos
@@ -181,6 +202,146 @@ public class CompanionEntity extends PathfinderMob {
         return profession() == Profession.GUARD;
     }
 
+    /** Pelea: el guardia siempre; los demás, si defienden esta noche. */
+    boolean fighter() {
+        return isGuard() || defending;
+    }
+
+    public boolean defending() {
+        return defending;
+    }
+
+    /** Tiene armadura (al menos una pieza), arma y, si es arco o ballesta, flechas. */
+    public boolean equipped() {
+        boolean armor = false;
+        for (EquipmentSlot slot : CompanionEquipment.ARMOR) {
+            ItemStack worn = getItemBySlot(slot);
+            armor |= !worn.isEmpty() && !issued(worn);
+        }
+        ItemStack weapon = weaponOut ? getMainHandItem() : kit.getItem(0);
+        return armor && !weapon.isEmpty() && (!CompanionDefense.ranged(weapon) || hasAmmo());
+    }
+
+    /** Empieza o deja de defender: saca el arma del equipo o vuelve a la herramienta del oficio. */
+    public void setDefending(boolean value) {
+        if (value && !equipped()) {
+            value = false;
+        }
+        if (value == defending) {
+            return;
+        }
+        defending = value;
+        if (value && !weaponOut && !kit.getItem(0).isEmpty()) {
+            setItemSlot(EquipmentSlot.MAINHAND, kit.removeItemNoUpdate(0));
+            weaponOut = true;
+        } else if (!value) {
+            putWeaponAway();
+            setTarget(null);
+        }
+    }
+
+    private void putWeaponAway() {
+        if (weaponOut) {
+            ItemStack weapon = getMainHandItem();
+            if (!weapon.isEmpty()) {
+                kit.setItem(0, weapon);
+            }
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+            weaponOut = false;
+            refreshTool();
+        }
+    }
+
+    boolean hasAmmo() {
+        for (int i = 1; i < kit.getContainerSize(); i++) {
+            if (CompanionDefense.ammoFor(kit.getItem(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Saca una flecha del equipo (vacío si no quedan). */
+    ItemStack takeAmmo() {
+        for (int i = 1; i < kit.getContainerSize(); i++) {
+            ItemStack stack = kit.getItem(i);
+            if (CompanionDefense.ammoFor(stack)) {
+                return stack.split(1);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Si ese objeto es el casco que se da gratis al guardia (no es suyo: no cuenta como armadura ni se devuelve). */
+    static boolean issued(ItemStack stack) {
+        net.minecraft.world.item.component.CustomData data = stack.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return data != null && data.contains("caricraft_issued");
+    }
+
+    /** Abre su equipo a un jugador (cofre de una fila). */
+    public void openEquipment(net.minecraft.server.level.ServerPlayer player) {
+        if (equipViewer != null && !equipViewer.equals(player.getUUID())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("caricraft.company.equip_busy"), true);
+            return;
+        }
+        equipViewer = player.getUUID();
+        CompanionEquipment container = new CompanionEquipment(this);
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, p) -> new net.minecraft.world.inventory.ChestMenu(
+                net.minecraft.world.inventory.MenuType.GENERIC_9x1, id, inventory, container, 1),
+                net.minecraft.network.chat.Component.translatable("caricraft.company.equip_title", getName())));
+    }
+
+    /** «Quédate aquí» (pos) o deja de quedarse ({@code null}). */
+    public void stayAt(BlockPos pos) {
+        this.stayAt = pos;
+        if (pos != null) {
+            this.following = null;
+            getNavigation().stop();
+        }
+    }
+
+    public BlockPos stayPosition() {
+        return stayAt;
+    }
+
+    public void setHome(BlockPos home) {
+        this.home = home;
+    }
+
+    /** Dentro de la aldea o a 16 bloques de su borde (para defenderla de lo que llega de fuera). */
+    public boolean nearVillage(BlockPos pos) {
+        if (village == null || !level().dimension().location().toString().equals(villageDimension)) {
+            return false;
+        }
+        double dx = pos.getX() - village.getX();
+        double dz = pos.getZ() - village.getZ();
+        double r = villageRadius + 16.0;
+        return dx * dx + dz * dz <= r * r;
+    }
+
+    /** Vuelve a poner la herramienta del oficio (si no tiene el arma en la mano). */
+    void refreshTool() {
+        if (weaponOut) {
+            return;
+        }
+        Profession profession = profession();
+        equip(EquipmentSlot.MAINHAND, toolFor(profession));
+    }
+
+    private static ItemStack toolFor(Profession profession) {
+        return switch (profession) {
+            case FARMER -> new ItemStack(Items.IRON_HOE);
+            case LUMBERJACK -> new ItemStack(Items.IRON_AXE);
+            case FISHER -> new ItemStack(Items.FISHING_ROD);
+            case GUARD -> new ItemStack(Items.IRON_SWORD);
+            case MINER -> new ItemStack(Items.IRON_PICKAXE);
+            case MERCHANT -> new ItemStack(Items.EMERALD);
+            case BANKER -> new ItemStack(Items.BOOK);
+            case MILLER -> new ItemStack(Items.LEVER);
+            case GATHERER, NONE -> ItemStack.EMPTY;
+        };
+    }
+
     /** Aplica la ficha del dúo: nombre, aspecto, oficio (con su herramienta), aldea, a quién sigue y si es un niño. */
     public void apply(String name, long seed, boolean female, Profession profession, BlockPos village, int radius, String dimension,
                       BlockPos chest, UUID following, boolean child, long parentSeed) {
@@ -198,24 +359,28 @@ public class CompanionEntity extends PathfinderMob {
             entityData.set(DATA_JOB, profession.id());
             setTarget(null);
         }
-        equip(EquipmentSlot.MAINHAND, switch (profession) {
-            case FARMER -> new ItemStack(Items.IRON_HOE);
-            case LUMBERJACK -> new ItemStack(Items.IRON_AXE);
-            case FISHER -> new ItemStack(Items.FISHING_ROD);
-            case GUARD -> new ItemStack(Items.IRON_SWORD);
-            case MINER -> new ItemStack(Items.IRON_PICKAXE);
-            case MERCHANT -> new ItemStack(Items.EMERALD);
-            case BANKER -> new ItemStack(Items.BOOK);
-            case MILLER -> new ItemStack(Items.LEVER);
-            case GATHERER, NONE -> ItemStack.EMPTY;
-        });
-        equip(EquipmentSlot.HEAD, profession == Profession.GUARD ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
+        if (!weaponOut) {
+            equip(EquipmentSlot.MAINHAND, toolFor(profession));
+        }
+        // El guardia lleva un casco de hierro de la aldea si no tiene uno propio; se le quita si deja de ser guardia.
+        ItemStack head = getItemBySlot(EquipmentSlot.HEAD);
+        if (profession == Profession.GUARD && head.isEmpty()) {
+            ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, helmet,
+                    tag -> tag.putBoolean("caricraft_issued", true));
+            setItemSlot(EquipmentSlot.HEAD, helmet);
+        } else if (profession != Profession.GUARD && issued(head)) {
+            setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        }
         this.village = village;
         this.villageRadius = radius;
         this.villageDimension = dimension == null ? "" : dimension;
         this.chest = chest;
         this.following = following;
-        if (village != null && following == null) {
+        if (following != null) {
+            this.stayAt = null;
+        }
+        if (village != null && following == null && stayAt == null) {
             restrictTo(village, radius);
         } else {
             clearRestriction();
@@ -305,6 +470,31 @@ public class CompanionEntity extends PathfinderMob {
         if (!level().isClientSide() && tickCount % 100 == 0) {
             com.chicoestudioso.caricraft.server.company.CompanyManager.onTick(this);
         }
+        // Recupera medio corazón cada 10 s si no le han pegado en ese tiempo.
+        if (!level().isClientSide() && tickCount % 200 == 0 && isAlive() && getHealth() < getMaxHealth()
+                && tickCount - getLastHurtByMobTimestamp() > 200 && hurtTime == 0) {
+            heal(1.0F);
+        }
+    }
+
+    /** Al morir suelta su equipo (armadura propia, arma y flechas). */
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, source, recentlyHit);
+        for (EquipmentSlot slot : CompanionEquipment.ARMOR) {
+            ItemStack worn = getItemBySlot(slot);
+            if (!worn.isEmpty() && !issued(worn)) {
+                spawnAtLocation(worn);
+                setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+        if (weaponOut) {
+            spawnAtLocation(getMainHandItem());
+            setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        }
+        for (ItemStack stack : kit.removeAllItems()) {
+            spawnAtLocation(stack);
+        }
     }
 
     @Override
@@ -316,6 +506,12 @@ public class CompanionEntity extends PathfinderMob {
         tag.putBoolean("CaricraftChild", isBaby());
         tag.putLong("CaricraftParent", parentSeed());
         tag.put("CaricraftInventory", inventory.createTag(registryAccess()));
+        tag.put("CaricraftKit", kit.createTag(registryAccess()));
+        tag.putBoolean("CaricraftWeaponOut", weaponOut);
+        tag.putBoolean("CaricraftDefending", defending);
+        if (stayAt != null) {
+            tag.putIntArray("CaricraftStay", new int[]{stayAt.getX(), stayAt.getY(), stayAt.getZ()});
+        }
     }
 
     @Override
@@ -325,6 +521,11 @@ public class CompanionEntity extends PathfinderMob {
         entityData.set(DATA_FEMALE, tag.getBoolean("CaricraftFemale"));
         entityData.set(DATA_JOB, tag.getString("CaricraftJob").isEmpty() ? Profession.NONE.id() : tag.getString("CaricraftJob"));
         inventory.fromTag(tag.getList("CaricraftInventory", Tag.TAG_COMPOUND), registryAccess());
+        kit.fromTag(tag.getList("CaricraftKit", Tag.TAG_COMPOUND), registryAccess());
+        weaponOut = tag.getBoolean("CaricraftWeaponOut");
+        defending = tag.getBoolean("CaricraftDefending");
+        int[] stay = tag.getIntArray("CaricraftStay");
+        stayAt = stay.length == 3 ? new BlockPos(stay[0], stay[1], stay[2]) : null;
         entityData.set(DATA_CHILD, tag.getBoolean("CaricraftChild"));
         entityData.set(DATA_PARENT, tag.getLong("CaricraftParent"));
     }

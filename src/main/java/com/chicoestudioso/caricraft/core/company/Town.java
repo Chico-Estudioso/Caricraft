@@ -28,6 +28,8 @@ public final class Town {
     long salesToday;
     long totalTaxes;
     final List<DayLog> log = new ArrayList<>();
+    /** Asedios y construcciones declaradas. */
+    public final TownDefense defense = new TownDefense();
 
     /**
      * @param wages  sueldos de todos los trabajadores
@@ -123,5 +125,6 @@ public final class Town {
         treasury += other.treasury;
         debt += other.debt;
         totalTaxes += other.totalTaxes;
+        defense.mergeFrom(other.defense);
     }
 }

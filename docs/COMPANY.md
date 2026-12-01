@@ -160,6 +160,62 @@ Con un **banquero**, la sucursal abre:
 - **Préstamos** de 100 a 2.000 Carins, hasta **250 por nivel** (`loanPerLevel`), con un **10 % de comisión** (`loanFee`). El dinero va al monedero del dúo.
 - Mientras se debe, la **mitad de los impuestos** de cada día va a pagar la deuda. También se puede pagar desde el monedero. Hasta devolverlo, no hay otro préstamo.
 
+## Defensa de la aldea
+### Doble trabajo: equipar a los aldeanos
+- En la pantalla del compañero, el botón **Equipo** (pestaña Órdenes) abre un cofre de una fila:
+  - huecos 1 a 4: casco, peto, grebas y botas;
+  - hueco 5: arma (espada, hacha, arco, ballesta, tridente o maza);
+  - huecos 6 a 9: flechas.
+- Al cerrarlo se le pone lo que vale. Lo que no encaja vuelve al jugador, por ejemplo un bloque en el hueco del casco.
+- Mientras está abierto, el equipo sale del compañero (no se puede duplicar) y solo lo puede mirar una persona a la vez.
+- Con **al menos una pieza de armadura y un arma** (y flechas, si es arco o ballesta), en las **noches de desafío** deja su oficio y **defiende la aldea**:
+  - saca el arma;
+  - ataca a los monstruos dentro de la aldea o a 16 bloques de su borde;
+  - con arco o ballesta, dispara una flecha cada 1,5 s mientras le queden.
+- Por la mañana vuelve a su herramienta y a su trabajo. La armadura la lleva siempre.
+- El guardia sigue llevando un casco de hierro de la aldea si no tiene uno propio. Ese casco no cuenta como armadura suya.
+- Al morir suelta su equipo.
+
+### Salud
+- **Con 1 corazón huye** a su casa (o al centro de la aldea) y no vuelve a pelear hasta tener la mitad de la vida.
+- **Se cura solo:** medio corazón cada 10 s si nadie le ha pegado en ese tiempo.
+- **App Aldea → Defensa → Curar a todos:** cura a todos los aldeanos cargados.
+  - Cuesta 2 Carins por corazón que falte (mínimo 10).
+  - Durante un asedio cuesta el doble.
+
+### Asedios
+- Con la aldea inaugurada, **cada 2 noches de desafío la siguiente es un asedio**.
+- Se avisa al acabar la segunda noche (notificación) y en la pestaña Defensa de la app Aldea. Al empezar, suena el cuerno y sale un aviso.
+- Si alguien del dúo está a menos de 96 bloques de la aldea, llegan **hasta 5 oleadas** (una cada 30 s) desde el borde de la aldea.
+  - Cada oleada trae 3 mobs del desafío, y uno más cada 4 niveles (máx. 8).
+  - Van hacia el centro, reforzados como los del resto de la noche.
+- **Victoria** si al amanecer sigue en pie al menos el **60 %** de los aldeanos que había al empezar.
+  - Premio: 100 Carins y 10 más por nivel de desafío.
+  - Si no cae nadie, el aviso lo dice.
+- **Derrota** si caen más. Si nadie del dúo se acerca, la aldea aguanta sola: no muere nadie, pero no hay premio.
+
+### Lápidas, cementerio y revivir
+- Con `tombstones` activado (por defecto), un aldeano que muere **no vuelve solo**: deja una **lápida** donde murió.
+- La lápida se puede romper y recoger. Sale con su nombre («Lápida de Lucía») y guarda quién es. Aguanta explosiones.
+- **Cementerio:** en la app Aldea → Defensa, «Declarar un cementerio aquí», dentro de la aldea. En un radio de 6 bloques pide:
+  - 9 bloques de tierra o hierba al aire;
+  - 4 vallas o muros;
+  - 1 luz.
+  - Cada día se vuelve a comprobar: si ya no cumple, queda «en ruinas» hasta que se arregle.
+- Con la lápida dentro de un cementerio, **clic derecho con un tótem mecanizado II** (se hace en el Infusor mecánico de Caritech):
+  - el aldeano vuelve con todos sus corazones, recuerdos, familia y oficio, al 50 % de vida;
+  - el tótem se gasta.
+- Sin `tombstones`, se vuelve al sistema de antes: cae herido y vuelve a los `recoverMinutes` minutos.
+
+### Órdenes rápidas
+- Bajo el modelo del compañero salen siempre **Sígueme / No me sigas** y **Quédate aquí**.
+- En la pestaña Órdenes también está **Vuelve a la aldea**.
+- **Quédate aquí** lo deja quieto en ese sitio (sigue defendiéndose) hasta que le digas que te siga o que vuelva a la aldea.
+
+| Equipo de un aldeano | Lápida junto al cementerio | Pestaña Defensa de la app Aldea |
+|---|---|---|
+| ![Equipo](img/aldea_equipo.png) | ![Lápida](img/aldea_lapida.png) | ![Defensa](img/aldea_defensa.png) |
+
 ## CariChat
 ![CariChat](img/carichat.png)
 
@@ -199,6 +255,7 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `/marry <jugador>` | Todos | Pedir matrimonio (hace falta un anillo sin grabar) |
 | `/marry aceptar` · `rechazar` · `divorcio` · `bebe` | Todos | Contestar, divorciarse o pedir un bebé a tu pareja |
 | `/caricraft compania corazones <n>` | 2 | Pone esos corazones a todos tus compañeros |
+| `/caricraft compania asedio` | 2 | La próxima noche de desafío será un asedio (para probarlo) |
 | `/caricraft compania crecer` | 2 | Bebés listos para el suelo y niños mayores ya |
 | `/caricraft compania cerrar_dia` | 2 | Cierra el día de la aldea ya (sueldos e impuestos) |
 
@@ -212,7 +269,8 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `startHearts` / `jobHearts` | 5 / 10 | Corazones al llegar y para tener oficio |
 | `talkHearts` | 3 | Corazones por «Hablar» (botón antiguo, una vez al día) |
 | `giftMaxHearts` / `giftsPerDay` | 6 / 3 | Regalos |
-| `injuryHearts` / `recoverMinutes` | 5 / 10 | Al caer herido |
+| `injuryHearts` / `recoverMinutes` | 5 / 10 | Al caer herido (sin lápidas) |
+| `tombstones` | `true` | Los aldeanos que mueren dejan una lápida y hay que revivirlos en el cementerio |
 | `interactHeartsPerDay` / `interactRange` | 15 / 8 | Interacciones en persona |
 | `marryHearts` / `divorceHearts` | 80 / 40 | Boda y divorcio |
 | `maxChildren` / `babyCooldownMinutes` | 6 / 60 | Hijos por dúo y espera entre bebés |
@@ -231,6 +289,7 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
   - Datos: `CompanyState`, `Companion` (ánimo, recuerdos, pareja, familia, trabajo del día), `Town`, `Baby`, `ChatLog`, `Memory`, `Personality`, `Interaction`, `Profession`, `Look`, `Village`.
   - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`).
 - `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
+- Defensa: `core/company/DefenseRules`, `TownDefense`, `Building` y `BuildingType` (asedios, coste de curar y requisitos, con `VillageDefenseTest`); `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
 - `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.
 - `server/company/CompanyManager`: une entidades y fichas, acciones del móvil, `/marry`, cierre diario, charlas del grupo, respuestas con retraso y la vista de las apps.
 - `client/company`: `CompanionScreen` (pantalla de interacción), `CompanionSkins` (skins por capas, también de los oficios nuevos e hijos que se parecen a su padre o madre) y `CompanionRenderer`.

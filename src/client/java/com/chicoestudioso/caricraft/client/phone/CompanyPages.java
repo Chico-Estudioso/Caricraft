@@ -163,7 +163,9 @@ final class CompanyPages {
         Profession profession = Profession.of(c.profession());
         Component status;
         if (c.injured()) {
-            status = Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
+            status = c.recoversAt() < 0
+                    ? Component.translatable(PhoneText.gendered("caricraft.company.fallen", c.female()))
+                    : Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
                     PhoneText.remaining(c.recoversAt() - snap.serverTime()));
         } else if (c.followingMe()) {
             status = Component.translatable("caricraft.company.following_me");

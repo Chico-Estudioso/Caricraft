@@ -18,7 +18,7 @@ final class VillagePages {
     private static final int GOLD = 0xFFE9C46A;
     private static final int BUTTON_H = 13;
     private static final int GAP = 3;
-    private static final List<String> TABS = List.of("summary", "taxes", "bank", "jobs");
+    private static final List<String> TABS = List.of("summary", "defense", "taxes", "bank", "jobs");
 
     private VillagePages() {
     }
@@ -44,7 +44,7 @@ final class VillagePages {
             return y - top;
         }
         // Pestañas
-        int tabW = (w - GAP * 3) / 4;
+        int tabW = (w - GAP * (TABS.size() - 1)) / TABS.size();
         for (int i = 0; i < TABS.size(); i++) {
             String tab = TABS.get(i);
             ui.button(x + i * (tabW + GAP), y, tabW, BUTTON_H + 2, Component.translatable("caricraft.town.tab." + tab),
@@ -58,6 +58,7 @@ final class VillagePages {
             case "taxes" -> taxes(s, snap, company, town, x, y, w);
             case "bank" -> bank(s, snap, town, x, y, w);
             case "jobs" -> jobs(s, company, town, x, y, w);
+            case "defense" -> defense(s, snap, company, x, y, w);
             default -> summary(s, snap, company, town, x, y, w);
         };
         return y - top;
@@ -228,5 +229,64 @@ final class VillagePages {
             case MILLER -> "caricraft:village_mill";
             case NONE -> "minecraft:bread";
         };
+    }
+
+    // ------------------------------------------------------------------ defensa
+
+    private static int defense(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.CompanyView company, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        PhoneSnapshot.DefenseView d = company.defense();
+        if (d == null) {
+            return 0;
+        }
+        int red = 0xFFB5179E;
+        Component raid = d.raidActive() ? Component.translatable("caricraft.defense.raid_now", d.raidWaves(), d.raidDeaths())
+                : d.raidNext() ? Component.translatable("caricraft.defense.raid_next")
+                : Component.translatable("caricraft.defense.raid_in", d.nightsUntilRaid());
+        y += card(ui, x, y, w, "minecraft:bell", raid, d.raidActive() || d.raidNext() ? red : PURPLE);
+        if (d.lastRaidDay() >= 0) {
+            y += ui.wrapped(Component.translatable(d.lastRaidWon() ? (d.lastRaidFlawless() ? "caricraft.defense.last_flawless"
+                    : "caricraft.defense.last_won") : "caricraft.defense.last_lost"), x, y, w, d.lastRaidWon() ? t.good() : t.bad()) + 4;
+        }
+        // Curar a todos
+        Component heal = d.healCost() > 0 ? Component.translatable("caricraft.defense.heal", PhoneText.number(d.healCost()))
+                : Component.translatable("caricraft.defense.heal_none");
+        ui.button(x, y, w, BUTTON_H + 2, heal, d.healCost() > 0 && snap.balance() >= d.healCost() ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
+                () -> s.send(PhoneAction.TOWN_HEAL, ""));
+        y += BUTTON_H + 6;
+        // Aldeanos: vida, equipo y caídos
+        ui.text(Component.translatable("caricraft.defense.villagers").withStyle(ChatFormatting.BOLD), x + 1, y, t.textDim());
+        y += 11;
+        for (PhoneSnapshot.DefenderView v : d.defenders()) {
+            Component status = v.fallen() ? Component.translatable(PhoneText.gendered("caricraft.defense.fallen", v.female()), v.where())
+                    : !v.loaded() ? Component.translatable("caricraft.defense.far")
+                    : Component.translatable(v.defending() ? "caricraft.defense.defending" : v.equipped() ? "caricraft.defense.equipped"
+                    : "caricraft.defense.unequipped");
+            int h = 22;
+            ui.round(x, y, x + w, y + h, v.fallen() ? PhoneTheme.mix(t.bad(), t.card(), 0.2f) : t.card());
+            ui.textClipped(Component.literal(v.name()).withStyle(ChatFormatting.BOLD), x + 4, y + 3, w / 2, t.text());
+            ui.textClipped(status, x + 4, y + 12, w - 8, v.fallen() ? t.bad() : v.equipped() ? t.good() : t.textDim());
+            if (v.loaded() && !v.fallen() && v.maxHp() > 0) {
+                ui.progressBar(x + w / 2 + 4, y + 5, w / 2 - 10, Math.round(v.hp()), Math.round(v.maxHp()),
+                        v.hp() <= 2 ? t.bad() : v.hp() < v.maxHp() / 2 ? t.warn() : t.good());
+            }
+            y += h + 2;
+        }
+        y += 4;
+        // Construcciones: cementerio
+        ui.text(Component.translatable("caricraft.defense.buildings").withStyle(ChatFormatting.BOLD), x + 1, y, t.textDim());
+        y += 11;
+        for (PhoneSnapshot.BuildingView b : d.buildings()) {
+            Component line = Component.translatable(b.ok() ? "caricraft.defense.building_ok" : "caricraft.defense.building_ruined",
+                    Component.translatable("caricraft.building." + b.type()), b.x() + ", " + b.y() + ", " + b.z());
+            y += ui.wrapped(line, x + 4, y, w - 8, b.ok() ? t.text() : t.bad()) + 2;
+        }
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.defense.declare_graveyard"), PhoneUi.Style.SECONDARY,
+                () -> s.send(PhoneAction.TOWN_BUILD, "graveyard"));
+        y += BUTTON_H + 5;
+        y += ui.wrapped(Component.translatable("caricraft.defense.help"), x, y, w, t.textDim());
+        return y - top;
     }
 }

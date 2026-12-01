@@ -94,6 +94,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCaritechMachines();
         } else if ("PK".equals(role)) {
             scriptPokemonFight();
+        } else if ("DF".equals(role)) {
+            scriptVillageDefense();
         } else {
             scriptB();
         }
@@ -3696,4 +3698,128 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> log("PK fin"));
     }
 
+    private static String companionId(int index) {
+        var list = snap().company().companions();
+        return list.size() > index ? list.get(index).id() : "";
+    }
+
+    private static void menuClick(int slot) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, slot, 0,
+                net.minecraft.world.inventory.ClickType.PICKUP, mc.player);
+    }
+
+    /** Defensa de la aldea: equipo, cementerio, defender, asedio, lápida, revivir, curar y quedarse. */
+    private void scriptVillageDefense() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("fill -12 -60 -12 12 -55 12 minecraft:air");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Defensa"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Defensa"));
+        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(40, () -> {
+            logRecentNotices(3);
+            log("DF compañeros=" + snap().company().companions().size());
+            cmd("tp " + companionId(0) + " 2 -60 2");
+            cmd("tp " + companionId(1) + " -6 -60 -6");
+            cmd("item replace entity @s hotbar.0 with minecraft:iron_chestplate");
+            cmd("item replace entity @s hotbar.1 with minecraft:iron_sword");
+            cmd("item replace entity @s hotbar.2 with minecraft:dirt");
+        });
+        // Equipo: cofre de una fila; peto al hueco 1 y espada al 4; la tierra en el casco vuelve al jugador.
+        then(20, () -> act2(PhoneAction.COMPANY_EQUIP, companionId(0), ""));
+        then(20, () -> log("DF menú abierto=" + Minecraft.getInstance().player.containerMenu.getClass().getSimpleName()));
+        then(5, () -> { menuClick(36); });
+        then(5, () -> { menuClick(1); });
+        then(5, () -> { menuClick(37); });
+        then(5, () -> { menuClick(4); });
+        then(5, () -> { menuClick(38); });
+        then(5, () -> { menuClick(0); });
+        shot("df01_equipo");
+        then(10, () -> Minecraft.getInstance().player.closeContainer());
+        then(20, () -> {
+            cmd("data get entity " + companionId(0) + " ArmorItems");
+            log("DF tierra devuelta=" + itemCount("minecraft:dirt"));
+        });
+        then(10, () -> snap().company().defense().defenders().forEach(v -> log("DF defensor " + v.name() + " equipado=" + v.equipped()
+                + " vida=" + v.hp() + "/" + v.maxHp())));
+        // Cementerio: primero sin vallas (falta), luego completo.
+        then(10, () -> {
+            cmd("fill -8 -61 -8 -4 -61 -4 minecraft:grass_block");
+            cmd("tp @s -6 -60 -6");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "graveyard"));
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("fill -9 -60 -9 -9 -60 -3 minecraft:oak_fence");
+            cmd("setblock -3 -60 -9 minecraft:lantern");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "graveyard"));
+        then(20, () -> logRecentNotices(1));
+        // Noche de desafío: el equipado defiende (arma en la mano).
+        then(10, () -> act(PhoneAction.CHALLENGE_BRING_FORWARD, ""));
+        then(10, () -> {
+            cmd("caricraft desafio gracia 20");
+            cmd("caricraft compania asedio");
+            cmd("time set 14000");
+        });
+        then(140, () -> {
+            logRecentNotices(2);
+            cmd("data get entity " + companionId(0) + " HandItems");
+            snap().company().defense().defenders().forEach(v -> log("DF noche " + v.name() + " defendiendo=" + v.defending()));
+            log("DF asedio activo=" + snap().company().defense().raidActive());
+        });
+        then(260, () -> {
+            cmd("execute if entity @e[tag=caricraft_raid] run say hay monstruos del asedio");
+            log("DF oleadas=" + snap().company().defense().raidWaves());
+        });
+        // Muere el segundo aldeano dentro del cementerio: lápida.
+        then(20, () -> {
+            cmd("tp " + companionId(1) + " -6 -60 -6");
+            cmd("kill @e[tag=caricraft_raid]");
+        });
+        then(10, () -> cmd("kill " + companionId(1)));
+        then(30, () -> {
+            logRecentNotices(2);
+            cmd("execute if block -6 -60 -6 caricraft:tombstone run say lápida en su sitio");
+            snap().company().defense().defenders().forEach(v -> log("DF tras morir " + v.name() + " caído=" + v.fallen() + " " + v.where()));
+            cmd("tp @s -6 -60 -8 0 30");
+            cmd("item replace entity @s hotbar.3 with minecraft:totem_of_undying[minecraft:custom_data={caricraft_totem:2}]");
+            Minecraft.getInstance().player.getInventory().selected = 3;
+        });
+        shot("df02_lapida");
+        then(10, () -> useOn(-6, -60, -6, net.minecraft.core.Direction.NORTH));
+        then(30, () -> {
+            logRecentNotices(1);
+            cmd("execute unless block -6 -60 -6 caricraft:tombstone run say lápida usada");
+            snap().company().defense().defenders().forEach(v -> log("DF tras revivir " + v.name() + " caído=" + v.fallen() + " vida=" + v.hp()));
+            log("DF tótems=" + itemCount("minecraft:totem_of_undying"));
+        });
+        // Curar a todos y quedarse aquí.
+        then(10, () -> {
+            log("DF coste curar=" + snap().company().defense().healCost() + " saldo=" + snap().balance());
+            act(PhoneAction.TOWN_HEAL, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.COMPANY_STAY, companionId(0), "here");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().company().defense().defenders().forEach(v -> log("DF quieto " + v.name() + "=" + v.staying()));
+            phone().navigate(PhonePage.VILLAGE);
+            phone().townTab = "defense";
+        });
+        shot("df03_defensa");
+        then(20, () -> log("DF fin"));
+    }
 }
