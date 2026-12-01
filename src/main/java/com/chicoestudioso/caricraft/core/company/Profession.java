@@ -19,7 +19,9 @@ public enum Profession {
     /** Vende lo que sobra en el cofre de la aldea (deja 64 de cada cosa) y lo cobrado va a la tesorería. */
     MERCHANT("merchant"),
     /** Abre la sucursal del banco: más tesorería y préstamos en Carins. */
-    BANKER("banker");
+    BANKER("banker"),
+    /** Gira la manivela del molino de la aldea y genera energía (Caritech). */
+    MILLER("miller");
 
     private final String id;
 

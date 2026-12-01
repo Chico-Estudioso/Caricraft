@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ASA",
+    "KCK",
+    "AMA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "S": {
+      "item": "minecraft:sculk_sensor"
+    },
+    "K": {
+      "item": "minecraft:sculk"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:sculk_resonator",
+    "count": 1
+  }
+}

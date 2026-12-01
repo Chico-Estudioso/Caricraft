@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PDP",
+    "GCG",
+    "PDP"
+  ],
+  "key": {
+    "P": {
+      "item": "caricraft:solar_panel"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:solar_panel_advanced",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "DRD",
+    "BCB",
+    "DRD"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "B": {
+      "item": "caricraft:battery_iron"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:battery_diamond",
+    "count": 1
+  }
+}

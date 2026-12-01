@@ -1,0 +1,55 @@
+package com.chicoestudioso.caricraft.item;
+
+import com.chicoestudioso.caricraft.CaricraftConstants;
+import com.chicoestudioso.caricraft.core.energy.EnergyTier;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Objetos de Caritech (piezas, llave inglesa, mejoras y kits de cable) y su pestaña del modo creativo. */
+public final class CaritechItems {
+    /** Orden de la pestaña Caritech: bloques primero (los añade {@code ModBlocks}) y luego los objetos. */
+    public static final List<Item> TAB_ORDER = new ArrayList<>();
+
+    public static final Item WRENCH = new WrenchItem(new Item.Properties().stacksTo(1));
+    public static final Item CIRCUIT = new Item(new Item.Properties());
+    public static final Item COPPER_COIL = new Item(new Item.Properties());
+    public static final Item MACHINE_CASING = new Item(new Item.Properties());
+    public static final Item SPEED_UPGRADE = new UpgradeItem(true, new Item.Properties().stacksTo(16));
+    public static final Item CAPACITY_UPGRADE = new UpgradeItem(false, new Item.Properties().stacksTo(16));
+    public static final Item CABLE_KIT_IRON = new CableKitItem(EnergyTier.IRON, new Item.Properties().stacksTo(16));
+    public static final Item CABLE_KIT_GOLD = new CableKitItem(EnergyTier.GOLD, new Item.Properties().stacksTo(16));
+    public static final Item CABLE_KIT_DIAMOND = new CableKitItem(EnergyTier.DIAMOND, new Item.Properties().stacksTo(16));
+
+    private CaritechItems() {
+    }
+
+    public static void register() {
+        reg("wrench", WRENCH);
+        reg("circuit", CIRCUIT);
+        reg("copper_coil", COPPER_COIL);
+        reg("machine_casing", MACHINE_CASING);
+        reg("speed_upgrade", SPEED_UPGRADE);
+        reg("capacity_upgrade", CAPACITY_UPGRADE);
+        reg("cable_kit_iron", CABLE_KIT_IRON);
+        reg("cable_kit_gold", CABLE_KIT_GOLD);
+        reg("cable_kit_diamond", CABLE_KIT_DIAMOND);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CaricraftConstants.id("caritech"), FabricItemGroup.builder()
+                .icon(() -> new ItemStack(com.chicoestudioso.caricraft.block.ModBlocks.SOLAR_PANEL))
+                .title(Component.translatable("itemGroup.caricraft.caritech"))
+                .displayItems((params, output) -> TAB_ORDER.forEach(output::accept))
+                .build());
+    }
+
+    private static void reg(String id, Item item) {
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id(id), item);
+        TAB_ORDER.add(item);
+    }
+}

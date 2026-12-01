@@ -417,6 +417,8 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 32. **Emojis invisibles (bajo):** los textos de bodas, bebés y CariChat usaban emojis (💍, 👶, 🎉…) que la fuente de Minecraft no tiene y salían como «ő». Cambiados por símbolos que sí tiene (♥, ✿, ★).
 33. **Bocadillo encima de las pestañas (bajo):** en la pantalla del compañero, lo que contesta tapaba las pestañas y la tilde del nombre. Ahora sale sobre su cabeza, en su panel.
 34. **Textos cortados en la app Aldea (bajo):** «Resu…», «Impu…» y las filas de oficios. Pestañas con nombres cortos (Inicio, Tasas, Banco, Oficios).
+35. **Mejoras, llave y kits sin efecto (alto):** con algo en la mano, Minecraft prueba antes la acción del bloque sin objeto; la máquina o el cable mostraban su información y el objeto no llegaba a usarse. Ahora con algo en la mano manda el objeto y la información sale con la mano vacía.
+36. **Resonador sin vibraciones en el QA (nota):** `/setblock` no produce vibraciones en Minecraft (sí poner o romper bloques a mano, pasos, puertas…). El guion pone los bloques con la mano.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "IBI",
+    "BOB",
+    "IMI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:wind_turbine",
+    "count": 1
+  }
+}

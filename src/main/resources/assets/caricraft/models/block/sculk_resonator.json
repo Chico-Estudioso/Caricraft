@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/sculk_resonator_side",
+    "top": "caricraft:block/sculk_resonator_top",
+    "bottom": "caricraft:block/battery_copper_top"
+  }
+}

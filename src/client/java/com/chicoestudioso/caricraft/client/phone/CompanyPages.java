@@ -185,7 +185,8 @@ final class CompanyPages {
                 : !c.parents().isEmpty() ? Component.translatable(PhoneText.gendered("caricraft.companion_screen.child_of", f),
                 String.join(" & ", c.parents())) : null;
         int relationH = relation == null ? 0 : 10;
-        int buttonsH = 2 * BUTTON_H + GAP + 3 + (focused ? 3 * (BUTTON_H + GAP) + 2 : 0);
+        int jobRows = (Profession.values().length + 2) / 3;
+        int buttonsH = 2 * BUTTON_H + GAP + 3 + (focused ? jobRows * (BUTTON_H + GAP) + 2 : 0);
         int h = 6 + 10 + 10 + 7 + 10 + relationH + buttonsH + 2;
         ui.round(x, y, x + w, y + h, focused ? PhoneTheme.mix(GREEN, t.card(), 0.8f) : t.card());
 

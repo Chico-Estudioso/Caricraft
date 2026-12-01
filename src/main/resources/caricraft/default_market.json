@@ -1,5 +1,15 @@
 {
   "offers": [
+    {"id": "caritech_wrench", "item": "caricraft:wrench", "count": 1, "price": 60, "dailyStock": 1, "weight": 4, "source": "caritech"},
+    {"id": "caritech_cables", "item": "caricraft:cable_copper", "count": 16, "price": 40, "dailyStock": 3, "weight": 6, "source": "caritech"},
+    {"id": "caritech_circuits", "item": "caricraft:circuit", "count": 4, "price": 70, "dailyStock": 2, "weight": 5, "source": "caritech"},
+    {"id": "caritech_casings", "item": "caricraft:machine_casing", "count": 2, "price": 60, "dailyStock": 2, "weight": 5, "source": "caritech"},
+    {"id": "caritech_coils", "item": "caricraft:copper_coil", "count": 4, "price": 50, "dailyStock": 2, "weight": 4, "source": "caritech"},
+    {"id": "caritech_solar", "item": "caricraft:solar_panel", "count": 1, "price": 250, "dailyStock": 1, "weight": 3, "source": "caritech"},
+    {"id": "caritech_battery", "item": "caricraft:battery_copper", "count": 1, "price": 220, "dailyStock": 1, "weight": 3, "source": "caritech"},
+    {"id": "caritech_speed", "item": "caricraft:speed_upgrade", "count": 1, "price": 180, "dailyStock": 1, "weight": 2, "source": "caritech"},
+    {"id": "caritech_capacity", "item": "caricraft:capacity_upgrade", "count": 1, "price": 140, "dailyStock": 1, "weight": 2, "source": "caritech"},
+    {"id": "caritech_kit_iron", "item": "caricraft:cable_kit_iron", "count": 2, "price": 90, "dailyStock": 1, "weight": 2, "source": "caritech"},
     {"id": "coal", "item": "minecraft:coal", "count": 16, "price": 20, "dailyStock": 3, "weight": 10, "source": "vanilla"},
     {"id": "iron", "item": "minecraft:iron_ingot", "count": 8, "price": 30, "dailyStock": 3, "weight": 10, "source": "vanilla"},
     {"id": "gold", "item": "minecraft:gold_ingot", "count": 8, "price": 35, "dailyStock": 3, "weight": 8, "source": "vanilla"},

@@ -672,4 +672,102 @@ final class CompanionGoals {
         }
     }
 
+
+    // ------------------------------------------------------------------ molinero (Caritech)
+
+    /**
+     * El molinero va al molino de la aldea más cercano y gira la manivela: cada vuelta cuenta para lo que genera el molino
+     * (hasta 4 molineros por molino). Sin molino en la aldea, pasea.
+     */
+    static final class Mill extends Goal {
+        private static final int SCAN = 16;
+        private final CompanionEntity mob;
+        private BlockPos mill;
+        private int check;
+        private int crank;
+        private int shift;
+
+        Mill(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean active() {
+            return mob.profession() == Profession.MILLER && mob.village != null && mob.following == null && !mob.isBaby();
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!active() || --check > 0) {
+                return false;
+            }
+            check = 60;
+            mill = findMill();
+            return mill != null;
+        }
+
+        private BlockPos findMill() {
+            BlockPos origin = mob.blockPosition();
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -4, -SCAN), origin.offset(SCAN, 4, SCAN))) {
+                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                if (mob.level().getBlockEntity(pos) instanceof com.chicoestudioso.caricraft.block.entity.VillageMillBlockEntity) {
+                    double distance = pos.distSqr(origin);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public void start() {
+            mob.getNavigation().moveTo(mill.getX() + 0.5, mill.getY(), mill.getZ() + 0.5, 0.7);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return active() && mill != null
+                    && mob.level().getBlockEntity(mill) instanceof com.chicoestudioso.caricraft.block.entity.VillageMillBlockEntity;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            Vec3 center = Vec3.atCenterOf(mill);
+            mob.getLookControl().setLookAt(center);
+            if (mob.distanceToSqr(center) > 2.5 * 2.5) {
+                if (mob.getNavigation().isDone()) {
+                    mob.getNavigation().moveTo(mill.getX() + 0.5, mill.getY(), mill.getZ() + 0.5, 0.7);
+                }
+                return;
+            }
+            mob.getNavigation().stop();
+            if (++crank % 20 != 0) {
+                return;
+            }
+            if (mob.level().getBlockEntity(mill) instanceof com.chicoestudioso.caricraft.block.entity.VillageMillBlockEntity be
+                    && be.work(mob.getUUID(), com.chicoestudioso.caricraft.server.company.CompanyManager.mood(mob), mob.level().getGameTime())) {
+                mob.swing(InteractionHand.MAIN_HAND);
+                if (crank % 80 == 0) {
+                    mob.level().playSound(null, mill, SoundEvents.WOODEN_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.8F);
+                }
+                mob.lastWork = mob.tickCount;
+                if (++shift % 60 == 0) {
+                    worked(mob, 1); // una tarea por minuto de manivela
+                }
+            } else {
+                mill = null; // molino lleno: busca otro más tarde
+            }
+        }
+    }
 }

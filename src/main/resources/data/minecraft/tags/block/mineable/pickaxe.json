@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "caricraft:battery_copper",
+    "caricraft:battery_iron",
+    "caricraft:battery_diamond",
+    "caricraft:solar_panel",
+    "caricraft:solar_panel_advanced",
+    "caricraft:wind_turbine",
+    "caricraft:sculk_resonator",
+    "caricraft:ranch_generator"
+  ]
+}

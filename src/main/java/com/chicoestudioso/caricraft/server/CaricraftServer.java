@@ -137,7 +137,7 @@ public final class CaricraftServer {
     }
 
     private static MarketCatalog loadMarket(Path configDir, CaricraftConfig config) {
-        java.util.function.Predicate<String> sources = source -> "vanilla".equals(source)
+        java.util.function.Predicate<String> sources = source -> "vanilla".equals(source) || "caritech".equals(source)
                 || ("cobblemon".equals(source) && (config.market.includeCobblemonItems || config.cobbleverse.enabled)
                 && FabricLoader.getInstance().isModLoaded("cobblemon"));
         java.util.function.Predicate<String> exists = item -> {

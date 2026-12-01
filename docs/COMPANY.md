@@ -120,6 +120,7 @@ Hacen falta **10 corazones** (`jobHearts`) para darle un oficio. Trabajan dentro
 | **Minero** | Pica en la piedra al descubierto de la aldea (una cantera o la pared de una cueva) **sin romperla**: cada 20 s saca piedra y, a veces, carbón, cobre, hierro, oro o, muy rara vez, un diamante | Casco con lámpara, tirantes, pico |
 | **Comerciante** | Cada minuto vende lo que sobra en el cofre de la aldea (deja 64 de cada cosa) y el dinero va a la tesorería | Túnica morada con oro, esmeralda |
 | **Banquero** | Atiende la sucursal del banco junto al centro de la aldea | Traje oscuro con corbata, libro |
+| **Molinero** | Gira la manivela del **molino de la aldea** (Caritech) y genera energía: 16 E/t por molinero, hasta 4 por molino (`docs/CARITECH.md`) | Delantal enharinado, gorra, palanca |
 
 Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un banquero.
 

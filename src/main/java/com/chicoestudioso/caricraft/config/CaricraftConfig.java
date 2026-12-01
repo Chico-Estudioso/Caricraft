@@ -93,8 +93,49 @@ public final class CaricraftConfig {
     public TrashConfig trash = new TrashConfig();
     public WorkshopConfig workshop = new WorkshopConfig();
     public CompanyConfig company = new CompanyConfig();
+    public CaritechConfig caritech = new CaritechConfig();
 
     /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
+    /** Caritech: energía (Team Reborn Energy), cables, baterías y generadores. Ver docs/CARITECH.md. */
+    public static final class CaritechConfig {
+        /** E por tick a mediodía del panel solar (el avanzado, cuatro veces). */
+        public long solarRate = 16;
+        /** E por tick del aerogenerador a la altura del mar con todo despejado (sube con la altura y con mal tiempo). */
+        public long windRate = 20;
+        /** E por cada nivel de frecuencia (1 a 15) de una vibración que capta el resonador de sculk. */
+        public long vibrationPerFrequency = 30;
+        /** Tope de E por segundo del resonador de sculk. */
+        public long vibrationMaxPerSecond = 600;
+        /** E por tick por cada Pokémon en los ranchos de alrededor (eléctricos, el triple). */
+        public long ranchPerPokemon = 2;
+        /** Pokémon que cuentan como mucho para un generador de rancho. */
+        public int ranchMaxPokemon = 16;
+        /** Bloques alrededor del generador de rancho en los que se buscan ranchos. */
+        public int ranchRadius = 8;
+        /** E por tick por cada molinero trabajando en el molino de la aldea (hasta 4). */
+        public long millPerWorker = 16;
+        /** Mejoras de cada tipo que caben en una máquina. */
+        public int upgradeMax = 4;
+        /** Lo que suma cada mejora de velocidad a la generación (0.5 = +50 %). */
+        public double speedUpgradeBonus = 0.5;
+
+        CaritechConfig validate() {
+            solarRate = Math.max(0, Math.min(100_000, solarRate));
+            windRate = Math.max(0, Math.min(100_000, windRate));
+            vibrationPerFrequency = Math.max(0, Math.min(100_000, vibrationPerFrequency));
+            vibrationMaxPerSecond = Math.max(0, Math.min(1_000_000, vibrationMaxPerSecond));
+            ranchPerPokemon = Math.max(0, Math.min(100_000, ranchPerPokemon));
+            ranchMaxPokemon = clamp(ranchMaxPokemon, 0, 64);
+            ranchRadius = clamp(ranchRadius, 2, 16);
+            millPerWorker = Math.max(0, Math.min(100_000, millPerWorker));
+            upgradeMax = clamp(upgradeMax, 0, 16);
+            if (!(speedUpgradeBonus >= 0) || speedUpgradeBonus > 10) {
+                speedUpgradeBonus = 0.5;
+            }
+            return this;
+        }
+    }
+
     public static final class CompanyConfig {
         /** Activa la app Compañía y los compañeros. */
         public boolean enabled = true;
@@ -959,6 +1000,10 @@ public final class CaricraftConfig {
             company = new CompanyConfig();
         }
         company.validate();
+        if (caritech == null) {
+            caritech = new CaritechConfig();
+        }
+        caritech.validate();
         if (camp == null) {
             camp = new CampConfig();
         }
