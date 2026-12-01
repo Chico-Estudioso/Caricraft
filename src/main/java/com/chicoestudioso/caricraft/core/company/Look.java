@@ -20,6 +20,23 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
     public static final int[] PANTS = {0xFF2C3E50, 0xFF5D4037, 0xFF37474F, 0xFF1B4F72, 0xFF4E342E, 0xFF263238};
     public static final int[] SHOES = {0xFF3E2723, 0xFF212121, 0xFF4E342E, 0xFF5D4037};
 
+    /**
+     * Aspecto de un hijo: sale de su semilla, pero la piel, el pelo y los ojos pueden venir del padre o madre compañero
+     * ({@code parentSeed}, 0 si no hay).
+     */
+    public static Look child(long seed, boolean female, long parentSeed) {
+        Look own = of(seed, female);
+        if (parentSeed == 0) {
+            return own;
+        }
+        Look parent = of(parentSeed, false); // piel, pelo y ojos no dependen del género
+        Random random = new Random(seed ^ parentSeed);
+        int skin = random.nextBoolean() ? parent.skin : own.skin;
+        int hair = random.nextInt(3) > 0 ? parent.hair : own.hair;
+        int eyes = random.nextBoolean() ? parent.eyes : own.eyes;
+        return new Look(skin, hair, own.hairStyle, eyes, own.shirt, own.pants, own.shoes, own.freckles || parent.freckles && random.nextBoolean());
+    }
+
     public static Look of(long seed, boolean female) {
         Random random = new Random(seed);
         int skin = random.nextInt(SKINS.length);
@@ -52,6 +69,9 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case GATHERER -> 0xFF6A994E;   // chaleco verde
             case FISHER -> 0xFF457B9D;     // chubasquero azul
             case GUARD -> 0xFF8D99AE;      // cota de malla
+            case MINER -> 0xFF5C5148;      // camisa de faena
+            case MERCHANT -> 0xFF7B2D8E;   // túnica morada
+            case BANKER -> 0xFF1F2937;     // traje oscuro (con camisa blanca y corbata)
             case NONE -> SHIRTS[shirt];
         };
     }
@@ -60,6 +80,8 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
         return switch (profession) {
             case FARMER -> 0xFF3A5A8C;     // peto vaquero
             case GUARD -> 0xFF4A4E69;
+            case MINER -> 0xFF3B3B3B;
+            case BANKER -> 0xFF1F2937;
             default -> PANTS[pants];
         };
     }

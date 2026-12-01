@@ -13,7 +13,13 @@ public enum Profession {
     /** Pesca en el agua de la aldea y lleva lo pescado al cofre. */
     FISHER("fisher"),
     /** Defiende la aldea de los monstruos (también en las noches de desafío). */
-    GUARD("guard");
+    GUARD("guard"),
+    /** Pica en la piedra de la aldea y saca piedra, carbón y, a veces, menas (sin romper bloques). */
+    MINER("miner"),
+    /** Vende lo que sobra en el cofre de la aldea (deja 64 de cada cosa) y lo cobrado va a la tesorería. */
+    MERCHANT("merchant"),
+    /** Abre la sucursal del banco: más tesorería y préstamos en Carins. */
+    BANKER("banker");
 
     private final String id;
 
@@ -28,6 +34,11 @@ public enum Profession {
     /** Clave de traducción del nombre («caricraft.company.profession.farmer»). */
     public String key() {
         return "caricraft.company.profession." + id;
+    }
+
+    /** Oficios que necesitan la aldea inaugurada (con alcalde). */
+    public boolean needsTown() {
+        return this == MERCHANT || this == BANKER;
     }
 
     public static Profession of(String id) {

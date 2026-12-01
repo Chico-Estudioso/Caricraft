@@ -38,11 +38,8 @@ public final class CaricraftClient implements ClientModInitializer {
         ClientSort.register();
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.chicoestudioso.caricraft.entity.ModEntities.COMPANION,
                 com.chicoestudioso.caricraft.client.company.CompanionRenderer::new);
-        com.chicoestudioso.caricraft.entity.CompanionEntity.setClientOpener(id -> {
-            com.chicoestudioso.caricraft.client.phone.PhoneScreen screen = new com.chicoestudioso.caricraft.client.phone.PhoneScreen();
-            screen.openCompanion(id.toString());
-            Minecraft.getInstance().setScreen(screen);
-        });
+        // Clic derecho sobre un compañero: su pantalla de interacción (al estilo de Minecraft Comes Alive).
+        com.chicoestudioso.caricraft.entity.CompanionEntity.setClientOpener(com.chicoestudioso.caricraft.client.company.CompanionScreen::open);
         ClientTickEvents.END_CLIENT_TICK.register(ClientPhotos::tick);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openPhoneKey.consumeClick()) {

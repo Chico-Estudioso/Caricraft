@@ -20,6 +20,7 @@ public final class ClientPhoneState {
     private static final int MAX_NOTIFICATIONS = 4;
     private static PhoneSnapshot snapshot;
     private static Notification lastTrashResult;
+    private static Notification lastCompanionResult;
     private static boolean protocolMismatch;
     private static long snapshotVersion;
     private static final Deque<Notification> NOTIFICATIONS = new ArrayDeque<>();
@@ -52,6 +53,11 @@ public final class ClientPhoneState {
             }
             return;
         }
+        // Con la pantalla de un compañero abierta, lo que contesta sale en su bocadillo.
+        if (mc.screen instanceof com.chicoestudioso.caricraft.client.company.CompanionScreen && payload.key().startsWith("caricraft.result.")) {
+            lastCompanionResult = new Notification(payload.success(), payload.key(), payload.args(), System.currentTimeMillis());
+            return;
+        }
         NOTIFICATIONS.addFirst(new Notification(payload.success(), payload.key(), payload.args(), System.currentTimeMillis()));
         while (NOTIFICATIONS.size() > MAX_NOTIFICATIONS) {
             NOTIFICATIONS.removeLast();
@@ -66,6 +72,11 @@ public final class ClientPhoneState {
     /** Último resultado de la papelera (se muestra en la barra de acción, no en la lista de avisos). */
     public static Notification lastTrashResult() {
         return lastTrashResult;
+    }
+
+    /** Última respuesta en la pantalla de un compañero (su bocadillo). */
+    public static Notification lastCompanionResult() {
+        return lastCompanionResult;
     }
 
     public static PhoneSnapshot snapshot() {
@@ -87,6 +98,7 @@ public final class ClientPhoneState {
     public static void clear() {
         snapshot = null;
         lastTrashResult = null;
+        lastCompanionResult = null;
         protocolMismatch = false;
         NOTIFICATIONS.clear();
     }

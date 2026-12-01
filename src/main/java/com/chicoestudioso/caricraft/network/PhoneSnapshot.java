@@ -97,8 +97,16 @@ public record PhoneSnapshot(
     public record WorkshopOption(String id, int max, int allowed, int anvilCost, int current) {
     }
 
-    /** Caricraft & Compañía: aldea del dúo y compañeros. */
-    public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions) {
+    /**
+     * Caricraft & Compañía: aldea del dúo, compañeros, gobierno de la aldea, familia de quien mira y CariChat.
+     *
+     * @param marryHearts   corazones para que acepte casarse
+     * @param interactRange bloques para interactuar en persona
+     * @param hasRing       quien mira lleva un anillo de boda sin grabar
+     */
+    public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions,
+                              TownView town, FamilyView family, ChatView chat, int marryHearts, int interactRange, boolean hasRing,
+                              int maxChildren) {
     }
 
     /** @param distance bloques hasta el centro, o -1 si está en otra dimensión */
@@ -110,9 +118,73 @@ public record PhoneSnapshot(
      * @param followingMe    te sigue a ti
      * @param followingOther sigue al otro miembro del dúo
      * @param distance       bloques hasta donde se le vio por última vez, o -1 si no se sabe o está en otra dimensión
+     * @param mood           ánimo de -10 a 10
+     * @param personality    forma de ser (friendly, funny, shy, grumpy, flirty, confident)
+     * @param spouseName     con quién está casado ("" si con nadie)
+     * @param marriedToMe    está casado con quien mira
+     * @param child          aún es un niño (se hace mayor en {@code adultAt})
+     * @param born           nació en el dúo
+     * @param parents        nombres de sus padres
+     * @param workUnits      tareas hechas hoy
+     * @param lastWage       último sueldo
+     * @param parentSeed     semilla del padre o madre compañero (para su aspecto), o 0
      */
     public record CompanionView(String id, String name, boolean female, long seed, String profession, int hearts, String band,
-                                boolean followingMe, boolean followingOther, boolean injured, long recoversAt, int distance) {
+                                boolean followingMe, boolean followingOther, boolean injured, long recoversAt, int distance, int mood,
+                                String personality, String spouseName, boolean marriedToMe, boolean child, long adultAt, boolean born,
+                                List<String> parents, int workUnits, long lastWage, long parentSeed) {
+    }
+
+    /**
+     * Gobierno de la aldea (app Aldea).
+     *
+     * @param mayorIsMe      quien mira es el alcalde
+     * @param level          1 aldea, 2 pueblo, 3 villa, 4 ciudad
+     * @param estimatedTaxes impuestos que dejaría hoy lo trabajado hasta ahora
+     */
+    public record TownView(boolean inaugurated, String mayorName, boolean mayorIsMe, long inauguratedAt, int level, int population,
+                           int adults, int beds, int taxRate, int maxTax, long treasury, long treasuryCap, long debt, long maxLoan,
+                           boolean bank, long salesToday, long merchantCap, long estimatedTaxes, long totalTaxes, double loanFee,
+                           List<DayLogView> log, List<JobView> jobs, String partnerName) {
+    }
+
+    public record DayLogView(long day, long wages, long taxes, long sales, long repaid) {
+    }
+
+    public record JobView(String profession, int workers, int units) {
+    }
+
+    /**
+     * Familia de quien mira.
+     *
+     * @param spouseId      id del compañero o del jugador
+     * @param pendingFrom   quién le ha pedido algo (boda o bebé) y aún no ha contestado ("" si nadie)
+     * @param pendingKind   «marry» o «baby»
+     * @param babyWait      minutos que faltan para poder tener otro bebé (0 = ya)
+     */
+    public record FamilyView(String spouseName, boolean spouseNpc, String spouseId, long marriedAt, List<BabyView> babies,
+                             String pendingFrom, String pendingKind, long babyWait, long familySize) {
+    }
+
+    /** @param minutesLeft minutos para poder dejarlo en el suelo (0 = ya puede) */
+    public record BabyView(String id, String name, boolean female, long minutesLeft, String parents) {
+    }
+
+    /**
+     * CariChat: lista de conversaciones y la abierta por quien mira.
+     *
+     * @param typing nombres de quien está escribiendo en la conversación abierta
+     */
+    public record ChatView(List<ThreadView> threads, String open, List<MessageView> messages, List<String> typing) {
+    }
+
+    /** @param preview último mensaje (texto del jugador o clave de traducción si {@code previewNpc}) */
+    public record ThreadView(String id, String title, boolean group, long seed, boolean female, String profession, long parentSeed,
+                             String preview, boolean previewNpc, List<String> previewArgs, String previewFrom, long time, int unread) {
+    }
+
+    /** @param text texto del jugador, o clave de traducción si {@code npc} */
+    public record MessageView(String from, String fromName, boolean npc, boolean mine, String text, List<String> args, long time) {
     }
 
     public record TrashView(boolean enabled, String currency, String lastItem, long lastCount, long lastPaid, long remaining,

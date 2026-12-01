@@ -40,10 +40,17 @@ final class PhonePages {
         if (s.page == PhonePage.CARILENS && com.chicoestudioso.caricraft.client.ClientPhotos.hasPending()) {
             return inputRow(s, x, y, w, Component.translatable("caricraft.phone.lens.save"));
         }
+        if (s.page == PhonePage.CARICHAT && s.chatThread != null) {
+            return ChatPages.header(s, snap, x, y, w);
+        }
+        if (s.page == PhonePage.VILLAGE && snap.company() != null && snap.company().enabled() && snap.company().town() != null
+                && !snap.company().town().inaugurated()) {
+            return inputRow(s, x, y, w, Component.translatable("caricraft.town.inaugurate"));
+        }
         return 0;
     }
 
-    private static int inputRow(PhoneScreen s, int x, int y, int w, Component label) {
+    static int inputRow(PhoneScreen s, int x, int y, int w, Component label) {
         PhoneUi ui = s.ui;
         int buttonWidth = ui.buttonWidth(label);
         s.placeInput(x, y, w - buttonWidth - 4);
@@ -75,6 +82,8 @@ final class PhonePages {
             case ELITE -> hasApp(snap, "elite") ? ElitePages.elite(s, snap, x, y, w) : locked(s, snap, x, y, w, "elite");
             case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
             case COMPANY -> CompanyPages.company(s, snap, x, y, w);
+            case VILLAGE -> VillagePages.village(s, snap, x, y, w);
+            case CARICHAT -> ChatPages.chat(s, snap, x, y, w);
             case LOCKED -> locked(s, snap, x, y, w, s.lockedAppId);
         };
     }
@@ -87,7 +96,7 @@ final class PhonePages {
 
     private static final List<HomeSection> HOME_SECTIONS = List.of(
             new HomeSection("daily", List.of("missions", "wallet", "savings", "market", "elite", "shop", "cobblecentro")),
-            new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "chronicles", "showcase")),
+            new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "village", "carichat", "chronicles", "showcase")),
             new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
             new HomeSection("system", List.of("stats", "settings")));
     private static final int HOME_COLUMNS = 4;

@@ -17,6 +17,10 @@ public record Village(String name, String dimension, int x, int y, int z, int ra
         return new Village(name, dimension, x, y, z, radius, cx, cy, cz, foundedAt);
     }
 
+    public Village withName(String newName) {
+        return new Village(newName, dimension, x, y, z, radius, chestX, chestY, chestZ, foundedAt);
+    }
+
     public Village withCenter(String dim, int cx, int cy, int cz) {
         return new Village(name, dim, cx, cy, cz, radius, NO_CHEST, NO_CHEST, NO_CHEST, foundedAt);
     }

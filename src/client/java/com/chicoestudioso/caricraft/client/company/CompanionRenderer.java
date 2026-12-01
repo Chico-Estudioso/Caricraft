@@ -32,6 +32,6 @@ public class CompanionRenderer extends HumanoidMobRenderer<CompanionEntity, Play
 
     @Override
     public ResourceLocation getTextureLocation(CompanionEntity entity) {
-        return CompanionSkins.texture(entity.skinSeed(), entity.female(), entity.profession());
+        return CompanionSkins.texture(entity.skinSeed(), entity.female(), entity.profession(), entity.parentSeed());
     }
 }

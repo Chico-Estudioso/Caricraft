@@ -79,7 +79,7 @@ public final class CompanyService {
 
     /** Precio de contratar al siguiente compañero: cada uno cuesta un poco más que el anterior. */
     public long hireCost(Party party) {
-        return config.company.hireCost + (long) config.company.hireCostStep * party.company().companions.size();
+        return config.company.hireCost + config.company.hireCostStep * party.company().hired();
     }
 
     /**
@@ -96,7 +96,7 @@ public final class CompanyService {
             result[0] = ActionResult.fail("company_no_village");
             return null;
         }
-        if (state.companions.size() >= config.company.maxCompanions) {
+        if (state.hired() >= config.company.maxCompanions) {
             result[0] = ActionResult.fail("company_full", config.company.maxCompanions);
             return null;
         }
@@ -133,7 +133,14 @@ public final class CompanyService {
         if (companion == null) {
             return ActionResult.fail("company_unknown");
         }
+        if (companion.born()) {
+            return ActionResult.fail("company_dismiss_family", companion.name());
+        }
+        if (companion.married()) {
+            return ActionResult.fail("company_dismiss_married", companion.name());
+        }
         party.company().companions.remove(companion);
+        party.company().chat.drop(companion.id().toString());
         return ActionResult.ok("company_dismissed", companion.name());
     }
 
@@ -143,8 +150,18 @@ public final class CompanyService {
         if (companion == null) {
             return ActionResult.fail("company_unknown");
         }
+        if (companion.child() && profession != Profession.NONE) {
+            return ActionResult.fail("company_child_job", companion.name());
+        }
         if (profession != Profession.NONE && companion.hearts < config.company.jobHearts) {
             return ActionResult.fail("company_needs_trust", companion.name(), config.company.jobHearts);
+        }
+        if (profession.needsTown() && !party.company().town.inaugurated()) {
+            return ActionResult.fail("company_needs_town", profession.key());
+        }
+        if (profession == Profession.BANKER && party.company().companions.stream()
+                .anyMatch(other -> other != companion && other.profession == Profession.BANKER)) {
+            return ActionResult.fail("company_one_banker");
         }
         companion.profession = profession;
         companion.following = null;
@@ -188,6 +205,21 @@ public final class CompanyService {
      * {@code giftsPerDay} regalos que cuenten por jugador y día.
      */
     public ActionResult gift(Party party, UUID id, UUID player, long day, int value) {
+        return gift(party, id, player, day, value, 0, "");
+    }
+
+    /** Regalo, recordando qué fue y cuándo (para lo que dirá después). */
+    public ActionResult gift(Party party, UUID id, UUID player, long day, int value, long now, String item) {
+        ActionResult result = giftInner(party, id, player, day, value);
+        Companion companion = party.company().get(id);
+        if (result.success() && companion != null) {
+            companion.remember(new Memory(Memory.GIFT, player, now, item == null ? "" : item));
+            companion.addMood(value >= 7 ? 2 : 1, now);
+        }
+        return result;
+    }
+
+    private ActionResult giftInner(Party party, UUID id, UUID player, long day, int value) {
         Companion companion = party.company().get(id);
         if (companion == null) {
             return ActionResult.fail("company_unknown");
@@ -202,13 +234,145 @@ public final class CompanyService {
         }
         today[1]++;
         int hearts = Math.max(1, Math.min(config.company.giftMaxHearts, value * config.company.giftMaxHearts / 10));
+        if (companion.recall(Memory.PROMISE, player, Long.MIN_VALUE) != null) {
+            // Cumplió lo que prometió por CariChat.
+            companion.forget(Memory.PROMISE, player);
+            hearts += 3;
+            addHearts(companion, hearts);
+            return ActionResult.ok("company_gift_promise", companion.name(), hearts);
+        }
         addHearts(companion, hearts);
         return ActionResult.ok("company_gift", companion.name(), hearts);
+    }
+
+    // ------------------------------------------------------------------ interacciones en persona
+
+    /**
+     * Interacción en persona (pantalla de interacción): sale bien o mal según la confianza, el ánimo, su forma de ser y
+     * lo que se haya hecho ya hoy. Coquetear y besar a quien está casado con otra persona siempre sale mal, y si quien lo
+     * hace tiene pareja compañera, esa pareja se pone celosa.
+     *
+     * @param spouseCompanion pareja compañera de quien interactúa (para los celos), o {@code null}
+     * @return «company_interact_good» o «company_interact_bad» con (nombre, clave de la frase, corazones)
+     */
+    public ActionResult interact(Party party, UUID id, UUID player, Interaction interaction, UUID spouseCompanion, long now, long day,
+                                 Random random) {
+        Companion c = party.company().get(id);
+        if (c == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        if (interaction == null) {
+            return ActionResult.fail("invalid_amount");
+        }
+        if (c.injured(now)) {
+            return ActionResult.fail("company_injured_now", c.name());
+        }
+        if (interaction.romantic() && c.child) {
+            return ActionResult.fail("company_interact_child", c.name());
+        }
+        long[] today = c.interactions.computeIfAbsent(player, p -> new long[]{day, 0, 0});
+        if (today[0] != day) {
+            today[0] = day;
+            today[1] = 0;
+            today[2] = 0;
+        }
+        today[1]++;
+        if (interaction.romantic() && c.spouse != null && !c.spouse.equals(player)) {
+            addHearts(c, -8);
+            c.addMood(-2, now);
+            return ActionResult.ok("company_interact_bad", c.name(), "caricraft.company.say.married_other." + random.nextInt(2), -8);
+        }
+        boolean spouse = player.equals(c.spouse);
+        Memory insult = c.recall(Memory.INSULT, player, now - 2 * DAY_MS);
+        double chance = c.hearts < interaction.minHearts() ? 0.05 : interaction.chance() + (c.hearts - interaction.minHearts()) / 200.0;
+        chance += c.personality().modifier(interaction) + c.mood(now) * 0.03;
+        if (interaction.romantic() && spouse) {
+            chance += 0.35;
+        }
+        if (today[1] > 6) {
+            chance -= (today[1] - 6) * 0.08;
+        }
+        if (insult != null) {
+            chance -= 0.2;
+        }
+        chance = Math.max(0.02, Math.min(0.98, chance));
+        boolean good = random.nextDouble() < chance;
+        int delta;
+        String line;
+        if (good) {
+            int reward = interaction.reward() + (spouse && interaction.romantic() ? 2 : 0);
+            delta = (int) Math.max(0, Math.min(reward, config.company.interactHeartsPerDay - today[2]));
+            today[2] += delta;
+            addHearts(c, delta);
+            c.addMood(interaction.romantic() ? 2 : 1, now);
+            line = contextLine(c, player, interaction, spouse, insult, now);
+            if (line == null) {
+                line = "caricraft.company.say." + interaction.id() + ".ok." + random.nextInt(3);
+            }
+            if (insult != null) {
+                c.forget(Memory.INSULT, player); // lo perdona
+            }
+            if (interaction.romantic() && spouseCompanion != null && !spouseCompanion.equals(c.id())) {
+                Companion jealous = party.company().get(spouseCompanion);
+                if (jealous != null) {
+                    addHearts(jealous, -4);
+                    jealous.addMood(-2, now);
+                    jealous.remember(new Memory(Memory.JEALOUS, player, now, c.name()));
+                }
+            }
+        } else {
+            delta = interaction.penalty();
+            addHearts(c, delta);
+            c.addMood(-1, now);
+            line = insult != null ? "caricraft.company.say.memory.insult" : "caricraft.company.say." + interaction.id() + ".fail." + random.nextInt(3);
+        }
+        return ActionResult.ok(good ? "company_interact_good" : "company_interact_bad", c.name(), line, delta);
+    }
+
+    static final long DAY_MS = 24 * 60 * 60_000L;
+
+    /** Frase que tira de lo que recuerda (al charlar o saludar), o {@code null} para una normal. */
+    private static String contextLine(Companion c, UUID player, Interaction interaction, boolean spouse, Memory insult, long now) {
+        if (interaction != Interaction.CHAT && interaction != Interaction.GREET) {
+            return null;
+        }
+        if (spouse && c.recall(Memory.JEALOUS, player, now - DAY_MS) != null) {
+            c.forget(Memory.JEALOUS, player);
+            return "caricraft.company.say.memory.jealous";
+        }
+        if (insult != null) {
+            return "caricraft.company.say.memory.forgiven";
+        }
+        if (c.recall(Memory.PROMISE, player, now - DAY_MS) != null) {
+            return "caricraft.company.say.memory.promise";
+        }
+        if (c.recall(Memory.CALLED, player, now - 60 * 60_000L) != null) {
+            c.forget(Memory.CALLED, player);
+            return "caricraft.company.say.memory.called";
+        }
+        if (spouse && c.recall(Memory.LOVE, player, now - DAY_MS) != null) {
+            c.forget(Memory.LOVE, player);
+            return "caricraft.company.say.memory.love";
+        }
+        if (c.recall(Memory.GIFT, player, now - DAY_MS) != null) {
+            c.forget(Memory.GIFT, player);
+            return "caricraft.company.say.memory.gift";
+        }
+        if (c.recall(Memory.PRAISE, player, now - DAY_MS) != null) {
+            c.forget(Memory.PRAISE, player);
+            return "caricraft.company.say.memory.praise";
+        }
+        if (spouse) {
+            return "caricraft.company.say.spouse." + (int) (Math.abs(now / 1000) % 3);
+        }
+        return null;
     }
 
     /** Cuando cae herido: pierde corazones y vuelve a la aldea pasado un rato. */
     public void injure(Companion companion, long now) {
         addHearts(companion, -config.company.injuryHearts);
+        companion.addMood(-3, now);
+        companion.remember(new Memory(Memory.INJURED, null, now, ""));
         companion.recoversAt = now + config.company.recoverMinutes * 60_000L;
         companion.following = null;
     }
@@ -217,7 +381,7 @@ public final class CompanyService {
         companion.recoversAt = 0;
     }
 
-    static void addHearts(Companion companion, int amount) {
+    public static void addHearts(Companion companion, int amount) {
         companion.hearts = Math.max(MIN_HEARTS, Math.min(MAX_HEARTS, companion.hearts + amount));
     }
 

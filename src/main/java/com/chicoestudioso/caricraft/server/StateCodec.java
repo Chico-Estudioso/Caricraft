@@ -545,6 +545,13 @@ public final class StateCodec {
         tag.putLong("cvHealAt", profile.lastHealAt());
         tag.putLong("cvPending", profile.pendingDollars());
         tag.putBoolean("cvShinyCompass", profile.shinyCompass());
+        if (profile.spouse() != null) {
+            tag.putUUID("spouse", profile.spouse());
+            tag.putString("spouseName", profile.spouseName());
+            tag.putBoolean("spouseNpc", profile.spouseNpc());
+            tag.putLong("marriedAt", profile.marriedAt());
+        }
+        tag.putLong("lastBaby", profile.lastBabyAt());
         return tag;
     }
 
@@ -571,6 +578,10 @@ public final class StateCodec {
         profile.setLastHealAt(tag.getLong("cvHealAt"));
         profile.setPendingDollars(tag.getLong("cvPending"));
         profile.setShinyCompass(!tag.contains("cvShinyCompass") || tag.getBoolean("cvShinyCompass"));
+        if (tag.hasUUID("spouse")) {
+            profile.marry(tag.getUUID("spouse"), tag.getString("spouseName"), tag.getBoolean("spouseNpc"), tag.getLong("marriedAt"));
+        }
+        profile.setLastBabyAt(tag.getLong("lastBaby"));
         return profile;
     }
 
@@ -625,10 +636,172 @@ public final class StateCodec {
             CompoundTag talk = new CompoundTag();
             c.lastTalk().forEach((player, day) -> talk.putLong(player.toString(), day));
             one.put("talk", talk);
+            one.putInt("mood", c.rawMood());
+            one.putLong("moodAt", c.moodAt());
+            if (c.spouse() != null) {
+                one.putUUID("spouse", c.spouse());
+                one.putString("spouseName", c.spouseName());
+            }
+            one.putBoolean("born", c.born());
+            one.putBoolean("child", c.child());
+            one.putLong("adultAt", c.adultAt());
+            net.minecraft.nbt.ListTag parents = new net.minecraft.nbt.ListTag();
+            for (int i = 0; i < c.parents().size(); i++) {
+                CompoundTag parent = new CompoundTag();
+                parent.putUUID("id", c.parents().get(i));
+                parent.putString("name", i < c.parentNames().size() ? c.parentNames().get(i) : "");
+                parents.add(parent);
+            }
+            one.put("parents", parents);
+            one.putLong("parentSeed", c.parentSeed());
+            one.putLong("lastBaby", c.lastBabyAt());
+            one.putLong("workDay", c.workDay());
+            one.putInt("workUnits", c.workUnits());
+            one.putLong("lastWage", c.lastWage());
+            net.minecraft.nbt.ListTag memories = new net.minecraft.nbt.ListTag();
+            for (com.chicoestudioso.caricraft.core.company.Memory memory : c.memories()) {
+                CompoundTag m = new CompoundTag();
+                m.putString("type", memory.type());
+                if (memory.player() != null) {
+                    m.putUUID("player", memory.player());
+                }
+                m.putLong("time", memory.time());
+                m.putString("arg", memory.arg() == null ? "" : memory.arg());
+                memories.add(m);
+            }
+            one.put("memories", memories);
+            one.put("interactions", perPlayer(c.interactions()));
+            CompoundTag chatHearts = new CompoundTag();
+            c.chatHearts().forEach((player, day) -> chatHearts.putLong(player.toString(), day));
+            one.put("chatHearts", chatHearts);
             list.add(one);
         }
         tag.put("companions", list);
+        tag.put("town", writeTown(company.town()));
+        net.minecraft.nbt.ListTag babies = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.Baby baby : company.babies().values()) {
+            CompoundTag b = new CompoundTag();
+            b.putUUID("id", baby.id());
+            b.putString("name", baby.name());
+            b.putBoolean("female", baby.female());
+            b.putLong("seed", baby.seed());
+            b.putUUID("a", baby.parentA());
+            b.putString("aName", baby.parentAName());
+            if (baby.parentB() != null) {
+                b.putUUID("b", baby.parentB());
+                b.putString("bName", baby.parentBName());
+            }
+            b.putLong("parentSeed", baby.parentSeed());
+            b.putLong("born", baby.bornAt());
+            babies.add(b);
+        }
+        tag.put("babies", babies);
+        tag.put("chat", writeChat(company.chat()));
         return tag;
+    }
+
+    private static CompoundTag perPlayer(java.util.Map<java.util.UUID, long[]> map) {
+        CompoundTag tag = new CompoundTag();
+        map.forEach((player, values) -> tag.putLongArray(player.toString(), values));
+        return tag;
+    }
+
+    private static CompoundTag writeTown(com.chicoestudioso.caricraft.core.company.Town town) {
+        CompoundTag tag = new CompoundTag();
+        if (town.mayor() != null) {
+            tag.putUUID("mayor", town.mayor());
+        }
+        tag.putString("mayorName", town.mayorName());
+        tag.putLong("inaugurated", town.inauguratedAt());
+        tag.putInt("tax", town.taxRate());
+        tag.putLong("treasury", town.treasury());
+        tag.putLong("debt", town.debt());
+        tag.putLong("payday", town.payday());
+        tag.putInt("beds", town.beds());
+        tag.putLong("salesDay", town.salesDay());
+        tag.putLong("sales", town.salesToday());
+        tag.putLong("totalTaxes", town.totalTaxes());
+        net.minecraft.nbt.ListTag log = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.Town.DayLog day : town.log()) {
+            log.add(new net.minecraft.nbt.LongArrayTag(new long[]{day.day(), day.wages(), day.taxes(), day.sales(), day.repaid()}));
+        }
+        tag.put("log", log);
+        return tag;
+    }
+
+    private static void readTown(CompoundTag tag, com.chicoestudioso.caricraft.core.company.Town town) {
+        java.util.List<com.chicoestudioso.caricraft.core.company.Town.DayLog> log = new java.util.ArrayList<>();
+        net.minecraft.nbt.ListTag list = tag.getList("log", Tag.TAG_LONG_ARRAY);
+        for (int i = 0; i < list.size(); i++) {
+            long[] v = list.getLongArray(i);
+            if (v.length == 5) {
+                log.add(new com.chicoestudioso.caricraft.core.company.Town.DayLog(v[0], v[1], v[2], v[3], v[4]));
+            }
+        }
+        town.restore(tag.hasUUID("mayor") ? tag.getUUID("mayor") : null, tag.getString("mayorName"), tag.getLong("inaugurated"),
+                tag.getInt("tax"), tag.getLong("treasury"), tag.getLong("debt"), tag.contains("payday") ? tag.getLong("payday") : Long.MIN_VALUE,
+                tag.getInt("beds"), tag.contains("salesDay") ? tag.getLong("salesDay") : Long.MIN_VALUE, tag.getLong("sales"),
+                tag.getLong("totalTaxes"), log);
+    }
+
+    private static CompoundTag writeChat(com.chicoestudioso.caricraft.core.company.ChatLog chat) {
+        CompoundTag tag = new CompoundTag();
+        CompoundTag threads = new CompoundTag();
+        chat.threads().forEach((id, messages) -> {
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            for (com.chicoestudioso.caricraft.core.company.ChatLog.Message m : messages) {
+                CompoundTag one = new CompoundTag();
+                one.putLong("id", m.id());
+                one.putString("from", m.from());
+                one.putString("fromName", m.fromName());
+                one.putBoolean("npc", m.npc());
+                one.putString("text", m.text());
+                one.put("args", strings(m.args()));
+                one.putLong("time", m.time());
+                list.add(one);
+            }
+            threads.put(id, list);
+        });
+        tag.put("threads", threads);
+        CompoundTag read = new CompoundTag();
+        chat.read().forEach((player, map) -> {
+            CompoundTag one = new CompoundTag();
+            map.forEach(one::putLong);
+            read.put(player.toString(), one);
+        });
+        tag.put("read", read);
+        tag.putLong("next", chat.nextId());
+        return tag;
+    }
+
+    private static void readChat(CompoundTag tag, com.chicoestudioso.caricraft.core.company.ChatLog chat) {
+        java.util.Map<String, java.util.List<com.chicoestudioso.caricraft.core.company.ChatLog.Message>> threads = new java.util.LinkedHashMap<>();
+        CompoundTag t = tag.getCompound("threads");
+        for (String id : t.getAllKeys()) {
+            java.util.List<com.chicoestudioso.caricraft.core.company.ChatLog.Message> messages = new java.util.ArrayList<>();
+            net.minecraft.nbt.ListTag list = t.getList(id, Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag one = list.getCompound(i);
+                messages.add(new com.chicoestudioso.caricraft.core.company.ChatLog.Message(one.getLong("id"), one.getString("from"), one.getString("fromName"), one.getBoolean("npc"),
+                        one.getString("text"), readStrings(one.getList("args", Tag.TAG_STRING)), one.getLong("time")));
+            }
+            threads.put(id, messages);
+        }
+        java.util.Map<java.util.UUID, java.util.Map<String, Long>> read = new java.util.HashMap<>();
+        CompoundTag r = tag.getCompound("read");
+        for (String key : r.getAllKeys()) {
+            try {
+                java.util.Map<String, Long> map = new java.util.HashMap<>();
+                CompoundTag one = r.getCompound(key);
+                for (String thread : one.getAllKeys()) {
+                    map.put(thread, one.getLong(thread));
+                }
+                read.put(java.util.UUID.fromString(key), map);
+            } catch (IllegalArgumentException ignored) {
+                // clave rota: se ignora
+            }
+        }
+        chat.restore(threads, read, tag.getLong("next"));
     }
 
     private static void readCompany(CompoundTag tag, com.chicoestudioso.caricraft.core.company.CompanyState company) {
@@ -658,8 +831,64 @@ public final class StateCodec {
                     // clave rota: se ignora
                 }
             }
+            java.util.List<java.util.UUID> parents = new java.util.ArrayList<>();
+            java.util.List<String> parentNames = new java.util.ArrayList<>();
+            net.minecraft.nbt.ListTag parentList = one.getList("parents", Tag.TAG_COMPOUND);
+            for (int p = 0; p < parentList.size(); p++) {
+                CompoundTag parent = parentList.getCompound(p);
+                if (parent.hasUUID("id")) {
+                    parents.add(parent.getUUID("id"));
+                    parentNames.add(parent.getString("name"));
+                }
+            }
+            c.restoreLife(one.getInt("mood"), one.getLong("moodAt"), one.hasUUID("spouse") ? one.getUUID("spouse") : null,
+                    one.getString("spouseName"), one.getBoolean("born"), one.getBoolean("child"), one.getLong("adultAt"), parents, parentNames,
+                    one.getLong("parentSeed"), one.getLong("lastBaby"), one.contains("workDay") ? one.getLong("workDay") : Long.MIN_VALUE,
+                    one.getInt("workUnits"), one.getLong("lastWage"));
+            net.minecraft.nbt.ListTag memories = one.getList("memories", Tag.TAG_COMPOUND);
+            for (int m = 0; m < memories.size(); m++) {
+                CompoundTag memory = memories.getCompound(m);
+                c.remember(new com.chicoestudioso.caricraft.core.company.Memory(memory.getString("type"), memory.hasUUID("player") ? memory.getUUID("player") : null,
+                        memory.getLong("time"), memory.getString("arg")));
+            }
+            CompoundTag interactions = one.getCompound("interactions");
+            for (String key : interactions.getAllKeys()) {
+                try {
+                    long[] values = interactions.getLongArray(key);
+                    if (values.length == 3) {
+                        c.interactions().put(java.util.UUID.fromString(key), values);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // clave rota: se ignora
+                }
+            }
+            CompoundTag chatHearts = one.getCompound("chatHearts");
+            for (String key : chatHearts.getAllKeys()) {
+                try {
+                    c.chatHearts().put(java.util.UUID.fromString(key), chatHearts.getLong(key));
+                } catch (IllegalArgumentException ignored) {
+                    // clave rota: se ignora
+                }
+            }
             companions.add(c);
         }
         company.restore(village, companions);
+        if (tag.contains("town", Tag.TAG_COMPOUND)) {
+            readTown(tag.getCompound("town"), company.town());
+        }
+        net.minecraft.nbt.ListTag babies = tag.getList("babies", Tag.TAG_COMPOUND);
+        for (int i = 0; i < babies.size(); i++) {
+            CompoundTag b = babies.getCompound(i);
+            if (!b.hasUUID("id") || !b.hasUUID("a")) {
+                continue;
+            }
+            com.chicoestudioso.caricraft.core.company.Baby baby = new com.chicoestudioso.caricraft.core.company.Baby(b.getUUID("id"), b.getString("name"), b.getBoolean("female"), b.getLong("seed"),
+                    b.getUUID("a"), b.getString("aName"), b.hasUUID("b") ? b.getUUID("b") : null, b.hasUUID("b") ? b.getString("bName") : null,
+                    b.getLong("parentSeed"), b.getLong("born"));
+            company.babies().put(baby.id(), baby);
+        }
+        if (tag.contains("chat", Tag.TAG_COMPOUND)) {
+            readChat(tag.getCompound("chat"), company.chat());
+        }
     }
 }

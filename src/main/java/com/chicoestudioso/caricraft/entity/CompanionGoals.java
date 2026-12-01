@@ -219,7 +219,9 @@ final class CompanionGoals {
 
         private boolean working() {
             Profession p = mob.profession();
-            return mob.following == null && mob.village != null && p != Profession.NONE && p != Profession.GUARD && used(mob) < 8;
+            return mob.following == null && mob.village != null && !mob.isBaby() && used(mob) < 8
+                    && (p == Profession.FARMER || p == Profession.LUMBERJACK || p == Profession.GATHERER || p == Profession.FISHER
+                    || p == Profession.MINER);
         }
 
         @Override
@@ -237,6 +239,7 @@ final class CompanionGoals {
                 case LUMBERJACK -> target = findTree();
                 case GATHERER -> item = findItem();
                 case FISHER -> target = findWater();
+                case MINER -> target = findStone();
                 default -> {
                 }
             }
@@ -246,7 +249,11 @@ final class CompanionGoals {
         @Override
         public void start() {
             timeout = 600;
-            actTimer = mob.profession() == Profession.FISHER ? 200 + mob.getRandom().nextInt(300) : 10;
+            actTimer = switch (mob.profession()) {
+                case FISHER -> 200 + mob.getRandom().nextInt(300);
+                case MINER -> 60;
+                default -> 10;
+            };
             moveToTarget();
         }
 
@@ -279,7 +286,11 @@ final class CompanionGoals {
             timeout--;
             Vec3 where = item != null ? item.position() : Vec3.atCenterOf(target);
             mob.getLookControl().setLookAt(where);
-            double reach = mob.profession() == Profession.FISHER ? 5.0 : mob.profession() == Profession.LUMBERJACK ? 3.0 : 2.0;
+            double reach = switch (mob.profession()) {
+                case FISHER -> 5.0;
+                case LUMBERJACK, MINER -> 3.0;
+                default -> 2.0;
+            };
             if (mob.distanceToSqr(where) > reach * reach) {
                 if (mob.getNavigation().isDone()) {
                     moveToTarget();
@@ -287,6 +298,10 @@ final class CompanionGoals {
                 return;
             }
             mob.getNavigation().stop();
+            if (mob.profession() == Profession.MINER && actTimer % 10 == 0) {
+                mob.swing(InteractionHand.MAIN_HAND);
+                mob.level().playSound(null, target, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.5F, 0.9F);
+            }
             if (--actTimer > 0) {
                 return;
             }
@@ -296,6 +311,7 @@ final class CompanionGoals {
                 case LUMBERJACK -> chop();
                 case GATHERER -> pickUp();
                 case FISHER -> fish();
+                case MINER -> mine();
                 default -> target = null;
             }
         }
@@ -341,6 +357,7 @@ final class CompanionGoals {
                 level.playSound(null, target, SoundEvents.CROP_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
                 mob.swing(InteractionHand.MAIN_HAND);
                 store(mob, drops.stream().filter(s -> !s.isEmpty()).toList());
+                worked(mob, 1);
             }
             target = null;
         }
@@ -404,6 +421,7 @@ final class CompanionGoals {
                 store(mob, Block.getDrops(state, level, log, null, mob, mob.getMainHandItem()));
                 level.destroyBlock(log, false, mob);
                 mob.swing(InteractionHand.MAIN_HAND);
+                worked(mob, 1);
             }
             actTimer = 8;
             if (trunk.isEmpty()) {
@@ -453,6 +471,7 @@ final class CompanionGoals {
                 } else {
                     item.setItem(rest);
                 }
+                worked(mob, 1);
             }
             item = null;
         }
@@ -490,8 +509,166 @@ final class CompanionGoals {
                 store(mob, table.getRandomItems(params));
                 mob.swing(InteractionHand.MAIN_HAND);
                 level.playSound(null, target, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6F, 1.0F);
+                worked(mob, 2);
             }
             target = null;
+        }
+
+        // ---------------------------------------------------------------- minero
+
+        /** Piedra al descubierto dentro de la aldea (una cantera o la pared de una cueva). No la rompe. */
+        private BlockPos findStone() {
+            BlockPos origin = mob.blockPosition();
+            BlockPos best = null;
+            double bestDistance = Double.MAX_VALUE;
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-SCAN, -3, -SCAN), origin.offset(SCAN, 3, SCAN))) {
+                if (!mob.inVillage(pos) || !mob.level().isLoaded(pos)) {
+                    continue;
+                }
+                BlockState state = mob.level().getBlockState(pos);
+                if (state.is(BlockTags.BASE_STONE_OVERWORLD) && exposed(pos)) {
+                    double distance = pos.distSqr(origin);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = pos.immutable();
+                    }
+                }
+            }
+            return best;
+        }
+
+        private boolean exposed(BlockPos pos) {
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos side = pos.relative(direction);
+                if (mob.level().getBlockState(side).isAir() && mob.level().getBlockState(side.below()).isSolid()) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /** Saca piedra y, a veces, carbón o menas (sin romper el bloque: la cantera dura para siempre). */
+        private void mine() {
+            if (mob.level() instanceof ServerLevel level && level.getBlockState(target).is(BlockTags.BASE_STONE_OVERWORLD)) {
+                int roll = mob.getRandom().nextInt(1000);
+                ItemStack found;
+                if (roll < 5) {
+                    found = new ItemStack(Items.DIAMOND);
+                } else if (roll < 20) {
+                    found = new ItemStack(Items.RAW_GOLD);
+                } else if (roll < 100) {
+                    found = new ItemStack(Items.RAW_IRON);
+                } else if (roll < 200) {
+                    found = new ItemStack(Items.RAW_COPPER, 2);
+                } else if (roll < 400) {
+                    found = new ItemStack(Items.COAL);
+                } else {
+                    found = new ItemStack(Items.COBBLESTONE, 4);
+                }
+                store(mob, List.of(found));
+                level.playSound(null, target, SoundEvents.STONE_BREAK, SoundSource.BLOCKS, 0.7F, 1.0F);
+                level.levelEvent(2001, target, Block.getId(level.getBlockState(target)));
+                worked(mob, 1);
+                actTimer = 400;
+                return;
+            }
+            target = null;
+        }
+    }
+
+    /** Apunta trabajo hecho para el sueldo del día. */
+    static void worked(CompanionEntity mob, int units) {
+        com.chicoestudioso.caricraft.server.company.CompanyManager.onWork(mob, units);
+    }
+
+    // ------------------------------------------------------------------ comerciante
+
+    /** Va al cofre de la aldea cada minuto y vende lo que sobra (deja 64 de cada cosa). */
+    static final class Sell extends Goal {
+        private final CompanionEntity mob;
+        private int check = 200;
+        private int timeout;
+
+        Sell(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.profession() != Profession.MERCHANT || mob.chest == null || mob.following != null || mob.isBaby() || --check > 0) {
+                return false;
+            }
+            check = 1200;
+            return true;
+        }
+
+        @Override
+        public void start() {
+            timeout = 600;
+            mob.getNavigation().moveTo(mob.chest.getX() + 0.5, mob.chest.getY(), mob.chest.getZ() + 0.5, 0.7);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return timeout > 0 && mob.chest != null;
+        }
+
+        @Override
+        public void tick() {
+            timeout--;
+            BlockPos chest = mob.chest;
+            mob.getLookControl().setLookAt(Vec3.atCenterOf(chest));
+            if (mob.distanceToSqr(Vec3.atCenterOf(chest)) > 3.5 * 3.5) {
+                if (mob.getNavigation().isDone()) {
+                    mob.getNavigation().moveTo(chest.getX() + 0.5, chest.getY(), chest.getZ() + 0.5, 0.7);
+                }
+                return;
+            }
+            if (mob.level().getBlockEntity(chest) instanceof Container container) {
+                long sold = com.chicoestudioso.caricraft.server.company.CompanyManager.merchantSell(mob, container);
+                if (sold > 0) {
+                    mob.swing(InteractionHand.MAIN_HAND);
+                    mob.level().playSound(null, chest, SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.6F, 1.0F);
+                }
+            }
+            timeout = 0;
+        }
+    }
+
+    // ------------------------------------------------------------------ banquero
+
+    /** El banquero atiende la sucursal: se queda cerca del centro de la aldea. */
+    static final class Post extends Goal {
+        private final CompanionEntity mob;
+        private int check;
+        private int shift;
+
+        Post(CompanionEntity mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.profession() != Profession.BANKER || mob.village == null || mob.following != null || mob.isBaby() || --check > 0) {
+                return false;
+            }
+            check = 100;
+            if (++shift % 6 == 0) {
+                worked(mob, 1); // media hora de ventanilla cada tanto
+            }
+            return mob.distanceToSqr(Vec3.atBottomCenterOf(mob.village)) > 4 * 4;
+        }
+
+        @Override
+        public void start() {
+            mob.getNavigation().moveTo(mob.village.getX() + 0.5, mob.village.getY(), mob.village.getZ() + 0.5, 0.6);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !mob.getNavigation().isDone();
         }
     }
 

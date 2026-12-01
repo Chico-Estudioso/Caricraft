@@ -198,6 +198,11 @@ public final class PhoneText {
         return Component.translatable("caricraft.time.days", hours / 24, hours % 24);
     }
 
+    /** La clave en femenino ({@code clave.f}) si es una compañera y el idioma la tiene; si no, la de siempre. */
+    public static String gendered(String key, boolean female) {
+        return female && net.minecraft.client.resources.language.I18n.exists(key + ".f") ? key + ".f" : key;
+    }
+
     public static String number(long value) {
         return String.format(Locale.ROOT, "%,d", value).replace(',', '.');
     }

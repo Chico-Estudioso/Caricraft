@@ -1,19 +1,32 @@
 package com.chicoestudioso.caricraft.server.company;
 
 import com.chicoestudioso.caricraft.core.ActionResult;
+import com.chicoestudioso.caricraft.core.company.Baby;
+import com.chicoestudioso.caricraft.core.company.ChatLog;
 import com.chicoestudioso.caricraft.core.company.Companion;
 import com.chicoestudioso.caricraft.core.company.CompanyService;
+import com.chicoestudioso.caricraft.core.company.CompanyState;
+import com.chicoestudioso.caricraft.core.company.Interaction;
 import com.chicoestudioso.caricraft.core.company.Profession;
+import com.chicoestudioso.caricraft.core.company.TownService;
 import com.chicoestudioso.caricraft.core.company.Village;
 import com.chicoestudioso.caricraft.core.party.Party;
+import com.chicoestudioso.caricraft.core.party.PlayerProfile;
 import com.chicoestudioso.caricraft.entity.CompanionEntity;
 import com.chicoestudioso.caricraft.entity.ModEntities;
+import com.chicoestudioso.caricraft.item.BabyItem;
+import com.chicoestudioso.caricraft.item.ModItems;
+import com.chicoestudioso.caricraft.item.WeddingRingItem;
 import com.chicoestudioso.caricraft.network.PhoneSnapshot;
 import com.chicoestudioso.caricraft.server.CaricraftServer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -22,27 +35,45 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.core.component.DataComponents;
 
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
 /**
- * Une las entidades de los compañeros con su ficha del dúo: las crea al contratar, les pasa el oficio y la aldea, las
- * quita al despedir, gestiona los regalos y las heridas, y prepara la vista de la app Compañía.
+ * Une las entidades de los compañeros con su ficha del dúo y con las reglas: contratar, oficios, interacciones en
+ * persona, bodas, bebés, la aldea (alcalde, sueldos, impuestos, comerciante y banco) y CariChat. Prepara la vista de
+ * las apps Compañía, Aldea y CariChat.
  */
 public final class CompanyManager {
     private static final Random RANDOM = new Random();
+    /** Conversación abierta en CariChat por jugador. */
+    private static final Map<UUID, String> OPEN_THREAD = new HashMap<>();
+    /** Respuestas de CariChat que llegan un poco después («escribiendo…»). */
+    private static final List<PendingMessage> PENDING = new ArrayList<>();
+    /** Último día en que cada dúo recibió los buenos días. */
+    private static final Map<UUID, Long> MORNING = new HashMap<>();
+
+    private record PendingMessage(UUID party, String thread, String from, String fromName, String key, List<String> args, long due,
+                                  boolean alert) {
+    }
 
     private CompanyManager() {
     }
@@ -51,11 +82,29 @@ public final class CompanyManager {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof CompanionEntity companion) {
                 sync(companion);
+            } else if (entity instanceof ItemEntity item && isBaby(item.getItem())) {
+                item.setUnlimitedLifetime(); // un bebé en el suelo no desaparece
+                item.setInvulnerable(true);
             }
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            deliverPending(server);
             if (server.getTickCount() % 200 == 0) {
                 respawnRecovered(server);
+                daily(server);
+            }
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> morning(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> OPEN_THREAD.remove(handler.getPlayer().getUUID()));
+        BabyItem.setPlacer(new BabyItem.Placer() {
+            @Override
+            public boolean place(ServerPlayer player, ItemStack stack, BlockPos pos) {
+                return placeBaby(player, stack, pos);
+            }
+
+            @Override
+            public void rock(ServerPlayer player, ItemStack stack) {
+                rockBaby(player, stack);
             }
         });
     }
@@ -91,8 +140,8 @@ public final class CompanyManager {
         Village v = party.company().village();
         BlockPos center = v == null ? null : new BlockPos(v.x(), v.y(), v.z());
         BlockPos chest = v != null && v.hasChest() ? new BlockPos(v.chestX(), v.chestY(), v.chestZ()) : null;
-        entity.apply(c.name(), c.skinSeed(), c.female(), c.profession(), center, v == null ? 0 : v.radius(), v == null ? "" : v.dimension(),
-                chest, c.following());
+        entity.apply(c.name(), c.skinSeed(), c.female(), c.child() ? Profession.NONE : c.profession(), center, v == null ? 0 : v.radius(),
+                v == null ? "" : v.dimension(), chest, c.following(), c.child(), c.parentSeed());
     }
 
     /** Cada 5 s: la ficha apunta dónde está y la entidad recoge cambios (oficio, a quién sigue…). */
@@ -105,6 +154,17 @@ public final class CompanyManager {
         BlockPos pos = entity.blockPosition();
         owner.companion().seenAt(entity.level().dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ());
         apply(entity, owner.party(), owner.companion());
+    }
+
+    /** Trabajo hecho (cosecha, tronco, pescado, piedra, monstruo…), para el sueldo del día. */
+    public static void onWork(CompanionEntity entity, int units) {
+        Owner owner = find(entity.getUUID());
+        CaricraftServer mod = CaricraftServer.get();
+        if (owner == null || mod == null) {
+            return;
+        }
+        TownService.recordWork(owner.companion(), mod.core().day(), units);
+        mod.markDirty();
     }
 
     /** Cae herido: suelta lo que llevaba, pierde corazones y vuelve a la aldea pasado un rato. */
@@ -120,6 +180,8 @@ public final class CompanyManager {
         mod.core().company().injure(owner.companion(), mod.core().clock().now());
         notifyParty(mod, owner.party(), "caricraft.notify.company_injured", List.of(owner.companion().name(),
                 String.valueOf(mod.core().config().company.recoverMinutes)));
+        npcSays(mod, owner.party(), owner.companion(), owner.companion().id().toString(), "caricraft.chat.event.injured",
+                List.of(String.valueOf(mod.core().config().company.recoverMinutes)), 40, false);
         mod.markDirty();
     }
 
@@ -146,9 +208,102 @@ public final class CompanyManager {
                 mod.core().company().recovered(c);
                 spawn(level, party, c, center.getX() + 0.5, center.getY() + 1, center.getZ() + 0.5);
                 notifyParty(mod, party, "caricraft.notify.company_back", List.of(c.name()));
+                npcSays(mod, party, c, c.id().toString(), "caricraft.chat.event.back", List.of(), 20, false);
                 mod.markDirty();
             }
         }
+    }
+
+    /**
+     * Cada 10 s: cierra el día de la aldea (sueldos e impuestos), hace mayores a los niños que toca, cuenta las camas y, de
+     * vez en cuando, los compañeros charlan en el grupo de la aldea.
+     */
+    private static void daily(MinecraftServer server) {
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null || !mod.core().company().enabled()) {
+            return;
+        }
+        long now = mod.core().clock().now();
+        long day = mod.core().day();
+        for (Party party : mod.core().state().parties().values()) {
+            CompanyState state = party.company();
+            if (state.village() == null && state.companions().isEmpty()) {
+                continue;
+            }
+            TownService.Payday payday = mod.core().town().payday(party, day, now);
+            if (payday.closed()) {
+                mod.markDirty();
+                if (state.town().inaugurated() && (payday.wages() > 0 || payday.sales() > 0)) {
+                    Companion speaker = speaker(state, now);
+                    if (speaker != null) {
+                        npcSays(mod, party, speaker, ChatLog.VILLAGE, "caricraft.chat.event.payday",
+                                List.of(String.valueOf(payday.taxes()), String.valueOf(payday.wages()), String.valueOf(payday.sales())), 20, false);
+                    }
+                    notifyParty(mod, party, "caricraft.notify.town_payday", List.of(String.valueOf(payday.taxes()), String.valueOf(payday.sales())));
+                }
+            }
+            for (Companion grown : mod.core().family().growUp(party, now)) {
+                CompanionEntity entity = loaded(server, grown.id());
+                if (entity != null) {
+                    apply(entity, party, grown);
+                }
+                notifyParty(mod, party, "caricraft.notify.company_grown", List.of(grown.name()));
+                npcSays(mod, party, grown, ChatLog.VILLAGE, "caricraft.chat.event.grown", List.of(), 20, false);
+                mod.markDirty();
+            }
+            if (server.getTickCount() % 1200 == 0) {
+                countBeds(server, state);
+            }
+            if (anyoneOnline(mod, party) && RANDOM.nextInt(30) == 0) {
+                List<String[]> lines = mod.core().chat().banter(party, RANDOM);
+                long delay = 0;
+                for (String[] line : lines) {
+                    Companion c = state.get(UUID.fromString(line[0]));
+                    if (c != null) {
+                        npcSays(mod, party, c, ChatLog.VILLAGE, line[1], List.of(line[2]), delay, false);
+                    }
+                    delay += 60 + RANDOM.nextInt(80);
+                }
+            }
+        }
+    }
+
+    /** Camas dentro de la aldea (las casas), si su centro está cargado. */
+    private static void countBeds(MinecraftServer server, CompanyState state) {
+        Village v = state.village();
+        ServerLevel level = v == null ? null : level(server, v.dimension());
+        BlockPos center = v == null ? null : new BlockPos(v.x(), v.y(), v.z());
+        if (level == null || !level.isLoaded(center)) {
+            return;
+        }
+        long beds = level.getPoiManager().getCountInRange(holder -> holder.is(PoiTypes.HOME), center, v.radius(), PoiManager.Occupancy.ANY);
+        state.town().setBeds((int) beds);
+    }
+
+    /** Quien habla por la aldea en el grupo: el banquero, si hay, o el que más confía en el dúo. */
+    private static Companion speaker(CompanyState state, long now) {
+        Companion best = null;
+        for (Companion c : state.companions()) {
+            if (c.child() || c.injured(now)) {
+                continue;
+            }
+            if (c.profession() == Profession.BANKER) {
+                return c;
+            }
+            if (best == null || c.hearts() > best.hearts()) {
+                best = c;
+            }
+        }
+        return best;
+    }
+
+    private static boolean anyoneOnline(CaricraftServer mod, Party party) {
+        for (UUID member : party.members()) {
+            if (mod.server().getPlayerList().getPlayer(member) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ServerLevel level(MinecraftServer server, String dimension) {
@@ -200,6 +355,7 @@ public final class CompanyManager {
         ActionResult result = mod.core().company().foundVillage(party, clean, player.level().dimension().location().toString(),
                 pos.getX(), pos.getY(), pos.getZ(), mod.core().clock().now());
         refresh(mod.server(), party);
+        countBeds(mod.server(), party.company());
         return result;
     }
 
@@ -213,6 +369,7 @@ public final class CompanyManager {
         if (c != null) {
             double angle = RANDOM.nextDouble() * Math.PI * 2;
             spawn(player.serverLevel(), party, c, player.getX() + Math.cos(angle) * 1.5, player.getY(), player.getZ() + Math.sin(angle) * 1.5);
+            npcSays(mod, party, c, ChatLog.VILLAGE, "caricraft.chat.event.hired." + RANDOM.nextInt(2), List.of(), 40, false);
         }
         return result[0];
     }
@@ -252,6 +409,10 @@ public final class CompanyManager {
         if (party == null || uuid == null) {
             return ActionResult.fail("company_unknown");
         }
+        Companion c = party.company().get(uuid);
+        if (c != null && c.child() && !c.parents().contains(player.getUUID())) {
+            return ActionResult.fail("company_child_follow", c.name());
+        }
         ActionResult result = mod.core().company().toggleFollow(party, uuid, player.getUUID());
         refresh(mod.server(), party);
         return result;
@@ -274,6 +435,670 @@ public final class CompanyManager {
         }
         return result;
     }
+
+    /** Compañero cargado y cerca del jugador (para lo que se hace en persona), o {@code null}. */
+    private static CompanionEntity near(CaricraftServer mod, ServerPlayer player, UUID id) {
+        CompanionEntity entity = loaded(mod.server(), id);
+        int range = mod.core().config().company.interactRange;
+        if (entity == null || entity.level() != player.level() || entity.distanceToSqr(player) > range * range) {
+            return null;
+        }
+        return entity;
+    }
+
+    /** Interacción en persona (pantalla de interacción). */
+    public static ActionResult interact(CaricraftServer mod, ServerPlayer player, String id, String interactionId) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        if (party == null || uuid == null || party.company().get(uuid) == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        CompanionEntity entity = near(mod, player, uuid);
+        if (entity == null) {
+            return ActionResult.fail("company_too_far", mod.core().config().company.interactRange);
+        }
+        PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
+        UUID spouseCompanion = profile != null && profile.spouseNpc() ? profile.spouse() : null;
+        ActionResult result = mod.core().company().interact(party, uuid, player.getUUID(), Interaction.of(interactionId), spouseCompanion,
+                mod.core().clock().now(), mod.core().day(), RANDOM);
+        if (result.success()) {
+            boolean good = result.key().endsWith("company_interact_good");
+            ServerLevel level = (ServerLevel) entity.level();
+            entity.getLookControl().setLookAt(player);
+            entity.getNavigation().stop();
+            level.sendParticles(good ? ParticleTypes.HEART : ParticleTypes.ANGRY_VILLAGER, entity.getX(), entity.getY() + entity.getBbHeight() + 0.2,
+                    entity.getZ(), good ? 4 : 2, 0.3, 0.2, 0.3, 0.02);
+            level.playSound(null, entity.blockPosition(), good ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F,
+                    entity.isBaby() ? 1.6F : 1.15F);
+            mod.markDirty();
+        }
+        return result;
+    }
+
+    // ------------------------------------------------------------------ bodas y familia
+
+    private static int ringSlot(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(ModItems.WEDDING_RING) && !WeddingRingItem.engraved(stack)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Lleva un anillo de boda sin grabar. */
+    public static boolean hasRing(ServerPlayer player) {
+        return ringSlot(player) >= 0;
+    }
+
+    private static String today(CaricraftServer mod) {
+        return DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(com.chicoestudioso.caricraft.core.GameCalendar.of(mod.core().config().timeZone).zone())
+                .format(Instant.ofEpochMilli(mod.core().clock().now()));
+    }
+
+    /** Pedir matrimonio a un compañero (en persona, con el anillo). */
+    public static ActionResult propose(CaricraftServer mod, ServerPlayer player, String id) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
+        if (party == null || uuid == null || profile == null || party.company().get(uuid) == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        CompanionEntity entity = near(mod, player, uuid);
+        if (entity == null) {
+            return ActionResult.fail("company_too_far", mod.core().config().company.interactRange);
+        }
+        int slot = ringSlot(player);
+        if (slot < 0) {
+            return ActionResult.fail("company_need_ring");
+        }
+        ActionResult result = mod.core().family().proposeNpc(party, uuid, profile, mod.core().clock().now());
+        if (result.success()) {
+            Companion c = party.company().get(uuid);
+            WeddingRingItem.engrave(player.getInventory().getItem(slot), c.name(), today(mod));
+            celebrate((ServerLevel) entity.level(), entity.getX(), entity.getY(), entity.getZ());
+            npcSays(mod, party, c, ChatLog.VILLAGE, "caricraft.chat.event.married", List.of(player.getGameProfile().getName()), 40, false);
+            Companion other = otherAdult(party.company(), c, mod.core().clock().now());
+            if (other != null) {
+                npcSays(mod, party, other, ChatLog.VILLAGE, "caricraft.chat.event.cheer", List.of(c.name(), player.getGameProfile().getName()), 120, false);
+            }
+            mod.core().chronicle().add(party, "wedding", player.getUUID(), player.getGameProfile().getName(), c.name());
+            refresh(mod.server(), party);
+            mod.markDirty();
+        } else if ("caricraft.result.company_marry_low".equals(result.key())) {
+            entity.level().playSound(null, entity.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.7F, 1.0F);
+        }
+        return result;
+    }
+
+    private static Companion otherAdult(CompanyState state, Companion not, long now) {
+        List<Companion> adults = state.companions().stream().filter(c -> c != not && !c.child() && !c.injured(now)).toList();
+        return adults.isEmpty() ? null : adults.get(RANDOM.nextInt(adults.size()));
+    }
+
+    /** Fuegos artificiales y corazones en una boda. */
+    private static void celebrate(ServerLevel level, double x, double y, double z) {
+        level.sendParticles(ParticleTypes.HEART, x, y + 2, z, 20, 0.8, 0.6, 0.8, 0.05);
+        level.sendParticles(ParticleTypes.FIREWORK, x, y + 3, z, 80, 1.5, 1.5, 1.5, 0.15);
+        level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.playSound(null, BlockPos.containing(x, y, z), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0F, 1.0F);
+    }
+
+    /** Bebé: con la pareja compañera (en persona, arg = su id) o se le pide a la pareja jugador (arg vacío). */
+    public static ActionResult baby(CaricraftServer mod, ServerPlayer player, String id) {
+        PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
+        Party party = mod.core().partyOf(player.getUUID());
+        if (profile == null || party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        long now = mod.core().clock().now();
+        if (id == null || id.isBlank()) {
+            ActionResult result = mod.core().family().requestBaby(profile, now);
+            if (result.success()) {
+                ServerPlayer spouse = mod.server().getPlayerList().getPlayer(profile.spouse());
+                if (spouse == null) {
+                    mod.core().family().requests().removeIf(r -> r.from().equals(player.getUUID()));
+                    return ActionResult.fail("marry_offline", profile.spouseName());
+                }
+                askPlayer(spouse, "caricraft.marry.ask_baby", player.getGameProfile().getName());
+            }
+            return result;
+        }
+        UUID uuid = parse(id);
+        if (uuid == null || party.company().get(uuid) == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        CompanionEntity entity = near(mod, player, uuid);
+        if (entity == null) {
+            return ActionResult.fail("company_too_far", mod.core().config().company.interactRange);
+        }
+        Baby[] baby = new Baby[1];
+        ActionResult result = mod.core().family().babyWithNpc(party, uuid, profile, now, RANDOM, baby);
+        if (result.success()) {
+            giveBaby(mod, player, baby[0]);
+            ServerLevel level = (ServerLevel) entity.level();
+            level.sendParticles(ParticleTypes.HEART, entity.getX(), entity.getY() + 2, entity.getZ(), 16, 0.6, 0.5, 0.6, 0.05);
+            level.playSound(null, entity.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.4F);
+            npcSays(mod, party, party.company().get(uuid), ChatLog.VILLAGE, "caricraft.chat.event.baby", List.of(baby[0].name()), 60, false);
+            mod.core().chronicle().add(party, "baby", player.getUUID(), player.getGameProfile().getName(), baby[0].name());
+            mod.markDirty();
+        }
+        return result;
+    }
+
+    private static void giveBaby(CaricraftServer mod, ServerPlayer player, Baby baby) {
+        ItemStack stack = new ItemStack(baby.female() ? ModItems.BABY_GIRL : ModItems.BABY_BOY);
+        String parents = baby.parentAName() + (baby.parentBName() == null ? "" : " & " + baby.parentBName());
+        BabyItem.write(stack, baby.id(), baby.name(), parents, baby.readyAt(mod.core().config().company.babyGrowMinutes * 60_000L));
+        if (!player.getInventory().add(stack)) {
+            player.drop(stack, false);
+        }
+    }
+
+    public static ActionResult divorce(CaricraftServer mod, ServerPlayer player) {
+        PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
+        if (profile == null) {
+            return ActionResult.fail("no_profile");
+        }
+        boolean npc = profile.spouseNpc();
+        UUID spouse = profile.spouse();
+        ActionResult result = mod.core().family().divorce(profile, mod.core().clock().now());
+        if (result.success()) {
+            if (npc) {
+                Owner owner = find(spouse);
+                if (owner != null) {
+                    npcSays(mod, owner.party(), owner.companion(), owner.companion().id().toString(), "caricraft.chat.event.divorced",
+                            List.of(), 40, false);
+                }
+            } else {
+                ServerPlayer other = spouse == null ? null : mod.server().getPlayerList().getPlayer(spouse);
+                if (other != null) {
+                    mod.notify(other, true, "caricraft.notify.marry_divorced", List.of(player.getGameProfile().getName()));
+                }
+            }
+            mod.markDirty();
+        }
+        return result;
+    }
+
+    /** Pedir matrimonio a otro jugador (clic derecho con el anillo o /marry). */
+    public static ActionResult requestMarriage(CaricraftServer mod, ServerPlayer player, ServerPlayer target) {
+        PlayerProfile from = mod.core().state().profiles().get(player.getUUID());
+        PlayerProfile to = mod.core().state().profiles().get(target.getUUID());
+        if (from == null || to == null) {
+            return ActionResult.fail("no_profile");
+        }
+        if (!hasRing(player)) {
+            return ActionResult.fail("company_need_ring");
+        }
+        ActionResult result = mod.core().family().requestMarriage(from, to, mod.core().clock().now());
+        if (result.success()) {
+            askPlayer(target, "caricraft.marry.ask", player.getGameProfile().getName());
+            target.serverLevel().sendParticles(ParticleTypes.HEART, target.getX(), target.getY() + 2.2, target.getZ(), 6, 0.4, 0.3, 0.4, 0.02);
+        }
+        return result;
+    }
+
+    /** Mensaje en el chat con botones [Aceptar] [Rechazar], como /tpa. */
+    private static void askPlayer(ServerPlayer target, String key, String from) {
+        net.minecraft.network.chat.MutableComponent accept = net.minecraft.network.chat.Component.translatable("caricraft.marry.accept_button")
+                .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.GREEN).withBold(true)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/marry aceptar")));
+        net.minecraft.network.chat.MutableComponent decline = net.minecraft.network.chat.Component.translatable("caricraft.marry.decline_button")
+                .withStyle(style -> style.withColor(net.minecraft.ChatFormatting.RED).withBold(true)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/marry rechazar")));
+        target.sendSystemMessage(net.minecraft.network.chat.Component.translatable(key, from).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE)
+                .append(" ").append(accept).append(" ").append(decline));
+        target.level().playSound(null, target.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.2F);
+    }
+
+    public static ActionResult accept(CaricraftServer mod, ServerPlayer player) {
+        PlayerProfile to = mod.core().state().profiles().get(player.getUUID());
+        if (to == null) {
+            return ActionResult.fail("no_profile");
+        }
+        long now = mod.core().clock().now();
+        com.chicoestudioso.caricraft.core.company.MarriageRequest pending = mod.core().family().pendingFor(player.getUUID(), now);
+        ServerPlayer from = pending == null ? null : mod.server().getPlayerList().getPlayer(pending.from());
+        if (pending != null && from == null) {
+            mod.core().family().requests().remove(pending);
+            return ActionResult.fail("marry_offline", pending.fromName());
+        }
+        if (pending != null && com.chicoestudioso.caricraft.core.company.MarriageRequest.MARRY.equals(pending.kind()) && !hasRing(from)) {
+            mod.core().family().requests().remove(pending);
+            return ActionResult.fail("marry_ring_gone", pending.fromName());
+        }
+        com.chicoestudioso.caricraft.core.company.MarriageRequest[] accepted = new com.chicoestudioso.caricraft.core.company.MarriageRequest[1];
+        Baby[] baby = new Baby[1];
+        ActionResult result = mod.core().family().accept(to, now, RANDOM, accepted, baby);
+        if (!result.success() || from == null) {
+            return result;
+        }
+        if (baby[0] != null) {
+            giveBaby(mod, from, baby[0]);
+            from.serverLevel().sendParticles(ParticleTypes.HEART, from.getX(), from.getY() + 2, from.getZ(), 16, 0.6, 0.5, 0.6, 0.05);
+            mod.notify(from, true, "caricraft.result.baby_born", List.of(baby[0].name()));
+            Party party = mod.core().partyOf(from.getUUID());
+            if (party != null) {
+                mod.core().chronicle().add(party, "baby", from.getUUID(), from.getGameProfile().getName(), baby[0].name());
+            }
+        } else {
+            // Boda: el anillo de quien lo pidió queda grabado y quien acepta recibe el suyo.
+            int slot = ringSlot(from);
+            if (slot >= 0) {
+                WeddingRingItem.engrave(from.getInventory().getItem(slot), player.getGameProfile().getName(), today(mod));
+            }
+            ItemStack ring = new ItemStack(ModItems.WEDDING_RING);
+            WeddingRingItem.engrave(ring, from.getGameProfile().getName(), today(mod));
+            if (!player.getInventory().add(ring)) {
+                player.drop(ring, false);
+            }
+            celebrate(player.serverLevel(), player.getX(), player.getY(), player.getZ());
+            if (from.level() == player.level()) {
+                celebrate(from.serverLevel(), from.getX(), from.getY(), from.getZ());
+            }
+            mod.server().getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.translatable("caricraft.marry.broadcast",
+                    from.getGameProfile().getName(), player.getGameProfile().getName()).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), false);
+            mod.notify(from, true, "caricraft.result.marry_done", List.of(from.getGameProfile().getName(), player.getGameProfile().getName()));
+            Party party = mod.core().partyOf(from.getUUID());
+            if (party != null) {
+                mod.core().chronicle().add(party, "wedding", from.getUUID(), from.getGameProfile().getName(), player.getGameProfile().getName());
+            }
+        }
+        mod.markDirty();
+        mod.sendPartySnapshots(from.getUUID());
+        return result;
+    }
+
+    public static ActionResult decline(CaricraftServer mod, ServerPlayer player) {
+        PlayerProfile to = mod.core().state().profiles().get(player.getUUID());
+        if (to == null) {
+            return ActionResult.fail("no_profile");
+        }
+        com.chicoestudioso.caricraft.core.company.MarriageRequest pending = mod.core().family().pendingFor(player.getUUID(), mod.core().clock().now());
+        ActionResult result = mod.core().family().decline(to, mod.core().clock().now());
+        if (result.success() && pending != null) {
+            ServerPlayer from = mod.server().getPlayerList().getPlayer(pending.from());
+            if (from != null) {
+                mod.notify(from, false, "caricraft.notify.marry_no", List.of(player.getGameProfile().getName()));
+            }
+        }
+        return result;
+    }
+
+    // ------------------------------------------------------------------ bebés en el suelo
+
+    private static boolean isBaby(ItemStack stack) {
+        return stack.is(ModItems.BABY_BOY) || stack.is(ModItems.BABY_GIRL);
+    }
+
+    private static Party babyParty(CaricraftServer mod, UUID babyId) {
+        for (Party party : mod.core().state().parties().values()) {
+            if (party.company().babies().containsKey(babyId)) {
+                return party;
+            }
+        }
+        return null;
+    }
+
+    static boolean placeBaby(ServerPlayer player, ItemStack stack, BlockPos pos) {
+        CaricraftServer mod = CaricraftServer.get();
+        UUID id = BabyItem.id(stack);
+        if (mod == null || id == null) {
+            return false;
+        }
+        Party party = babyParty(mod, id);
+        Companion[] child = new Companion[1];
+        ActionResult result = mod.core().family().placeBaby(party, id, mod.core().clock().now(), child);
+        mod.notify(player, result.success(), result.key(), result.args());
+        if (result.success()) {
+            stack.shrink(1);
+            spawn(player.serverLevel(), party, child[0], pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            player.serverLevel().sendParticles(ParticleTypes.HEART, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 10, 0.4, 0.4, 0.4, 0.05);
+            npcSays(mod, party, child[0], ChatLog.VILLAGE, "caricraft.chat.event.child", List.of(), 40, false);
+            mod.markDirty();
+            mod.sendPartySnapshots(player.getUUID());
+        } else if ("caricraft.result.baby_unknown".equals(result.key())) {
+            stack.shrink(1); // un bebé copiado o ya usado no vale
+        }
+        return true;
+    }
+
+    static void rockBaby(ServerPlayer player, ItemStack stack) {
+        CaricraftServer mod = CaricraftServer.get();
+        UUID id = BabyItem.id(stack);
+        Party party = mod == null || id == null ? null : babyParty(mod, id);
+        Baby baby = party == null ? null : party.company().babies().get(id);
+        if (baby == null) {
+            return;
+        }
+        long left = mod.core().family().minutesLeft(baby, mod.core().clock().now());
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable(left > 0 ? "caricraft.baby.rock" : "caricraft.baby.rock_ready",
+                baby.name(), left).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+        player.serverLevel().sendParticles(ParticleTypes.HEART, player.getX(), player.getY() + 1.4, player.getZ(), 2, 0.2, 0.1, 0.2, 0.01);
+    }
+
+    // ------------------------------------------------------------------ aldea (app Aldea)
+
+    public static ActionResult inaugurate(CaricraftServer mod, ServerPlayer player, String name) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        if (party.company().village() == null) {
+            ActionResult founded = foundVillage(mod, player, name);
+            if (!founded.success()) {
+                return founded;
+            }
+        }
+        ActionResult result = mod.core().town().inaugurate(party, player.getUUID(), player.getGameProfile().getName(), name, mod.core().clock().now());
+        if (result.success()) {
+            Village v = party.company().village();
+            ServerLevel level = level(mod.server(), v.dimension());
+            if (level != null) {
+                celebrate(level, v.x() + 0.5, v.y(), v.z() + 0.5);
+            }
+            Companion speaker = speaker(party.company(), mod.core().clock().now());
+            if (speaker != null) {
+                npcSays(mod, party, speaker, ChatLog.VILLAGE, "caricraft.chat.event.inaugurated", List.of(v.name(), player.getGameProfile().getName()),
+                        40, false);
+            }
+            mod.core().chronicle().add(party, "town", player.getUUID(), player.getGameProfile().getName(), v.name());
+            notifyParty(mod, party, "caricraft.notify.town_inaugurated", List.of(v.name(), player.getGameProfile().getName()));
+            refresh(mod.server(), party);
+        }
+        return result;
+    }
+
+    public static ActionResult tax(CaricraftServer mod, ServerPlayer player, String rate) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        int old = party.company().town().taxRate();
+        int value;
+        try {
+            value = Integer.parseInt(rate.strip());
+        } catch (NumberFormatException e) {
+            return ActionResult.fail("invalid_amount");
+        }
+        ActionResult result = mod.core().town().setTax(party, player.getUUID(), value, mod.core().clock().now());
+        if (result.success() && value != old) {
+            Companion worker = party.company().companions().stream().filter(c -> !c.child() && c.profession() != Profession.NONE)
+                    .findAny().orElse(null);
+            if (worker != null) {
+                npcSays(mod, party, worker, ChatLog.VILLAGE, value > old ? "caricraft.chat.event.tax_up." + RANDOM.nextInt(2)
+                        : "caricraft.chat.event.tax_down", List.of(String.valueOf(value)), 60, false);
+            }
+        }
+        return result;
+    }
+
+    public static ActionResult collect(CaricraftServer mod, ServerPlayer player) {
+        Party party = mod.core().partyOf(player.getUUID());
+        return party == null ? ActionResult.fail("no_profile") : mod.core().town().collect(party, player.getUUID());
+    }
+
+    public static ActionResult loan(CaricraftServer mod, ServerPlayer player, String amount) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        try {
+            return mod.core().town().loan(party, player.getUUID(), Long.parseLong(amount.strip()), mod.core().clock().now());
+        } catch (NumberFormatException e) {
+            return ActionResult.fail("invalid_amount");
+        }
+    }
+
+    public static ActionResult repay(CaricraftServer mod, ServerPlayer player, String amount) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        try {
+            return mod.core().town().repay(party, player.getUUID(), "all".equals(amount) ? -1 : Long.parseLong(amount.strip()));
+        } catch (NumberFormatException e) {
+            return ActionResult.fail("invalid_amount");
+        }
+    }
+
+    public static ActionResult transferMayor(CaricraftServer mod, ServerPlayer player) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        UUID partner = party.members().stream().filter(m -> !m.equals(player.getUUID())).findFirst().orElse(null);
+        return mod.core().town().transferMayor(party, player.getUUID(), partner, partner == null ? "" : mod.core().state().nameOf(partner));
+    }
+
+    /**
+     * El comerciante vende lo que sobra del cofre de la aldea: de cada objeto que compra deja 64 y vende el resto de 64 en
+     * 64, sin pasarse de lo que puede vender hoy. Devuelve los Carins que van a la tesorería.
+     */
+    public static long merchantSell(CompanionEntity entity, Container container) {
+        Owner owner = find(entity.getUUID());
+        CaricraftServer mod = CaricraftServer.get();
+        if (owner == null || mod == null || !owner.party().company().town().inaugurated()) {
+            return 0;
+        }
+        TownService town = mod.core().town();
+        long day = mod.core().day();
+        long now = mod.core().clock().now();
+        long room = town.merchantRoom(owner.party(), day, now);
+        if (room <= 0) {
+            return 0;
+        }
+        Map<String, Integer> totals = new LinkedHashMap<>();
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.isEmpty() && stack.getComponentsPatch().isEmpty()) {
+                String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+                if (town.price(id, 64) > 0) {
+                    totals.merge(id, stack.getCount(), Integer::sum);
+                }
+            }
+        }
+        double earned = 0;
+        int chunks = 0;
+        for (Map.Entry<String, Integer> entry : totals.entrySet()) {
+            int sellable = (entry.getValue() - 64) / 64;
+            double price = town.price(entry.getKey(), 64);
+            while (sellable > 0 && earned + price <= room) {
+                remove(container, entry.getKey(), 64);
+                earned += price;
+                sellable--;
+                chunks++;
+            }
+        }
+        long carins = (long) Math.floor(earned);
+        if (carins <= 0) {
+            return 0;
+        }
+        long kept = town.recordSale(owner.party(), day, carins, now);
+        TownService.recordWork(owner.companion(), day, chunks);
+        container.setChanged();
+        mod.markDirty();
+        return kept;
+    }
+
+    private static void remove(Container container, String id, int count) {
+        for (int i = 0; i < container.getContainerSize() && count > 0; i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(id) && stack.getComponentsPatch().isEmpty()) {
+                int take = Math.min(count, stack.getCount());
+                stack.shrink(take);
+                count -= take;
+                if (stack.isEmpty()) {
+                    container.setItem(i, ItemStack.EMPTY);
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ CariChat
+
+    public static ActionResult chatOpen(CaricraftServer mod, ServerPlayer player, String thread) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        if (thread == null || thread.isBlank()) {
+            OPEN_THREAD.remove(player.getUUID());
+            return ActionResult.ok("chat_closed");
+        }
+        if (!ChatLog.VILLAGE.equals(thread) && (parse(thread) == null || party.company().get(parse(thread)) == null)) {
+            return ActionResult.fail("company_unknown");
+        }
+        OPEN_THREAD.put(player.getUUID(), thread);
+        party.company().chat().markRead(player.getUUID(), thread);
+        return ActionResult.ok("chat_opened");
+    }
+
+    /** Mensaje de un jugador en CariChat: se guarda y los compañeros contestan al poco. */
+    public static ActionResult chatSend(CaricraftServer mod, ServerPlayer player, String thread, String text) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("no_profile");
+        }
+        String clean = com.chicoestudioso.caricraft.core.chronicle.ChronicleService.sanitizeNote(text);
+        if (clean == null || clean.isBlank()) {
+            return ActionResult.fail("chat_empty");
+        }
+        if (clean.length() > 120) {
+            clean = clean.substring(0, 120);
+        }
+        CompanyState state = party.company();
+        boolean group = ChatLog.VILLAGE.equals(thread);
+        Companion direct = group ? null : state.get(parse(thread));
+        if (!group && direct == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        long now = mod.core().clock().now();
+        long day = mod.core().day();
+        state.chat().post(thread, player.getUUID().toString(), player.getGameProfile().getName(), false, clean, List.of(), now);
+        state.chat().markRead(player.getUUID(), thread);
+        com.chicoestudioso.caricraft.core.company.ChatIntent intent = com.chicoestudioso.caricraft.core.company.ChatIntent.detect(clean);
+        List<Companion> responders = group ? mod.core().chat().groupResponders(party, player.getUUID(), now, RANDOM) : List.of(direct);
+        long delay = 30 + RANDOM.nextInt(40);
+        for (Companion c : responders) {
+            com.chicoestudioso.caricraft.core.company.ChatService.Reply reply = mod.core().chat().reply(c, player.getUUID(), intent,
+                    where(mod, player, party, c), now, day, RANDOM);
+            npcSays(mod, party, c, thread, reply.key(), reply.args(), delay, false);
+            delay += 40 + RANDOM.nextInt(60);
+            if (reply.effect() != com.chicoestudioso.caricraft.core.company.ChatService.Effect.NONE) {
+                CompanionEntity entity = loaded(mod.server(), c.id());
+                if (entity != null) {
+                    apply(entity, party, c);
+                }
+            }
+        }
+        mod.markDirty();
+        return ActionResult.ok("chat_sent");
+    }
+
+    private static com.chicoestudioso.caricraft.core.company.ChatService.Where where(CaricraftServer mod, ServerPlayer player, Party party,
+                                                                                     Companion c) {
+        String dimension = player.level().dimension().location().toString();
+        int distance = c.lastDimension().isEmpty() ? -1 : distance(player, dimension, c.lastDimension(), c.lastX(), c.lastY(), c.lastZ());
+        Village v = party.company().village();
+        boolean inVillage = v != null && v.contains(c.lastDimension(), c.lastX() + 0.5, c.lastZ() + 0.5);
+        return new com.chicoestudioso.caricraft.core.company.ChatService.Where(distance, player.getUUID().equals(c.following()), inVillage);
+    }
+
+    /** Un compañero escribe en CariChat dentro de {@code delayTicks} (mientras, sale «escribiendo…»). */
+    private static void npcSays(CaricraftServer mod, Party party, Companion c, String thread, String key, List<String> args, long delayTicks,
+                                boolean alert) {
+        if (c == null) {
+            return;
+        }
+        PENDING.add(new PendingMessage(party.id(), thread, c.id().toString(), c.name(), key, List.copyOf(args),
+                mod.server().getTickCount() + Math.max(1, delayTicks), alert || !ChatLog.VILLAGE.equals(thread)));
+    }
+
+    private static void deliverPending(MinecraftServer server) {
+        if (PENDING.isEmpty()) {
+            return;
+        }
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null) {
+            PENDING.clear();
+            return;
+        }
+        long tick = server.getTickCount();
+        List<Party> touched = new ArrayList<>();
+        for (Iterator<PendingMessage> it = PENDING.iterator(); it.hasNext(); ) {
+            PendingMessage message = it.next();
+            if (message.due() > tick) {
+                continue;
+            }
+            it.remove();
+            Party party = mod.core().state().parties().get(message.party());
+            if (party == null) {
+                continue;
+            }
+            party.company().chat().post(message.thread(), message.from(), message.fromName(), true, message.key(), message.args(),
+                    mod.core().clock().now());
+            if (!touched.contains(party)) {
+                touched.add(party);
+            }
+            for (UUID member : party.members()) {
+                ServerPlayer online = server.getPlayerList().getPlayer(member);
+                if (online == null) {
+                    continue;
+                }
+                if (message.thread().equals(OPEN_THREAD.get(member))) {
+                    party.company().chat().markRead(member, message.thread());
+                } else if (message.alert()) {
+                    mod.notify(online, true, "caricraft.notify.chat_message", List.of(message.fromName()));
+                }
+            }
+        }
+        for (Party party : touched) {
+            mod.markDirty();
+            for (UUID member : party.members()) {
+                ServerPlayer online = server.getPlayerList().getPlayer(member);
+                if (online != null) {
+                    mod.sendSnapshot(online);
+                }
+            }
+        }
+    }
+
+    /** Buenos días: el primer miembro del dúo que entra cada día recibe un mensaje de quien más le aprecia. */
+    private static void morning(ServerPlayer player) {
+        CaricraftServer mod = CaricraftServer.get();
+        Party party = mod == null ? null : mod.core().partyOf(player.getUUID());
+        if (party == null || !mod.core().company().enabled()) {
+            return;
+        }
+        long day = mod.core().day();
+        if (Long.valueOf(day).equals(MORNING.get(party.id()))) {
+            return;
+        }
+        MORNING.put(party.id(), day);
+        Companion best = null;
+        long now = mod.core().clock().now();
+        for (Companion c : party.company().companions()) {
+            if (c.injured(now)) {
+                continue;
+            }
+            boolean spouse = player.getUUID().equals(c.spouse());
+            if (spouse || c.hearts() >= 30 && (best == null || c.hearts() > best.hearts()) && !player.getUUID().equals(best == null ? null : best.spouse())) {
+                best = c;
+                if (spouse) {
+                    break;
+                }
+            }
+        }
+        if (best != null) {
+            String key = player.getUUID().equals(best.spouse()) ? "caricraft.chat.event.morning_spouse" : "caricraft.chat.event.morning." + RANDOM.nextInt(3);
+            npcSays(mod, party, best, best.id().toString(), key, List.of(player.getGameProfile().getName()), 200, true);
+        }
+    }
+
+    // ------------------------------------------------------------------ cofre y regalos
 
     /** Clic derecho con el CariPhone en un cofre o barril de la aldea: pasa a ser el cofre de la aldea. */
     public static boolean chooseChest(ServerPlayer player, BlockPos pos) {
@@ -303,7 +1128,13 @@ public final class CompanyManager {
         if (mod == null || owner == null || stack.isEmpty()) {
             return;
         }
-        ActionResult result = mod.core().company().gift(owner.party(), owner.companion().id(), player.getUUID(), mod.core().day(), giftValue(stack));
+        if (!owner.party().members().contains(player.getUUID())) {
+            mod.notify(player, false, "caricraft.result.company_not_yours", List.of(owner.companion().name()));
+            return;
+        }
+        String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        ActionResult result = mod.core().company().gift(owner.party(), owner.companion().id(), player.getUUID(), mod.core().day(), giftValue(stack),
+                mod.core().clock().now(), item);
         if (result.success()) {
             if (!player.isCreative()) {
                 stack.shrink(1);
@@ -359,23 +1190,101 @@ public final class CompanyManager {
     public static PhoneSnapshot.CompanyView view(CaricraftServer mod, ServerPlayer player, Party party) {
         CompanyService service = mod.core().company();
         if (!service.enabled() || party == null) {
-            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of());
+            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0);
         }
+        var settings = service.settings();
+        long now = mod.core().clock().now();
+        long day = mod.core().day();
+        UUID me = player.getUUID();
         String dimension = player.level().dimension().location().toString();
-        Village v = party.company().village();
+        CompanyState state = party.company();
+        Village v = state.village();
         PhoneSnapshot.VillageView village = v == null ? null : new PhoneSnapshot.VillageView(v.name(), v.dimension(), v.x(), v.y(), v.z(),
                 v.radius(), v.hasChest(), distance(player, dimension, v.dimension(), v.x(), v.y(), v.z()));
-        long now = mod.core().clock().now();
         List<PhoneSnapshot.CompanionView> companions = new ArrayList<>();
-        for (Companion c : party.company().companions()) {
+        for (Companion c : state.companions()) {
             UUID following = c.following();
             companions.add(new PhoneSnapshot.CompanionView(c.id().toString(), c.name(), c.female(), c.skinSeed(), c.profession().id(),
-                    c.hearts(), CompanyService.band(c.hearts()), player.getUUID().equals(following), following != null && !player.getUUID().equals(following),
+                    c.hearts(), CompanyService.band(c.hearts()), me.equals(following), following != null && !me.equals(following),
                     c.injured(now), c.injured(now) ? c.recoversAt() : 0,
-                    c.lastDimension().isEmpty() ? -1 : distance(player, dimension, c.lastDimension(), c.lastX(), c.lastY(), c.lastZ())));
+                    c.lastDimension().isEmpty() ? -1 : distance(player, dimension, c.lastDimension(), c.lastX(), c.lastY(), c.lastZ()),
+                    c.mood(now), c.personality().id(), c.spouseName(), me.equals(c.spouse()), c.child(), c.adultAt(), c.born(),
+                    List.copyOf(c.parentNames()), c.workDay() == day ? c.workUnits() : 0, c.lastWage(), c.parentSeed()));
         }
-        return new PhoneSnapshot.CompanyView(true, village, service.hireCost(party), service.settings().maxCompanions,
-                service.settings().jobHearts, companions);
+        return new PhoneSnapshot.CompanyView(true, village, service.hireCost(party), settings.maxCompanions, settings.jobHearts, companions,
+                townView(mod, party, me, now, day), familyView(mod, party, me, now), chatView(party, me), settings.marryHearts,
+                settings.interactRange, hasRing(player), settings.maxChildren);
+    }
+
+    private static PhoneSnapshot.TownView townView(CaricraftServer mod, Party party, UUID me, long now, long day) {
+        TownService town = mod.core().town();
+        CompanyState state = party.company();
+        var t = state.town();
+        int level = TownService.level(state, now);
+        long estimate = 0;
+        for (Companion c : state.companions()) {
+            estimate += town.wage(c, c.workDay() == day ? c.workUnits() : 0) * (long) t.taxRate() / 100;
+        }
+        List<PhoneSnapshot.DayLogView> log = t.log().stream()
+                .map(l -> new PhoneSnapshot.DayLogView(l.day(), l.wages(), l.taxes(), l.sales(), l.repaid())).toList();
+        List<PhoneSnapshot.JobView> jobs = TownService.jobs(state, day).stream()
+                .map(row -> new PhoneSnapshot.JobView(row[0], Integer.parseInt(row[1]), Integer.parseInt(row[2]))).toList();
+        UUID partner = party.members().stream().filter(m -> !m.equals(me)).findFirst().orElse(null);
+        return new PhoneSnapshot.TownView(t.inaugurated(), t.mayorName(), me.equals(t.mayor()), t.inauguratedAt(), level, state.companions().size(),
+                TownService.adults(state), t.beds(), t.taxRate(), town.maxTax(level), t.treasury(), town.treasuryCap(state, now), t.debt(),
+                town.maxLoan(state, now), TownService.hasBanker(state, now), t.salesDay() == day ? t.salesToday() : 0, town.merchantCap(state, now),
+                estimate, t.totalTaxes(), mod.core().config().company.loanFee, log, jobs, partner == null ? "" : mod.core().state().nameOf(partner));
+    }
+
+    private static PhoneSnapshot.FamilyView familyView(CaricraftServer mod, Party party, UUID me, long now) {
+        PlayerProfile profile = mod.core().state().profiles().get(me);
+        List<PhoneSnapshot.BabyView> babies = new ArrayList<>();
+        for (Baby baby : party.company().babies().values()) {
+            babies.add(new PhoneSnapshot.BabyView(baby.id().toString(), baby.name(), baby.female(), mod.core().family().minutesLeft(baby, now),
+                    baby.parentAName() + (baby.parentBName() == null ? "" : " & " + baby.parentBName())));
+        }
+        var pending = mod.core().family().pendingFor(me, now);
+        long wait = 0;
+        if (profile != null && profile.lastBabyAt() > 0) {
+            long left = profile.lastBabyAt() + mod.core().config().company.babyCooldownMinutes * 60_000L - now;
+            wait = left <= 0 ? 0 : (left + 59_999) / 60_000;
+        }
+        return new PhoneSnapshot.FamilyView(profile == null ? "" : profile.spouseName(), profile != null && profile.spouseNpc(),
+                profile == null || profile.spouse() == null ? "" : profile.spouse().toString(), profile == null ? 0 : profile.marriedAt(), babies,
+                pending == null ? "" : pending.fromName(), pending == null ? "" : pending.kind(), wait, party.company().family());
+    }
+
+    private static PhoneSnapshot.ChatView chatView(Party party, UUID me) {
+        ChatLog chat = party.company().chat();
+        List<PhoneSnapshot.ThreadView> threads = new ArrayList<>();
+        threads.add(threadView(chat, me, ChatLog.VILLAGE, party.company().village() == null ? "" : party.company().village().name(), true, null));
+        for (Companion c : party.company().companions()) {
+            threads.add(threadView(chat, me, c.id().toString(), c.name(), false, c));
+        }
+        threads.sort((a, b) -> Long.compare(b.time(), a.time()));
+        String open = OPEN_THREAD.get(me);
+        List<PhoneSnapshot.MessageView> messages = new ArrayList<>();
+        List<String> typing = new ArrayList<>();
+        if (open != null) {
+            List<ChatLog.Message> list = chat.thread(open);
+            for (ChatLog.Message m : list.subList(Math.max(0, list.size() - 40), list.size())) {
+                messages.add(new PhoneSnapshot.MessageView(m.from(), m.fromName(), m.npc(), m.from().equals(me.toString()), m.text(), m.args(), m.time()));
+            }
+            for (PendingMessage pending : PENDING) {
+                if (pending.party().equals(party.id()) && pending.thread().equals(open) && !typing.contains(pending.fromName())) {
+                    typing.add(pending.fromName());
+                }
+            }
+        }
+        return new PhoneSnapshot.ChatView(threads, open == null ? "" : open, messages, typing);
+    }
+
+    private static PhoneSnapshot.ThreadView threadView(ChatLog chat, UUID me, String id, String title, boolean group, Companion c) {
+        ChatLog.Message last = chat.last(id);
+        return new PhoneSnapshot.ThreadView(id, title, group, c == null ? 0 : c.skinSeed(), c != null && c.female(),
+                c == null ? "" : (c.child() ? Profession.NONE : c.profession()).id(), c == null ? 0 : c.parentSeed(),
+                last == null ? "" : last.text(), last != null && last.npc(), last == null ? List.of() : last.args(),
+                last == null ? "" : last.fromName(), last == null ? 0 : last.time(), chat.unread(me, id));
     }
 
     private static int distance(ServerPlayer player, String here, String dimension, int x, int y, int z) {
@@ -383,6 +1292,57 @@ public final class CompanyManager {
             return -1;
         }
         return (int) Math.sqrt(player.distanceToSqr(x + 0.5, y, z + 0.5));
+    }
+
+    // ------------------------------------------------------------------ administración (/caricraft compania …)
+
+    /** Pone a todos los compañeros del dúo del jugador con esos corazones. */
+    public static int adminHearts(CaricraftServer mod, ServerPlayer player, int hearts) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return 0;
+        }
+        for (Companion c : party.company().companions()) {
+            CompanyService.addHearts(c, hearts - c.hearts());
+        }
+        mod.markDirty();
+        mod.sendPartySnapshots(player.getUUID());
+        return party.company().companions().size();
+    }
+
+    /** Bebés listos para el suelo y niños que se hacen mayores ya. */
+    public static int adminGrow(CaricraftServer mod, ServerPlayer player) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return 0;
+        }
+        long now = mod.core().clock().now();
+        mod.core().family().hurry(party, now);
+        int grown = 0;
+        for (Companion c : mod.core().family().growUp(party, now)) {
+            CompanionEntity entity = loaded(mod.server(), c.id());
+            if (entity != null) {
+                apply(entity, party, c);
+            }
+            grown++;
+        }
+        mod.markDirty();
+        mod.sendPartySnapshots(player.getUUID());
+        return grown;
+    }
+
+    /** Cierra ya el día de la aldea (sueldos e impuestos con lo trabajado hoy). */
+    public static TownService.Payday adminPayday(CaricraftServer mod, ServerPlayer player) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return null;
+        }
+        long day = mod.core().day();
+        mod.core().town().payday(party, day, mod.core().clock().now()); // por si aún no había día abierto
+        TownService.Payday payday = mod.core().town().payday(party, day + 1, mod.core().clock().now());
+        mod.markDirty();
+        mod.sendPartySnapshots(player.getUUID());
+        return payday;
     }
 
     /** Para el guion de QA y los comandos: el compañero cargado con esa ficha. */
