@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Defensa de la aldea** (ver `docs/COMPANY.md`):
+  - **Doble trabajo:** botón Equipo en la pantalla del compañero (cofre de una fila con armadura, arma y flechas). Equipados, defienden la aldea en las noches de desafío, también con arco o ballesta.
+  - **Asedios:** cada 2 noches de desafío, la siguiente es un asedio con oleadas desde el borde de la aldea. Se avisa antes; se gana con el 60 % de la aldea en pie (100 Carins + 10 por nivel).
+  - Con 1 corazón **huyen a casa**, se **curan solos** y la app Aldea tiene **Curar a todos** (2 Carins por corazón, el doble en un asedio).
+  - Al morir dejan una **lápida**; en un **cementerio** declarado se revive con un **tótem mecanizado II**. Pestaña nueva **Defensa** en la app Aldea.
+  - Órdenes rápidas **Sígueme / Quédate aquí** siempre a la vista y **Vuelve a la aldea**.
+  - Comando `/caricraft compania asedio`. Protocolo de red 25.
 - **Pokémon en las noches de desafío** (CobbleCari, ver `docs/CHALLENGE.md`): hasta 2 Pokémon sacados por jugador atacan a distancia a los mobs del desafío, con daño según su nivel y su mejor ataque que acompaña al refuerzo del desafío (70 %), ventaja de tipo, la mitad de la armadura y de la protección ignoradas y la mitad a los jefes. Los mobs a los que atacan van a por ellos y les quitan PS reales según su defensa; a 0 se debilitan. Ganan experiencia por kill y amistad al superar la noche. Configurable en `challenge.pokemon`. Comando `/caricraft desafio pokemon` para probarlo.
 - **Arreglo:** la perforación de armadura del Infusor mecánico no hacía nada (Minecraft reescribe el daño dentro del método); ahora se calcula con el daño de antes de la armadura.
 - **Caritech 3: máquinas** (ver `docs/CARITECH.md`):

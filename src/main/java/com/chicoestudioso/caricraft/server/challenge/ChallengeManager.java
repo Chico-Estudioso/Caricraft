@@ -197,12 +197,14 @@ public final class ChallengeManager {
         ChallengeChests.tick(mod, online);
         ChallengeBossBars.update(mod, online, server.overworld().getDayTime(), day);
         ChallengeBosses.tick(mod, online, server.overworld().getDayTime(), day);
+        com.chicoestudioso.caricraft.server.company.VillageDefense.tick(mod, online, day, night);
     }
 
     private static void announce(CaricraftServer mod, Party party, ChallengeEvent event) {
         List<ServerPlayer> online = onlineMembers(mod, party);
         switch (event.kind()) {
             case STARTED -> {
+                com.chicoestudioso.caricraft.server.company.VillageDefense.onNightStart(mod, party, day(mod.server()), online);
                 for (ServerPlayer player : online) {
                     mod.notify(player, false, event.forced() ? "caricraft.notify.challenge_forced" : "caricraft.notify.challenge_started",
                             List.of(String.valueOf(event.level())));
@@ -212,6 +214,7 @@ public final class ChallengeManager {
                 }
             }
             case SURVIVED, ENDED -> {
+                com.chicoestudioso.caricraft.server.company.VillageDefense.onNightEnd(mod, party, day(mod.server()), online);
                 if (event.leveledUp()) {
                     announceLevelUp(mod, party, event.level());
                 }

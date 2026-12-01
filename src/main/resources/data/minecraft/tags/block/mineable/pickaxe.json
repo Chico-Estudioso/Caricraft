@@ -12,6 +12,7 @@
     "caricraft:minter",
     "caricraft:ore_processor",
     "caricraft:potion_distiller",
-    "caricraft:caritech_terminal"
+    "caricraft:caritech_terminal",
+    "caricraft:tombstone"
   ]
 }

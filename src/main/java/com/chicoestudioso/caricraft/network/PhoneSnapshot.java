@@ -154,7 +154,26 @@ public record PhoneSnapshot(
      */
     public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions,
                               TownView town, FamilyView family, ChatView chat, int marryHearts, int interactRange, boolean hasRing,
-                              int maxChildren) {
+                              int maxChildren, DefenseView defense) {
+    }
+
+    /**
+     * Defensa de la aldea: asedios, aldeanos (vida, equipo, caídos) y construcciones declaradas.
+     *
+     * @param nightsUntilRaid noches de desafío que faltan para el asedio (0 si la próxima lo es)
+     * @param healCost        Carins de «curar a todos» ahora (0 si nadie está herido)
+     */
+    public record DefenseView(boolean inaugurated, int nightsUntilRaid, boolean raidNext, boolean raidActive, int raidWaves, int raidDeaths,
+                              long lastRaidDay, boolean lastRaidWon, boolean lastRaidFlawless, long healCost, List<DefenderView> defenders,
+                              List<BuildingView> buildings) {
+    }
+
+    /** Un aldeano en la defensa. {@code where} es «x, y, z» de su lápida si ha caído. */
+    public record DefenderView(String id, String name, boolean female, float hp, float maxHp, boolean loaded, boolean equipped,
+                               boolean defending, boolean fallen, String where, boolean staying) {
+    }
+
+    public record BuildingView(String type, String dimension, int x, int y, int z, boolean ok) {
     }
 
     /** @param distance bloques hasta el centro, o -1 si está en otra dimensión */

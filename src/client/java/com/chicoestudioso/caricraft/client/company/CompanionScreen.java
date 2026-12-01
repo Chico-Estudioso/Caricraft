@@ -175,7 +175,7 @@ public class CompanionScreen extends Screen {
         ui.round(x0 + 4, y0 + 4, x0 + leftW - 2, y0 + panelH - 4, THEME.card());
         if (entity != null) {
             int boxTop = y0 + 30;
-            int boxBottom = y0 + panelH - 62;
+            int boxBottom = y0 + panelH - 80;
             int scale = Math.max(20, (boxBottom - boxTop) * 2 / 5);
             InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0 + 8, boxTop, x0 + leftW - 6, boxBottom, entity.isBaby() ? scale * 3 / 2 : scale,
                     0.0625F, mouseX, mouseY, entity);
@@ -193,6 +193,15 @@ public class CompanionScreen extends Screen {
         ui.textFit(Component.translatable("caricraft.companion_screen.role", role,
                 Component.translatable(PhoneText.gendered("caricraft.company.personality." + c.personality(), f))), x0 + leftW / 2, y0 + 20,
                 leftW - 16, THEME.textDim());
+        // Órdenes rápidas siempre a la vista: sígueme o quédate aquí.
+        if (!c.child() || c.followingMe()) {
+            int bw = (leftW - 18) / 2;
+            int by = y0 + panelH - 76;
+            ui.button(x0 + 8, by, bw, 14, Component.translatable(c.followingMe() ? "caricraft.company.unfollow_short" : "caricraft.company.follow_short"),
+                    c.injured() ? Style.DISABLED : Style.PRIMARY, () -> act(PhoneAction.COMPANY_FOLLOW, ""));
+            ui.button(x0 + 12 + bw, by, bw, 14, Component.translatable("caricraft.company.stay_here_short"),
+                    c.injured() ? Style.DISABLED : Style.SECONDARY, () -> act(PhoneAction.COMPANY_STAY, "here"));
+        }
         int infoY = y0 + panelH - 58;
         // Corazones
         ui.text(Component.literal("♥"), x0 + 10, infoY, HEART);
@@ -301,6 +310,17 @@ public class CompanionScreen extends Screen {
     private void commands(PhoneSnapshot.CompanionView c, int x, int y, int w) {
         ui.button(x, y, w, 16, Component.translatable(c.followingMe() ? "caricraft.company.stay_button" : "caricraft.company.follow_button"),
                 c.injured() ? Style.DISABLED : Style.PRIMARY, () -> act(PhoneAction.COMPANY_FOLLOW, ""));
+        int half = (w - 4) / 2;
+        ui.button(x, y + 20, half, 16, Component.translatable("caricraft.company.stay_here"), c.injured() ? Style.DISABLED : Style.SECONDARY,
+                () -> act(PhoneAction.COMPANY_STAY, "here"));
+        ui.button(x + half + 4, y + 20, w - half - 4, 16, Component.translatable("caricraft.company.go_village"),
+                c.injured() ? Style.DISABLED : Style.SECONDARY, () -> act(PhoneAction.COMPANY_STAY, "village"));
+        ui.button(x, y + 40, w, 16, Component.translatable("caricraft.company.equipment"), c.child() || c.injured() ? Style.DISABLED : Style.PRIMARY,
+                () -> {
+                    act(PhoneAction.COMPANY_EQUIP, "");
+                    onClose();
+                });
+        y += 40;
         ui.button(x, y + 20, w, 16, Component.translatable("caricraft.companion_screen.chat"), Style.SECONDARY, () -> {
             send(PhoneAction.CHAT_OPEN, id.toString(), "", true);
             com.chicoestudioso.caricraft.client.phone.PhoneScreen phone = new com.chicoestudioso.caricraft.client.phone.PhoneScreen();
@@ -405,7 +425,9 @@ public class CompanionScreen extends Screen {
     private void info(PhoneSnapshot.CompanionView c, PhoneSnapshot snap, int x, int y, int w) {
         Component status;
         if (c.injured()) {
-            status = Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
+            status = c.recoversAt() < 0
+                    ? Component.translatable(PhoneText.gendered("caricraft.company.fallen", c.female()))
+                    : Component.translatable(PhoneText.gendered("caricraft.company.injured", c.female()),
                     PhoneText.remaining(c.recoversAt() - snap.serverTime()));
         } else if (c.followingMe()) {
             status = Component.translatable("caricraft.company.following_me");

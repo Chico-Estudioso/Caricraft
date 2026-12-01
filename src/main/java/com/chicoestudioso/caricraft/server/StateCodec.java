@@ -739,7 +739,56 @@ public final class StateCodec {
             log.add(new net.minecraft.nbt.LongArrayTag(new long[]{day.day(), day.wages(), day.taxes(), day.sales(), day.repaid()}));
         }
         tag.put("log", log);
+        tag.put("defense", writeDefense(town.defense));
         return tag;
+    }
+
+    private static CompoundTag writeDefense(com.chicoestudioso.caricraft.core.company.TownDefense d) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("nights", d.challengeNights);
+        tag.putBoolean("raidNext", d.raidNext);
+        tag.putLong("raidDay", d.raidDay);
+        tag.putBoolean("engaged", d.raidEngaged);
+        tag.putInt("alive", d.raidAlive);
+        tag.putInt("deaths", d.raidDeaths);
+        tag.putInt("waves", d.raidWaves);
+        tag.putLong("lastRaid", d.lastRaidDay);
+        tag.putBoolean("lastWon", d.lastRaidWon);
+        tag.putBoolean("lastFlawless", d.lastRaidFlawless);
+        net.minecraft.nbt.ListTag buildings = new net.minecraft.nbt.ListTag();
+        for (com.chicoestudioso.caricraft.core.company.Building b : d.buildings) {
+            CompoundTag one = new CompoundTag();
+            one.putString("type", b.type());
+            one.putString("dim", b.dimension());
+            one.putIntArray("pos", new int[]{b.x(), b.y(), b.z()});
+            one.putBoolean("ok", b.ok());
+            buildings.add(one);
+        }
+        tag.put("buildings", buildings);
+        return tag;
+    }
+
+    private static void readDefense(CompoundTag tag, com.chicoestudioso.caricraft.core.company.TownDefense d) {
+        d.challengeNights = tag.getInt("nights");
+        d.raidNext = tag.getBoolean("raidNext");
+        d.raidDay = tag.contains("raidDay") ? tag.getLong("raidDay") : -1;
+        d.raidEngaged = tag.getBoolean("engaged");
+        d.raidAlive = tag.getInt("alive");
+        d.raidDeaths = tag.getInt("deaths");
+        d.raidWaves = tag.getInt("waves");
+        d.lastRaidDay = tag.contains("lastRaid") ? tag.getLong("lastRaid") : -1;
+        d.lastRaidWon = tag.getBoolean("lastWon");
+        d.lastRaidFlawless = tag.getBoolean("lastFlawless");
+        d.buildings.clear();
+        net.minecraft.nbt.ListTag buildings = tag.getList("buildings", Tag.TAG_COMPOUND);
+        for (int i = 0; i < buildings.size(); i++) {
+            CompoundTag one = buildings.getCompound(i);
+            int[] pos = one.getIntArray("pos");
+            if (pos.length == 3) {
+                d.buildings.add(new com.chicoestudioso.caricraft.core.company.Building(one.getString("type"), one.getString("dim"),
+                        pos[0], pos[1], pos[2], one.getBoolean("ok")));
+            }
+        }
     }
 
     private static void readTown(CompoundTag tag, com.chicoestudioso.caricraft.core.company.Town town) {
@@ -755,6 +804,7 @@ public final class StateCodec {
                 tag.getInt("tax"), tag.getLong("treasury"), tag.getLong("debt"), tag.contains("payday") ? tag.getLong("payday") : Long.MIN_VALUE,
                 tag.getInt("beds"), tag.contains("salesDay") ? tag.getLong("salesDay") : Long.MIN_VALUE, tag.getLong("sales"),
                 tag.getLong("totalTaxes"), log);
+        readDefense(tag.getCompound("defense"), town.defense);
     }
 
     private static CompoundTag writeChat(com.chicoestudioso.caricraft.core.company.ChatLog chat) {

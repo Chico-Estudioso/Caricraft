@@ -165,7 +165,15 @@ public enum PhoneAction {
     /** Infusor mecánico: mecanizar un tótem de inmortalidad (nivel I y II). arg1 = hueco. */
     MECH_TOTEM,
     /** Acuñadoras: recoger lo acuñado (solo de noche). arg1 = «dimensión|x|y|z». */
-    MINTER_COLLECT;
+    MINTER_COLLECT,
+    /** Compañía: abrir el equipo (armadura, arma y flechas) de un compañero cercano. arg1 = id. */
+    COMPANY_EQUIP,
+    /** Compañía: «quédate aquí» o «vuelve a la aldea». arg1 = id, arg2 = here | village. */
+    COMPANY_STAY,
+    /** Aldea: curar a todos los aldeanos (Carins). */
+    TOWN_HEAL,
+    /** Aldea: declarar una construcción donde está el jugador. arg1 = tipo (graveyard…). */
+    TOWN_BUILD;
 
     private static final PhoneAction[] VALUES = values();
 

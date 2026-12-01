@@ -68,6 +68,9 @@ public final class ModBlocks {
             com.chicoestudioso.caricraft.block.entity.PotionDistillerBlockEntity::new,
             () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.POTION_DISTILLER);
     public static final CaritechTerminalBlock CARITECH_TERMINAL = new CaritechTerminalBlock(metal().lightLevel(state -> 3));
+    /** Lápida de los aldeanos de la Compañía (no es de Caritech: no va en su pestaña). */
+    public static final TombstoneBlock TOMBSTONE = new TombstoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
+            .strength(1.5F, 1200.0F).sound(SoundType.STONE).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     private ModBlocks() {
     }
@@ -90,6 +93,8 @@ public final class ModBlocks {
         reg("ore_processor", ORE_PROCESSOR);
         reg("potion_distiller", POTION_DISTILLER);
         reg("caritech_terminal", CARITECH_TERMINAL);
+        Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("tombstone"), TOMBSTONE);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tombstone"), new BlockItem(TOMBSTONE, new Item.Properties().stacksTo(1)));
     }
 
     private static void reg(String id, Block block) {

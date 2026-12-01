@@ -29,6 +29,9 @@ public final class ModBlockEntities {
     public static final BlockEntityType<PotionDistillerBlockEntity> POTION_DISTILLER = BlockEntityType.Builder.of(PotionDistillerBlockEntity::new,
             ModBlocks.POTION_DISTILLER).build(null);
 
+    public static final BlockEntityType<TombstoneBlockEntity> TOMBSTONE = BlockEntityType.Builder.of(TombstoneBlockEntity::new,
+            ModBlocks.TOMBSTONE).build(null);
+
     private ModBlockEntities() {
     }
 
@@ -42,6 +45,7 @@ public final class ModBlockEntities {
         reg("minter", MINTER);
         reg("ore_processor", ORE_PROCESSOR);
         reg("potion_distiller", POTION_DISTILLER);
+        reg("tombstone", TOMBSTONE);
         // Energía para la API común: cualquier mod que la use (Oritech, Tech Reborn…) se conecta a Caritech.
         energy(BATTERY);
         energy(SOLAR_PANEL);

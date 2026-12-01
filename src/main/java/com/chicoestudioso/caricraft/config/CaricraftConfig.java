@@ -210,6 +210,8 @@ public final class CaricraftConfig {
         public int injuryHearts = 5;
         /** Minutos que tarda en volver a la aldea tras caer herido. */
         public int recoverMinutes = 10;
+        /** Los aldeanos que mueren dejan una lápida y hay que revivirlos (tótem mecanizado II en el cementerio). Si es falso, vuelven heridos pasado {@code recoverMinutes}. */
+        public boolean tombstones = true;
         /** Corazones como mucho por jugador, compañero y día con las interacciones en persona. */
         public int interactHeartsPerDay = 15;
         /** Bloques como mucho para interactuar en persona. */

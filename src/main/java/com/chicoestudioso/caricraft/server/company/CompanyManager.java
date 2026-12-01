@@ -154,6 +154,15 @@ public final class CompanyManager {
         BlockPos pos = entity.blockPosition();
         owner.companion().seenAt(entity.level().dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ());
         apply(entity, owner.party(), owner.companion());
+        // Doble trabajo: con equipo, en las noches de desafío defiende la aldea.
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod != null) {
+            MinecraftServer server = mod.server();
+            boolean challenge = mod.core().challenge().isChallengeNight(owner.party(),
+                    com.chicoestudioso.caricraft.server.challenge.ChallengeManager.day(server),
+                    com.chicoestudioso.caricraft.server.challenge.ChallengeManager.night(server));
+            entity.setDefending(challenge && !owner.companion().child() && entity.equipped());
+        }
     }
 
     /** Ánimo del compañero de esa entidad (para el molino), o 0. */
@@ -182,6 +191,13 @@ public final class CompanyManager {
         Owner owner = find(entity.getUUID());
         CaricraftServer mod = CaricraftServer.get();
         if (owner == null || mod == null) {
+            return;
+        }
+        if (mod.core().config().company.tombstones) {
+            VillageDefense.onDeath(mod, level, entity, owner.party(), owner.companion());
+            BlockPos at = entity.blockPosition();
+            notifyParty(mod, owner.party(), "caricraft.notify.company_fallen", List.of(owner.companion().name(),
+                    at.getX() + ", " + at.getY() + ", " + at.getZ()));
             return;
         }
         mod.core().company().injure(owner.companion(), mod.core().clock().now());
@@ -239,6 +255,7 @@ public final class CompanyManager {
             }
             TownService.Payday payday = mod.core().town().payday(party, day, now);
             if (payday.closed()) {
+                VillageDefense.recheck(mod, party);
                 mod.markDirty();
                 if (state.town().inaugurated() && (payday.wages() > 0 || payday.sales() > 0)) {
                     Companion speaker = speaker(state, now);
@@ -316,6 +333,15 @@ public final class CompanyManager {
     private static ServerLevel level(MinecraftServer server, String dimension) {
         ResourceLocation id = ResourceLocation.tryParse(dimension);
         return id == null ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, id));
+    }
+
+    /** Para la defensa de la aldea: hace aparecer a un compañero (al revivirlo). */
+    static CompanionEntity spawnAt(ServerLevel level, Party party, Companion c, double x, double y, double z) {
+        return spawn(level, party, c, x, y, z);
+    }
+
+    static ServerLevel levelOf(MinecraftServer server, String dimension) {
+        return level(server, dimension);
     }
 
     private static CompanionEntity spawn(ServerLevel level, Party party, Companion c, double x, double y, double z) {
@@ -1197,7 +1223,7 @@ public final class CompanyManager {
     public static PhoneSnapshot.CompanyView view(CaricraftServer mod, ServerPlayer player, Party party) {
         CompanyService service = mod.core().company();
         if (!service.enabled() || party == null) {
-            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0);
+            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0, null);
         }
         var settings = service.settings();
         long now = mod.core().clock().now();
@@ -1213,14 +1239,78 @@ public final class CompanyManager {
             UUID following = c.following();
             companions.add(new PhoneSnapshot.CompanionView(c.id().toString(), c.name(), c.female(), c.skinSeed(), c.profession().id(),
                     c.hearts(), CompanyService.band(c.hearts()), me.equals(following), following != null && !me.equals(following),
-                    c.injured(now), c.injured(now) ? c.recoversAt() : 0,
+                    c.injured(now), c.fallen() ? -1 : c.injured(now) ? c.recoversAt() : 0,
                     c.lastDimension().isEmpty() ? -1 : distance(player, dimension, c.lastDimension(), c.lastX(), c.lastY(), c.lastZ()),
                     c.mood(now), c.personality().id(), c.spouseName(), me.equals(c.spouse()), c.child(), c.adultAt(), c.born(),
                     List.copyOf(c.parentNames()), c.workDay() == day ? c.workUnits() : 0, c.lastWage(), c.parentSeed()));
         }
         return new PhoneSnapshot.CompanyView(true, village, service.hireCost(party), settings.maxCompanions, settings.jobHearts, companions,
                 townView(mod, party, me, now, day), familyView(mod, party, me, now), chatView(party, me), settings.marryHearts,
-                settings.interactRange, hasRing(player), settings.maxChildren);
+                settings.interactRange, hasRing(player), settings.maxChildren, defenseView(mod, party));
+    }
+
+    private static PhoneSnapshot.DefenseView defenseView(CaricraftServer mod, Party party) {
+        var d = party.company().town().defense;
+        List<PhoneSnapshot.DefenderView> defenders = new ArrayList<>();
+        for (Companion c : party.company().companions()) {
+            if (c.child()) {
+                continue;
+            }
+            CompanionEntity entity = c.fallen() ? null : loaded(mod.server(), c.id());
+            defenders.add(new PhoneSnapshot.DefenderView(c.id().toString(), c.name(), c.female(), entity == null ? 0 : entity.getHealth(),
+                    entity == null ? 0 : entity.getMaxHealth(), entity != null, entity != null && entity.equipped(),
+                    entity != null && entity.defending(), c.fallen(), c.fallen() ? c.lastX() + ", " + c.lastY() + ", " + c.lastZ() : "",
+                    entity != null && entity.stayPosition() != null));
+        }
+        List<PhoneSnapshot.BuildingView> buildings = d.buildings.stream()
+                .map(b -> new PhoneSnapshot.BuildingView(b.type(), b.dimension(), b.x(), b.y(), b.z(), b.ok())).toList();
+        return new PhoneSnapshot.DefenseView(party.company().town().inaugurated(),
+                com.chicoestudioso.caricraft.core.company.DefenseRules.nightsUntilRaid(d), d.raidNext, d.raidActive(), d.raidWaves, d.raidDeaths,
+                d.lastRaidDay, d.lastRaidWon, d.lastRaidFlawless, VillageDefense.healCost(mod, party), defenders, buildings);
+    }
+
+    /** Abre el equipo de un compañero cercano (a 6 bloques o menos). */
+    public static ActionResult equip(CaricraftServer mod, ServerPlayer player, String id) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        Companion c = party == null || uuid == null ? null : party.company().get(uuid);
+        if (c == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        if (c.child()) {
+            return ActionResult.fail("company_equip_child", c.name());
+        }
+        CompanionEntity entity = loaded(mod.server(), uuid);
+        if (entity == null || entity.level() != player.level() || entity.distanceToSqr(player) > 6 * 6) {
+            return ActionResult.fail("company_equip_far", c.name());
+        }
+        entity.openEquipment(player);
+        return null;
+    }
+
+    /** «Quédate aquí» (mode = here) o «vuelve a la aldea» (mode = village). */
+    public static ActionResult stay(CaricraftServer mod, ServerPlayer player, String id, String mode) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        Companion c = party == null || uuid == null ? null : party.company().get(uuid);
+        if (c == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        CompanionEntity entity = loaded(mod.server(), uuid);
+        if (entity == null) {
+            return ActionResult.fail("company_equip_far", c.name());
+        }
+        if (c.following() != null) {
+            mod.core().company().toggleFollow(party, uuid, c.following());
+        }
+        if ("here".equals(mode)) {
+            entity.stayAt(entity.blockPosition());
+            refresh(mod.server(), party);
+            return ActionResult.ok("company_stay_here", c.name());
+        }
+        entity.stayAt(null);
+        refresh(mod.server(), party);
+        return ActionResult.ok("company_go_village", c.name());
     }
 
     private static PhoneSnapshot.TownView townView(CaricraftServer mod, Party party, UUID me, long now, long day) {

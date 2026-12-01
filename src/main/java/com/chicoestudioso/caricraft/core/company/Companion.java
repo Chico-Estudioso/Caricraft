@@ -112,6 +112,26 @@ public final class Companion {
         return recoversAt > now;
     }
 
+    /** Murió y espera en su lápida a que lo revivan (con un tótem mecanizado II, en el cementerio). */
+    public boolean fallen() {
+        return recoversAt == Long.MAX_VALUE;
+    }
+
+    /** Muere: queda «herido para siempre» hasta que lo revivan, y se apunta dónde. */
+    public void fall(String dimension, int x, int y, int z) {
+        recoversAt = Long.MAX_VALUE;
+        following = null;
+        lastDimension = dimension == null ? "" : dimension;
+        lastX = x;
+        lastY = y;
+        lastZ = z;
+    }
+
+    /** Vuelve a la vida. */
+    public void revive() {
+        recoversAt = 0;
+    }
+
     public String lastDimension() {
         return lastDimension;
     }
