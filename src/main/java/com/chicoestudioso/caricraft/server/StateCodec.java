@@ -186,6 +186,9 @@ public final class StateCodec {
         challenge.putLong("xp", ch.xp());
         challenge.putString("tier", ch.tier().id());
         challenge.putLong("startDay", ch.startDay());
+        challenge.putInt("passes", ch.passes());
+        challenge.putInt("passProgress", ch.passProgress());
+        challenge.putInt("skipped", ch.skipped());
         ListTag bosses = new ListTag();
         for (com.chicoestudioso.caricraft.core.challenge.ChallengeState.BossRecord b : ch.bosses()) {
             CompoundTag e = new CompoundTag();
@@ -327,6 +330,7 @@ public final class StateCodec {
             }
             party.challenge().restoreTier(tier, c.contains("startDay") ? c.getLong("startDay")
                     : com.chicoestudioso.caricraft.core.challenge.ChallengeState.UNSET);
+            party.challenge().restorePasses(c.getInt("passes"), c.getInt("passProgress"), c.getInt("skipped"));
             ListTag bosses = c.getList("bosses", Tag.TAG_COMPOUND);
             List<com.chicoestudioso.caricraft.core.challenge.ChallengeState.BossRecord> records = new ArrayList<>();
             for (int i = 0; i < bosses.size(); i++) {

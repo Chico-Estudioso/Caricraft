@@ -1718,6 +1718,9 @@ final class PhonePages {
         // Categoría (superficie, Infierno o Fin) y días de gracia
         y += challengeTier(s, c.tier(), x, y, w);
 
+        // Incrementos de poder: cómo van los mobs ahora y qué añade el siguiente nivel
+        y += challengePower(s, c, x, y, w);
+
         // Jefes del desafío
         y += RoutinePages.bosses(s, c, x, y, w);
 
@@ -1737,6 +1740,7 @@ final class PhonePages {
                     () -> s.send(PhoneAction.CHALLENGE_BRING_FORWARD, ""));
             y += BUTTON_H + 3 + 4;
             y += ui.wrapped(Component.translatable("caricraft.phone.challenge.bring_forward_help"), x, y, w, t.textDim()) + 4;
+            y += challengePasses(s, snap, c, x, y, w);
         } else {
             y += ui.wrapped(Component.translatable("caricraft.phone.challenge.no_sleep"), x, y, w, t.bad()) + 4;
         }
@@ -1885,6 +1889,94 @@ final class PhonePages {
     private static final int TIER_END = 0xFF6A3FA0;
 
     /** Tarjeta de la categoría del desafío: nombre, qué cambia, cuánto se refuerzan los mobs y la gracia. */
+    private static String times(double value) {
+        return "×" + String.format(java.util.Locale.ROOT, "%.2f", value).replace('.', ',');
+    }
+
+    private static String percent(double value) {
+        return Math.round(value * 100) + " %";
+    }
+
+    /** Tabla de incrementos de poder: este nivel → el siguiente. */
+    private static int challengePower(PhoneScreen s, PhoneSnapshot.ChallengeView c, int x, int y, int w) {
+        PhoneSnapshot.PowerView p = c.power();
+        if (p == null) {
+            return 0;
+        }
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        PhoneSnapshot.PowerStep a = p.now();
+        PhoneSnapshot.PowerStep b = p.next();
+        boolean open = s.challengePowerOpen;
+        ui.round(x, y, x + w, y + 16, PhoneTheme.mix(CHALLENGE_RED, t.card(), 0.18f));
+        ui.textClipped(Component.translatable("caricraft.phone.challenge.power_title", a.level()).withStyle(ChatFormatting.BOLD), x + 5, y + 4,
+                w - 22, t.text());
+        ui.textRight(Component.literal(open ? "▲" : "▼"), x + w - 5, y + 4, t.textDim());
+        ui.hit(x, y, x + w, y + 16, () -> s.challengePowerOpen = !s.challengePowerOpen);
+        y += 19;
+        if (!open) {
+            return y - top + 2;
+        }
+        java.util.List<String[]> rows = new java.util.ArrayList<>();
+        rows.add(new String[]{"health", times(a.health()), b == null ? "" : times(b.health())});
+        rows.add(new String[]{"damage", times(a.damage()), b == null ? "" : times(b.damage())});
+        rows.add(new String[]{"gear", String.valueOf(a.gear()), b == null ? "" : String.valueOf(b.gear())});
+        rows.add(new String[]{"effects", String.valueOf(a.effects()), b == null ? "" : String.valueOf(b.effects())});
+        if (a.absorption() > 0 || b != null && b.absorption() > 0) {
+            rows.add(new String[]{"absorption", String.valueOf(a.absorption()), b == null ? "" : String.valueOf(b.absorption())});
+        }
+        rows.add(new String[]{"elite", percent(a.elite()), b == null ? "" : percent(b.elite())});
+        rows.add(new String[]{"horde", percent(a.horde()), b == null ? "" : percent(b.horde())});
+        rows.add(new String[]{"squads", a.squads() + " × " + a.squadSize(), b == null ? "" : b.squads() + " × " + b.squadSize()});
+        if (p.pokemonNow() > 0) {
+            rows.add(new String[]{"pokemon", times(p.pokemonNow()), b == null ? "" : times(p.pokemonNext())});
+        }
+        int col = w - 4;
+        ui.text(Component.translatable("caricraft.phone.challenge.power_now"), x + col - 80, y, t.textDim());
+        ui.text(Component.translatable(b == null ? "caricraft.phone.challenge.power_max" : "caricraft.phone.challenge.power_next", a.level() + 1),
+                x + col - 38, y, t.textDim());
+        y += 11;
+        for (String[] row : rows) {
+            ui.round(x, y, x + w, y + 14, t.card());
+            ui.textClipped(Component.translatable("caricraft.phone.challenge.power." + row[0]), x + 5, y + 3, w - 92, t.text());
+            ui.text(row[1], x + col - 80, y + 3, t.text());
+            boolean up = !row[2].isEmpty() && !row[2].equals(row[1]);
+            ui.text(row[2], x + col - 38, y + 3, up ? CHALLENGE_RED : t.textDim());
+            y += 16;
+        }
+        if (a.fireResistance()) {
+            y += ui.wrapped(Component.translatable("caricraft.phone.challenge.power.fire"), x, y, w, t.textDim()) + 2;
+        }
+        y += ui.wrapped(Component.translatable("caricraft.phone.challenge.power_help"), x, y, w, t.textDim()) + 4;
+        return y - top;
+    }
+
+    /** Pases para saltar la próxima noche obligatoria. */
+    private static int challengePasses(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.ChallengeView c, int x, int y, int w) {
+        PhoneSnapshot.PowerView p = c.power();
+        if (p == null || p.passEvery() <= 0) {
+            return 0;
+        }
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        Component info = Component.translatable("caricraft.phone.challenge.passes", p.passes(), p.maxPasses(), p.passProgress(), p.passEvery());
+        int h = Math.max(24, ui.wrappedHeight(info, w - 30) + 8);
+        ui.round(x, y, x + w, y + h, PhoneTheme.mix(t.good(), t.card(), 0.2f));
+        ui.item("minecraft:paper", x + 4, y + (h - 16) / 2);
+        ui.wrapped(info, x + 24, y + 4, w - 30, t.text());
+        y += h + 3;
+        boolean can = p.passes() > 0 && !p.raidNext() && snap.balance() >= p.skipCost();
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.phone.challenge.skip", PhoneText.number(p.skipCost())),
+                can ? Style.SECONDARY : Style.DISABLED, () -> s.send(PhoneAction.CHALLENGE_SKIP, ""));
+        y += BUTTON_H + 5;
+        Component help = Component.translatable(p.raidNext() ? "caricraft.phone.challenge.skip_raid" : "caricraft.phone.challenge.skip_help",
+                c.intervalNights());
+        y += ui.wrapped(help, x, y, w, p.raidNext() ? t.bad() : t.textDim()) + 4;
+        return y - top;
+    }
+
     private static int challengeTier(PhoneScreen s, PhoneSnapshot.TierView tier, int x, int y, int w) {
         if (tier == null || !tier.enabled()) {
             return 0;

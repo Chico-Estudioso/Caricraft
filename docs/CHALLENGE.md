@@ -194,6 +194,34 @@ Con Cobblemon instalado, los Pokémon que tengas **sacados** te ayudan en las no
 - **Prueba en partida:** un Charizard de nivel 50 contra un zombi de nivel 10 con armadura de diamante y Protección IV le quita unos 13 de vida por golpe y lo tumba en unos 4 segundos; un zombi de ese nivel le quita unos 9 PS por golpe (de 147).
 - Admin: `/caricraft desafio pokemon` saca al primer Pokémon sano del equipo (para probarlo).
 
+## Incrementos de poder
+En la app Desafío, la tabla **Poder de los mobs** (incrementos de poder) enseña cómo salen ahora los mobs (al empezar la noche) y qué añade el **siguiente nivel**, con lo que cambia en rojo:
+- vida y daño de los mobs (multiplicadores);
+- nivel del equipo (armadura, armas y encantamientos) y de los efectos de poción;
+- Absorción (en el Infierno y el Fin);
+- probabilidad de élite y de horda;
+- escuadrones por noche × mobs por escuadrón;
+- **escala del daño de tus Pokémon** (CobbleCari): acompaña el 70 % de la vida extra de los mobs.
+
+Cada oleada de la noche suma un nivel a esos valores; con los días de gracia se aplica su tope. Se pliega y despliega tocando el título.
+
+## Pases para saltar noches
+- Se gana **1 pase cada 3 noches de desafío superadas** (`skipEveryNights`), y se guardan **como mucho 2** (`maxSkipPasses`).
+- Usarlo cuesta además **50 + 10 × nivel** Carins (`skipBaseCost`, `skipCostPerLevel`).
+- **Salta la próxima noche obligatoria:**
+  - esa noche no hay desafío ni premio;
+  - el siguiente obligatorio llega `intervalNights` noches después;
+  - avisa al compañero del dúo.
+- **No se puede saltar:**
+  - con el desafío en marcha;
+  - una noche que el dúo ha adelantado;
+  - un **asedio a la aldea**: si la próxima noche de desafío es un asedio, la app lo dice y el botón no funciona.
+- Admin: `/caricraft desafio pases <n>` (nivel 2) pone los pases del dúo.
+
+| Incrementos de poder | Pases |
+|---|---|
+| ![Poder](img/desafio_poder.png) | ![Pases](img/desafio_pases.png) |
+
 ## Misiones de caza
 `first_challenge`, `night_hunter`, `duo_survivors`, `duo_trophies`, `elite_hunters`, `daily_hunt`, `weekly_hunt`, `milestone_hunter` y `milestone_nights` (ver `default_missions.json`). Usan:
 - `KILL_ENTITY` con el objetivo `challenge` (solo cuentan los mobs del desafío).
@@ -220,4 +248,4 @@ Para hacerlo a mano, basta con borrar esas entradas del JSON.
 - Al cargar chunks se retiran los mobs etiquetados que quedaron de noches pasadas, y cada 10 s se barren los que sobran en todas las dimensiones (`ChallengeManager.sweep`). Los atacantes de los cofres (`caricraft_ambush`) se retiran igual si su cofre ya no existe.
 - `ChallengeChests` lleva los cofres del desafío (en memoria). El Pokémon guardián usa la API de Cobblemon (`PokemonProperties.createEntity`, `PokemonEntity.isBattling`, equipo y PC del jugador) a través de `PokemonBackend`.
 - `ChallengeService.scaling` (núcleo, con tests en `ChallengeTierTest`) calcula el refuerzo de cada categoría; `ChallengeGear` lo aplica. `ChallengeTiers` sube la categoría con el evento `ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD` de Fabric API (y al entrar en el servidor).
-- Comandos de administración: `/caricraft desafio iniciar|terminar|nivel <n>|cofre [emboscada|guardian]|categoria <categoría>|gracia <días>` (nivel 2).
+- Comandos de administración: `/caricraft desafio iniciar|terminar|nivel <n>|cofre [emboscada|guardian]|categoria <categoría>|gracia <días>|pases <n>` (nivel 2).

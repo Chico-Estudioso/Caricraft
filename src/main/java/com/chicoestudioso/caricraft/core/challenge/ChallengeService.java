@@ -417,6 +417,14 @@ public final class ChallengeService {
             chronicle.add(party, ChronicleEntry.CHALLENGE_SURVIVED, null, "", String.valueOf(s.nightsCompleted),
                     String.valueOf(kills), String.valueOf(s.nightCarins));
             gainXp(party, config.challenge.xpPerNight);
+            // Pases para saltar noches: uno cada skipEveryNights superadas, hasta maxSkipPasses.
+            if (config.challenge.skipEveryNights > 0) {
+                s.passProgress++;
+                if (s.passProgress >= config.challenge.skipEveryNights) {
+                    s.passProgress = 0;
+                    s.passes = Math.min(Math.max(0, config.challenge.maxSkipPasses), s.passes + 1);
+                }
+            }
         }
         return new ChallengeEvent(survived ? ChallengeEvent.Kind.SURVIVED : ChallengeEvent.Kind.ENDED, false,
                 level(party), kills, s.nightCarins, bonus, previous);
@@ -437,6 +445,63 @@ public final class ChallengeService {
         s.scheduledDay = day;
         s.forced = false;
         return ActionResult.ok(night ? "challenge_starting" : "challenge_scheduled");
+    }
+
+    /** Carins que cuesta además usar un pase: {@code skipBaseCost + skipCostPerLevel × nivel}. */
+    public long skipCost(Party party) {
+        return config.challenge.skipBaseCost + config.challenge.skipCostPerLevel * level(party);
+    }
+
+    /**
+     * Usa un pase para saltar la próxima noche obligatoria: no hay desafío esa noche (ni premio) y la siguiente llega
+     * {@code intervalNights} después. No se puede con el desafío en marcha, con uno adelantado por el dúo ni si la próxima
+     * noche es un asedio a la aldea ({@code raidNext}).
+     */
+    public ActionResult skipNight(Party party, long day, boolean raidNext) {
+        if (!enabled()) {
+            return ActionResult.fail("challenge_disabled");
+        }
+        ChallengeState s = party.challenge();
+        if (s.active) {
+            return ActionResult.fail("challenge_active");
+        }
+        if (s.scheduledDay == day) {
+            return ActionResult.fail("challenge_skip_scheduled");
+        }
+        if (raidNext) {
+            return ActionResult.fail("challenge_skip_raid");
+        }
+        if (s.passes <= 0) {
+            return ActionResult.fail("challenge_no_pass", config.challenge.skipEveryNights);
+        }
+        long cost = skipCost(party);
+        EconomyService.Result paid = economy.debit(party.wallet(), cost, "challenge_skip", String.valueOf(day));
+        if (paid == EconomyService.Result.INSUFFICIENT_FUNDS) {
+            return ActionResult.fail("insufficient_funds", cost - party.wallet().balance());
+        }
+        if (paid != EconomyService.Result.OK) {
+            return ActionResult.fail("invalid_amount");
+        }
+        if (s.lastChallengeDay == ChallengeState.UNSET) {
+            s.lastChallengeDay = day;
+        }
+        long skippedDay = day + nightsUntilForced(party, day);
+        s.lastChallengeDay = skippedDay;
+        s.passes--;
+        s.skipped++;
+        return ActionResult.ok("challenge_skipped", skippedDay - day, cost, config.challenge.intervalNights);
+    }
+
+    /** Cómo de fuertes son los mobs a un nivel (con el tope de los días de gracia): refuerzo, élites, hordas y escuadrones. */
+    public record Power(int level, ChallengeScaling scaling, double elite, double horde, int squads, int squadSize) {
+    }
+
+    public Power power(Party party, int groupLevel) {
+        ChallengeTier tier = tier(party);
+        boolean grace = graceDaysLeft(party) > 0;
+        int level = Math.min(graceCap(party), Math.max(1, groupLevel));
+        return new Power(level, scaling(tier, level), eliteChance(level, tier), hordeChance(level, tier, grace), squadsPerNight(level),
+                squadSize(level));
     }
 
     /** Fuerza el final (administración). */

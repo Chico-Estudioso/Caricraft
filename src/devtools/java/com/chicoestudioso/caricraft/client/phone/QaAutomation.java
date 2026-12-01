@@ -100,6 +100,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptVillageWork();
         } else if ("RC".equals(role)) {
             scriptRecruitCommerce();
+        } else if ("CP".equals(role)) {
+            scriptChallengePasses();
         } else {
             scriptB();
         }
@@ -4191,5 +4193,61 @@ public final class QaAutomation implements ClientModInitializer {
             case "nature" -> "campo y granjas";
             default -> "pokemon";
         };
+    }
+
+    /** App Desafío: incrementos de poder y pases para saltar noches (los asedios no se saltan). */
+    private void scriptChallengePasses() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("carins give Dev1 3000");
+            cmd("caricraft desafio gracia 0");
+        });
+        then(40, () -> {
+            var c = snap().challenge();
+            var p = c.power();
+            log("CP nivel=" + c.level() + " faltan=" + c.nightsUntilForced() + " pases=" + p.passes() + "/" + p.maxPasses() + " progreso="
+                    + p.passProgress() + "/" + p.passEvery() + " coste=" + p.skipCost());
+            log("CP ahora vida=" + p.now().health() + " daño=" + p.now().damage() + " élite=" + p.now().elite() + " escuadrones="
+                    + p.now().squads() + "x" + p.now().squadSize() + " pokémon=" + p.pokemonNow());
+            log("CP siguiente " + (p.next() == null ? "máximo" : "vida=" + p.next().health() + " daño=" + p.next().damage()
+                    + " pokémon=" + p.pokemonNext()));
+            act(PhoneAction.CHALLENGE_SKIP, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("caricraft desafio pases 2");
+        });
+        then(20, () -> {
+            phone().navigate(PhonePage.CHALLENGE);
+        });
+        then(100, () -> phone().scrollTo(215));
+        shot("cp01_poder");
+        then(10, () -> phone().scrollTo(640));
+        shot("cp02_pases");
+        then(10, () -> {
+            log("CP antes saldo=" + snap().balance() + " faltan=" + snap().challenge().nightsUntilForced());
+            act(PhoneAction.CHALLENGE_SKIP, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            var c = snap().challenge();
+            log("CP después saldo=" + snap().balance() + " faltan=" + c.nightsUntilForced() + " pases=" + c.power().passes()
+                    + " saltadas=" + c.power().skipped());
+            // Con un asedio pendiente no se puede saltar.
+            act(PhoneAction.COMPANY_FOUND, "Villa Pases");
+        });
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Pases"));
+        then(20, () -> cmd("caricraft compania asedio"));
+        then(20, () -> {
+            log("CP asedio pendiente=" + snap().challenge().power().raidNext());
+            act(PhoneAction.CHALLENGE_SKIP, "");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("CP pases tras asedio=" + snap().challenge().power().passes());
+        });
+        then(20, () -> log("CP fin"));
     }
 }

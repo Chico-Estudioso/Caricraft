@@ -161,6 +161,7 @@ public final class PhoneActionHandler {
                 case TRAVEL_DECLINE -> TravelManager.decline(mod, player);
                 case CHALLENGE_BRING_FORWARD -> core.challenge().bringForward(core.partyOf(uuid),
                         ChallengeManager.day(mod.server()), ChallengeManager.night(mod.server()));
+                case CHALLENGE_SKIP -> ChallengeManager.skip(mod, player);
                 case TRASH_SLOT -> com.chicoestudioso.caricraft.server.trash.TrashManager.trashSlot(mod, player, payload.arg1(),
                         "all".equals(payload.arg2()));
                 case TRASH_CURSOR -> com.chicoestudioso.caricraft.server.trash.TrashManager.trashCursor(mod, player, payload.arg1());
