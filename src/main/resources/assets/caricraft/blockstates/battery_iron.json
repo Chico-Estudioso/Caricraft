@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "caricraft:block/battery_iron"
+    },
+    "facing=east": {
+      "model": "caricraft:block/battery_iron",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "caricraft:block/battery_iron",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "caricraft:block/battery_iron",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "caricraft:block/battery_iron",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "caricraft:block/battery_iron",
+      "x": 90
+    }
+  }
+}

@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- **Caritech** (ver `docs/CARITECH.md`): energía para Caricraft con la API común de Fabric (**Team Reborn Energy 4.1.0**, la de Oritech y Tech Reborn, MIT, dentro del JAR). Unidad: E.
+  - **Cables** de cobre, hierro, oro y diamante (128 a 8.192 E/t) que forman redes y reparten a partes iguales entre las máquinas, también de otros mods. **Kits** para mejorar hasta 16 cables de golpe.
+  - **Baterías** de cobre, hierro y diamante (100.000 a 10.000.000 E) con salida por la cara roja.
+  - Generadores renovables: **panel solar** y **panel solar avanzado**, **aerogenerador canalizado** (rotor en un tubo con textura animada, más arriba y despejado más energía, más con tormenta) y **resonador de sculk**, una energía nueva que capta las vibraciones de alrededor.
+  - **Generador de rancho** (CobbleCari): energía por cada Pokémon en los ranchos cercanos, los eléctricos el triple.
+  - **Molino de la aldea** con el oficio nuevo de **molinero** de Caricraft & Compañía (hasta 4 por molino).
+  - **Mejoras** de velocidad y de capacidad (hasta 4 de cada una), **llave inglesa** (girar, información y desmontar sin perder nada), circuitos, bobinas y carcasas. Todo con receta, pestaña propia en el creativo y algunas piezas a la venta en el Mercado.
+  - Texturas y modelos propios con estilo de mod técnico clásico.
 - **Caricraft & Compañía 2** (ver `docs/COMPANY.md`):
   - **Pantalla de interacción** al estilo de Minecraft Comes Alive (código y diseño propios): clic derecho sobre un compañero muestra su modelo en grande, corazones, ánimo, forma de ser y familia, con pestañas para interactuar (charlar, saludar, bromear, halagar, abrazar, coquetear, besar), órdenes, trabajo, familia e información. Lo que contesta sale en un bocadillo.
   - **Forma de ser** (amable, bromista, tímido, gruñón, coqueto, seguro de sí), **ánimo** y **recuerdos**: lo que pasa por CariChat o en persona sale después en lo que dicen.

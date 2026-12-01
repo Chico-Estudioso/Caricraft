@@ -16,6 +16,7 @@ Solo se declara "probado" lo que aparece en `docs/QA_REPORT.md`.
 ## Licencias
 - Cobblemon: MPL-2.0. Se compila contra su API publicada; no se incluye en el JAR.
 - Fabric API: Apache-2.0.
+- Team Reborn Energy 4.1.0 (Caritech): MIT. **Es lo único que va dentro del JAR de Caricraft** (jar-in-jar), con su propia licencia y metadatos; la MIT lo permite. Es la API común de energía de Fabric (Oritech, Tech Reborn).
 - Radical Cobblemon Trainers (RCT, gimnasios de COBBLEVERSE): LGPL-3.0. Solo se lee el level cap por reflexión (`RctBridge`); no se compila contra él ni se incluye nada suyo. Sin RCT, esa parte no hace nada.
 - FTB Quests, FTB Library y FTB Teams: todos los derechos reservados. Cobblemon Quests Reloaded: CC-BY-NC-4.0. Son opcionales: no se incluyen, no se compila contra ellos y no se redistribuye nada suyo. El libro de misiones (`docs/QUESTS.md`) es contenido propio que el mod escribe en `config/ftbquests/quests`.
 - COBBLEVERSE: todos los derechos reservados. No se copia ni redistribuye nada del modpack.

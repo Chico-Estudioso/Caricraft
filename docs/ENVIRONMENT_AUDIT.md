@@ -64,7 +64,9 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
 
 ## Dependencias declaradas de Caricraft (`fabric.mod.json`)
 
-- [H] `depends` (obligatorias): `fabricloader` ≥ 0.19.5, `minecraft` 1.21.1, `java` ≥ 21 y `fabric-api` ≥ 0.116.18+1.21.1.
+- [H] `depends` (obligatorias): `fabricloader` ≥ 0.19.5, `minecraft` 1.21.1, `java` ≥ 21, `fabric-api` ≥ 0.116.18+1.21.1 y `team_reborn_energy` ≥ 4.1.0.
+- [H] **Team Reborn Energy 4.1.0** (`teamreborn:energy:4.1.0` de maven.fabricmc.net, MIT) para Caritech: la API de energía común de Fabric, la que usan Oritech 1.2.14 (lleva la misma 4.1.0 dentro) y Tech Reborn. Va **dentro del JAR** de Caricraft (jar-in-jar, `include` en `build.gradle`): no hay que instalar nada, y si otro mod trae la misma o una más nueva, Fabric carga una sola copia. Solo pide `fabric-transfer-api-v1` ≥ 5.1.0, que viene en Fabric API. Comprobado en su `fabric.mod.json` y con `javap` (`EnergyStorage.SIDED`, `SimpleEnergyStorage`, `LimitingEnergyStorage`, `EnergyStorageUtil.move`).
+- [H] Cobblemon 1.8.4 para el generador de rancho: `PokemonPastureBlockEntity.getTetheredPokemon()` → `Tethering.getPokemon()` → `Pokemon.getTypes()` y `ElementalType.getName()` (comprobado con `javap`). Solo en el adaptador opcional.
 - [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
 - [H] Fabric Loader 0.19.5 trata `suggests` como dependencia blanda (`ModDependency.Kind.isSoft()`): no impide arrancar ni avisa si falta o no coincide la versión.
 - Detalle, para qué sirve cada una y mods de tecnología recomendados (Oritech, Refined Storage 2) con sus propias dependencias: `docs/DEPENDENCIES.md`.

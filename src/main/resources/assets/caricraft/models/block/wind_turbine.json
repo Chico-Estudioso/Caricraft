@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "caricraft:block/wind_turbine_side",
+    "north": "caricraft:block/wind_turbine_front",
+    "south": "caricraft:block/wind_turbine_front",
+    "east": "caricraft:block/wind_turbine_side",
+    "west": "caricraft:block/wind_turbine_side",
+    "up": "caricraft:block/wind_turbine_top",
+    "down": "caricraft:block/wind_turbine_top"
+  }
+}

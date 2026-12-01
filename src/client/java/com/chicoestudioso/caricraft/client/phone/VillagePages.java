@@ -225,6 +225,7 @@ final class VillagePages {
             case MINER -> "minecraft:iron_pickaxe";
             case MERCHANT -> "minecraft:emerald";
             case BANKER -> "minecraft:book";
+            case MILLER -> "caricraft:village_mill";
             case NONE -> "minecraft:bread";
         };
     }

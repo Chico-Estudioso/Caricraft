@@ -156,6 +156,13 @@ public final class CompanyManager {
         apply(entity, owner.party(), owner.companion());
     }
 
+    /** Ánimo del compañero de esa entidad (para el molino), o 0. */
+    public static int mood(CompanionEntity entity) {
+        Owner owner = find(entity.getUUID());
+        CaricraftServer mod = CaricraftServer.get();
+        return owner == null || mod == null ? 0 : owner.companion().mood(mod.core().clock().now());
+    }
+
     /** Trabajo hecho (cosecha, tronco, pescado, piedra, monstruo…), para el sueldo del día. */
     public static void onWork(CompanionEntity entity, int units) {
         Owner owner = find(entity.getUUID());

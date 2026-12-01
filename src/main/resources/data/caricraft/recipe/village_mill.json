@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PSP",
+    "SOS",
+    "PMP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:village_mill",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "caricraft:block/battery_copper_side",
+    "north": "caricraft:block/battery_copper_front",
+    "south": "caricraft:block/battery_copper_side",
+    "east": "caricraft:block/battery_copper_side",
+    "west": "caricraft:block/battery_copper_side",
+    "up": "caricraft:block/battery_copper_top",
+    "down": "caricraft:block/battery_copper_top"
+  }
+}

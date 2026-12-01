@@ -1,0 +1,84 @@
+package com.chicoestudioso.caricraft.block;
+
+import com.chicoestudioso.caricraft.CaricraftConstants;
+import com.chicoestudioso.caricraft.block.entity.GeneratorBlockEntity;
+import com.chicoestudioso.caricraft.block.entity.ModBlockEntities;
+import com.chicoestudioso.caricraft.block.entity.RanchGeneratorBlockEntity;
+import com.chicoestudioso.caricraft.block.entity.VillageMillBlockEntity;
+import com.chicoestudioso.caricraft.core.energy.EnergyTier;
+import com.chicoestudioso.caricraft.item.CaritechItems;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Bloques de Caritech: cables, baterías y generadores. */
+public final class ModBlocks {
+    /** En el orden de la pestaña del modo creativo. */
+    public static final List<Block> ALL = new ArrayList<>();
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static BlockBehaviour.Properties cable() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.8F).sound(SoundType.WOOL).noOcclusion();
+    }
+
+    public static final CableBlock CABLE_COPPER = new CableBlock(EnergyTier.COPPER, cable());
+    public static final CableBlock CABLE_IRON = new CableBlock(EnergyTier.IRON, cable());
+    public static final CableBlock CABLE_GOLD = new CableBlock(EnergyTier.GOLD, cable());
+    public static final CableBlock CABLE_DIAMOND = new CableBlock(EnergyTier.DIAMOND, cable());
+    public static final BatteryBlock BATTERY_COPPER = new BatteryBlock(EnergyTier.COPPER, metal());
+    public static final BatteryBlock BATTERY_IRON = new BatteryBlock(EnergyTier.IRON, metal());
+    public static final BatteryBlock BATTERY_DIAMOND = new BatteryBlock(EnergyTier.DIAMOND, metal());
+    public static final SolarPanelBlock SOLAR_PANEL = new SolarPanelBlock(metal().noOcclusion(), "caricraft.caritech.tooltip.solar_panel");
+    public static final SolarPanelBlock SOLAR_PANEL_ADVANCED = new SolarPanelBlock(metal().noOcclusion(),
+            "caricraft.caritech.tooltip.solar_panel_advanced");
+    public static final WindTurbineBlock WIND_TURBINE = new WindTurbineBlock(metal(), "caricraft.caritech.tooltip.wind_turbine");
+    public static final SculkResonatorBlock SCULK_RESONATOR = new SculkResonatorBlock(metal().lightLevel(state -> 4).sound(SoundType.SCULK_SENSOR),
+            "caricraft.caritech.tooltip.sculk_resonator");
+    @SuppressWarnings("unchecked")
+    public static final GeneratorBlock RANCH_GENERATOR = new GeneratorBlock(metal(), "caricraft.caritech.tooltip.ranch_generator",
+            RanchGeneratorBlockEntity::new,
+            () -> (BlockEntityType<? extends GeneratorBlockEntity>) (BlockEntityType<?>) ModBlockEntities.RANCH_GENERATOR);
+    @SuppressWarnings("unchecked")
+    public static final GeneratorBlock VILLAGE_MILL = new GeneratorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F)
+            .sound(SoundType.WOOD), "caricraft.caritech.tooltip.village_mill", VillageMillBlockEntity::new,
+            () -> (BlockEntityType<? extends GeneratorBlockEntity>) (BlockEntityType<?>) ModBlockEntities.VILLAGE_MILL);
+
+    private ModBlocks() {
+    }
+
+    public static void register() {
+        reg("cable_copper", CABLE_COPPER);
+        reg("cable_iron", CABLE_IRON);
+        reg("cable_gold", CABLE_GOLD);
+        reg("cable_diamond", CABLE_DIAMOND);
+        reg("battery_copper", BATTERY_COPPER);
+        reg("battery_iron", BATTERY_IRON);
+        reg("battery_diamond", BATTERY_DIAMOND);
+        reg("solar_panel", SOLAR_PANEL);
+        reg("solar_panel_advanced", SOLAR_PANEL_ADVANCED);
+        reg("wind_turbine", WIND_TURBINE);
+        reg("sculk_resonator", SCULK_RESONATOR);
+        reg("ranch_generator", RANCH_GENERATOR);
+        reg("village_mill", VILLAGE_MILL);
+    }
+
+    private static void reg(String id, Block block) {
+        Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id(id), block);
+        Item item = new BlockItem(block, new Item.Properties());
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id(id), item);
+        ALL.add(block);
+        CaritechItems.TAB_ORDER.add(item);
+    }
+}

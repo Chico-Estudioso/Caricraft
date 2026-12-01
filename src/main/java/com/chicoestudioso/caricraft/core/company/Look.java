@@ -72,6 +72,7 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case MINER -> 0xFF5C5148;      // camisa de faena
             case MERCHANT -> 0xFF7B2D8E;   // túnica morada
             case BANKER -> 0xFF1F2937;     // traje oscuro (con camisa blanca y corbata)
+            case MILLER -> 0xFFC9B48A;     // camisa de lino (con delantal enharinado)
             case NONE -> SHIRTS[shirt];
         };
     }
@@ -82,6 +83,7 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case GUARD -> 0xFF4A4E69;
             case MINER -> 0xFF3B3B3B;
             case BANKER -> 0xFF1F2937;
+            case MILLER -> 0xFF6B4F2E;
             default -> PANTS[pants];
         };
     }

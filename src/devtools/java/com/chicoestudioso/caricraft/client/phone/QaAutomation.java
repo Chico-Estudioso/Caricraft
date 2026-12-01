@@ -86,6 +86,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCompany();
         } else if ("Y".equals(role)) {
             scriptLife();
+        } else if ("CT".equals(role)) {
+            scriptCaritech();
         } else {
             scriptB();
         }
@@ -3199,5 +3201,153 @@ public final class QaAutomation implements ClientModInitializer {
         });
         shot("y16_mundo");
         then(20, () -> log("VIDA fin"));
+    }
+
+    // ------------------------------------------------------------------ rol CT: Caritech
+
+    private static void useOn(int x, int y, int z, net.minecraft.core.Direction face) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(x + 0.5, y + 0.5, z + 0.5), face, new net.minecraft.core.BlockPos(x, y, z), false));
+    }
+
+    private static void holdHotbar(String itemId) {
+        Minecraft mc = Minecraft.getInstance();
+        cmd("item replace entity @s hotbar.8 with " + itemId);
+        mc.player.getInventory().selected = 8;
+    }
+
+    private void energy(String label, int x, int y, int z) {
+        then(2, () -> {
+            log("CARITECH " + label + ":");
+            cmd("data get block " + x + " " + y + " " + z + " Energy");
+        });
+    }
+
+    /** Texto de la barra de acción (la información de Caritech sale ahí). */
+    private static String overlay() {
+        Minecraft mc = Minecraft.getInstance();
+        StringBuilder text = new StringBuilder();
+        for (java.lang.reflect.Field field : mc.gui.getClass().getDeclaredFields()) {
+            if (net.minecraft.network.chat.Component.class.isAssignableFrom(field.getType())) {
+                try {
+                    field.setAccessible(true);
+                    Object value = field.get(mc.gui);
+                    if (value != null) {
+                        text.append(((net.minecraft.network.chat.Component) value).getString()).append(" | ");
+                    }
+                } catch (ReflectiveOperationException ignored) {
+                    // sin acceso: se ignora
+                }
+            }
+        }
+        return text.toString();
+    }
+
+    /** Se acerca, mira la máquina con la mano vacía y apunta su información. */
+    private void info(String label, int x, int y, int z, double sx, double sy, double sz) {
+        then(5, () -> {
+            cmd("tp @s " + sx + " " + sy + " " + sz);
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(10, () -> useOn(x, y, z, net.minecraft.core.Direction.UP));
+        then(10, () -> log("CARITECH info " + label + ": " + overlay()));
+    }
+
+    private void scriptCaritech() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("tp @s 0 -60 -7 0 25");
+            cmd("clear @s");
+            cmd("carins give Dev1 2000");
+            // Paneles solares al norte de una línea de cables de cobre que acaba en una batería (salida al este).
+            cmd("setblock -2 -60 2 caricraft:solar_panel");
+            cmd("setblock -1 -60 2 caricraft:solar_panel_advanced");
+            cmd("setblock 0 -60 2 caricraft:solar_panel");
+            cmd("fill -4 -60 3 2 -60 3 caricraft:cable_copper");
+            cmd("setblock 3 -60 3 caricraft:battery_copper[facing=east]");
+            cmd("setblock 4 -60 3 caricraft:cable_iron");
+            cmd("setblock 5 -60 3 caricraft:battery_iron[facing=south]");
+            // Generador de rancho y aerogenerador en una torre; resonador de sculk aparte (sin cables, para medirlo).
+            cmd("setblock -5 -60 3 caricraft:ranch_generator");
+            cmd("fill -5 -59 3 -5 -50 3 caricraft:cable_copper");
+            cmd("setblock -5 -49 3 caricraft:wind_turbine[facing=south]");
+            cmd("setblock -9 -60 0 caricraft:sculk_resonator");
+            // Molino unido a la línea por un cable.
+            cmd("fill 0 -60 4 0 -60 6 caricraft:cable_copper");
+            cmd("setblock 0 -60 7 caricraft:village_mill");
+        });
+        // Aldea con un molinero.
+        then(30, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Caritech"));
+        then(25, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(25, () -> cmd("caricraft compania corazones 50"));
+        then(20, () -> {
+            logRecentNotices(2);
+            act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(0).id(), "miller");
+        });
+        then(20, () -> logRecentNotices(1));
+        // Vibraciones junto al resonador: el jugador pone bloques con la mano (/setblock no hace vibraciones).
+        energy("resonador antes", -9, -60, 0);
+        then(5, () -> {
+            cmd("tp @s -9 -60 3 180 60");
+            holdHotbar("minecraft:stone");
+        });
+        for (int i = 0; i < 6; i++) {
+            final int x = -11 + i;
+            then(6, () -> useOn(x, -61, 2, net.minecraft.core.Direction.UP));
+        }
+        energy("resonador después de poner 6 bloques", -9, -60, 0);
+        info("resonador", -9, -60, 0, -9, -60, 3);
+        // Diez segundos de sol, viento y molino.
+        then(200, () -> log("CARITECH tras 10 s"));
+        energy("batería de cobre", 3, -60, 3);
+        energy("batería de hierro", 5, -60, 3);
+        energy("aerogenerador (sin consumo)", -5, -49, 3);
+        info("panel avanzado", -1, -60, 2, 0, -60, 0);
+        info("molino", 0, -60, 7, 1, -60, 5);
+        info("generador de rancho", -5, -60, 3, -3, -60, 1);
+        info("cable", 1, -60, 3, 0, -60, 0);
+        info("batería de hierro", 5, -60, 3, 3, -60, 1);
+        then(5, () -> log("CARITECH molinero=" + snap().company().companions().get(0).profession()));
+        then(5, () -> cmd("tp @s 0 -60 -7 0 25"));
+        shot("ct01_caritech");
+        // Mejora de velocidad en el panel avanzado.
+        then(5, () -> {
+            cmd("tp @s 0 -60 0");
+            holdHotbar("caricraft:speed_upgrade");
+        });
+        then(10, () -> useOn(-1, -60, 2, net.minecraft.core.Direction.UP));
+        then(20, () -> cmd("data get block -1 -60 2 SpeedUpgrades"));
+        // Llave inglesa: girar la batería.
+        then(10, () -> holdHotbar("caricraft:wrench"));
+        then(10, () -> useOn(3, -60, 3, net.minecraft.core.Direction.UP));
+        then(20, () -> cmd("execute if block 3 -60 3 caricraft:battery_copper[facing=south] run say batería girada al sur"));
+        // Kit de cable de hierro sobre la línea de cobre.
+        then(10, () -> holdHotbar("caricraft:cable_kit_iron"));
+        then(10, () -> useOn(-2, -60, 3, net.minecraft.core.Direction.UP));
+        then(20, () -> cmd("execute if block -4 -60 3 caricraft:cable_iron run say cables mejorados a hierro"));
+        // Desmontar el generador de rancho con Mayús + llave.
+        then(10, () -> {
+            cmd("tp @s -3 -60 1");
+            holdHotbar("caricraft:wrench");
+            Minecraft.getInstance().options.keyShift.setDown(true);
+        });
+        then(10, () -> useOn(-5, -60, 3, net.minecraft.core.Direction.UP));
+        then(10, () -> {
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            cmd("execute unless block -5 -60 3 caricraft:ranch_generator run say generador de rancho desmontado");
+            log("CARITECH generadores de rancho en el inventario=" + itemCount("caricraft:ranch_generator"));
+        });
+        then(20, () -> {
+            cmd("tp @s 0 -60 -5 0 20");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        shot("ct03_vista");
+        then(20, () -> log("CARITECH fin"));
     }
 }

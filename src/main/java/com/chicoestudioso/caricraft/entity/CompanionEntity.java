@@ -148,6 +148,7 @@ public class CompanionEntity extends PathfinderMob {
         goalSelector.addGoal(4, new CompanionGoals.Sell(this));
         goalSelector.addGoal(5, new CompanionGoals.Work(this));
         goalSelector.addGoal(5, new CompanionGoals.Post(this));
+        goalSelector.addGoal(5, new CompanionGoals.Mill(this));
         goalSelector.addGoal(6, new CompanionGoals.ReturnHome(this));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.55));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -205,6 +206,7 @@ public class CompanionEntity extends PathfinderMob {
             case MINER -> new ItemStack(Items.IRON_PICKAXE);
             case MERCHANT -> new ItemStack(Items.EMERALD);
             case BANKER -> new ItemStack(Items.BOOK);
+            case MILLER -> new ItemStack(Items.LEVER);
             case GATHERER, NONE -> ItemStack.EMPTY;
         });
         equip(EquipmentSlot.HEAD, profession == Profession.GUARD ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);

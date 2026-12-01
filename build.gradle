@@ -101,6 +101,9 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Caritech: API común de energía de Fabric (Team Reborn Energy, MIT), la misma que usan Oritech y Tech Reborn.
+    // Va dentro del JAR (jar-in-jar): no hay que instalar nada aparte, y Fabric se queda con una sola copia.
+    modImplementation include("teamreborn:energy:${project.reborn_energy_version}")
 
     // Integración Cobblemon: SOLO en compilación. El core funciona sin Cobblemon.
     modCompileOnly("com.cobblemon:fabric:${project.cobblemon_version}") { transitive = false }

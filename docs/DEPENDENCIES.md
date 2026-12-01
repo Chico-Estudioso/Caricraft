@@ -4,7 +4,7 @@ Qué necesita Caricraft Mod para funcionar, qué mods opcionales aprovecha y qu�
 
 Leyenda: **Obligatoria** = sin ella no arranca. **Opcional** = si está, se activa algo más; si no, el resto funciona igual.
 
-Las versiones y requisitos salen del `fabric.mod.json` de cada JAR (comprobado el 2026-11-29). Caricraft no incluye ni redistribuye ningún mod de esta lista.
+Las versiones y requisitos salen del `fabric.mod.json` de cada JAR (comprobado el 2026-11-29). Caricraft no incluye ni redistribuye ningún mod de esta lista, salvo **Team Reborn Energy**, la librería de energía de Caritech (MIT), que va dentro de su JAR.
 
 ## Caricraft Mod
 
@@ -18,6 +18,7 @@ Declaradas en `src/main/resources/fabric.mod.json`: las obligatorias en `depends
 | Java | `java` | 21 o superior | — |
 | Fabric Loader | `fabricloader` | 0.19.5 o superior | Sí (0.19.5) |
 | Fabric API | `fabric-api` | 0.116.18+1.21.1 o superior | Sí (0.116.18) |
+| Team Reborn Energy | `team_reborn_energy` | 4.1.0 o superior | **Va dentro del JAR de Caricraft**: no hay que instalarla (MIT). Es la API de energía común que usan Oritech y Tech Reborn; con ella Caritech se conecta a sus máquinas |
 
 ### Opcionales
 
@@ -41,7 +42,7 @@ Architectury 13.0.11, que piden FTB y Cobblemon Quests Reloaded, ya está en COB
 
 ## Mods de tecnología recomendados para el servidor (opcionales)
 
-COBBLEVERSE 1.8.0 no trae ningún mod de tecnología. Estos dos son oficiales para Fabric 1.21.1 y casi todo lo que piden ya viene en el modpack. **Caricraft no los necesita ni los usa**: son una recomendación para el servidor. Todavía no se han probado en el servidor de QA.
+COBBLEVERSE 1.8.0 no trae ningún mod de tecnología. Estos dos son oficiales para Fabric 1.21.1 y casi todo lo que piden ya viene en el modpack. **Caricraft no los necesita**: son una recomendación para el servidor. Caritech (`docs/CARITECH.md`) usa la misma API de energía que Oritech, así que sus cables, baterías y generadores se conectan a las máquinas de Oritech sin hacer nada. Todavía no se han probado juntos en el servidor de QA.
 
 ### Oritech 1.2.14 (`oritech`, CC0-1.0): máquinas, energía y automatización
 

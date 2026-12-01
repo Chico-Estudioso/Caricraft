@@ -131,6 +131,7 @@ public final class CompanionSkins {
             case FARMER -> 0xFFE2C275;
             case FISHER -> 0xFFF2C94C;
             case MINER -> 0xFFF4A300;
+            case MILLER -> 0xFF8A6A42; // gorra de molinero
             default -> 0;
         };
         if (hat != 0) {
@@ -273,6 +274,11 @@ public final class CompanionSkins {
                     }
                     if (fy == 6) {
                         return 0xFF5B3A1A; // fajín
+                    }
+                }
+                case MILLER -> {
+                    if (fy >= 3 && fx >= 1 && fx <= 6) {
+                        return (fx + fy) % 5 == 0 ? 0xFFFFFFFF : 0xFFEDE6D6; // delantal enharinado
                     }
                 }
                 case BANKER -> {

@@ -31,3 +31,6 @@ Con `cobbleverse.enabled` el Mercado tiene una segunda pestaña, **Cobbleverse**
 ```
 
 `/caricraft reload` aplica los cambios. Las ofertas de objetos que no existen en el servidor se ignoran.
+
+## Caritech
+El catálogo incluye piezas de Caritech (`"source": "caritech"`, siempre activas): llave inglesa, cables, circuitos, carcasas, bobinas, panel solar, batería de cobre, mejoras y kits de cable, con pesos bajos para que salgan de vez en cuando. Precios en `docs/CARITECH.md`.

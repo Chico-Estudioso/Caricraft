@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GHG",
+    "OMO",
+    "GCG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "H": {
+      "item": "minecraft:hay_block"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:ranch_generator",
+    "count": 1
+  }
+}
