@@ -117,7 +117,35 @@ public enum PhoneAction {
     /** Compañía: hablar con él. arg1 = id. */
     COMPANY_TALK,
     /** Compañía: despedirlo. arg1 = id. */
-    COMPANY_DISMISS;
+    COMPANY_DISMISS,
+    /** Compañía: interacción en persona. arg1 = id, arg2 = interacción (chat, greet, joke, compliment, hug, flirt, kiss). */
+    COMPANY_INTERACT,
+    /** Compañía: pedirle matrimonio (con un anillo de boda sin grabar). arg1 = id. */
+    COMPANY_PROPOSE,
+    /** Familia: tener un bebé. arg1 = id del compañero pareja, o vacío para pedírselo a la pareja jugador. */
+    FAMILY_BABY,
+    /** Familia: divorciarse. */
+    FAMILY_DIVORCE,
+    /** Familia: aceptar la boda o el bebé que te han pedido. */
+    FAMILY_ACCEPT,
+    /** Familia: rechazarlo. */
+    FAMILY_DECLINE,
+    /** Aldea: inaugurarla y ser su alcalde. arg1 = nombre. */
+    TOWN_INAUGURATE,
+    /** Aldea: impuesto en %. arg1 = número. */
+    TOWN_TAX,
+    /** Aldea: pasar la tesorería al monedero. */
+    TOWN_COLLECT,
+    /** Aldea: préstamo del banco. arg1 = Carins. */
+    TOWN_LOAN,
+    /** Aldea: devolver al banco. arg1 = Carins o «all». */
+    TOWN_REPAY,
+    /** Aldea: ceder la alcaldía al otro miembro del dúo. */
+    TOWN_MAYOR,
+    /** CariChat: abrir una conversación (id del compañero o «village»); vacío para cerrarla. */
+    CHAT_OPEN,
+    /** CariChat: enviar un mensaje. arg1 = conversación, arg2 = texto. */
+    CHAT_SEND;
 
     private static final PhoneAction[] VALUES = values();
 

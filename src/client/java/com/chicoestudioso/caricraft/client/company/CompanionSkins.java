@@ -24,9 +24,14 @@ public final class CompanionSkins {
     }
 
     public static ResourceLocation texture(long seed, boolean female, Profession profession) {
-        String key = Long.toHexString(seed) + (female ? "f" : "m") + profession.id();
+        return texture(seed, female, profession, 0);
+    }
+
+    /** @param parentSeed semilla del padre o madre compañero de un hijo (se le parece), o 0 */
+    public static ResourceLocation texture(long seed, boolean female, Profession profession, long parentSeed) {
+        String key = Long.toHexString(seed) + (female ? "f" : "m") + profession.id() + (parentSeed == 0 ? "" : "_" + Long.toHexString(parentSeed));
         return CACHE.computeIfAbsent(key, k -> {
-            NativeImage image = paint(seed, female, profession);
+            NativeImage image = paint(seed, female, profession, parentSeed);
             ResourceLocation id = CaricraftConstants.id("companion/" + k);
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
             return id;
@@ -93,8 +98,8 @@ public final class CompanionSkins {
         }
     }
 
-    static NativeImage paint(long seed, boolean female, Profession profession) {
-        Look look = Look.of(seed, female);
+    static NativeImage paint(long seed, boolean female, Profession profession, long parentSeed) {
+        Look look = Look.child(seed, female, parentSeed);
         Canvas c = new Canvas(seed);
         int skin = look.skinColor();
         int hair = look.hairColor();
@@ -122,11 +127,19 @@ public final class CompanionSkins {
             case FRONT -> faceColor(look, style, fx, fy, skin, hair);
         });
         // Capa de encima de la cabeza: sombreros de oficio.
-        int hat = profession == Profession.FARMER ? 0xFFE2C275 : profession == Profession.FISHER ? 0xFFF2C94C : 0;
+        int hat = switch (profession) {
+            case FARMER -> 0xFFE2C275;
+            case FISHER -> 0xFFF2C94C;
+            case MINER -> 0xFFF4A300;
+            default -> 0;
+        };
         if (hat != 0) {
+            boolean lamp = profession == Profession.MINER;
             c.box(new Box(32, 0, 8, 8, 8), (face, fx, fy, fw, fh) -> switch (face) {
                 case TOP -> hat;
                 case BOTTOM -> 0;
+                // Casco de minero con su lámpara delante.
+                case FRONT -> lamp && fy == 1 && (fx == 3 || fx == 4) ? 0xFFFFF4B0 : fy < 2 ? hat : fy == 2 ? mix(hat, 0xFF5A3A1A, 0.6F) : 0;
                 default -> fy < 2 ? hat : fy == 2 ? mix(hat, 0xFF5A3A1A, 0.6F) : 0;
             });
         }
@@ -140,7 +153,10 @@ public final class CompanionSkins {
         }
 
         // Brazos: mangas y manos.
-        int sleeve = profession == Profession.LUMBERJACK || profession == Profession.GUARD || profession == Profession.FISHER ? 12 : 4;
+        int sleeve = switch (profession) {
+            case LUMBERJACK, GUARD, FISHER, MERCHANT, BANKER -> 12;
+            default -> 4;
+        };
         Painter arms = (face, fx, fy, fw, fh) -> switch (face) {
             case TOP -> shirtPattern(profession, shirt, fx, fy, stripes);
             case BOTTOM -> skin;
@@ -200,6 +216,8 @@ public final class CompanionSkins {
         return switch (profession) {
             case LUMBERJACK -> (fx % 4 == 0 || fy % 4 == 0) ? mix(shirt, 0xFF000000, 0.45F) : shirt; // cuadros
             case GUARD -> (fx + fy) % 2 == 0 ? shirt : mix(shirt, 0xFF000000, 0.2F);                  // malla
+            case MINER -> fy % 5 == 4 ? mix(shirt, 0xFF000000, 0.3F) : shirt;                       // costuras
+            case MERCHANT -> fy == 11 ? 0xFFD4AF37 : shirt;                                          // ribete dorado
             default -> stripes && fy % 3 == 0 ? mix(shirt, 0xFFFFFFFF, 0.35F) : shirt;
         };
     }
@@ -242,6 +260,28 @@ public final class CompanionSkins {
                 case FISHER -> {
                     if (fx == 3 || fx == 4) {
                         return mix(shirt, 0xFFFFFFFF, 0.5F); // cremallera
+                    }
+                }
+                case MINER -> {
+                    if (fx == 2 && fy >= 2 || fx == 5 && fy >= 2) {
+                        return 0xFF6D4C2F; // tirantes de cuero
+                    }
+                }
+                case MERCHANT -> {
+                    if (fx == 3 || fx == 4) {
+                        return 0xFFD4AF37; // botonadura dorada
+                    }
+                    if (fy == 6) {
+                        return 0xFF5B3A1A; // fajín
+                    }
+                }
+                case BANKER -> {
+                    // Camisa blanca en V con corbata roja bajo la chaqueta.
+                    if (fy <= 5 && Math.abs(fx * 2 - 7) <= 5 - fy) {
+                        return (fx == 3 || fx == 4) && fy >= 1 ? 0xFFB22234 : 0xFFF5F5F5;
+                    }
+                    if (fy == 7 && (fx == 1 || fx == 6)) {
+                        return 0xFF9CA3AF; // bolsillos
                     }
                 }
                 default -> {

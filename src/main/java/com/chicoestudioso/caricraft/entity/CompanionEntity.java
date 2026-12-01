@@ -47,6 +47,9 @@ public class CompanionEntity extends PathfinderMob {
     private static final EntityDataAccessor<Long> DATA_SEED = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DATA_FEMALE = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_JOB = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> DATA_CHILD = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Semilla del padre o madre compañero de un hijo (para que se le parezca), o 0. */
+    private static final EntityDataAccessor<Long> DATA_PARENT = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.LONG);
 
     /** Lo asigna el cliente: abre el CariPhone en la ficha de este compañero. */
     private static Consumer<UUID> clientOpener = id -> {
@@ -102,6 +105,26 @@ public class CompanionEntity extends PathfinderMob {
         builder.define(DATA_SEED, 0L);
         builder.define(DATA_FEMALE, false);
         builder.define(DATA_JOB, Profession.NONE.id());
+        builder.define(DATA_CHILD, false);
+        builder.define(DATA_PARENT, 0L);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_CHILD.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    /** Los hijos pequeños se dibujan y ocupan como un niño (cabeza grande, cuerpo pequeño). */
+    @Override
+    public boolean isBaby() {
+        return entityData.get(DATA_CHILD);
+    }
+
+    public long parentSeed() {
+        return entityData.get(DATA_PARENT);
     }
 
     @Override
@@ -122,7 +145,9 @@ public class CompanionEntity extends PathfinderMob {
         });
         goalSelector.addGoal(3, new CompanionGoals.Follow(this));
         goalSelector.addGoal(4, new CompanionGoals.Deposit(this));
+        goalSelector.addGoal(4, new CompanionGoals.Sell(this));
         goalSelector.addGoal(5, new CompanionGoals.Work(this));
+        goalSelector.addGoal(5, new CompanionGoals.Post(this));
         goalSelector.addGoal(6, new CompanionGoals.ReturnHome(this));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.55));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -155,12 +180,19 @@ public class CompanionEntity extends PathfinderMob {
         return profession() == Profession.GUARD;
     }
 
-    /** Aplica la ficha del dúo: nombre, aspecto, oficio (con su herramienta), aldea y a quién sigue. */
+    /** Aplica la ficha del dúo: nombre, aspecto, oficio (con su herramienta), aldea, a quién sigue y si es un niño. */
     public void apply(String name, long seed, boolean female, Profession profession, BlockPos village, int radius, String dimension,
-                      BlockPos chest, UUID following) {
+                      BlockPos chest, UUID following, boolean child, long parentSeed) {
         setCustomName(net.minecraft.network.chat.Component.literal(name));
         entityData.set(DATA_SEED, seed);
         entityData.set(DATA_FEMALE, female);
+        if (isBaby() != child) {
+            entityData.set(DATA_CHILD, child);
+            refreshDimensions();
+        }
+        if (parentSeed() != parentSeed) {
+            entityData.set(DATA_PARENT, parentSeed);
+        }
         if (profession() != profession) {
             entityData.set(DATA_JOB, profession.id());
             setTarget(null);
@@ -170,6 +202,9 @@ public class CompanionEntity extends PathfinderMob {
             case LUMBERJACK -> new ItemStack(Items.IRON_AXE);
             case FISHER -> new ItemStack(Items.FISHING_ROD);
             case GUARD -> new ItemStack(Items.IRON_SWORD);
+            case MINER -> new ItemStack(Items.IRON_PICKAXE);
+            case MERCHANT -> new ItemStack(Items.EMERALD);
+            case BANKER -> new ItemStack(Items.BOOK);
             case GATHERER, NONE -> ItemStack.EMPTY;
         });
         equip(EquipmentSlot.HEAD, profession == Profession.GUARD ? new ItemStack(Items.IRON_HELMET) : ItemStack.EMPTY);
@@ -236,9 +271,20 @@ public class CompanionEntity extends PathfinderMob {
     }
 
     @Override
+    public boolean killedEntity(ServerLevel level, net.minecraft.world.entity.LivingEntity victim) {
+        if (isGuard() && victim instanceof Monster) {
+            CompanionGoals.worked(this, 1);
+        }
+        return super.killedEntity(level, victim);
+    }
+
+    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        boolean talk = stack.isEmpty() || stack.is(ModItems.CARIPHONE);
+        if (stack.is(ModItems.BABY_BOY) || stack.is(ModItems.BABY_GIRL)) {
+            return InteractionResult.PASS;
+        }
+        boolean talk = stack.isEmpty() || stack.is(ModItems.CARIPHONE) || stack.is(ModItems.WEDDING_RING);
         if (level().isClientSide()) {
             if (talk && hand == InteractionHand.MAIN_HAND) {
                 clientOpener.accept(getUUID());
@@ -265,6 +311,8 @@ public class CompanionEntity extends PathfinderMob {
         tag.putLong("CaricraftSeed", skinSeed());
         tag.putBoolean("CaricraftFemale", female());
         tag.putString("CaricraftJob", profession().id());
+        tag.putBoolean("CaricraftChild", isBaby());
+        tag.putLong("CaricraftParent", parentSeed());
         tag.put("CaricraftInventory", inventory.createTag(registryAccess()));
     }
 
@@ -275,5 +323,7 @@ public class CompanionEntity extends PathfinderMob {
         entityData.set(DATA_FEMALE, tag.getBoolean("CaricraftFemale"));
         entityData.set(DATA_JOB, tag.getString("CaricraftJob").isEmpty() ? Profession.NONE.id() : tag.getString("CaricraftJob"));
         inventory.fromTag(tag.getList("CaricraftInventory", Tag.TAG_COMPOUND), registryAccess());
+        entityData.set(DATA_CHILD, tag.getBoolean("CaricraftChild"));
+        entityData.set(DATA_PARENT, tag.getLong("CaricraftParent"));
     }
 }

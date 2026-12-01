@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Caricraft & Compañía 2** (ver `docs/COMPANY.md`):
+  - **Pantalla de interacción** al estilo de Minecraft Comes Alive (código y diseño propios): clic derecho sobre un compañero muestra su modelo en grande, corazones, ánimo, forma de ser y familia, con pestañas para interactuar (charlar, saludar, bromear, halagar, abrazar, coquetear, besar), órdenes, trabajo, familia e información. Lo que contesta sale en un bocadillo.
+  - **Forma de ser** (amable, bromista, tímido, gruñón, coqueto, seguro de sí), **ánimo** y **recuerdos**: lo que pasa por CariChat o en persona sale después en lo que dicen.
+  - **Bodas** con un compañero (80 corazones y un anillo de boda) o con otro jugador (clic derecho con el anillo o `/marry`, con aceptar y rechazar), divorcio, **bebés** que se llevan en el inventario y se dejan en el suelo, y **niños** que se hacen mayores y pueden trabajar. Los hijos se parecen a su padre o madre compañero.
+  - App **Aldea**: inaugurarla y ser **alcalde**, nivel (aldea, pueblo, villa, ciudad) por vecinos y camas, **sueldos e impuestos en Carins**, tesorería, oficios nuevos de **comerciante** (vende lo que sobra en el cofre), **banquero** (sucursal con préstamos) y **minero** (pica la piedra de la aldea sin romperla).
+  - App **CariChat**: mensajes con cada compañero y el grupo de la aldea. Contestan por intención (palabras clave, sin IA), recuerdan promesas e insultos, vienen si les llamas y avisan de bodas, nacimientos e impuestos; también charlan entre ellos.
+  - Comandos de administración `/caricraft compania corazones|crecer|cerrar_dia`. Protocolo de red 22.
 - **El Infusor de encantamientos se abre con nivel 10 en la categoría Infierno** del Desafío Dúo (configurable con `workshop.infuserTier` y `workshop.infuserLevel`). Antes sale con candado y dice qué falta; el Desencantador sigue libre. Ver `docs/WORKSHOP.md`.
 - **CobbleCari:** la parte de Pokémon del mod (CobbleCentro, tienda en CobbleDollars, pestaña del Mercado, avisos) pasa a llamarse CobbleCari en todo lo que se ve. Los ids internos y la configuración no cambian. COBBLEVERSE sigue siendo el nombre del modpack.
 - **Caricraft & Compañía** (app gratuita Compañía, ver `docs/COMPANY.md`): compañeros propios al estilo de Minecraft Comes Alive, **sin sustituir a ningún aldeano**.

@@ -59,6 +59,9 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.elite.ExchangeService exchange;
     private final com.chicoestudioso.caricraft.core.trash.TrashService trash;
     private final com.chicoestudioso.caricraft.core.company.CompanyService company;
+    private final com.chicoestudioso.caricraft.core.company.FamilyService family;
+    private final com.chicoestudioso.caricraft.core.company.TownService town;
+    private final com.chicoestudioso.caricraft.core.company.ChatService chat;
 
     public CaricraftCore(CaricraftState state, CaricraftConfig config, MissionCatalog missionCatalog, Clock clock) {
         this(state, config, missionCatalog, MarketCatalog.of(java.util.List.of(), source -> true, item -> true), clock);
@@ -100,6 +103,9 @@ public final class CaricraftCore {
         this.exchange = new com.chicoestudioso.caricraft.core.elite.ExchangeService(config, economy, elite, clock);
         this.trash = new com.chicoestudioso.caricraft.core.trash.TrashService(config, economy);
         this.company = new com.chicoestudioso.caricraft.core.company.CompanyService(config, economy);
+        this.family = new com.chicoestudioso.caricraft.core.company.FamilyService(config, state);
+        this.town = new com.chicoestudioso.caricraft.core.company.TownService(config, economy);
+        this.chat = new com.chicoestudioso.caricraft.core.company.ChatService();
         // Ventajas del evento semanal
         missions.setRewardBonus(def -> weekly.missionMultiplier(def, week()));
         challenge.setXpMultiplier(() -> weekly.challengeXpMultiplier(week()));
@@ -108,6 +114,18 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.CompanyService company() {
         return company;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.FamilyService family() {
+        return family;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.TownService town() {
+        return town;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.ChatService chat() {
+        return chat;
     }
 
     public com.chicoestudioso.caricraft.core.trash.TrashService trash() {

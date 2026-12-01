@@ -48,6 +48,13 @@ public class PhoneScreen extends Screen {
     /** Compañía: compañero con la lista de oficios abierta, y el que está a un clic de despedir. */
     String companyFocus;
     String companyConfirm;
+    /** CariChat: conversación abierta (id del compañero o «village»), o {@code null} para ver la lista. */
+    String chatThread;
+    /** Aldea: pestaña (summary, taxes, bank, jobs) y botón a un clic de confirmar. */
+    String townTab = "summary";
+    String townConfirm;
+    /** CariChat: mensajes vistos en la conversación abierta (para bajar solo al llegar uno nuevo). */
+    int chatSeen = -1;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
     String sellArmed;
     long sellArmedAt;
@@ -125,6 +132,10 @@ public class PhoneScreen extends Screen {
     }
 
     private void show(PhonePage target, int newScroll) {
+        if (target != PhonePage.CARICHAT && chatThread != null) {
+            chatThread = null;
+            ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.CHAT_OPEN, ""));
+        }
         page = target;
         lastPage = target == PhonePage.LOCKED ? PhonePage.HOME : target;
         scroll = newScroll;
@@ -146,6 +157,10 @@ public class PhoneScreen extends Screen {
      * desplazamiento). Devuelve {@code false} si ya estaba en el inicio.
      */
     boolean back() {
+        if (page == PhonePage.CARICHAT && chatThread != null) {
+            selectChat(null);
+            return true;
+        }
         if (openPhotoId != null) {
             openPhotoId = null;
             deleteArmedAt = 0;
@@ -177,6 +192,21 @@ public class PhoneScreen extends Screen {
         openPage(PhonePage.WORKSHOP);
         workshopTab = "disenchanter".equals(tab) ? "disenchanter" : "infuser";
         workshopSlot = -1;
+    }
+
+    /** Abre CariChat en la conversación con un compañero (o «village»). */
+    public void openChat(String thread) {
+        openPage(PhonePage.CARICHAT);
+        chatThread = thread;
+        send(PhoneAction.CHAT_OPEN, thread);
+    }
+
+    /** Abre o cierra una conversación de CariChat desde la lista. */
+    void selectChat(String thread) {
+        chatThread = thread;
+        scroll = thread == null ? 0 : 100_000; // abajo del todo: lo último
+        ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.CHAT_OPEN, thread == null ? "" : thread));
+        rebuildInput();
     }
 
     public void openPage(PhonePage target) {
@@ -248,12 +278,14 @@ public class PhoneScreen extends Screen {
         }
         inputPage = null;
         boolean lensCaption = page == PhonePage.CARILENS && com.chicoestudioso.caricraft.client.ClientPhotos.hasPending();
-        if (page == PhonePage.DUO || page == PhonePage.CHRONICLES || lensCaption) {
-            int maxLength = page == PhonePage.DUO ? 16 : lensCaption ? 80 : 120;
+        boolean chat = page == PhonePage.CARICHAT && chatThread != null;
+        if (page == PhonePage.DUO || page == PhonePage.CHRONICLES || lensCaption || chat || page == PhonePage.VILLAGE) {
+            int maxLength = page == PhonePage.DUO ? 16 : lensCaption ? 80 : page == PhonePage.VILLAGE ? 32 : 120;
             input = new EditBox(font, 0, 0, 100, 14, Component.empty());
             input.setMaxLength(maxLength);
             input.setHint(Component.translatable(page == PhonePage.DUO ? "caricraft.phone.duo.hint"
-                    : lensCaption ? "caricraft.phone.lens.caption_hint" : "caricraft.phone.chronicles.hint"));
+                    : lensCaption ? "caricraft.phone.lens.caption_hint" : chat ? "caricraft.chat.hint"
+                    : page == PhonePage.VILLAGE ? "caricraft.town.name_hint" : "caricraft.phone.chronicles.hint"));
             input.visible = false;
             addRenderableWidget(input);
             inputPage = page;
@@ -297,6 +329,14 @@ public class PhoneScreen extends Screen {
     }
 
     @Override
+    public void removed() {
+        super.removed();
+        if (chatThread != null && ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
+            ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.CHAT_OPEN, ""));
+        }
+    }
+
+    @Override
     public void resize(net.minecraft.client.Minecraft minecraft, int width, int height) {
         String value = input == null ? "" : input.getValue();
         super.resize(minecraft, width, height);
@@ -325,6 +365,11 @@ public class PhoneScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    /** Baja del todo (lo usa CariChat al llegar un mensaje). */
+    void scrollToBottom() {
+        scroll = 100_000;
     }
 
     /** Desplaza la página (para las capturas de QA); se ajusta al límite al dibujar. */
@@ -391,6 +436,14 @@ public class PhoneScreen extends Screen {
             send(PhoneAction.INVITE_PLAYER, value);
         } else if (page == PhonePage.CHRONICLES) {
             send(PhoneAction.ADD_NOTE, value);
+        } else if (page == PhonePage.CARICHAT && chatThread != null) {
+            // Los mensajes no esperan al freno de dobles clics: se pueden mandar seguidos.
+            if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
+                ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.CHAT_SEND, chatThread, value));
+            }
+            scroll = 100_000;
+        } else if (page == PhonePage.VILLAGE) {
+            send(PhoneAction.TOWN_INAUGURATE, value);
         }
     }
 

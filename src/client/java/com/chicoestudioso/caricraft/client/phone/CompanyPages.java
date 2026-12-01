@@ -11,11 +11,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * App Compañía (Caricraft & Compañía): la aldea del dúo, contratar compañeros y la ficha de cada uno (cara, oficio,
- * corazones, dónde está) con sus botones: hablar, seguir o quedarse, oficio y despedir.
+ * App Compañía (Caricraft & Compañía): tu familia (pareja, bebés y peticiones), la aldea del dúo, contratar compañeros y
+ * la ficha de cada uno (cara, oficio, forma de ser, ánimo, corazones, pareja, dónde está) con sus botones: chatear,
+ * seguir o quedarse, oficio y despedir. Lo de en persona (bromear, abrazar, pedir matrimonio…) está en su pantalla, con
+ * clic derecho sobre él.
  */
 final class CompanyPages {
     static final int GREEN = 0xFF2D6A4F;
+    private static final int PINK = 0xFFE07AA8;
     private static final int BUTTON_H = 13;
     private static final int GAP = 3;
 
@@ -30,6 +33,8 @@ final class CompanyPages {
         if (v == null || !v.enabled()) {
             return ui.wrapped(Component.translatable("caricraft.company.closed"), x, y, w, t.textDim());
         }
+        y += family(s, snap, v, x, y, w);
+
         // Aldea
         PhoneSnapshot.VillageView village = v.village();
         Component villageText;
@@ -54,9 +59,9 @@ final class CompanyPages {
         y += cardH + 4;
 
         // Contratar
-        int count = v.companions().size();
-        boolean canHire = village != null && count < v.max() && snap.balance() >= v.hireCost();
-        Component hire = Component.translatable("caricraft.company.hire", PhoneText.number(v.hireCost()), count, v.max());
+        long hired = v.companions().stream().filter(c -> !c.born()).count();
+        boolean canHire = village != null && hired < v.max() && snap.balance() >= v.hireCost();
+        Component hire = Component.translatable("caricraft.company.hire", PhoneText.number(v.hireCost()), hired, v.max());
         ui.button(x, y, w, BUTTON_H + 2, hire, canHire ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.COMPANY_HIRE, ""));
         y += BUTTON_H + 6;
         y += ui.wrapped(Component.translatable("caricraft.company.help", v.jobHearts()), x, y, w, t.textDim()) + 4;
@@ -66,6 +71,90 @@ final class CompanyPages {
         }
         return y - top;
     }
+
+    // ---------------------------------------------------------------- familia
+
+    private static int family(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.CompanyView v, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        PhoneSnapshot.FamilyView f = v.family();
+        if (f == null) {
+            return 0;
+        }
+        boolean married = !f.spouseName().isEmpty();
+        boolean pending = !f.pendingFrom().isEmpty();
+        if (!married && !pending && f.babies().isEmpty()) {
+            return 0;
+        }
+        int top = y;
+        Component head = married
+                ? Component.translatable(f.spouseNpc() ? "caricraft.family.married_npc" : "caricraft.family.married_player",
+                Component.literal(f.spouseName()).withStyle(ChatFormatting.BOLD), PhoneText.dateTime(f.marriedAt()).split(" ")[0])
+                : Component.translatable("caricraft.family.title");
+        StringBuilder babies = new StringBuilder();
+        for (PhoneSnapshot.BabyView baby : f.babies()) {
+            babies.append(babies.isEmpty() ? "" : "\n").append(I18n.get(baby.minutesLeft() > 0 ? "caricraft.family.baby_growing"
+                    : "caricraft.family.baby_ready", baby.name(), baby.minutesLeft()));
+        }
+        if (married && f.spouseNpc()) {
+            babies.append(babies.isEmpty() ? "" : "\n").append(I18n.get("caricraft.family.baby_in_person"));
+        }
+        Component body = babies.isEmpty() ? Component.empty() : Component.literal(babies.toString());
+        int bodyH = babies.isEmpty() ? 0 : ui.wrappedHeight(body, w - 30) + 2;
+        int headH = ui.wrappedHeight(head, w - 30);
+        int buttons = 0;
+        if (pending) {
+            buttons++;
+        }
+        if (married) {
+            buttons++;
+        }
+        int h = Math.max(24, headH + bodyH + 8) + buttons * (BUTTON_H + GAP) + (buttons > 0 ? 2 : 0) + (pending ? 11 : 0);
+        ui.round(x, y, x + w, y + h, PhoneTheme.mix(PINK, t.card(), 0.3f));
+        ui.item("caricraft:wedding_ring", x + 4, y + 4);
+        int ty = y + 4;
+        ty += ui.wrapped(head, x + 24, ty, w - 30, t.text());
+        if (!babies.isEmpty()) {
+            ty += ui.wrapped(body, x + 24, ty + 2, w - 30, t.textDim()) + 2;
+        }
+        int by = Math.max(y + 24, ty + 4);
+        int bw = (w - 8 - GAP) / 2;
+        if (pending) {
+            ui.textClipped(Component.translatable("marry".equals(f.pendingKind()) ? "caricraft.family.pending_marry" : "caricraft.family.pending_baby",
+                    f.pendingFrom()), x + 4, by, w - 8, PINK);
+            by += 11;
+            ui.button(x + 4, by, bw, BUTTON_H, Component.translatable("caricraft.marry.accept_button"), PhoneUi.Style.GOOD,
+                    () -> s.send(PhoneAction.FAMILY_ACCEPT, ""));
+            ui.button(x + 4 + bw + GAP, by, bw, BUTTON_H, Component.translatable("caricraft.marry.decline_button"), PhoneUi.Style.DANGER,
+                    () -> s.send(PhoneAction.FAMILY_DECLINE, ""));
+            by += BUTTON_H + GAP;
+        }
+        if (married) {
+            boolean confirm = "divorce".equals(s.companyConfirm);
+            int dx = x + 4;
+            int dw = w - 8;
+            if (!f.spouseNpc()) {
+                boolean can = f.babyWait() <= 0 && f.familySize() < v.maxChildren();
+                ui.button(x + 4, by, bw, BUTTON_H, f.babyWait() > 0 ? Component.translatable("caricraft.family.baby_wait", f.babyWait())
+                                : Component.translatable("caricraft.family.ask_baby"), can ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
+                        () -> s.send(PhoneAction.FAMILY_BABY, ""));
+                dx = x + 4 + bw + GAP;
+                dw = bw;
+            }
+            ui.button(dx, by, dw, BUTTON_H, Component.translatable(confirm ? "caricraft.companion_screen.divorce_confirm"
+                    : "caricraft.companion_screen.divorce"), confirm ? PhoneUi.Style.DANGER : PhoneUi.Style.SECONDARY, () -> {
+                if (confirm) {
+                    s.companyConfirm = null;
+                    s.send(PhoneAction.FAMILY_DIVORCE, "");
+                } else {
+                    s.companyConfirm = "divorce";
+                }
+            });
+        }
+        return h + 4;
+    }
+
+    // ---------------------------------------------------------------- ficha de cada compañero
 
     private static int card(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.CompanyView v, PhoneSnapshot.CompanionView c, int x, int y, int w) {
         PhoneUi ui = s.ui;
@@ -84,42 +173,53 @@ final class CompanyPages {
         } else {
             status = Component.translatable("caricraft.company.far");
         }
-        Component line = Component.translatable("caricraft.company.profession_line", Component.translatable(profession.key()),
-                Component.translatable("caricraft.company.band." + c.band()));
-        int buttonsH = 2 * BUTTON_H + GAP + 3 + (focused ? 2 * (BUTTON_H + GAP) + 2 : 0);
-        int h = 6 + 10 + 10 + 7 + 10 + buttonsH + 2;
+        Component role = c.child() ? Component.translatable("caricraft.company.child_until", PhoneText.remaining(c.adultAt() - snap.serverTime()))
+                : Component.translatable(profession.key());
+        Component line = Component.translatable("caricraft.company.profession_line", role,
+                Component.translatable("caricraft.company.personality." + c.personality()));
+        Component relation = !c.spouseName().isEmpty() ? Component.translatable(c.marriedToMe() ? "caricraft.company.married_me"
+                : "caricraft.company.married_to", c.spouseName())
+                : !c.parents().isEmpty() ? Component.translatable("caricraft.companion_screen.child_of", String.join(" & ", c.parents())) : null;
+        int relationH = relation == null ? 0 : 10;
+        int buttonsH = 2 * BUTTON_H + GAP + 3 + (focused ? 3 * (BUTTON_H + GAP) + 2 : 0);
+        int h = 6 + 10 + 10 + 7 + 10 + relationH + buttonsH + 2;
         ui.round(x, y, x + w, y + h, focused ? PhoneTheme.mix(GREEN, t.card(), 0.8f) : t.card());
 
         // Cara (de la propia skin) en grande
-        ResourceLocation skin = CompanionSkins.texture(c.seed(), c.female(), profession);
+        ResourceLocation skin = CompanionSkins.texture(c.seed(), c.female(), c.child() ? Profession.NONE : profession, c.parentSeed());
         ui.round(x + 4, y + 4, x + 26, y + 26, PhoneTheme.mix(GREEN, t.card(), 0.6f));
         ui.g.blit(skin, x + 5, y + 5, 20, 20, 8, 8, 8, 8, 64, 64);
         ui.g.blit(skin, x + 5, y + 5, 20, 20, 40, 8, 8, 8, 64, 64);
         int tx = x + 31;
-        ui.textClipped(Component.literal(c.name()).withStyle(ChatFormatting.BOLD), tx, y + 5, w - 36, t.text());
+        String face = c.mood() >= 2 ? " ☺" : c.mood() <= -2 ? " ☹" : "";
+        ui.textClipped(Component.literal(c.name() + face).withStyle(ChatFormatting.BOLD), tx, y + 5, w - 36, t.text());
         ui.textClipped(line, tx, y + 16, w - 36, t.textDim());
         // Corazones
         int barY = y + 28;
         ui.progressBar(tx, barY, w - 36 - 30, Math.max(0, c.hearts()), 100, c.hearts() < 0 ? t.bad() : 0xFFE5484D);
         ui.text(Component.literal("♥ " + c.hearts()), x + w - 32, barY - 2, c.hearts() < 0 ? t.bad() : 0xFFE5484D);
         ui.textClipped(status, tx, y + 35, w - 36, c.injured() ? t.bad() : t.textDim());
+        if (relation != null) {
+            ui.textClipped(relation, tx, y + 45, w - 36, PINK);
+        }
 
-        // Botones (2 × 2): hablar, seguir/quedarse, oficio, despedir
-        int by = y + 47;
+        // Botones (2 × 2): chatear, seguir/quedarse, oficio, despedir
+        int by = y + 47 + relationH;
         int bw = (w - 8 - GAP) / 2;
         boolean ok = !c.injured();
-        ui.button(x + 4, by, bw, BUTTON_H, Component.translatable("caricraft.company.talk_button"), ok ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
-                () -> s.send(PhoneAction.COMPANY_TALK, c.id()));
+        ui.button(x + 4, by, bw, BUTTON_H, Component.translatable("caricraft.company.chat_button"), PhoneUi.Style.PRIMARY, () -> s.openChat(c.id()));
         ui.button(x + 4 + (bw + GAP), by, bw, BUTTON_H,
                 Component.translatable(c.followingMe() ? "caricraft.company.stay_button" : "caricraft.company.follow_button"),
                 ok ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.COMPANY_FOLLOW, c.id()));
         by += BUTTON_H + GAP;
         ui.button(x + 4, by, bw, BUTTON_H, Component.translatable("caricraft.company.job_button"),
-                focused ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY, () -> s.companyFocus = focused ? null : c.id());
+                c.child() ? PhoneUi.Style.DISABLED : focused ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY,
+                () -> s.companyFocus = focused ? null : c.id());
         boolean confirm = c.id().equals(s.companyConfirm);
+        boolean canDismiss = !c.born() && c.spouseName().isEmpty();
         ui.button(x + 4 + (bw + GAP), by, bw, BUTTON_H,
                 Component.translatable(confirm ? "caricraft.company.dismiss_confirm" : "caricraft.company.dismiss_button"),
-                confirm ? PhoneUi.Style.DANGER : PhoneUi.Style.SECONDARY, () -> {
+                !canDismiss ? PhoneUi.Style.DISABLED : confirm ? PhoneUi.Style.DANGER : PhoneUi.Style.SECONDARY, () -> {
                     if (confirm) {
                         s.companyConfirm = null;
                         s.send(PhoneAction.COMPANY_DISMISS, c.id());
@@ -131,10 +231,11 @@ final class CompanyPages {
             int jy = by + BUTTON_H + GAP + 2;
             Profession[] all = Profession.values();
             int jw = (w - 8 - GAP * 2) / 3;
+            boolean town = v.town() != null && v.town().inaugurated();
             for (int i = 0; i < all.length; i++) {
                 Profession p = all[i];
                 boolean current = p == profession;
-                boolean allowed = p == Profession.NONE || c.hearts() >= v.jobHearts();
+                boolean allowed = (p == Profession.NONE || c.hearts() >= v.jobHearts()) && (!p.needsTown() || town);
                 ui.button(x + 4 + (i % 3) * (jw + GAP), jy + (i / 3) * (BUTTON_H + GAP), jw, BUTTON_H, Component.translatable(p.key()),
                         current ? PhoneUi.Style.GOOD : allowed && ok ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED,
                         () -> {

@@ -84,6 +84,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptWorkshop();
         } else if ("B".equals(role)) {
             scriptCompany();
+        } else if ("Y".equals(role)) {
+            scriptLife();
         } else {
             scriptB();
         }
@@ -2969,5 +2971,233 @@ public final class QaAutomation implements ClientModInitializer {
         page(PhonePage.HOME, 0);
         shot("b02_inicio_duo");
         then(1200, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ rol Y: Compañía 2
+
+    private static void selectHotbar(String itemId) {
+        Minecraft mc = Minecraft.getInstance();
+        for (int i = 0; i < 9; i++) {
+            ItemStackLike stack = new ItemStackLike(mc.player.getInventory().getItem(i));
+            if (itemId == null ? stack.empty() : stack.id().equals(itemId)) {
+                mc.player.getInventory().selected = i;
+                return;
+            }
+        }
+    }
+
+    private record ItemStackLike(net.minecraft.world.item.ItemStack stack) {
+        boolean empty() {
+            return stack.isEmpty();
+        }
+
+        String id() {
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        }
+    }
+
+    private static com.chicoestudioso.caricraft.client.company.CompanionScreen companionScreen() {
+        return Minecraft.getInstance().screen instanceof com.chicoestudioso.caricraft.client.company.CompanionScreen screen ? screen : null;
+    }
+
+    private static String firstId() {
+        return snap().company().companions().get(0).id();
+    }
+
+    private void openCompanion(int index) {
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(null);
+            selectHotbar(null);
+            var list = snap().company().companions();
+            cmd("tp " + list.get(index).id() + " 0.5 -60 2.5 180 0");
+            cmd("tp @s 0.5 -60 0.5 0 10");
+        });
+        then(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            var entity = companion(index);
+            if (entity != null) {
+                mc.gameMode.interact(mc.player, entity, net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+        });
+        then(20, () -> log("VIDA pantalla=" + (Minecraft.getInstance().screen == null ? "ninguna" : Minecraft.getInstance().screen.getClass().getSimpleName())));
+    }
+
+    private void scriptLife() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("gamerule doMobSpawning false");
+            cmd("effect give @s minecraft:resistance infinite 255 true");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("weather clear");
+            cmd("tp @s 0 -60 0 0 15");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("give @s caricraft:wedding_ring");
+            cmd("give @s minecraft:diamond 3");
+            cmd("fill -7 -61 3 -3 -61 7 minecraft:farmland");
+            cmd("fill -7 -60 3 -3 -60 7 minecraft:wheat[age=7]");
+            cmd("setblock 4 -60 4 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:wheat\",count:64},{Slot:1b,id:\"minecraft:wheat\",count:64},"
+                    + "{Slot:2b,id:\"minecraft:wheat\",count:64},{Slot:3b,id:\"minecraft:oak_log\",count:64},{Slot:4b,id:\"minecraft:oak_log\",count:64}]}");
+            cmd("fill 9 -60 -3 9 -58 3 minecraft:stone");
+            cmd("setblock -2 -60 -3 minecraft:red_bed[facing=north,part=foot]");
+            cmd("setblock -2 -60 -4 minecraft:red_bed[facing=north,part=head]");
+        });
+        then(30, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa QA"));
+        then(30, () -> {
+            logRecentNotices(1);
+            selectHotbar("caricraft:cariphone");
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(4.5, -59.5, 4.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(4, -60, 4), false));
+        });
+        for (int i = 0; i < 4; i++) {
+            then(25, () -> {
+                Minecraft.getInstance().setScreen(null);
+                act(PhoneAction.COMPANY_HIRE, "");
+            });
+        }
+        then(30, () -> {
+            logRecentNotices(4);
+            cmd("caricraft compania corazones 85");
+        });
+        then(20, () -> {
+            var list = snap().company().companions();
+            log("VIDA compañeros=" + list.stream().map(c -> c.name() + "(" + c.personality() + ", ánimo " + c.mood() + ")").toList());
+            act2(PhoneAction.COMPANY_JOB, list.get(0).id(), "farmer");
+        });
+        then(15, () -> act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(1).id(), "merchant"));
+        then(15, () -> act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(2).id(), "banker"));
+        then(15, () -> act2(PhoneAction.COMPANY_JOB, snap().company().companions().get(3).id(), "miner"));
+        then(20, () -> {
+            logRecentNotices(4);
+            log("VIDA oficios=" + snap().company().companions().stream().map(c -> c.name() + ":" + c.profession()).toList());
+            act(PhoneAction.TOWN_TAX, "10");
+        });
+
+        // Pantalla de interacción
+        openCompanion(0);
+        shot("y01_pantalla_interactuar");
+        then(10, () -> act2(PhoneAction.COMPANY_INTERACT, firstId(), "joke"));
+        then(25, () -> log("VIDA bocadillo=" + (com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult() == null ? "-"
+                : com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().key() + " "
+                + com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().args())));
+        shot("y02_bromear");
+        then(10, () -> act2(PhoneAction.COMPANY_INTERACT, firstId(), "hug"));
+        then(25, () -> log("VIDA abrazo=" + com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().args()));
+        then(5, () -> companionScreen().selectTab("work"));
+        shot("y03_trabajo");
+        then(5, () -> companionScreen().selectTab("info"));
+        shot("y04_info");
+        then(5, () -> companionScreen().selectTab("family"));
+        shot("y05_familia_anillo");
+        then(10, () -> act2(PhoneAction.COMPANY_PROPOSE, firstId(), ""));
+        then(30, () -> {
+            log("VIDA boda=" + com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().key() + " pareja="
+                    + snap().company().family().spouseName() + " casado conmigo=" + snap().company().companions().get(0).marriedToMe());
+        });
+        shot("y06_casados");
+        then(10, () -> act2(PhoneAction.FAMILY_BABY, firstId(), ""));
+        then(30, () -> {
+            log("VIDA bebé=" + com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().key() + " "
+                    + com.chicoestudioso.caricraft.client.ClientPhoneState.lastCompanionResult().args()
+                    + " bebés=" + snap().company().family().babies().stream().map(b -> b.name() + " " + b.minutesLeft() + "min").toList()
+                    + " objetos=" + (itemCount("caricraft:baby_boy") + itemCount("caricraft:baby_girl")));
+            Minecraft.getInstance().setScreen(null);
+            cmd("caricraft compania crecer");
+        });
+        then(20, () -> {
+            selectHotbar(itemCount("caricraft:baby_boy") > 0 ? "caricraft:baby_boy" : "caricraft:baby_girl");
+            cmd("tp @s 0.5 -60 0.5 0 40");
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(0.5, -61, 2.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(0, -61, 2), false));
+        });
+        then(40, () -> {
+            logRecentNotices(1);
+            var kids = snap().company().companions().stream().filter(c -> c.child()).toList();
+            log("VIDA niños=" + kids.stream().map(c -> c.name() + " padres " + c.parents()).toList()
+                    + " objetos bebé=" + (itemCount("caricraft:baby_boy") + itemCount("caricraft:baby_girl")));
+            cmd("tp @s 0.5 -60 -1.5 0 20");
+            if (!kids.isEmpty()) {
+                cmd("tp " + kids.get(0).id() + " 1.5 -60 1.5 180 0");
+                cmd("tp " + firstId() + " -0.5 -60 1.5 180 0");
+            }
+        });
+        shot("y07_familia_nino");
+        then(10, () -> cmd("caricraft compania crecer"));
+        then(30, () -> log("VIDA mayor=" + snap().company().companions().stream().filter(c -> c.born()).map(c -> c.name() + " niño=" + c.child())
+                .toList()));
+
+        // Aldea: el comerciante vende del cofre, se cierra el día y el banco presta.
+        then(400, () -> {
+            log("VIDA ventas hoy=" + snap().company().town().salesToday() + " tesorería=" + snap().company().town().treasury()
+                    + " tareas=" + snap().company().companions().stream().map(c -> c.name() + ":" + c.workUnits()).toList());
+            cmd("caricraft compania cerrar_dia");
+        });
+        then(30, () -> {
+            var town = snap().company().town();
+            log("VIDA aldea nivel=" + town.level() + " impuesto=" + town.taxRate() + " tesorería=" + town.treasury() + " banco=" + town.bank()
+                    + " préstamo máx=" + town.maxLoan() + " historial=" + town.log().size());
+            act(PhoneAction.TOWN_LOAN, "200");
+        });
+        then(25, () -> {
+            logRecentNotices(1);
+            PhoneScreen screen = new PhoneScreen();
+            screen.openPage(PhonePage.VILLAGE);
+            screen.townTab = "summary";
+            Minecraft.getInstance().setScreen(screen);
+        });
+        shot("y08_aldea_resumen");
+        then(5, () -> phone().townTab = "taxes");
+        shot("y09_aldea_impuestos");
+        then(5, () -> phone().townTab = "bank");
+        shot("y10_aldea_banco");
+        then(5, () -> phone().townTab = "jobs");
+        shot("y11_aldea_oficios");
+        then(5, () -> act(PhoneAction.TOWN_COLLECT, ""));
+        then(25, () -> logRecentNotices(1));
+
+        // CariChat
+        then(10, () -> phone().openChat(firstId()));
+        then(20, () -> {
+            PhoneScreen screen = phone();
+            screen.selectChat(firstId());
+        });
+        then(20, () -> act2(PhoneAction.CHAT_SEND, firstId(), "¡Hola, cariño! ¿Qué tal?"));
+        then(120, () -> act2(PhoneAction.CHAT_SEND, firstId(), "¿Cómo va el trabajo?"));
+        then(120, () -> act2(PhoneAction.CHAT_SEND, firstId(), "Mañana te traigo una tarta"));
+        then(40, () -> act2(PhoneAction.CHAT_SEND, firstId(), "ven aquí, porfa"));
+        then(120, () -> {
+            var chat = snap().company().chat();
+            log("VIDA chat=" + chat.messages().stream().map(m -> (m.npc() ? "[npc] " : "[yo] ") + m.text() + " " + m.args()).toList());
+            log("VIDA me sigue=" + snap().company().companions().get(0).followingMe());
+        });
+        shot("y12_carichat");
+        then(5, () -> phone().selectChat("village"));
+        then(30, () -> {
+            log("VIDA grupo=" + snap().company().chat().messages().stream().map(m -> m.fromName() + ": " + m.text() + " " + m.args()).toList());
+        });
+        shot("y13_grupo");
+        then(5, () -> phone().selectChat(null));
+        shot("y14_chats");
+        then(5, () -> {
+            PhoneScreen screen = new PhoneScreen();
+            screen.openPage(PhonePage.COMPANY);
+            Minecraft.getInstance().setScreen(screen);
+        });
+        shot("y15_compania");
+        then(5, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("tp @s 0.5 -60 -4 0 15");
+        });
+        shot("y16_mundo");
+        then(20, () -> log("VIDA fin"));
     }
 }

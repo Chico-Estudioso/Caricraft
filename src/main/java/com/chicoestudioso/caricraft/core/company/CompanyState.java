@@ -1,20 +1,38 @@
 package com.chicoestudioso.caricraft.core.company;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
-/** Caricraft & Compañía de un dúo: su aldea y sus compañeros. */
+/** Caricraft & Compañía de un dúo: su aldea, su gobierno, sus compañeros, los bebés por nacer y CariChat. */
 public final class CompanyState {
     Village village;
+    final Town town = new Town();
     final List<Companion> companions = new ArrayList<>();
+    /** Bebés que lleva alguien del dúo en el inventario (aún no son niños de la aldea). */
+    final Map<UUID, Baby> babies = new LinkedHashMap<>();
+    final ChatLog chat = new ChatLog();
 
     public Village village() {
         return village;
     }
 
+    public Town town() {
+        return town;
+    }
+
     public List<Companion> companions() {
         return companions;
+    }
+
+    public Map<UUID, Baby> babies() {
+        return babies;
+    }
+
+    public ChatLog chat() {
+        return chat;
     }
 
     public Companion get(UUID id) {
@@ -26,10 +44,35 @@ public final class CompanyState {
         return null;
     }
 
+    /** Compañeros contratados (los que cuentan para el máximo y el precio). */
+    public long hired() {
+        return companions.stream().filter(c -> !c.born()).count();
+    }
+
+    /** Hijos del dúo: niños, mayores nacidos aquí y bebés por nacer. */
+    public long family() {
+        return companions.stream().filter(Companion::born).count() + babies.size();
+    }
+
     /** Solo para cargar desde disco. */
     public void restore(Village village, List<Companion> companions) {
         this.village = village;
         this.companions.clear();
         this.companions.addAll(companions);
+    }
+
+    /** Al juntarse dos dúos: se queda la aldea que hubiera (la de este primero) y se suman compañeros, bebés y cuentas. */
+    public void mergeFrom(CompanyState other) {
+        if (village == null) {
+            village = other.village;
+        }
+        for (Companion companion : other.companions) {
+            if (get(companion.id()) == null) {
+                companions.add(companion);
+            }
+        }
+        babies.putAll(other.babies);
+        town.mergeFrom(other.town);
+        chat.mergeFrom(other.chat);
     }
 }

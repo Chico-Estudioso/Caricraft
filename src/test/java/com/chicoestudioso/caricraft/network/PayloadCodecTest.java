@@ -127,7 +127,16 @@ class PayloadCodecTest {
                         new PhoneSnapshot.InfuserLock("caricraft.challenge.tier.nether", 10, "caricraft.challenge.tier.overworld", 4)),
                 new PhoneSnapshot.CompanyView(true, new PhoneSnapshot.VillageView("Villa Cari", "minecraft:overworld", 10, 64, -20, 48, true, 12),
                         200, 8, 10, List.of(new PhoneSnapshot.CompanionView("00000000-0000-0000-0000-000000000042", "Lucía", true, 77L, "farmer",
-                                25, "acquaintance", false, true, false, 0, 30))));
+                                25, "acquaintance", false, true, false, 0, 30, 3, "funny", "Alex", true, false, 0, false, List.of(), 12, 7, 0)),
+                        new PhoneSnapshot.TownView(true, "Alex", true, 1000L, 2, 4, 3, 5, 10, 15, 120, 4000, 0, 500, true, 8, 60, 3, 50, 0.1,
+                                List.of(new PhoneSnapshot.DayLogView(20000, 40, 4, 12, 0)), List.of(new PhoneSnapshot.JobView("farmer", 2, 18)), "Sam"),
+                        new PhoneSnapshot.FamilyView("Lucía", true, "00000000-0000-0000-0000-000000000042", 1000L,
+                                List.of(new PhoneSnapshot.BabyView("00000000-0000-0000-0000-000000000043", "Leo", false, 5, "Alex & Lucía")),
+                                "", "", 0, 1),
+                        new PhoneSnapshot.ChatView(List.of(new PhoneSnapshot.ThreadView("village", "Villa Cari", true, 0, false, "", 0,
+                                "caricraft.chat.event.payday", true, List.of("4", "40", "12"), "Lucía", 1000L, 2)), "village",
+                                List.of(new PhoneSnapshot.MessageView("x", "Alex", false, true, "¡Hola!", List.of(), 999L)), List.of("Lucía")),
+                        80, 8, true, 6));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

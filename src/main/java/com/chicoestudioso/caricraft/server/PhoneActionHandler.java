@@ -176,6 +176,20 @@ public final class PhoneActionHandler {
                 case COMPANY_FOLLOW -> com.chicoestudioso.caricraft.server.company.CompanyManager.follow(mod, player, payload.arg1());
                 case COMPANY_TALK -> com.chicoestudioso.caricraft.server.company.CompanyManager.talk(mod, player, payload.arg1());
                 case COMPANY_DISMISS -> com.chicoestudioso.caricraft.server.company.CompanyManager.dismiss(mod, player, payload.arg1());
+                case COMPANY_INTERACT -> com.chicoestudioso.caricraft.server.company.CompanyManager.interact(mod, player, payload.arg1(), payload.arg2());
+                case COMPANY_PROPOSE -> com.chicoestudioso.caricraft.server.company.CompanyManager.propose(mod, player, payload.arg1());
+                case FAMILY_BABY -> com.chicoestudioso.caricraft.server.company.CompanyManager.baby(mod, player, payload.arg1());
+                case FAMILY_DIVORCE -> com.chicoestudioso.caricraft.server.company.CompanyManager.divorce(mod, player);
+                case FAMILY_ACCEPT -> com.chicoestudioso.caricraft.server.company.CompanyManager.accept(mod, player);
+                case FAMILY_DECLINE -> com.chicoestudioso.caricraft.server.company.CompanyManager.decline(mod, player);
+                case TOWN_INAUGURATE -> com.chicoestudioso.caricraft.server.company.CompanyManager.inaugurate(mod, player, payload.arg1());
+                case TOWN_TAX -> com.chicoestudioso.caricraft.server.company.CompanyManager.tax(mod, player, payload.arg1());
+                case TOWN_COLLECT -> com.chicoestudioso.caricraft.server.company.CompanyManager.collect(mod, player);
+                case TOWN_LOAN -> com.chicoestudioso.caricraft.server.company.CompanyManager.loan(mod, player, payload.arg1());
+                case TOWN_REPAY -> com.chicoestudioso.caricraft.server.company.CompanyManager.repay(mod, player, payload.arg1());
+                case TOWN_MAYOR -> com.chicoestudioso.caricraft.server.company.CompanyManager.transferMayor(mod, player);
+                case CHAT_OPEN -> com.chicoestudioso.caricraft.server.company.CompanyManager.chatOpen(mod, player, payload.arg1());
+                case CHAT_SEND -> com.chicoestudioso.caricraft.server.company.CompanyManager.chatSend(mod, player, payload.arg1(), payload.arg2());
                 case PHOTO_PAGE -> {
                     try {
                         PhotoUploads.setAlbumPage(uuid, Integer.parseInt(payload.arg1()));
@@ -195,9 +209,13 @@ public final class PhoneActionHandler {
                 || payload.action() == PhoneAction.PHOTO_PAGE || payload.action() == PhoneAction.SORT_INVENTORY) && result == null) {
             return; // la respuesta es la foto, el propio cofre o el inventario ya ordenado
         }
+        boolean quiet = result != null && result.success()
+                && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND);
         if (result != null) {
             mod.markDirty();
-            mod.notify(player, result.success(), result.key(), result.args());
+            if (!quiet) {
+                mod.notify(player, result.success(), result.key(), result.args());
+            }
             if (result.success() && payload.action() == PhoneAction.CLAIM_MISSION) {
                 notifyPartner(mod, player, "caricraft.notify.partner_claimed", List.of(player.getGameProfile().getName(), payload.arg1()));
             }

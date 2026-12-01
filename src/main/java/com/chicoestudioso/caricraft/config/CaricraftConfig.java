@@ -120,6 +120,62 @@ public final class CaricraftConfig {
         public int injuryHearts = 5;
         /** Minutos que tarda en volver a la aldea tras caer herido. */
         public int recoverMinutes = 10;
+        /** Corazones como mucho por jugador, compañero y día con las interacciones en persona. */
+        public int interactHeartsPerDay = 15;
+        /** Bloques como mucho para interactuar en persona. */
+        public int interactRange = 8;
+        /** Corazones que hacen falta para que acepte casarse (con un anillo de boda en la mano). */
+        public int marryHearts = 80;
+        /** Corazones que pierde con un divorcio. */
+        public int divorceHearts = 40;
+        /** Hijos (bebés, niños y mayores nacidos en el dúo) como mucho por dúo. */
+        public int maxChildren = 6;
+        /** Minutos entre un bebé y el siguiente de la misma pareja. */
+        public int babyCooldownMinutes = 60;
+        /** Minutos que hay que llevar al bebé antes de poder dejarlo en el suelo. */
+        public int babyGrowMinutes = 20;
+        /** Minutos que tarda un niño en hacerse mayor (y poder trabajar). */
+        public int childGrowMinutes = 120;
+        /** Impuesto máximo (en %) en una ciudad; las aldeas pequeñas tienen menos (10, 15, 20 y este). */
+        public int maxTaxRate = 30;
+        /** Sueldo máximo de un trabajador al día, en Carins. */
+        public int wageCap = 20;
+        /** Tope de la tesorería sin banco. */
+        public long treasuryCap = 300;
+        /** Tope de la tesorería con banco, por nivel de la aldea. */
+        public long bankTreasuryPerLevel = 2000;
+        /** Préstamo máximo del banco por nivel de la aldea. */
+        public long loanPerLevel = 250;
+        /** Comisión del préstamo (0.1 = un 10 %). */
+        public double loanFee = 0.10;
+        /** Lo más que vende el comerciante al día, en Carins, por nivel de la aldea. */
+        public long merchantCapPerLevel = 30;
+        /** Lo que paga el comerciante por cada 64 unidades, por id de objeto. */
+        public Map<String, Double> merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
+
+        static Map<String, Double> defaultMerchantPrices() {
+            Map<String, Double> prices = new LinkedHashMap<>();
+            for (String crop : List.of("wheat", "carrot", "potato", "beetroot", "melon_slice", "sweet_berries", "sugar_cane", "pumpkin")) {
+                prices.put("minecraft:" + crop, 3.0);
+            }
+            for (String wood : List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry")) {
+                prices.put("minecraft:" + wood + "_log", 4.0);
+            }
+            prices.put("minecraft:cod", 6.0);
+            prices.put("minecraft:salmon", 6.0);
+            prices.put("minecraft:tropical_fish", 8.0);
+            prices.put("minecraft:pufferfish", 8.0);
+            prices.put("minecraft:cobblestone", 1.0);
+            prices.put("minecraft:coal", 8.0);
+            prices.put("minecraft:raw_copper", 6.0);
+            prices.put("minecraft:raw_iron", 16.0);
+            prices.put("minecraft:raw_gold", 24.0);
+            prices.put("minecraft:egg", 2.0);
+            prices.put("minecraft:leather", 6.0);
+            prices.put("minecraft:string", 2.0);
+            prices.put("minecraft:bone", 1.0);
+            return prices;
+        }
 
         CompanyConfig validate() {
             hireCost = Math.max(0, Math.min(100_000, hireCost));
@@ -133,6 +189,27 @@ public final class CaricraftConfig {
             giftsPerDay = clamp(giftsPerDay, 0, 20);
             injuryHearts = clamp(injuryHearts, 0, 100);
             recoverMinutes = clamp(recoverMinutes, 1, 120);
+            interactHeartsPerDay = clamp(interactHeartsPerDay, 0, 100);
+            interactRange = clamp(interactRange, 3, 32);
+            marryHearts = clamp(marryHearts, 0, 100);
+            divorceHearts = clamp(divorceHearts, 0, 150);
+            maxChildren = clamp(maxChildren, 0, 32);
+            babyCooldownMinutes = clamp(babyCooldownMinutes, 0, 10_080);
+            babyGrowMinutes = clamp(babyGrowMinutes, 0, 1_440);
+            childGrowMinutes = clamp(childGrowMinutes, 1, 10_080);
+            maxTaxRate = clamp(maxTaxRate, 0, 50);
+            wageCap = clamp(wageCap, 0, 1_000);
+            treasuryCap = Math.max(0, Math.min(1_000_000, treasuryCap));
+            bankTreasuryPerLevel = Math.max(0, Math.min(1_000_000, bankTreasuryPerLevel));
+            loanPerLevel = Math.max(0, Math.min(1_000_000, loanPerLevel));
+            if (!(loanFee >= 0) || loanFee > 1) {
+                loanFee = 0.10;
+            }
+            merchantCapPerLevel = Math.max(0, Math.min(100_000, merchantCapPerLevel));
+            if (merchantPrices == null) {
+                merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
+            }
+            merchantPrices.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !(e.getValue() >= 0) || e.getValue() > 10_000);
             return this;
         }
     }

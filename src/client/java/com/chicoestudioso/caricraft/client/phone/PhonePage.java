@@ -24,6 +24,8 @@ public enum PhonePage {
     ELITE("elite"),
     WORKSHOP("workshop"),
     COMPANY("company"),
+    VILLAGE("village"),
+    CARICHAT("carichat"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);
 

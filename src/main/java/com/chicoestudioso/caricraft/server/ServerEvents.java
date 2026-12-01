@@ -93,6 +93,22 @@ public final class ServerEvents {
         // CariPhone personal: vuelve al reaparecer y no se coloca en marcos, soportes, allays ni vasijas.
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> PhoneGuard.onRespawn(newPlayer));
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> PhoneGuard.onUseEntity(player, hand, entity));
+        // Familia: clic derecho con un anillo de boda sobre otro jugador le pide matrimonio (como /marry).
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+            if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND
+                    || !(entity instanceof net.minecraft.server.level.ServerPlayer target)
+                    || !(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer)
+                    || !player.getItemInHand(hand).is(com.chicoestudioso.caricraft.item.ModItems.WEDDING_RING)
+                    || com.chicoestudioso.caricraft.item.WeddingRingItem.engraved(player.getItemInHand(hand))) {
+                return net.minecraft.world.InteractionResult.PASS;
+            }
+            CaricraftServer mod = CaricraftServer.get();
+            if (mod != null) {
+                var result = com.chicoestudioso.caricraft.server.company.CompanyManager.requestMarriage(mod, serverPlayer, target);
+                mod.notify(serverPlayer, result.success(), result.key(), result.args());
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
+        });
         // Taller: clic derecho con el CariPhone en una mesa de encantamientos o un afilador abre el Infusor o el Desencantador.
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 com.chicoestudioso.caricraft.server.workshop.WorkshopInteraction.onUseBlock(player, level, hand, hit));

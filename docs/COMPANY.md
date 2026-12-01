@@ -1,70 +1,236 @@
 # Caricraft & Compañía
 
-Compañeros propios para la aldea del dúo, al estilo de Minecraft Comes Alive pero **sin tocar a ningún aldeano**: ni los de Minecraft ni los de Cobblemon o Cobbleverse se sustituyen. Son una entidad nueva (`caricraft:companion`) con nombre, aspecto, oficio y confianza, y se manejan desde la app **Compañía** del CariPhone (gratuita, sección «Dúo»).
+Compañeros propios para la aldea del dúo, al estilo de Minecraft Comes Alive pero **sin tocar a ningún aldeano**: ni los de Minecraft ni los de Cobblemon o Cobbleverse se sustituyen. Son una entidad nueva (`caricraft:companion`) con nombre, aspecto, forma de ser, oficio y confianza.
 
-El código es nuestro (no se ha copiado nada de MCA, que es GPL-3.0) y las skins también: se pintan en el cliente a partir de la semilla de cada compañero, sin imágenes de terceros.
+Se manejan desde tres apps gratuitas del CariPhone (sección «Dúo») y en persona:
+
+| Dónde | Para qué |
+|---|---|
+| **Pantalla del compañero** (clic derecho sobre él) | Charlar, bromear, abrazar, coquetear… Órdenes, oficio, pedir matrimonio, tener hijos y su ficha |
+| App **Compañía** | Tu familia, la aldea, contratar y la ficha de cada uno |
+| App **Aldea** | Inaugurarla y ser alcalde: nivel, impuestos, banco y oficios |
+| App **CariChat** | Mensajes con cada compañero y el grupo de la aldea |
+
+El código es nuestro (no se ha copiado nada de MCA, que es GPL-3.0) y las skins también: se pintan en el cliente a partir de la semilla de cada compañero, sin imágenes de terceros. No hay IA ni servicios externos: lo que dicen sale de frases escritas a mano.
 
 ![App Compañía](img/compania_app.png)
 
 ## Cómo empezar
-1. **Fundar la aldea**: en la app, «Fundar la aldea aquí». El centro es donde estás y el radio, 48 bloques (`company.villageRadius`). «Mover la aldea aquí» la cambia de sitio (y hay que volver a elegir el cofre).
+1. **Fundar la aldea**: en la app Compañía, «Fundar la aldea aquí» (o inaugurarla directamente en la app Aldea). El centro es donde estás y el radio, 48 bloques (`company.villageRadius`). «Mover la aldea aquí» la cambia de sitio (y hay que volver a elegir el cofre).
 2. **Elegir el cofre**: clic derecho con el CariPhone en un cofre o barril de la aldea. Ahí dejarán los compañeros lo que consigan.
-3. **Contratar**: «Contratar compañero». El primero cuesta 150 Carins y cada uno 50 más que el anterior (`hireCost`, `hireCostStep`); como mucho 8 por dúo (`maxCompanions`). Aparece a tu lado con un nombre y un aspecto al azar.
+3. **Contratar**: el primero cuesta 150 Carins y cada uno 50 más que el anterior (`hireCost`, `hireCostStep`); como mucho 8 contratados por dúo (`maxCompanions`). Los hijos no cuentan.
 
-## Confianza (corazones)
-Cada compañero tiene corazones con el dúo, de -50 a 100:
+## Pantalla del compañero
+![Pantalla de interacción](img/compania_pantalla.png)
 
-| Corazones | Trato |
+**Clic derecho con la mano vacía** (o con el CariPhone o un anillo de boda) sobre un compañero. A la izquierda, el compañero en grande con su oficio, su **forma de ser**, los corazones, el **ánimo**, la confianza y su pareja o sus padres. A la derecha, cinco pestañas:
+
+| Pestaña | Qué hay |
 |---|---|
-| Menos de 0 | Enfadado |
-| 0-9 | Desconocido (llega con 5) |
-| 10-29 | Conocido |
-| 30-59 | Amigo |
-| 60 o más | Gran amigo |
+| Interactuar | Charlar, saludar, bromear, halagar, abrazar, coquetear y besar |
+| Órdenes | Sígueme / Quédate, escribirle por CariChat y ver su ficha en el móvil |
+| Trabajo | Darle o quitarle un oficio, con lo que ha trabajado hoy y su último sueldo |
+| Familia | Pedirle matrimonio; si es tu pareja, tener un bebé o divorciarte |
+| Información | Su forma de ser y qué le gusta, oficio, tareas de hoy y dónde está |
 
-- **Hablar** (botón de la app): +3 corazones la primera vez al día de cada jugador. Contesta con una frase según la confianza.
-- **Regalar**: clic derecho sobre él con el objeto en la mano. Gemas (diamante, esmeralda, amatista) dan más; luego tarta, oro, flores y comida según lo que alimenta. Hasta 6 corazones por regalo y 3 regalos que cuenten por jugador y día.
-- **Caer herido** quita 5 corazones.
-- Clic derecho con la mano vacía (o con el CariPhone) abre su ficha en el móvil.
+Lo que contesta sale en un bocadillo encima de la pantalla. Hay que estar a **8 bloques o menos** (`interactRange`).
+
+### Interacciones
+Cada una sale bien o mal. La probabilidad depende de los corazones, el ánimo, su forma de ser y cuántas veces le has dado la lata hoy:
+
+| Interacción | Pide (corazones) | Bien | Mal |
+|---|---|---|---|
+| Charlar | — | +2 | -1 |
+| Saludar | — | +1 | -1 |
+| Bromear | 0 | +3 | -3 |
+| Halagar | 0 | +3 | -2 |
+| Abrazar | 30 | +4 | -3 |
+| Coquetear | 20 | +5 | -4 |
+| Besar | 60 | +7 | -6 |
+
+- Por debajo de lo que pide casi siempre sale mal (5 %).
+- Con tu pareja, coquetear y besar salen mucho mejor.
+- Como mucho **15 corazones al día** por jugador y compañero (`interactHeartsPerDay`); a partir de la sexta interacción del día cuesta más que salga bien.
+- Coquetear con quien está casado con otra persona siempre sale mal (-8). Si tu pareja es un compañero y te ve coquetear con otro, se pone **celosa**: pierde corazones y te lo recuerda.
+- Con los niños no se coquetea ni se besa.
+
+### Forma de ser y ánimo
+Cada compañero tiene una forma de ser fija:
+
+| Forma de ser | Le gusta | Le cuesta |
+|---|---|---|
+| Amable | Charlar, abrazos | — |
+| Bromista | Chistes | Halagos |
+| Tímido | Saludar, halagos | Abrazos, coquetear |
+| Gruñón | — | Chistes (mucho), charlar, abrazos |
+| Coqueto | Coquetear, besos | — |
+| Seguro de sí | Halagos | — |
+
+El **ánimo** va de -10 a 10 y vuelve solo a 0 (un punto cada media hora). Suben el ánimo lo que sale bien, los regalos, la boda y los bebés. Lo bajan lo que sale mal, caer herido, los insultos, los divorcios y los impuestos altos. Cuanto mejor ánimo, mejor salen las interacciones.
+
+### Recuerdos
+Se acuerdan de lo que pasa (los 16 últimos recuerdos) y lo dicen al charlar o saludar en persona:
+- Lo que les prometiste por CariChat («¿Y la tarta que me prometiste?»). Si cumples con un regalo, dan **3 corazones más**.
+- Un insulto por el chat: hasta que no les vuelvas a caer bien, te lo recuerdan y todo sale peor.
+- Un «te quiero» de su pareja, un regalo de ayer, un halago, si les llamaste y vinieron, o si te vieron coquetear con otra persona.
+
+## Familia
+### Boda con un compañero
+1. Fabrica un **anillo de boda**: un diamante encima de tres lingotes de oro en forma de aro.
+2. Gánate su confianza hasta **80 corazones** (`marryHearts`).
+3. En su pantalla, pestaña Familia, «Pedir matrimonio» con el anillo en el inventario.
+
+El anillo queda grabado con su nombre y la fecha. Ninguno de los dos puede estar casado. Un compañero casado no se puede despedir.
+
+### Boda con otro jugador (/marry)
+- **Clic derecho con el anillo sobre otro jugador**, o `/marry <jugador>`. Le sale en el chat la petición con **[Aceptar]** y **[Rechazar]** (también en la app Compañía). Tiene un minuto.
+- Al aceptar, el anillo de quien lo pidió queda grabado y quien acepta recibe el suyo. Fuegos artificiales y aviso para todo el servidor.
+- `/marry aceptar|rechazar|divorcio|bebe` (o `accept|deny|divorce|baby`).
+
+### Bebés
+| Con quién | Cómo |
+|---|---|
+| Pareja compañero | En persona: su pantalla, Familia, «Tener un bebé» |
+| Pareja jugador | `/marry bebe` o «Pedir un bebé» en la app Compañía; la pareja acepta |
+
+- El **bebé** va al inventario. No cabe en sacos ni cajas, no se tira a la papelera y, si cae al suelo, no desaparece.
+- Clic derecho al aire lo acuna. A los **20 minutos** (`babyGrowMinutes`) ya puede ir al suelo: clic derecho en un bloque y se convierte en un **niño** de la aldea.
+- El niño se parece a su padre o madre compañero (piel, pelo y ojos). Es más pequeño, no trabaja y solo sigue a sus padres.
+- A las **2 horas** (`childGrowMinutes`) **se hace mayor**: puede tener oficio como cualquier otro.
+- Hasta **6 hijos** por dúo (`maxChildren`, contando bebés, niños y mayores) y una hora entre bebés de la misma pareja (`babyCooldownMinutes`).
+- Los hijos son de la familia: no se pueden despedir y no cuentan para el máximo de contratados.
+- Un bebé copiado o ya usado no vale: el servidor guarda cada bebé por su id.
+
+### Divorcio
+Desde la pantalla de la pareja, la app Compañía o `/marry divorcio`. El compañero pierde **40 corazones** (`divorceHearts`) y lo recuerda.
 
 ## Oficios
 
 ![Granjera con sombrero de paja junto al trigo y guardia con malla y espada](img/compania_trabajando.png)
+
 Hacen falta **10 corazones** (`jobHearts`) para darle un oficio. Trabajan dentro de la aldea y llevan lo que consiguen al cofre:
 
-| Oficio | Qué hace |
-|---|---|
-| Granjero | Cosecha los cultivos maduros (trigo, zanahorias, patatas, remolachas…), los vuelve a plantar y guarda la cosecha |
-| Leñador | Tala **árboles de verdad** (troncos sobre tierra con hojas naturales; nunca una casa de madera), replanta un brote y guarda la madera |
-| Recolector | Recoge los objetos tirados por la aldea (por ejemplo, lo que sueltan los Pokémon de los ranchos) y los guarda |
-| Pescador | Pesca en el agua de la aldea con la tabla de pesca de Minecraft |
-| Guardia | Ataca a los monstruos que entren en la aldea (también en las noches de desafío). Lleva espada y casco de hierro |
+| Oficio | Qué hace | Ropa y herramienta |
+|---|---|---|
+| Granjero | Cosecha los cultivos maduros, los vuelve a plantar y guarda la cosecha | Peto vaquero, sombrero de paja, azada |
+| Leñador | Tala **árboles de verdad** (troncos sobre tierra con hojas naturales), replanta y guarda la madera | Cuadros rojos, hacha |
+| Recolector | Recoge los objetos tirados por la aldea (lo de los ranchos, por ejemplo) | Chaleco verde |
+| Pescador | Pesca en el agua de la aldea | Chubasquero, gorro, caña |
+| Guardia | Ataca a los monstruos que entren en la aldea | Malla, tabardo, espada y casco |
+| **Minero** | Pica en la piedra al descubierto de la aldea (una cantera o la pared de una cueva) **sin romperla**: cada 20 s saca piedra y, a veces, carbón, cobre, hierro, oro o, muy rara vez, un diamante | Casco con lámpara, tirantes, pico |
+| **Comerciante** | Cada minuto vende lo que sobra en el cofre de la aldea (deja 64 de cada cosa) y el dinero va a la tesorería | Túnica morada con oro, esmeralda |
+| **Banquero** | Atiende la sucursal del banco junto al centro de la aldea | Traje oscuro con corbata, libro |
 
-- Llevan su herramienta en la mano según el oficio; no se suelta ni se gasta.
-- Si no hay cofre o está lleno, se quedan con lo que llevan (9 huecos).
-- **Sígueme / Quédate**: te acompañan a donde vayas (si te alejas mucho, aparecen a tu lado) y luego vuelven a la aldea.
+Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un banquero.
+
+## App Aldea: alcalde, impuestos y banco
+![App Aldea](img/aldea_impuestos.png)
+
+### Inaugurar
+Escribe el nombre y pulsa **Inaugurar**: quien lo hace es el **alcalde**. Si no había aldea, se funda donde estás. Hay fuegos artificiales, campanas y el grupo de la aldea lo celebra. El alcalde puede **ceder la alcaldía** al otro miembro del dúo.
+
+### Nivel
+| Nivel | Necesita | Impuesto máximo | Banco (tesorería / préstamo) | Ventas del comerciante al día |
+|---|---|---|---|---|
+| Aldea | — | 10 % | 2.000 / 250 | 30 |
+| Pueblo | 3 vecinos y 3 camas | 15 % | 4.000 / 500 | 60 |
+| Villa | 6 vecinos y 6 camas | 20 % | 6.000 / 750 | 90 |
+| Ciudad | 10 vecinos, 10 camas y banquero | 30 % | 8.000 / 1.000 | 120 |
+
+Los vecinos son todos los compañeros (también los niños). Las **casas se cuentan por camas** dentro del radio de la aldea.
+
+### Sueldos e impuestos
+Cada día a las **00:00** (la hora del servidor, `timeZone`) se cierra el día:
+- Cada trabajador cobra un **sueldo** según lo que ha trabajado ese día: **3 Carins y uno más por cada 6 tareas**. El guardia cobra 8 y 2 más por monstruo; el comerciante y el banquero, 10 fijos. Como mucho 20 al día (`wageCap`). Sin oficio, de niño o sin haber trabajado, nada.
+- El **impuesto** (lo pone el alcalde, de 5 en 5 hasta el máximo del nivel) va a la **tesorería**.
+- Sin banco, la tesorería admite **300 Carins** (`treasuryCap`); con banco, 2.000 por nivel (`bankTreasuryPerLevel`). Lo que pasa del tope se pierde.
+- El alcalde **recauda** la tesorería al monedero del dúo («impuestos» en la Cartera).
+- Sin impuestos los trabajadores están más contentos. Por encima del 10 % se quejan (ánimo) y por encima del 20 % además pierden un corazón al día. Subir el impuesto les enfada y lo comentan en el grupo.
+- El resumen de los últimos 7 días sale en la pestaña Impuestos.
+
+Ejemplo: 8 trabajadores que cobran 20 y un 20 % de impuesto dejan 32 Carins al día, más lo que venda el comerciante.
+
+### Comerciante
+Vende lo que sobra del cofre de la aldea de 64 en 64 y deja siempre 64 de cada cosa. Precios por 64 (`merchantPrices`): cosechas 3, troncos 4, pescado 6–8, piedra 1, carbón 8, cobre 6, hierro 16 y oro 24 (en bruto), huevos 2, cuero 6… Como mucho **30 Carins al día por nivel** (`merchantCapPerLevel`). Todo va a la tesorería.
+
+### Banco
+Con un **banquero**, la sucursal abre:
+- La tesorería crece mucho (ver la tabla).
+- **Préstamos** de 100 a 2.000 Carins, hasta **250 por nivel** (`loanPerLevel`), con un **10 % de comisión** (`loanFee`). El dinero va al monedero del dúo.
+- Mientras se debe, la **mitad de los impuestos** de cada día va a pagar la deuda. También se puede pagar desde el monedero. Hasta devolverlo, no hay otro préstamo.
+
+## CariChat
+![CariChat](img/carichat.png)
+
+Mensajería con cada compañero y con el **grupo de la aldea**. Se escribe con el teclado, como en cualquier app de mensajes, y contestan al poco («escribiendo…»).
+
+**Sin IA:** entienden de qué va el mensaje por palabras clave en español y en inglés, y responden con frases propias según su confianza, su ánimo y su forma de ser:
+
+| Si escribes… | Pasa |
+|---|---|
+| «hola», «buenas», «¿qué tal?», «gracias», «adiós» | Contestan según lo que te aprecien; un corazón al día si va bien |
+| «te quiero», «cariño» | Tu pareja se derrite y lo recuerda; el resto, según la confianza |
+| «guapo», «crack», «eres el mejor» | Les sube el ánimo y lo recuerdan |
+| «tonto», «inútil», «te odio»… | Pierden 3 corazones y lo recuerdan |
+| «te traigo una tarta», «te regalo…» | Lo recuerdan y te lo piden en persona; cumplir da 3 corazones más |
+| «¡ven!», «ayuda», «sígueme» | Con 10 corazones o más, **vienen** a donde estés |
+| «vuelve», «a casa», «quédate» | Vuelven a la aldea |
+| «¿cómo va el trabajo?» | Te cuentan cuántas tareas llevan hoy |
+| «¿dónde estás?» | Te dicen a cuántos bloques están |
+| «jajaja», «un chiste» | Se ríen (o no, si son gruñones) |
+
+En el **grupo de la aldea** contestan tu pareja y alguien más, y los compañeros avisan solos de lo que pasa: quien llega nuevo, bodas, nacimientos, cuando un niño se hace mayor, el cierre del día con los impuestos, subidas de impuestos… Además **charlan entre ellos** de vez en cuando.
+
+También te escriben por privado: los **buenos días** del que más te aprecia (o tu pareja) al conectarte cada día, cuando caen heridos y cuando vuelven. Llega un aviso «X te ha escrito en CariChat».
+
+Se guardan los 60 últimos mensajes de cada conversación. El servidor decide todo; el cliente solo envía el texto (hasta 120 caracteres, sin formato).
 
 ## Seguridad y reglas
 - Los jugadores no les pueden hacer daño. Los monstruos sí: si caen, sueltan lo que llevaban, pierden corazones y **vuelven a la aldea a los 10 minutos** (`recoverMinutes`) cuando hay alguien cerca.
+- Solo el dúo dueño puede regalarles; en persona hay que estar cerca.
 - No desaparecen solos ni se van de la aldea por su cuenta.
-- Despedir a un compañero (botón «Despedir» dos veces) lo quita del mundo; lo que llevaba cae al suelo.
-- Todo lo decide el servidor: la aldea, el cofre, los corazones y los oficios están en el estado del dúo (se guardan con el mundo).
+- Al juntarse dos dúos se suman las aldeas (se queda la primera), compañeros, bebés, cuentas y chats.
+- Todo lo decide el servidor: aldea, cofre, corazones, oficios, bodas, bebés, impuestos, préstamos y mensajes se guardan con el mundo.
+
+## Comandos
+| Comando | Permiso | Qué hace |
+|---|---|---|
+| `/marry <jugador>` | Todos | Pedir matrimonio (hace falta un anillo sin grabar) |
+| `/marry aceptar` · `rechazar` · `divorcio` · `bebe` | Todos | Contestar, divorciarse o pedir un bebé a tu pareja |
+| `/caricraft compania corazones <n>` | 2 | Pone esos corazones a todos tus compañeros |
+| `/caricraft compania crecer` | 2 | Bebés listos para el suelo y niños mayores ya |
+| `/caricraft compania cerrar_dia` | 2 | Cierra el día de la aldea ya (sueldos e impuestos) |
 
 ## Configuración (`config/caricraft.json`, bloque `company`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
-| `enabled` | `true` | Activa la app y los compañeros |
+| `enabled` | `true` | Activa las apps y los compañeros |
 | `hireCost` / `hireCostStep` | 150 / 50 | Precio del primer compañero y lo que sube cada uno |
-| `maxCompanions` | 8 | Compañeros por dúo |
+| `maxCompanions` | 8 | Contratados por dúo (sin contar hijos) |
 | `villageRadius` | 48 | Radio de la aldea |
 | `startHearts` / `jobHearts` | 5 / 10 | Corazones al llegar y para tener oficio |
-| `talkHearts` | 3 | Corazones por hablar (una vez al día por jugador) |
+| `talkHearts` | 3 | Corazones por «Hablar» (botón antiguo, una vez al día) |
 | `giftMaxHearts` / `giftsPerDay` | 6 / 3 | Regalos |
 | `injuryHearts` / `recoverMinutes` | 5 / 10 | Al caer herido |
+| `interactHeartsPerDay` / `interactRange` | 15 / 8 | Interacciones en persona |
+| `marryHearts` / `divorceHearts` | 80 / 40 | Boda y divorcio |
+| `maxChildren` / `babyCooldownMinutes` | 6 / 60 | Hijos por dúo y espera entre bebés |
+| `babyGrowMinutes` / `childGrowMinutes` | 20 / 120 | Hasta dejarlo en el suelo y hasta hacerse mayor |
+| `maxTaxRate` / `wageCap` | 30 / 20 | Impuesto máximo (ciudad) y sueldo máximo |
+| `treasuryCap` / `bankTreasuryPerLevel` | 300 / 2.000 | Tesorería sin banco y con banco (por nivel) |
+| `loanPerLevel` / `loanFee` | 250 / 0,1 | Préstamo por nivel y comisión |
+| `merchantCapPerLevel` / `merchantPrices` | 30 / tabla | Ventas del comerciante |
 
 ## Código
-- `core/company`: `CompanyService` (reglas), `CompanyState`, `Companion`, `Village`, `Profession` y `Look` (aspecto a partir de la semilla). Java puro con tests (`CompanyServiceTest`).
-- `entity/CompanionEntity` y `CompanionGoals`: la entidad y su IA (seguir, trabajar, guardar en el cofre, volver a la aldea, defender).
-- `server/company/CompanyManager`: une entidades y fichas (al cargar, cada 5 s), contratar, despedir, regalos, heridas y la vista de la app.
-- `client/company`: `CompanionSkins` (pinta la skin de 64×64 por capas: piel, pelo, cara, ropa de oficio, sombreros) y `CompanionRenderer` (modelo de jugador, fino para las compañeras, con armadura).
-- `client/phone/CompanyPages`: la app. Acciones `COMPANY_*` y `PhoneSnapshot.CompanyView` (protocolo de red 21).
+- `core/company`:
+  - `CompanyService`: contratar, oficios, regalos e interacciones en persona.
+  - `FamilyService`: bodas (con compañeros y entre jugadores), divorcios, bebés, niños.
+  - `TownService`: inaugurar, nivel, sueldos, impuestos, comerciante y banco.
+  - `ChatService` y `ChatIntent`: respuestas de CariChat por intención.
+  - Datos: `CompanyState`, `Companion` (ánimo, recuerdos, pareja, familia, trabajo del día), `Town`, `Baby`, `ChatLog`, `Memory`, `Personality`, `Interaction`, `Profession`, `Look`, `Village`.
+  - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`).
+- `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
+- `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.
+- `server/company/CompanyManager`: une entidades y fichas, acciones del móvil, `/marry`, cierre diario, charlas del grupo, respuestas con retraso y la vista de las apps.
+- `client/company`: `CompanionScreen` (pantalla de interacción), `CompanionSkins` (skins por capas, también de los oficios nuevos e hijos que se parecen a su padre o madre) y `CompanionRenderer`.
+- `client/phone`: `CompanyPages`, `VillagePages` y `ChatPages`. Acciones `COMPANY_*`, `FAMILY_*`, `TOWN_*` y `CHAT_*`, y `PhoneSnapshot.CompanyView` con `TownView`, `FamilyView` y `ChatView` (protocolo de red 22).

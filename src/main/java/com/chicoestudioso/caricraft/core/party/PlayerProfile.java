@@ -37,6 +37,13 @@ public final class PlayerProfile {
     private final java.util.Map<String, Integer> boughtToday = new java.util.HashMap<>();
     /** Momento de la primera pulsación de "desvincular" (no se persiste). */
     private transient long leaveRequestedAt;
+    /** Pareja: otro jugador o un compañero ({@code spouseNpc}); {@code null} si no está casado. */
+    private java.util.UUID spouse;
+    private String spouseName = "";
+    private boolean spouseNpc;
+    private long marriedAt;
+    /** Último bebé con su pareja (ms). */
+    private long lastBabyAt;
 
     public PlayerProfile(UUID uuid, String name) {
         this.uuid = uuid;
@@ -184,5 +191,47 @@ public final class PlayerProfile {
 
     public void setLeaveRequestedAt(long leaveRequestedAt) {
         this.leaveRequestedAt = leaveRequestedAt;
+    }
+
+    public java.util.UUID spouse() {
+        return spouse;
+    }
+
+    public String spouseName() {
+        return spouseName;
+    }
+
+    public boolean spouseNpc() {
+        return spouseNpc;
+    }
+
+    public long marriedAt() {
+        return marriedAt;
+    }
+
+    public boolean married() {
+        return spouse != null;
+    }
+
+    public void marry(java.util.UUID spouse, String spouseName, boolean npc, long at) {
+        this.spouse = spouse;
+        this.spouseName = spouseName == null ? "" : spouseName;
+        this.spouseNpc = npc;
+        this.marriedAt = at;
+    }
+
+    public void divorce() {
+        this.spouse = null;
+        this.spouseName = "";
+        this.spouseNpc = false;
+        this.marriedAt = 0;
+    }
+
+    public long lastBabyAt() {
+        return lastBabyAt;
+    }
+
+    public void setLastBabyAt(long lastBabyAt) {
+        this.lastBabyAt = lastBabyAt;
     }
 }

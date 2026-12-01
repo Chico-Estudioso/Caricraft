@@ -196,6 +196,7 @@ public final class PartyService {
         target.pokemon().mergeFrom(source.pokemon());
         target.routine().mergeFrom(source.routine());
         target.savings().mergeFrom(source.savings());
+        target.company().mergeFrom(source.company());
         chronicle.mergeInto(target, source.chronicle());
     }
 

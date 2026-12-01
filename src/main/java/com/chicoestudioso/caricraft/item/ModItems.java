@@ -14,6 +14,12 @@ public final class ModItems {
     public static final Item CHALLENGE_TROPHY = new Item(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()
             .component(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
 
+    /** Anillo de boda: pedir matrimonio a un compañero o a otro jugador. */
+    public static final Item WEDDING_RING = new WeddingRingItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant());
+    /** Bebés del dúo: se llevan hasta que pueden dejarse en el suelo. */
+    public static final Item BABY_BOY = new BabyItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
+    public static final Item BABY_GIRL = new BabyItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
+
     private ModItems() {
     }
 
@@ -21,5 +27,11 @@ public final class ModItems {
         // No está en las pestañas del modo creativo: el servidor da a cada jugador el suyo.
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("cariphone"), CARIPHONE);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("challenge_trophy"), CHALLENGE_TROPHY);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("wedding_ring"), WEDDING_RING);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_boy"), BABY_BOY);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_girl"), BABY_GIRL);
+        // El anillo se fabrica; sale en la pestaña de herramientas del modo creativo.
+        net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(entries -> entries.accept(WEDDING_RING));
     }
 }

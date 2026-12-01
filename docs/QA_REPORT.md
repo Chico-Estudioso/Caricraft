@@ -414,6 +414,9 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 29. **Recuperar dejaba fracciones (bajo):** tirar 64 de Netherrack (medio Carin) y recuperarlo dejaba el medio Carin pendiente y contando para el tope. Ahora deshacer revierte exactamente la venta.
 30. **Aviso de venta tapado (bajo):** en la barra de acción quedaba debajo del inventario. Ahora se dibuja encima del inventario, del cofre o de la mochila durante unos segundos.
 31. **Compañeros que no guardaban en el cofre (alto):** Minecraft solo comprueba si una tarea puede empezar en ticks alternos según la entidad; la condición «cada 20 ticks» podía no coincidir nunca. Ahora cada tarea lleva su propio contador. Lo mismo hacía que el «Sígueme» se quedara atrás.
+32. **Emojis invisibles (bajo):** los textos de bodas, bebés y CariChat usaban emojis (💍, 👶, 🎉…) que la fuente de Minecraft no tiene y salían como «ő». Cambiados por símbolos que sí tiene (♥, ✿, ★).
+33. **Bocadillo encima de las pestañas (bajo):** en la pantalla del compañero, lo que contesta tapaba las pestañas y la tilde del nombre. Ahora sale sobre su cabeza, en su panel.
+34. **Textos cortados en la app Aldea (bajo):** «Resu…», «Impu…» y las filas de oficios. Pestañas con nombres cortos (Inicio, Tasas, Banco, Oficios).
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.

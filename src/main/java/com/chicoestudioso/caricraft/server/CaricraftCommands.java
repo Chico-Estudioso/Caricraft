@@ -67,6 +67,19 @@ public final class CaricraftCommands {
                 .then(Commands.literal("campamento").executes(ctx -> travel(ctx, "campamento")));
         dispatcher.register(travel);
 
+        // Familia al estilo /marry: pedir matrimonio, aceptar o rechazar, divorcio y bebé con la pareja jugador.
+        dispatcher.register(Commands.literal("marry")
+                .then(Commands.argument("jugador", net.minecraft.commands.arguments.EntityArgument.player())
+                        .executes(ctx -> marry(ctx, "propose")))
+                .then(Commands.literal("aceptar").executes(ctx -> marry(ctx, "accept")))
+                .then(Commands.literal("accept").executes(ctx -> marry(ctx, "accept")))
+                .then(Commands.literal("rechazar").executes(ctx -> marry(ctx, "decline")))
+                .then(Commands.literal("deny").executes(ctx -> marry(ctx, "decline")))
+                .then(Commands.literal("divorcio").executes(ctx -> marry(ctx, "divorce")))
+                .then(Commands.literal("divorce").executes(ctx -> marry(ctx, "divorce")))
+                .then(Commands.literal("bebe").executes(ctx -> marry(ctx, "baby")))
+                .then(Commands.literal("baby").executes(ctx -> marry(ctx, "baby"))));
+
         dispatcher.register(Commands.literal("caricraft")
                 .then(Commands.literal("viaje")
                         .then(Commands.literal("ir").executes(ctx -> travel(ctx, "ir")))
@@ -96,6 +109,30 @@ public final class CaricraftCommands {
                                 .then(Commands.literal("carins").executes(ctx -> trashCurrency(ctx, "carins")))
                                 .then(Commands.literal("cobbledollars").executes(ctx -> trashCurrency(ctx, "cobbledollars")))
                                 .then(Commands.literal("ninguna").executes(ctx -> trashCurrency(ctx, "none")))))
+                .then(Commands.literal("compania").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("corazones")
+                                .then(Commands.argument("valor", com.mojang.brigadier.arguments.IntegerArgumentType.integer(-50, 100))
+                                        .executes(ctx -> {
+                                            int n = com.chicoestudioso.caricraft.server.company.CompanyManager.adminHearts(CaricraftServer.get(),
+                                                    ctx.getSource().getPlayerOrException(),
+                                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "valor"));
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Corazones cambiados a " + n + " compañeros."), true);
+                                            return n;
+                                        })))
+                        .then(Commands.literal("crecer").executes(ctx -> {
+                            int n = com.chicoestudioso.caricraft.server.company.CompanyManager.adminGrow(CaricraftServer.get(),
+                                    ctx.getSource().getPlayerOrException());
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Bebés listos; " + n + " niños se han hecho mayores."), true);
+                            return 1;
+                        }))
+                        .then(Commands.literal("cerrar_dia").executes(ctx -> {
+                            var payday = com.chicoestudioso.caricraft.server.company.CompanyManager.adminPayday(CaricraftServer.get(),
+                                    ctx.getSource().getPlayerOrException());
+                            ctx.getSource().sendSuccess(() -> Component.literal(payday == null ? "[Compañía] Sin dúo."
+                                    : "[Compañía] Día cerrado: sueldos " + payday.wages() + ", impuestos " + payday.taxes() + ", ventas "
+                                    + payday.sales() + ", devuelto " + payday.repaid()), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("desafio")
                         .executes(CaricraftCommands::challengeStatus)
                         .then(Commands.literal("estado").executes(CaricraftCommands::challengeStatus))
@@ -736,6 +773,33 @@ public final class CaricraftCommands {
                 mod.sendSnapshot(online);
             }
         }
+        return result.success() ? 1 : 0;
+    }
+
+    private static int marry(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, String what)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null) {
+            return 0;
+        }
+        com.chicoestudioso.caricraft.core.ActionResult result = switch (what) {
+            case "propose" -> com.chicoestudioso.caricraft.server.company.CompanyManager.requestMarriage(mod, player,
+                    net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "jugador"));
+            case "accept" -> com.chicoestudioso.caricraft.server.company.CompanyManager.accept(mod, player);
+            case "decline" -> com.chicoestudioso.caricraft.server.company.CompanyManager.decline(mod, player);
+            case "divorce" -> com.chicoestudioso.caricraft.server.company.CompanyManager.divorce(mod, player);
+            default -> com.chicoestudioso.caricraft.server.company.CompanyManager.baby(mod, player, "");
+        };
+        mod.notify(player, result.success(), result.key(), result.args());
+        Component text = Component.translatable(result.key(), result.args().toArray());
+        if (result.success()) {
+            ctx.getSource().sendSuccess(() -> text, false);
+        } else {
+            ctx.getSource().sendFailure(text);
+        }
+        mod.markDirty();
+        mod.sendPartySnapshots(player.getUUID());
         return result.success() ? 1 : 0;
     }
 }

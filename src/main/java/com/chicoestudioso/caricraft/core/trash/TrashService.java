@@ -65,7 +65,8 @@ public final class TrashService {
     }
 
     public boolean isProtected(String itemId) {
-        return config.trash.protectedItems.contains(itemId);
+        // Los bebés nunca van a la papelera.
+        return config.trash.protectedItems.contains(itemId) || itemId.startsWith("caricraft:baby_");
     }
 
     /** Precio de una unidad en millonésimas de Carin (0 si no es basura). Tan fino para que no se pierda por redondeo. */
