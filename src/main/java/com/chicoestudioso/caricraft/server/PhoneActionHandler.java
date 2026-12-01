@@ -95,6 +95,8 @@ public final class PhoneActionHandler {
                         ? com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.sell(mod, player, payload.arg1()) : invalid();
                 case CV_WONDER -> payload.arg1().length() <= 36
                         ? com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.wonderTrade(mod, player, payload.arg1()) : invalid();
+                case CV_BANNER_PULL -> payload.arg1().length() <= 2
+                        ? com.chicoestudioso.caricraft.server.cobbleverse.BannerManager.pull(mod, player, payload.arg1()) : invalid();
                 case CV_CRATE -> payload.arg1().length() <= 48
                         ? com.chicoestudioso.caricraft.server.cobbleverse.LuckManager.openCrate(mod, player, payload.arg1()) : invalid();
                 case CV_SPIN -> payload.arg1().length() <= 2

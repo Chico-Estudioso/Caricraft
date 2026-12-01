@@ -48,6 +48,7 @@ public class CobbleCentroScreen extends Screen {
         EXPEDITION("expedition", "minecraft:compass"),
         WORKSHOP("workshop", "cobblemon:exp_candy_l"),
         SHOP("shop", "cobblemon:poke_ball"),
+        BANNERS("banners", "cobblemon:master_ball"),
         CRATES("crates", "cobblemon:gilded_chest"),
         SLOTS("slots", "cobblemon:lucky_egg"),
         WONDER("wonder", "cobblemon:link_cable"),
@@ -70,6 +71,8 @@ public class CobbleCentroScreen extends Screen {
     final CobbleLuckPages luck = new CobbleLuckPages(this);
     /** Caza del día, Pokédex del dúo, expediciones, Centro Pokémon y avisos de variocolor. */
     final CobbleDuoPages duo = new CobbleDuoPages(this);
+    /** Paneles destacados (gacha). */
+    final CobbleBannerPages banners = new CobbleBannerPages(this);
     private final Screen parent;
     Tab tab = lastTab;
     private int scroll;
@@ -286,6 +289,7 @@ public class CobbleCentroScreen extends Screen {
                 case EXPEDITION -> duo.expedition(cv, cx, cy - scroll, cw, partialTick);
                 case WORKSHOP -> duo.workshop(cv, cx, cy - scroll, cw, partialTick);
                 case SHOP -> shop(cv, cx, cy - scroll, cw, partialTick);
+                case BANNERS -> banners.banners(cv, cx, cy - scroll, cw, partialTick);
                 case CRATES -> luck.crates(cv, cx, cy - scroll, cw);
                 case SLOTS -> luck.slots(cv, cx, cy - scroll, cw);
                 case WONDER -> wonder(cv, cx, cy - scroll, cw, partialTick);
@@ -314,6 +318,7 @@ public class CobbleCentroScreen extends Screen {
         }
         var luck = cv.luck();
         return switch (each) {
+            case BANNERS -> cv.banner() != null;
             case CRATES -> luck != null && !luck.crates().isEmpty();
             case SLOTS -> luck != null && luck.slots() != null;
             case UPGRADES -> luck != null && (!luck.upgrades().isEmpty() || !luck.fusions().isEmpty());

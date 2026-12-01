@@ -563,6 +563,9 @@ public final class StateCodec {
         CompoundTag mech = new CompoundTag();
         profile.mechSlots().forEach(mech::putString);
         tag.put("mech", mech);
+        CompoundTag pity = new CompoundTag();
+        profile.bannerPity().forEach(pity::putInt);
+        tag.put("bannerPity", pity);
         tag.put("minters", strings(profile.minters()));
         return tag;
     }
@@ -599,6 +602,10 @@ public final class StateCodec {
             profile.mechSlots().put(key, mech.getString(key));
         }
         profile.minters().addAll(readStrings(tag.getList("minters", Tag.TAG_STRING)));
+        CompoundTag pity = tag.getCompound("bannerPity");
+        for (String key : pity.getAllKeys()) {
+            profile.bannerPity().put(key, pity.getInt(key));
+        }
         return profile;
     }
 

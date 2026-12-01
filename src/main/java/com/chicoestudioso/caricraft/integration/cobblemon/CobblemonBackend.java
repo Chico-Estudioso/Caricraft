@@ -171,6 +171,58 @@ final class CobblemonBackend implements PokemonBackend {
         return pokemon.getSpecies().getResourceIdentifier().toString();
     }
 
+    private static Stats stat(String id) {
+        return switch (id) {
+            case "hp" -> Stats.HP;
+            case "attack" -> Stats.ATTACK;
+            case "defence" -> Stats.DEFENCE;
+            case "special_attack" -> Stats.SPECIAL_ATTACK;
+            case "special_defence" -> Stats.SPECIAL_DEFENCE;
+            default -> Stats.SPEED;
+        };
+    }
+
+    @Override
+    public String giveFeatured(ServerPlayer player, String species, String move, String nature, List<String> evs, String third,
+                               boolean shiny, int level) {
+        Pokemon pokemon;
+        try {
+            pokemon = PokemonProperties.Companion.parse("species=" + speciesArg(species) + " level=" + level).create();
+        } catch (RuntimeException e) {
+            CaricraftMod.LOGGER.warn("No se pudo crear el Pokémon destacado {}", species, e);
+            return "";
+        }
+        pokemon.setShiny(shiny);
+        for (Stats stat : IV_STATS) {
+            pokemon.getIvs().set(stat, 31);
+        }
+        for (String ev : evs) {
+            pokemon.getEvs().set(stat(ev), 252);
+        }
+        pokemon.getEvs().set(stat(third), 4);
+        com.cobblemon.mod.common.pokemon.Nature chosen = com.cobblemon.mod.common.api.pokemon.Natures.getNature(nature);
+        if (chosen != null) {
+            pokemon.setNature(chosen);
+        }
+        for (com.cobblemon.mod.common.api.abilities.PotentialAbility potential : pokemon.getForm().getAbilities()) {
+            if (potential instanceof com.cobblemon.mod.common.pokemon.abilities.HiddenAbility hidden) {
+                pokemon.updateAbility(hidden.getTemplate().create(true, hidden.getPriority()));
+                break;
+            }
+        }
+        MoveTemplate template = Moves.getByName(move);
+        if (template != null) {
+            pokemon.getMoveSet().setMove(0, template.create());
+        } else {
+            CaricraftMod.LOGGER.warn("Movimiento desconocido para el destacado {}: {}", species, move);
+        }
+        pokemon.setNickname(net.minecraft.network.chat.Component.literal("★ ").append(pokemon.getSpecies().getTranslatedName())
+                .withStyle(net.minecraft.ChatFormatting.GOLD));
+        pokemon.getPersistentData().putBoolean("caricraft_featured", true);
+        store(player).add(pokemon);
+        return pokemon.getSpecies().getResourceIdentifier().toString();
+    }
+
     @Override
     public String givePeculiar(ServerPlayer player, String species, String aspect, int level, java.util.Random random) {
         Pokemon pokemon;

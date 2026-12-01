@@ -63,6 +63,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.camp.TravelManager.forget(uuid);
             com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.forget(uuid);
             com.chicoestudioso.caricraft.server.cobbleverse.LuckManager.forget(uuid);
+            com.chicoestudioso.caricraft.server.cobbleverse.BannerManager.forget(uuid);
             com.chicoestudioso.caricraft.integration.rct.RctBridge.forget(uuid);
             com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.forget(uuid);
             com.chicoestudioso.caricraft.server.quests.QuestReminder.onLeave(handler.getPlayer());
