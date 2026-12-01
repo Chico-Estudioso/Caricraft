@@ -81,6 +81,7 @@ final class PhonePages {
             case SAVINGS -> hasApp(snap, "savings") ? RoutinePages.savings(s, snap, x, y, w) : locked(s, snap, x, y, w, "savings");
             case ELITE -> hasApp(snap, "elite") ? ElitePages.elite(s, snap, x, y, w) : locked(s, snap, x, y, w, "elite");
             case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
+            case MECH_INFUSER -> CaritechPages.infuser(s, snap, x, y, w);
             case COMPANY -> CompanyPages.company(s, snap, x, y, w);
             case VILLAGE -> VillagePages.village(s, snap, x, y, w);
             case CARICHAT -> ChatPages.chat(s, snap, x, y, w);
@@ -98,6 +99,7 @@ final class PhonePages {
             new HomeSection("daily", List.of("missions", "wallet", "savings", "market", "elite", "shop", "cobblecentro")),
             new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "village", "carichat", "chronicles", "showcase")),
             new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
+            new HomeSection("caritech", List.of("mech_infuser")),
             new HomeSection("system", List.of("stats", "settings")));
     private static final int HOME_COLUMNS = 4;
 
@@ -1838,7 +1840,7 @@ final class PhonePages {
 
     // ================================================================ app bloqueada
 
-    private static int locked(PhoneScreen s, PhoneSnapshot snap, int x, int y, int w, String appId) {
+    static int locked(PhoneScreen s, PhoneSnapshot snap, int x, int y, int w, String appId) {
         PhoneUi ui = s.ui;
         PhoneTheme t = ui.theme;
         int top = y;

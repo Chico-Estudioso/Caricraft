@@ -1,5 +1,6 @@
 {
   "offers": [
+    {"id": "caritech_orbs", "item": "caricraft:mechanical_orb", "count": 8, "price": 150, "dailyStock": 2, "weight": 5, "source": "caritech"},
     {"id": "caritech_wrench", "item": "caricraft:wrench", "count": 1, "price": 60, "dailyStock": 1, "weight": 4, "source": "caritech"},
     {"id": "caritech_cables", "item": "caricraft:cable_copper", "count": 16, "price": 40, "dailyStock": 3, "weight": 6, "source": "caritech"},
     {"id": "caritech_circuits", "item": "caricraft:circuit", "count": 4, "price": 70, "dailyStock": 2, "weight": 5, "source": "caritech"},

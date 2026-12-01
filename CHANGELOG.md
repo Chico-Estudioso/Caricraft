@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Caritech 2: Infusor mecánico** (ver `docs/CARITECH.md`). Sección nueva **Caritech** en el inicio del CariPhone.
+  - App **Infusor mecánico**: se paga en la Tienda (800 Carins) y se estrena entregando 3 bloques de diamante y 3 de esmeralda dentro de la app.
+  - **Orbes mecánicos** (objeto nuevo) a la venta en la app (20 Carins o 16 por 280) y a veces en el Mercado; solo con Caritech activado.
+  - **Mecanizar al estilo Brotato**: una herramienta de cada tipo por jugador (espada, hacha, pico, pala, azada, arco, ballesta, tridente y maza; sin armaduras). Cada infusión cuesta orbes, sube un nivel hasta el 20 y ofrece 3 estadísticas al azar con rareza (común, rara, épica y legendaria); se elige una y se puede volver a tirar. 14 estadísticas: daño, velocidad de ataque, perforación de armadura, crítico, robo de vida, alcance, daño al desafío, velocidad de minado, alcance con bloques, durabilidad, experiencia, suerte, daño de flecha y ahorro de flechas.
+  - **Desmontar** devuelve la mitad de los orbes y libera el hueco; subir de diamante a netherita conserva la mecanización.
+  - **Runas de color** (150 Carins): nombre de la herramienta y partículas al golpear de ese color.
+  - Protocolo de red 23.
 - **Caritech** (ver `docs/CARITECH.md`): energía para Caricraft con la API común de Fabric (**Team Reborn Energy 4.1.0**, la de Oritech y Tech Reborn, MIT, dentro del JAR). Unidad: E.
   - **Cables** de cobre, hierro, oro y diamante (128 a 8.192 E/t) que forman redes y reparten a partes iguales entre las máquinas, también de otros mods. **Kits** para mejorar hasta 16 cables de golpe.
   - **Baterías** de cobre, hierro y diamante (100.000 a 10.000.000 E) con salida por la cara roja.

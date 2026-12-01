@@ -56,9 +56,10 @@ Con `phone.personal: false` vuelve el comportamiento anterior: un teléfono de r
 
 | Sección | Apps |
 |---|---|
-| Día a día | Misiones, Cartera, Hucha, Mercado, Tienda Élite, Tienda |
-| Dúo | Dúo, TP Dúo, CariBox, Crónicas, Vitrina |
-| Aventura | Desafío Dúo, Exploración, CariCamp, CariLens |
+| Día a día | Misiones, Cartera, Hucha, Mercado, Tienda Élite, Tienda, CobbleCentro |
+| Dúo | Dúo, TP Dúo, CariBox, Compañía, Aldea, CariChat, Crónicas, Vitrina |
+| Aventura | Desafío Dúo, Exploración, CariCamp, CariLens, Taller |
+| Caritech | Infusor mecánico (con `caritech.enabled`, ver `docs/CARITECH.md`) |
 | Sistema | Estadísticas, Ajustes |
 | Otras | Cualquier app nueva que no esté en la lista |
 

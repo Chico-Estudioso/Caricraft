@@ -197,6 +197,7 @@ public final class PartyService {
         target.routine().mergeFrom(source.routine());
         target.savings().mergeFrom(source.savings());
         target.company().mergeFrom(source.company());
+        target.caritech().mergeFrom(source.caritech());
         chronicle.mergeInto(target, source.chronicle());
     }
 
@@ -251,6 +252,7 @@ public final class PartyService {
         solo.photos().addAll(party.photos());
         solo.pokemon().copyDexFrom(party.pokemon());
         solo.routine().copyFrom(party.routine());
+        solo.caritech().copyFrom(party.caritech());
         com.chicoestudioso.caricraft.core.savings.SavingsState savingsHalf = party.savings().split();
         solo.savings().restore(savingsHalf.balance(), savingsHalf.day(), savingsHalf.minToday(), 0, 0);
         chronicle.mergeInto(solo, party.chronicle());

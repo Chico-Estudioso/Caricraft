@@ -1,0 +1,205 @@
+package com.chicoestudioso.caricraft.server.caritech;
+
+import com.chicoestudioso.caricraft.CaricraftConstants;
+import com.chicoestudioso.caricraft.core.mech.MechData;
+import com.chicoestudioso.caricraft.core.mech.MechRunes;
+import com.chicoestudioso.caricraft.core.mech.MechStat;
+import com.chicoestudioso.caricraft.server.challenge.ChallengeManager;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * Lo que hacen en partida las estadísticas del Infusor mecánico. Las de atributo (daño, velocidad, alcance, minado,
+ * suerte) se ponen al jugador mientras lleva la herramienta en la mano; el resto se calcula aquí al golpear, al recibir
+ * daño el objetivo, al gastar durabilidad o flechas y al romper menas. Solo cuenta lo que hace un jugador.
+ */
+public final class MechCombat {
+    private static final Map<MechStat, Holder<Attribute>> ATTRIBUTES = new EnumMap<>(MechStat.class);
+    private static final int SYNC_EVERY = 5;
+    private static int tick;
+
+    static {
+        ATTRIBUTES.put(MechStat.DAMAGE, Attributes.ATTACK_DAMAGE);
+        ATTRIBUTES.put(MechStat.ATTACK_SPEED, Attributes.ATTACK_SPEED);
+        ATTRIBUTES.put(MechStat.REACH, Attributes.ENTITY_INTERACTION_RANGE);
+        ATTRIBUTES.put(MechStat.MINING_SPEED, Attributes.MINING_EFFICIENCY);
+        ATTRIBUTES.put(MechStat.BLOCK_REACH, Attributes.BLOCK_INTERACTION_RANGE);
+        ATTRIBUTES.put(MechStat.LUCK, Attributes.LUCK);
+    }
+
+    private MechCombat() {
+    }
+
+    public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(MechCombat::onTick);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(MechCombat::afterDamage);
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)
+                    || !state.is(ConventionalBlockTags.ORES)) {
+                return;
+            }
+            MechData mech = MechItems.read(serverPlayer.getMainHandItem());
+            double chance = mech == null ? 0 : mech.total(MechStat.XP);
+            if (chance > 0 && serverLevel.random.nextDouble() < chance) {
+                ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), 2 + serverLevel.random.nextInt(3));
+            }
+        });
+    }
+
+    private static ResourceLocation modifierId(MechStat stat) {
+        return CaricraftConstants.id("mech_" + stat.id());
+    }
+
+    private static void onTick(MinecraftServer server) {
+        if (++tick % SYNC_EVERY != 0) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            syncAttributes(player);
+        }
+    }
+
+    /** Pone (o quita) los atributos de la herramienta mecanizada que el jugador lleva en la mano principal. */
+    public static void syncAttributes(ServerPlayer player) {
+        MechData mech = MechItems.read(player.getMainHandItem());
+        Map<MechStat, Double> totals = mech == null ? Map.of() : mech.totals();
+        for (Map.Entry<MechStat, Holder<Attribute>> entry : ATTRIBUTES.entrySet()) {
+            AttributeInstance instance = player.getAttribute(entry.getValue());
+            if (instance == null) {
+                continue;
+            }
+            ResourceLocation id = modifierId(entry.getKey());
+            double wanted = totals.getOrDefault(entry.getKey(), 0.0);
+            AttributeModifier current = instance.getModifier(id);
+            if (wanted <= 0) {
+                if (current != null) {
+                    instance.removeModifier(id);
+                }
+                continue;
+            }
+            if (current != null && Math.abs(current.amount() - wanted) < 1e-6) {
+                continue;
+            }
+            instance.removeModifier(id);
+            AttributeModifier.Operation operation = entry.getKey() == MechStat.ATTACK_SPEED
+                    ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE;
+            instance.addTransientModifier(new AttributeModifier(id, wanted, operation));
+        }
+    }
+
+    /** Arma del jugador que causa el daño (la de la mano o el arco de la flecha), con su mecanización, o {@code null}. */
+    private static ItemStack weapon(DamageSource source) {
+        if (!(source.getEntity() instanceof ServerPlayer)) {
+            return null;
+        }
+        ItemStack weapon = source.getWeaponItem();
+        return weapon == null || weapon.isEmpty() ? null : weapon;
+    }
+
+    /** Al empezar a hacer daño: flechas, mobs del desafío, crítico mecánico y partículas de la runa. */
+    public static float onHurt(LivingEntity target, DamageSource source, float amount) {
+        if (amount <= 0 || target.level().isClientSide()) {
+            return amount;
+        }
+        ItemStack weapon = weapon(source);
+        if (weapon == null) {
+            return amount;
+        }
+        MechData mech = MechItems.read(weapon);
+        String rune = MechItems.rune(weapon);
+        if (mech == null && rune.isEmpty()) {
+            return amount;
+        }
+        float result = amount;
+        ServerLevel level = (ServerLevel) target.level();
+        if (mech != null) {
+            boolean projectile = source.getDirectEntity() instanceof Projectile;
+            if (projectile) {
+                result *= (float) (1 + mech.total(MechStat.ARROW_DAMAGE));
+            }
+            if (target.getTags().contains(ChallengeManager.TAG)) {
+                result *= (float) (1 + mech.total(MechStat.CHALLENGE_DAMAGE));
+            }
+            double crit = mech.total(MechStat.CRIT);
+            if (crit > 0 && target.getRandom().nextDouble() < crit) {
+                result *= 1.5F;
+                level.sendParticles(ParticleTypes.ENCHANTED_HIT, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.4, 0.3, 0.2);
+                level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.8F, 1.3F);
+            }
+        }
+        int color = MechRunes.color(rune);
+        if (color >= 0) {
+            Vector3f rgb = new Vector3f(((color >> 16) & 0xFF) / 255F, ((color >> 8) & 0xFF) / 255F, (color & 0xFF) / 255F);
+            level.sendParticles(new DustParticleOptions(rgb, 1.3F), target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+        }
+        return result;
+    }
+
+    /** Perforación: parte de lo que quitó la armadura vuelve a contar. */
+    public static float pierce(LivingEntity target, DamageSource source, float raw, float afterArmor) {
+        if (afterArmor >= raw || target.level().isClientSide()) {
+            return afterArmor;
+        }
+        ItemStack weapon = weapon(source);
+        MechData mech = weapon == null ? null : MechItems.read(weapon);
+        double pierce = mech == null ? 0 : mech.total(MechStat.ARMOR_PIERCE);
+        return pierce <= 0 ? afterArmor : (float) (afterArmor + (raw - afterArmor) * pierce);
+    }
+
+    private static void afterDamage(LivingEntity target, DamageSource source, float base, float taken, boolean blocked) {
+        if (taken <= 0 || blocked || !(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player) {
+            return;
+        }
+        MechData mech = MechItems.read(player.getMainHandItem());
+        double lifesteal = mech == null ? 0 : mech.total(MechStat.LIFESTEAL);
+        if (lifesteal > 0 && player.getHealth() < player.getMaxHealth()) {
+            player.heal((float) (taken * lifesteal));
+        }
+    }
+
+    /** Durabilidad que se gasta: con suerte, nada. */
+    public static int durability(ItemStack stack, int original, RandomSource random) {
+        if (original <= 0) {
+            return original;
+        }
+        MechData mech = MechItems.read(stack);
+        double chance = mech == null ? 0 : mech.total(MechStat.DURABILITY);
+        return chance > 0 && random.nextDouble() < chance ? 0 : original;
+    }
+
+    /** Flechas que se gastan al disparar: con suerte, ninguna (la flecha no se puede recoger, como con Infinidad). */
+    public static int ammo(ItemStack weapon, int original, RandomSource random) {
+        if (original <= 0) {
+            return original;
+        }
+        MechData mech = MechItems.read(weapon);
+        double chance = mech == null ? 0 : mech.total(MechStat.ARROW_SAVE);
+        return chance > 0 && random.nextDouble() < chance ? 0 : original;
+    }
+}
