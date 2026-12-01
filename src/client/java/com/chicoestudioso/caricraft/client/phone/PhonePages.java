@@ -83,6 +83,7 @@ final class PhonePages {
             case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
             case MECH_INFUSER -> CaritechPages.infuser(s, snap, x, y, w);
             case MINTERS -> CaritechPages.minters(s, snap, x, y, w);
+            case MANAGE -> ManagePages.manage(s, snap, x, y, w);
             case COMPANY -> CompanyPages.company(s, snap, x, y, w);
             case VILLAGE -> VillagePages.village(s, snap, x, y, w);
             case CARICHAT -> ChatPages.chat(s, snap, x, y, w);
@@ -98,7 +99,7 @@ final class PhonePages {
 
     private static final List<HomeSection> HOME_SECTIONS = List.of(
             new HomeSection("daily", List.of("missions", "wallet", "savings", "market", "elite", "shop", "cobblecentro")),
-            new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "village", "carichat", "chronicles", "showcase")),
+            new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "manage", "village", "carichat", "chronicles", "showcase")),
             new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
             new HomeSection("caritech", List.of("minters", "mech_infuser")),
             new HomeSection("system", List.of("stats", "settings")));

@@ -11,6 +11,11 @@ public interface RanchProbe {
     /** {Pokémon, de tipo eléctrico} en los ranchos a {@code radius} bloques o menos. */
     int[] count(ServerLevel level, BlockPos center, int radius);
 
+    /** Guardería de la Compañía: +amistad y algo de experiencia a los Pokémon de los rediles cercanos. Devuelve cuántos. */
+    default int nurse(ServerLevel level, BlockPos center, int radius) {
+        return 0;
+    }
+
     static RanchProbe get() {
         return Holder.probe;
     }

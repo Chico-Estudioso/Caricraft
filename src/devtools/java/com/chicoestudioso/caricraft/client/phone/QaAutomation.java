@@ -96,6 +96,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptPokemonFight();
         } else if ("DF".equals(role)) {
             scriptVillageDefense();
+        } else if ("AP".equals(role)) {
+            scriptVillageWork();
         } else {
             scriptB();
         }
@@ -3821,5 +3823,141 @@ public final class QaAutomation implements ClientModInitializer {
         });
         shot("df03_defensa");
         then(20, () -> log("DF fin"));
+    }
+
+    /** Aldea 3: puesto de cada oficio, herramienta, casas con cama, convocar y ampliar (app Cari & Company). */
+    private void scriptVillageWork() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("fill -14 -60 -14 14 -55 14 minecraft:air");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Oficios"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Oficios"));
+        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(20, () -> act(PhoneAction.COMPANY_HIRE, ""));
+        then(40, () -> {
+            logRecentNotices(3);
+            log("AP vecinos=" + snap().company().companions().size());
+            cmd("caricraft compania corazones 20");
+            cmd("tp " + companionId(0) + " 6 -60 10");
+            cmd("tp " + companionId(1) + " -2 -60 -2");
+        });
+        // Sin granja declarada no hay oficio de granjero.
+        then(10, () -> act2(PhoneAction.COMPANY_JOB, companionId(0), "farmer"));
+        then(20, () -> {
+            logRecentNotices(1);
+            // Granja: 24 de cultivo, agua en el centro, cofre al lado y trigo maduro en dos filas.
+            cmd("fill 4 -61 4 8 -61 8 minecraft:farmland");
+            cmd("setblock 6 -61 6 minecraft:water");
+            cmd("setblock 10 -60 8 minecraft:chest");
+            cmd("fill 4 -60 4 8 -60 5 minecraft:wheat[age=7]");
+            cmd("tp @s 10 -60 6");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "farm"));
+        then(20, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.COMPANY_JOB, companionId(0), "farmer");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().company().manage().residents().forEach(r -> log("AP vecino " + r.name() + " oficio=" + r.profession() + " puesto="
+                    + r.workplace() + "/" + r.workplaceOk() + " herramienta=" + r.tool() + ":" + r.toolState() + " casa='" + r.home() + "'"));
+        });
+        // Sin azada no trabaja: el trigo sigue maduro.
+        then(300, () -> log("AP trigo maduro sin azada=" + ripeWheat()));
+        then(10, () -> {
+            cmd("item replace entity @s hotbar.4 with minecraft:iron_hoe");
+            act2(PhoneAction.COMPANY_SUMMON, companionId(0), "");
+        });
+        then(10, () -> act2(PhoneAction.COMPANY_EQUIP, companionId(0), ""));
+        then(15, () -> {
+            logRecentNotices(1);
+            log("AP menú abierto=" + Minecraft.getInstance().player.containerMenu.getClass().getSimpleName());
+            menuClick(40);
+        });
+        then(5, () -> menuClick(5));
+        shot("ap01_azada");
+        then(10, () -> Minecraft.getInstance().player.closeContainer());
+        then(20, () -> snap().company().manage().residents().stream().filter(r -> r.id().equals(companionId(0)))
+                .forEach(r -> log("AP con azada herramienta=" + r.toolState())));
+        then(500, () -> {
+            log("AP trigo maduro con azada=" + ripeWheat());
+            cmd("data get entity " + companionId(0) + " HandItems");
+        });
+        // Casa: cama, puerta y luz; se asigna la cama a un vecino y el otro no puede quitársela.
+        then(10, () -> {
+            cmd("setblock -6 -60 6 minecraft:red_bed[part=foot,facing=south]");
+            cmd("setblock -6 -60 7 minecraft:red_bed[part=head,facing=south]");
+            cmd("setblock -4 -60 6 minecraft:oak_door[half=lower]");
+            cmd("setblock -4 -59 6 minecraft:oak_door[half=upper]");
+            cmd("setblock -8 -60 8 minecraft:lantern");
+            cmd("tp @s -6 -60 4");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "house"));
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().company().manage().beds().forEach(b -> log("AP cama " + b.key() + " dueño='" + b.owner() + "'"));
+            act2(PhoneAction.COMPANY_HOME, companionId(0), snap().company().manage().beds().get(0).key());
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.COMPANY_HOME, companionId(1), snap().company().manage().beds().get(0).key());
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            snap().company().manage().beds().forEach(b -> log("AP cama tras asignar dueño='" + b.owner() + "'"));
+        });
+        // Convocar: el segundo vecino está lejos y viene al lado.
+        then(10, () -> cmd("tp " + companionId(1) + " 40 -60 40"));
+        then(20, () -> act2(PhoneAction.COMPANY_SUMMON, companionId(1), ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            Minecraft mc = Minecraft.getInstance();
+            mc.level.getEntitiesOfClass(com.chicoestudioso.caricraft.entity.CompanionEntity.class, mc.player.getBoundingBox().inflate(64))
+                    .forEach(e -> log("AP distancia " + e.getName().getString() + "=" + Math.round(e.distanceTo(mc.player))));
+        });
+        // Ampliar la granja: tamaño 2, radio 8, 150 Carins.
+        then(10, () -> {
+            log("AP saldo antes=" + snap().balance());
+            snap().company().manage().places().stream().filter(p -> p.type().equals("farm")).findFirst()
+                    .ifPresent(p -> act2(PhoneAction.TOWN_EXPAND, p.key(), ""));
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("AP saldo después=" + snap().balance());
+            snap().company().manage().places().forEach(p -> log("AP sitio " + p.type() + " tamaño=" + p.size() + " radio=" + p.radius()
+                    + " capacidad=" + p.capacity() + " trabajan=" + p.workers() + " ampliar=" + p.expandCost()));
+        });
+        then(10, () -> {
+            phone().navigate(PhonePage.MANAGE);
+            phone().manageTab = "residents";
+            phone().manageFocus = null;
+        });
+        then(120, () -> { });
+        shot("ap02_vecinos");
+        then(10, () -> phone().manageTab = "places");
+        shot("ap03_construcciones");
+        then(20, () -> log("AP fin"));
+    }
+
+    private int ripeWheat() {
+        net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
+        int ripe = 0;
+        for (int x = 4; x <= 8; x++) {
+            for (int z = 4; z <= 8; z++) {
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(new net.minecraft.core.BlockPos(x, -60, z));
+                if (state.is(net.minecraft.world.level.block.Blocks.WHEAT) && state.getValue(net.minecraft.world.level.block.CropBlock.AGE) == 7) {
+                    ripe++;
+                }
+            }
+        }
+        return ripe;
     }
 }

@@ -212,6 +212,8 @@ public final class CaricraftConfig {
         public int recoverMinutes = 10;
         /** Los aldeanos que mueren dejan una lápida y hay que revivirlos (tótem mecanizado II en el cementerio). Si es falso, vuelven heridos pasado {@code recoverMinutes}. */
         public boolean tombstones = true;
+        /** Herramientas de oficio gratis (como antes). Si es falso, cada aldeano usa la que le da el jugador en su equipo y se gasta. */
+        public boolean freeTools = false;
         /** Corazones como mucho por jugador, compañero y día con las interacciones en persona. */
         public int interactHeartsPerDay = 15;
         /** Bloques como mucho para interactuar en persona. */

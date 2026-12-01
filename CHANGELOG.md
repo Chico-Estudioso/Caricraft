@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Aldea 3: construcciones, puestos y la app Cari & Company** (ver `docs/COMPANY.md`):
+  - **Todos los oficios necesitan su puesto**: 13 construcciones nuevas que se declaran en la aldea (casa, granja, aserradero, muelle, mina, cantera, cuartel, mercado, **banco**, molino, almacén y, con Cobblemon, guardería, puesto de caza y bonguriera). Cada una pide sus bloques, se comprueba cada día y trabajan dentro de su zona.
+  - **Ampliables** hasta el tamaño 4 (+2 bloques de radio cada vez, 150 Carins por tamaño): más zona, más capacidad y más trabajo.
+  - **Herramientas**: azada, hacha, pico, caña o arma en el equipo del vecino (hueco nuevo). Se gastan con el trabajo y avisan al romperse. Los vecinos de antes reciben una de regalo; `company.freeTools` para jugar sin ellas.
+  - Oficios nuevos: **cantero** y, en CobbleCari, **cuidador** (amistad y experiencia a los Pokémon del redil), **cazador** (materiales de Pokémon) y **bongurero** (bonguris maduros).
+  - **Casas con cama** asignada a cada vecino; de noche vuelven a dormir a ella.
+  - App nueva **Cari & Company** (sección Dúo): vecinos con su oficio, puesto, herramienta y casa; asignar oficio y cama, **convocar** a tu lado y abrir su equipo; construcciones con tamaño, capacidad y trabajadores, **ampliar** y **declarar aquí**.
+  - **Arreglo:** el aviso de lo que falta para una construcción podía mostrar las cantidades en otro orden.
+  - Protocolo de red 26.
 - **Defensa de la aldea** (ver `docs/COMPANY.md`):
   - **Doble trabajo:** botón Equipo en la pantalla del compañero (cofre de una fila con armadura, arma y flechas). Equipados, defienden la aldea en las noches de desafío, también con arco o ballesta.
   - **Asedios:** cada 2 noches de desafío, la siguiente es un asedio con oleadas desde el borde de la aldea. Se avisa antes; se gana con el 60 % de la aldea en pie (100 Carins + 10 por nivel).

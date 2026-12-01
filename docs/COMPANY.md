@@ -121,8 +121,60 @@ Hacen falta **10 corazones** (`jobHearts`) para darle un oficio. Trabajan dentro
 | **Comerciante** | Cada minuto vende lo que sobra en el cofre de la aldea (deja 64 de cada cosa) y el dinero va a la tesorería | Túnica morada con oro, esmeralda |
 | **Banquero** | Atiende la sucursal del banco junto al centro de la aldea | Traje oscuro con corbata, libro |
 | **Molinero** | Gira la manivela del **molino de la aldea** (Caritech) y genera energía: 16 E/t por molinero, hasta 4 por molino (`docs/CARITECH.md`) | Delantal enharinado, gorra, palanca |
+| **Cantero** | Pica en la cantera **sin romperla**: piedra, andesita, diorita, granito, grava, toba y pedernal | Pico |
+| **Cuidador** (CobbleCari) | Cuida los Pokémon del **redil** de la guardería: +2 de amistad y 20 de experiencia a cada uno de vez en cuando | — |
+| **Cazador** (CobbleCari) | Sale de caza desde su puesto y trae materiales que en COBBLEVERSE dan los Pokémon: plumas, cuero, cuerda, huesos, piel de conejo, tinta y, rara vez, slime o perla de ender | Arma |
+| **Bongurero** (CobbleCari) | Coge los **bonguris maduros** de los árboles de la bonguriera (vuelven a crecer) y los guarda | — |
 
-Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un banquero.
+Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un banquero. Los oficios de CobbleCari solo salen con Cobblemon instalado.
+
+## Construcciones, puestos y herramientas
+**Todos los oficios necesitan su puesto**: una construcción de su tipo declarada en la aldea. Sin ella no se le puede dar el oficio, y si se queda en ruinas, deja de trabajar hasta que se arregle. Trabajan **dentro de la zona** de su puesto (el radio de la construcción), no por toda la aldea.
+
+| Construcción | Puesto de | Pide alrededor (radio) | Capacidad: cuanto más, más trabajo |
+|---|---|---|---|
+| Casa | — (camas) | 1 cama, 1 puerta y 1 luz (5) | Camas |
+| Cementerio | — (revivir) | 9 de tierra al aire, 4 vallas y 1 luz (6) | Tierra |
+| Granja | Granjero | 9 de cultivo, 1 de agua y 1 cofre (6) | Tierra de cultivo |
+| Aserradero | Leñador | 1 mesa de trabajo, 1 cofre y 4 troncos (8) | Troncos |
+| Muelle | Pescador | 12 de agua y 1 cofre (6) | Agua |
+| Mina | Minero | 30 de piedra natural, 1 luz y 1 cofre (6) | Piedra |
+| Cantera | Cantero | 25 de piedra natural y 1 cofre (7) | Piedra |
+| Cuartel | Guardia | 2 camas y 1 campana (5) | Camas |
+| Mercado | Comerciante | 2 barriles y 1 cartel (5) | Barriles |
+| **Banco** | Banquero | 1 atril, 1 bloque de oro y 1 cofre (5) | Oro |
+| Molino | Molinero | 1 molino de Caritech (5) | Molinos |
+| Almacén | Recolector | 2 cofres y 1 barril (5) | Cofres |
+| Guardería (CobbleCari) | Cuidador | 1 redil de Cobblemon y 4 vallas (7) | Rediles |
+| Puesto de caza (CobbleCari) | Cazador | 1 mesa de flechas y 1 cofre (5) | Mesas de flechas |
+| Bonguriera (CobbleCari) | Bongurero | 4 bonguris en sus árboles y 1 cofre (7) | Bonguris |
+
+- **Declarar:** en la app **Cari & Company → Edificios**, ponte en el centro y pulsa su tipo. Si falta algo, el aviso dice qué pide y cuánto hay ahora. La del cementerio también sigue en la app Aldea → Defensa.
+- **Ampliar:** cada construcción se puede ampliar hasta el **tamaño 4**; cada tamaño suma **2 bloques de radio** y cuesta **150 Carins por tamaño** (150, 300 y 450). Más zona es más trabajo: una bonguriera ampliada con más árboles da más bonguris; una granja más grande, más cosecha.
+- Cada día se vuelven a comprobar (si su zona está cargada) y se recalcula la capacidad. Si ya no cumplen, quedan **en ruinas**.
+- Si hay varias del mismo tipo, cada vecino trabaja en la más cercana.
+
+### Herramientas
+- Los oficios que la usan necesitan su **herramienta** en el equipo del vecino (botón **Equipo**, hueco 6): **azada** el granjero, **hacha** el leñador, **pico** el minero y el cantero, **caña** el pescador y **arma** (hueco 5) el guardia y el cazador.
+- **Se gasta con el trabajo.** Cuando se rompe, llega un aviso y el vecino deja de trabajar hasta que le des otra.
+- Los vecinos que ya trabajaban antes de esta versión reciben **una herramienta de regalo** la primera vez. Con `freeTools` activado no hace falta ninguna (como antes).
+
+### Casas y camas
+- Una **casa** declarada ofrece sus camas. En **Cari & Company → Vecinos** se elige la cama de cada uno; no se puede dar una cama que ya es de otro.
+- De noche, si no está defendiendo, cada vecino **vuelve a su cama**. Sin cama, duerme donde puede.
+
+## App Cari & Company
+La app de gestión de la aldea (sección Dúo del CariPhone):
+- **Vecinos:** cada uno con su oficio, su puesto (o lo que le falta), el estado de su herramienta y su casa. Al tocar uno se abre su ficha:
+  - **Oficio:** los que tienen su construcción declarada; los grises aún no la tienen.
+  - **Casa:** las camas de las casas declaradas (libre, suya o de otro).
+  - **Convocar:** lo trae a tu lado (si está en la misma dimensión, cargado y sano).
+  - **Equipo:** abre su cofre de equipo (armadura, arma, herramienta y flechas).
+- **Edificios:** las declaradas con su tamaño, radio, capacidad y cuántos trabajan en ellas, el botón **Ampliar** y la lista de tipos para **declarar aquí**.
+
+| Vecinos | Edificios |
+|---|---|
+| ![Vecinos](img/gestion_vecinos.png) | ![Edificios](img/gestion_construcciones.png) |
 
 ## App Aldea: alcalde, impuestos y banco
 ![App Aldea](img/aldea_impuestos.png)
@@ -165,7 +217,8 @@ Con un **banquero**, la sucursal abre:
 - En la pantalla del compañero, el botón **Equipo** (pestaña Órdenes) abre un cofre de una fila:
   - huecos 1 a 4: casco, peto, grebas y botas;
   - hueco 5: arma (espada, hacha, arco, ballesta, tridente o maza);
-  - huecos 6 a 9: flechas.
+  - hueco 6: herramienta del oficio (azada, hacha, pico, pala o caña);
+  - huecos 7 a 9: flechas.
 - Al cerrarlo se le pone lo que vale. Lo que no encaja vuelve al jugador, por ejemplo un bloque en el hueco del casco.
 - Mientras está abierto, el equipo sale del compañero (no se puede duplicar) y solo lo puede mirar una persona a la vez.
 - Con **al menos una pieza de armadura y un arma** (y flechas, si es arco o ballesta), en las **noches de desafío** deja su oficio y **defiende la aldea**:
@@ -279,6 +332,7 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `treasuryCap` / `bankTreasuryPerLevel` | 300 / 2.000 | Tesorería sin banco y con banco (por nivel) |
 | `loanPerLevel` / `loanFee` | 250 / 0,1 | Préstamo por nivel y comisión |
 | `merchantCapPerLevel` / `merchantPrices` | 30 / tabla | Ventas del comerciante |
+| `freeTools` | `false` | Si es `true`, los oficios trabajan sin herramienta (como antes de Aldea 3) |
 
 ## Código
 - `core/company`:
@@ -289,8 +343,8 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
   - Datos: `CompanyState`, `Companion` (ánimo, recuerdos, pareja, familia, trabajo del día), `Town`, `Baby`, `ChatLog`, `Memory`, `Personality`, `Interaction`, `Profession`, `Look`, `Village`.
   - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`).
 - `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
-- Defensa: `core/company/DefenseRules`, `TownDefense`, `Building` y `BuildingType` (asedios, coste de curar y requisitos, con `VillageDefenseTest`); `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
+- Defensa y construcciones: `core/company/DefenseRules`, `TownDefense`, `Building` (tamaño, capacidad y coste de ampliar) y `BuildingType` (requisitos, radio, capacidad y oficio de cada construcción), con `VillageDefenseTest`; `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
 - `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.
 - `server/company/CompanyManager`: une entidades y fichas, acciones del móvil, `/marry`, cierre diario, charlas del grupo, respuestas con retraso y la vista de las apps.
 - `client/company`: `CompanionScreen` (pantalla de interacción), `CompanionSkins` (skins por capas, también de los oficios nuevos e hijos que se parecen a su padre o madre) y `CompanionRenderer`.
-- `client/phone`: `CompanyPages`, `VillagePages` y `ChatPages`. Acciones `COMPANY_*`, `FAMILY_*`, `TOWN_*` y `CHAT_*`, y `PhoneSnapshot.CompanyView` con `TownView`, `FamilyView` y `ChatView` (protocolo de red 22).
+- `client/phone`: `CompanyPages`, `VillagePages`, `ManagePages` (app Cari & Company) y `ChatPages`. Acciones `COMPANY_*`, `FAMILY_*`, `TOWN_*` y `CHAT_*`, y `PhoneSnapshot.CompanyView` con `TownView`, `FamilyView` y `ChatView` (protocolo de red 26).

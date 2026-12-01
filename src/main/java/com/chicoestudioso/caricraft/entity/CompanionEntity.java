@@ -56,8 +56,15 @@ public class CompanionEntity extends PathfinderMob {
     };
 
     final SimpleContainer inventory = new SimpleContainer(9);
-    /** Equipo de defensa que le da el jugador: arma (0) y flechas (1 a 4). La armadura la lleva puesta. */
+    /** Equipo que le da el jugador: arma (0), herramienta del oficio (1) y flechas (2 a 4). La armadura la lleva puesta. */
     final SimpleContainer kit = new SimpleContainer(5);
+    public static final int KIT_WEAPON = 0;
+    public static final int KIT_TOOL = 1;
+    /** Puesto de trabajo (centro de su construcción) y su radio; {@code null} si no tiene (no trabaja). */
+    BlockPos workplace;
+    int workRadius;
+    /** Ya recibió (una vez) la herramienta de su oficio al pasar al sistema de herramientas. */
+    private boolean toolGiven;
     /** Noche de desafío con equipo: defiende la aldea (lo decide el servidor). */
     private boolean defending;
     /** El arma del equipo está en la mano (y la herramienta del oficio, fuera). */
@@ -166,7 +173,9 @@ public class CompanionEntity extends PathfinderMob {
         goalSelector.addGoal(3, new CompanionDefense.Stay(this));
         goalSelector.addGoal(4, new CompanionGoals.Deposit(this));
         goalSelector.addGoal(4, new CompanionGoals.Sell(this));
+        goalSelector.addGoal(4, new CompanionGoals.GoHome(this));
         goalSelector.addGoal(5, new CompanionGoals.Work(this));
+        goalSelector.addGoal(5, new CompanionGoals.Station(this));
         goalSelector.addGoal(5, new CompanionGoals.Post(this));
         goalSelector.addGoal(5, new CompanionGoals.Mill(this));
         goalSelector.addGoal(6, new CompanionGoals.ReturnHome(this));
@@ -202,9 +211,9 @@ public class CompanionEntity extends PathfinderMob {
         return profession() == Profession.GUARD;
     }
 
-    /** Pelea: el guardia siempre; los demás, si defienden esta noche. */
+    /** Pelea: el guardia (con su arma y su cuartel) siempre; los demás, si defienden esta noche. */
     boolean fighter() {
-        return isGuard() || defending;
+        return (isGuard() && hasTool() && workplace != null) || defending;
     }
 
     public boolean defending() {
@@ -253,7 +262,7 @@ public class CompanionEntity extends PathfinderMob {
     }
 
     boolean hasAmmo() {
-        for (int i = 1; i < kit.getContainerSize(); i++) {
+        for (int i = 2; i < kit.getContainerSize(); i++) {
             if (CompanionDefense.ammoFor(kit.getItem(i))) {
                 return true;
             }
@@ -263,7 +272,7 @@ public class CompanionEntity extends PathfinderMob {
 
     /** Saca una flecha del equipo (vacío si no quedan). */
     ItemStack takeAmmo() {
-        for (int i = 1; i < kit.getContainerSize(); i++) {
+        for (int i = 2; i < kit.getContainerSize(); i++) {
             ItemStack stack = kit.getItem(i);
             if (CompanionDefense.ammoFor(stack)) {
                 return stack.split(1);
@@ -324,8 +333,111 @@ public class CompanionEntity extends PathfinderMob {
         if (weaponOut) {
             return;
         }
-        Profession profession = profession();
-        equip(EquipmentSlot.MAINHAND, toolFor(profession));
+        equip(EquipmentSlot.MAINHAND, handTool(profession()));
+    }
+
+    /** Lo que lleva en la mano para trabajar: la herramienta de su equipo (o la de la aldea con {@code freeTools}). */
+    private ItemStack handTool(Profession profession) {
+        if (freeTools()) {
+            return toolFor(profession);
+        }
+        String kind = profession.tool();
+        if (kind == null) {
+            return toolFor(profession).is(Items.IRON_PICKAXE) ? ItemStack.EMPTY : decorative(profession);
+        }
+        ItemStack stack = "weapon".equals(kind) ? kit.getItem(KIT_WEAPON) : kit.getItem(KIT_TOOL);
+        return toolMatches(kind, stack) ? stack.copy() : ItemStack.EMPTY;
+    }
+
+    /** Objeto de adorno de los oficios sin herramienta (esmeralda del comerciante, libro del banquero…). */
+    private static ItemStack decorative(Profession profession) {
+        return switch (profession) {
+            case MERCHANT -> new ItemStack(Items.EMERALD);
+            case BANKER -> new ItemStack(Items.BOOK);
+            case MILLER -> new ItemStack(Items.LEVER);
+            default -> ItemStack.EMPTY;
+        };
+    }
+
+    private static boolean freeTools() {
+        com.chicoestudioso.caricraft.server.CaricraftServer mod = com.chicoestudioso.caricraft.server.CaricraftServer.get();
+        return mod != null && mod.core().config().company.freeTools;
+    }
+
+    static boolean toolMatches(String kind, ItemStack stack) {
+        if (stack.isEmpty() || kind == null) {
+            return false;
+        }
+        return switch (kind) {
+            case "hoe" -> stack.getItem() instanceof net.minecraft.world.item.HoeItem;
+            case "axe" -> stack.getItem() instanceof net.minecraft.world.item.AxeItem;
+            case "pickaxe" -> stack.getItem() instanceof net.minecraft.world.item.PickaxeItem;
+            case "rod" -> stack.getItem() instanceof net.minecraft.world.item.FishingRodItem;
+            case "weapon" -> CompanionEquipment.weapon(stack);
+            default -> false;
+        };
+    }
+
+    /** Tiene la herramienta que pide su oficio (o no la necesita). */
+    public boolean hasTool() {
+        String kind = profession().tool();
+        if (kind == null || freeTools()) {
+            return true;
+        }
+        return toolMatches(kind, "weapon".equals(kind) ? (weaponOut ? getMainHandItem() : kit.getItem(KIT_WEAPON)) : kit.getItem(KIT_TOOL));
+    }
+
+    /** Gasta la herramienta del oficio con el trabajo hecho; si se rompe, avisa. */
+    void useTool(int units) {
+        String kind = profession().tool();
+        if (kind == null || freeTools() || units <= 0 || "weapon".equals(kind)) {
+            return;
+        }
+        ItemStack tool = kit.getItem(KIT_TOOL);
+        if (tool.isEmpty() || !tool.isDamageableItem()) {
+            return;
+        }
+        tool.setDamageValue(tool.getDamageValue() + units);
+        if (tool.getDamageValue() >= tool.getMaxDamage()) {
+            kit.setItem(KIT_TOOL, ItemStack.EMPTY);
+            playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
+            com.chicoestudioso.caricraft.server.company.CompanyManager.onToolBroken(this);
+        }
+        refreshTool();
+    }
+
+    /** El servidor le dice dónde está su puesto (o {@code null} si no tiene). */
+    public void setWorkplace(BlockPos center, int radius) {
+        this.workplace = center;
+        this.workRadius = radius;
+    }
+
+    public BlockPos workplace() {
+        return workplace;
+    }
+
+    /** Dentro de su zona de trabajo (si no tiene puesto, dentro de la aldea). */
+    public boolean atWork(BlockPos pos) {
+        if (workplace == null) {
+            return inVillage(pos);
+        }
+        return Math.abs(pos.getX() - workplace.getX()) <= workRadius && Math.abs(pos.getZ() - workplace.getZ()) <= workRadius
+                && Math.abs(pos.getY() - workplace.getY()) <= Math.max(4, workRadius);
+    }
+
+    /** Desde dónde busca trabajo: su puesto o donde está. */
+    public BlockPos workCenter() {
+        return workplace != null ? workplace : blockPosition();
+    }
+
+    /** Cama asignada (su casa), o {@code null}. */
+    public BlockPos home() {
+        return home;
+    }
+
+    /** Ya es un aldeano del sistema de herramientas: no se le regala la del oficio. */
+    public void markToolGiven() {
+        toolGiven = true;
     }
 
     private static ItemStack toolFor(Profession profession) {
@@ -338,7 +450,9 @@ public class CompanionEntity extends PathfinderMob {
             case MERCHANT -> new ItemStack(Items.EMERALD);
             case BANKER -> new ItemStack(Items.BOOK);
             case MILLER -> new ItemStack(Items.LEVER);
-            case GATHERER, NONE -> ItemStack.EMPTY;
+            case QUARRYMAN -> new ItemStack(Items.IRON_PICKAXE);
+            case HUNTER -> new ItemStack(Items.BOW);
+            case GATHERER, NONE, NURSERY, APRICORN -> ItemStack.EMPTY;
         };
     }
 
@@ -359,8 +473,18 @@ public class CompanionEntity extends PathfinderMob {
             entityData.set(DATA_JOB, profession.id());
             setTarget(null);
         }
+        // Una vez: a los aldeanos de antes de las herramientas se les da la de su oficio para que no dejen de trabajar.
+        if (!toolGiven && !level().isClientSide()) {
+            toolGiven = true;
+            String kind = profession.tool();
+            if (kind != null && !"weapon".equals(kind) && kit.getItem(KIT_TOOL).isEmpty()) {
+                kit.setItem(KIT_TOOL, toolFor(profession));
+            } else if ("weapon".equals(kind) && kit.getItem(KIT_WEAPON).isEmpty() && !weaponOut) {
+                kit.setItem(KIT_WEAPON, toolFor(profession));
+            }
+        }
         if (!weaponOut) {
-            equip(EquipmentSlot.MAINHAND, toolFor(profession));
+            equip(EquipmentSlot.MAINHAND, handTool(profession));
         }
         // El guardia lleva un casco de hierro de la aldea si no tiene uno propio; se le quita si deja de ser guardia.
         ItemStack head = getItemBySlot(EquipmentSlot.HEAD);
@@ -508,6 +632,7 @@ public class CompanionEntity extends PathfinderMob {
         tag.put("CaricraftInventory", inventory.createTag(registryAccess()));
         tag.put("CaricraftKit", kit.createTag(registryAccess()));
         tag.putBoolean("CaricraftWeaponOut", weaponOut);
+        tag.putBoolean("CaricraftToolGiven", toolGiven);
         tag.putBoolean("CaricraftDefending", defending);
         if (stayAt != null) {
             tag.putIntArray("CaricraftStay", new int[]{stayAt.getX(), stayAt.getY(), stayAt.getZ()});
@@ -523,6 +648,20 @@ public class CompanionEntity extends PathfinderMob {
         inventory.fromTag(tag.getList("CaricraftInventory", Tag.TAG_COMPOUND), registryAccess());
         kit.fromTag(tag.getList("CaricraftKit", Tag.TAG_COMPOUND), registryAccess());
         weaponOut = tag.getBoolean("CaricraftWeaponOut");
+        toolGiven = tag.getBoolean("CaricraftToolGiven");
+        // Equipo de la versión anterior (flechas en el hueco 1): se pasan a los huecos de flechas.
+        if (CompanionDefense.ammoFor(kit.getItem(KIT_TOOL))) {
+            ItemStack arrows = kit.removeItemNoUpdate(KIT_TOOL);
+            for (int i = 2; i < kit.getContainerSize() && !arrows.isEmpty(); i++) {
+                if (kit.getItem(i).isEmpty()) {
+                    kit.setItem(i, arrows);
+                    arrows = ItemStack.EMPTY;
+                }
+            }
+            if (!arrows.isEmpty()) {
+                inventory.addItem(arrows);
+            }
+        }
         defending = tag.getBoolean("CaricraftDefending");
         int[] stay = tag.getIntArray("CaricraftStay");
         stayAt = stay.length == 3 ? new BlockPos(stay[0], stay[1], stay[2]) : null;

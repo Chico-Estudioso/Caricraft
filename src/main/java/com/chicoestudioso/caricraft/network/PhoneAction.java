@@ -173,7 +173,13 @@ public enum PhoneAction {
     /** Aldea: curar a todos los aldeanos (Carins). */
     TOWN_HEAL,
     /** Aldea: declarar una construcción donde está el jugador. arg1 = tipo (graveyard…). */
-    TOWN_BUILD;
+    TOWN_BUILD,
+    /** Gestión: asignar casa (cama) a un vecino. arg1 = id, arg2 = clave de la cama o vacío para quitarla. */
+    COMPANY_HOME,
+    /** Gestión: convocar a un vecino junto al jugador. arg1 = id. */
+    COMPANY_SUMMON,
+    /** Gestión: ampliar una construcción. arg1 = su clave. */
+    TOWN_EXPAND;
 
     private static final PhoneAction[] VALUES = values();
 

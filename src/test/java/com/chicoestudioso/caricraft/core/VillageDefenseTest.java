@@ -97,4 +97,46 @@ class VillageDefenseTest {
         assertFalse(c.fallen());
         assertFalse(c.injured(0));
     }
+
+    @Test
+    void everyJobHasItsWorkplaceAndToolKind() {
+        for (com.chicoestudioso.caricraft.core.company.Profession p : com.chicoestudioso.caricraft.core.company.Profession.values()) {
+            if (p == com.chicoestudioso.caricraft.core.company.Profession.NONE) {
+                assertEquals(null, BuildingType.workplaceOf(p));
+                continue;
+            }
+            BuildingType place = BuildingType.workplaceOf(p);
+            assertTrue(place != null, "sin puesto: " + p);
+            assertEquals(p.cobblemon(), place.cobblemon(), "CobbleCari coherente: " + p);
+        }
+        assertEquals(BuildingType.BANK, BuildingType.workplaceOf(com.chicoestudioso.caricraft.core.company.Profession.BANKER));
+        assertEquals("hoe", com.chicoestudioso.caricraft.core.company.Profession.FARMER.tool());
+        assertEquals("pickaxe", com.chicoestudioso.caricraft.core.company.Profession.QUARRYMAN.tool());
+        assertEquals(null, com.chicoestudioso.caricraft.core.company.Profession.BANKER.tool());
+    }
+
+    @Test
+    void needsKeepTheirOrderForTheMissingMessage() {
+        assertEquals(java.util.List.of("farmland", "water", "chest"), java.util.List.copyOf(BuildingType.FARM.needs().keySet()));
+        assertEquals(java.util.List.of("lectern", "gold", "chest"), java.util.List.copyOf(BuildingType.BANK.needs().keySet()));
+        Map<String, Integer> missing = BuildingType.FARM.missing(Map.of("farmland", 4, "chest", 1));
+        assertEquals(java.util.List.of("farmland", "water"), java.util.List.copyOf(missing.keySet()));
+        assertEquals(5, missing.get("farmland"));
+    }
+
+    @Test
+    void expandingGrowsTheRadiusAndCostsMore() {
+        Building farm = new Building("apricorn_grove", "minecraft:overworld", 0, 64, 0, true, 1, 4);
+        assertEquals(7, farm.radius());
+        assertEquals(150, farm.expandCost());
+        Building bigger = farm.withSize(2);
+        assertEquals(9, bigger.radius());
+        assertEquals(300, bigger.expandCost());
+        Building max = farm.withSize(BuildingType.MAX_SIZE);
+        assertEquals(13, max.radius());
+        assertEquals(0, max.expandCost(), "al máximo no se amplía");
+        assertEquals(BuildingType.MAX_SIZE, farm.withSize(9).size(), "no pasa del máximo");
+        assertTrue(bigger.contains("minecraft:overworld", 9, 64, 0));
+        assertFalse(farm.contains("minecraft:overworld", 9, 64, 0));
+    }
 }

@@ -227,6 +227,10 @@ final class VillagePages {
             case MERCHANT -> "minecraft:emerald";
             case BANKER -> "minecraft:book";
             case MILLER -> "caricraft:village_mill";
+            case QUARRYMAN -> "minecraft:cobblestone";
+            case NURSERY -> "cobblemon:poke_ball";
+            case HUNTER -> "minecraft:bow";
+            case APRICORN -> "cobblemon:red_apricorn";
             case NONE -> "minecraft:bread";
         };
     }

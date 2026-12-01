@@ -154,7 +154,33 @@ public record PhoneSnapshot(
      */
     public record CompanyView(boolean enabled, VillageView village, long hireCost, int max, int jobHearts, List<CompanionView> companions,
                               TownView town, FamilyView family, ChatView chat, int marryHearts, int interactRange, boolean hasRing,
-                              int maxChildren, DefenseView defense) {
+                              int maxChildren, DefenseView defense, ManageView manage) {
+    }
+
+    /**
+     * App Cari &amp; Company (gestión): vecinos con su puesto, herramienta y casa; construcciones con su tamaño y capacidad;
+     * camas de las casas y los tipos que se pueden declarar.
+     */
+    public record ManageView(boolean cobblemon, List<ResidentView> residents, List<PlaceView> places, List<BedView> beds,
+                             List<String> types) {
+    }
+
+    /**
+     * Un vecino en la gestión.
+     *
+     * @param workplace tipo de construcción de su puesto ("" si su oficio no necesita)
+     * @param tool      herramienta que necesita ({@code hoe}, {@code axe}…) o ""
+     * @param toolState {@code ok}, {@code missing}, {@code none} o {@code unknown} (zona sin cargar)
+     */
+    public record ResidentView(String id, String name, boolean female, String profession, String workplace, boolean workplaceOk,
+                               String tool, String toolState, String home, boolean loaded, boolean injured) {
+    }
+
+    public record PlaceView(String key, String type, String dimension, int x, int y, int z, boolean ok, int size, int radius, int capacity,
+                            int workers, long expandCost) {
+    }
+
+    public record BedView(String key, int x, int y, int z, String owner) {
     }
 
     /**

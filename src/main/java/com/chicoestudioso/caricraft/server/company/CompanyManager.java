@@ -142,6 +142,22 @@ public final class CompanyManager {
         BlockPos chest = v != null && v.hasChest() ? new BlockPos(v.chestX(), v.chestY(), v.chestZ()) : null;
         entity.apply(c.name(), c.skinSeed(), c.female(), c.child() ? Profession.NONE : c.profession(), center, v == null ? 0 : v.radius(),
                 v == null ? "" : v.dimension(), chest, c.following(), c.child(), c.parentSeed());
+        // Puesto de trabajo: la construcción de su oficio más cercana a la aldea (sin ella no trabaja).
+        com.chicoestudioso.caricraft.core.company.BuildingType place = c.child() ? null
+                : com.chicoestudioso.caricraft.core.company.BuildingType.workplaceOf(c.profession());
+        var work = place == null || v == null ? null : VillageDefense.nearest(party, place, v.dimension(), v.x(), v.z());
+        entity.setWorkplace(work == null ? null : new BlockPos(work.x(), work.y(), work.z()), work == null ? 0 : work.radius());
+        // Casa: su cama asignada.
+        String[] home = c.home().split("\\|");
+        BlockPos bed = null;
+        if (home.length == 4 && home[0].equals(entity.level().dimension().location().toString())) {
+            try {
+                bed = new BlockPos(Integer.parseInt(home[1]), Integer.parseInt(home[2]), Integer.parseInt(home[3]));
+            } catch (NumberFormatException ignored) {
+                bed = null;
+            }
+        }
+        entity.setHome(bed);
     }
 
     /** Cada 5 s: la ficha apunta dónde está y la entidad recoge cambios (oficio, a quién sigue…). */
@@ -350,6 +366,7 @@ public final class CompanyManager {
             return null;
         }
         entity.setUUID(c.id());
+        entity.markToolGiven();
         entity.moveTo(x, y, z, RANDOM.nextFloat() * 360F, 0);
         apply(entity, party, c);
         level.addFreshEntity(entity);
@@ -431,9 +448,117 @@ public final class CompanyManager {
         if (party == null || uuid == null) {
             return ActionResult.fail("company_unknown");
         }
-        ActionResult result = mod.core().company().setProfession(party, uuid, Profession.of(profession));
+        Profession wanted = Profession.of(profession);
+        if (wanted.cobblemon() && !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon")) {
+            return ActionResult.fail("company_job_cobblemon");
+        }
+        com.chicoestudioso.caricraft.core.company.BuildingType place = com.chicoestudioso.caricraft.core.company.BuildingType.workplaceOf(wanted);
+        Village v = party.company().village();
+        if (place != null && v != null && VillageDefense.nearest(party, place, v.dimension(), v.x(), v.z()) == null) {
+            return ActionResult.fail("company_no_workplace", "caricraft.building." + place.id());
+        }
+        ActionResult result = mod.core().company().setProfession(party, uuid, wanted);
         refresh(mod.server(), party);
         return result;
+    }
+
+    /** Asigna (o quita, con {@code bedKey} vacío) la cama de una casa declarada a un compañero. */
+    public static ActionResult home(CaricraftServer mod, ServerPlayer player, String id, String bedKey) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        Companion c = party == null || uuid == null ? null : party.company().get(uuid);
+        if (c == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        if (bedKey == null || bedKey.isEmpty()) {
+            c.setHome("");
+            refresh(mod.server(), party);
+            return ActionResult.ok("company_home_removed", c.name());
+        }
+        if (beds(mod, party).stream().noneMatch(b -> b.key().equals(bedKey))) {
+            return ActionResult.fail("company_bed_unknown");
+        }
+        for (Companion other : party.company().companions()) {
+            if (other != c && bedKey.equals(other.home())) {
+                return ActionResult.fail("company_bed_taken", other.name());
+            }
+        }
+        c.setHome(bedKey);
+        refresh(mod.server(), party);
+        return ActionResult.ok("company_home_set", c.name());
+    }
+
+    /** Una cama de una casa declarada. */
+    public record Bed(String key, String dimension, int x, int y, int z) {
+    }
+
+    /** Camas (cabeceras) de las casas declaradas que están en buen estado y cargadas. */
+    public static List<Bed> beds(CaricraftServer mod, Party party) {
+        List<Bed> beds = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var b : party.company().town().defense.buildings) {
+            if (!b.ok() || !com.chicoestudioso.caricraft.core.company.BuildingType.HOUSE.id().equals(b.type())) {
+                continue;
+            }
+            ServerLevel level = level(mod.server(), b.dimension());
+            if (level == null) {
+                continue;
+            }
+            int r = b.radius();
+            for (BlockPos pos : BlockPos.betweenClosed(b.x() - r, b.y() - r / 2, b.z() - r, b.x() + r, b.y() + r / 2, b.z() + r)) {
+                if (!level.isLoaded(pos)) {
+                    continue;
+                }
+                net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+                        && state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
+                    String key = b.dimension() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ();
+                    if (seen.add(key)) {
+                        beds.add(new Bed(key, b.dimension(), pos.getX(), pos.getY(), pos.getZ()));
+                    }
+                }
+            }
+        }
+        return beds;
+    }
+
+    /** Convoca a un compañero: aparece junto al jugador (si su zona está cargada). */
+    public static ActionResult summon(CaricraftServer mod, ServerPlayer player, String id) {
+        Party party = mod.core().partyOf(player.getUUID());
+        UUID uuid = parse(id);
+        Companion c = party == null || uuid == null ? null : party.company().get(uuid);
+        if (c == null) {
+            return ActionResult.fail("company_unknown");
+        }
+        if (c.injured(mod.core().clock().now())) {
+            return ActionResult.fail("company_summon_injured", c.name());
+        }
+        CompanionEntity entity = loaded(mod.server(), uuid);
+        if (entity == null) {
+            return ActionResult.fail("company_summon_far", c.name());
+        }
+        ServerLevel level = player.serverLevel();
+        net.minecraft.world.phys.Vec3 at = player.position().add(player.getLookAngle().multiply(1.5, 0, 1.5));
+        ((ServerLevel) entity.level()).sendParticles(ParticleTypes.PORTAL, entity.getX(), entity.getY() + 1, entity.getZ(), 30, 0.3, 0.6, 0.3, 0.2);
+        entity.stayAt(null);
+        entity.teleportTo(level, at.x, player.getY(), at.z, java.util.Set.of(), player.getYRot() + 180, 0);
+        level.sendParticles(ParticleTypes.PORTAL, at.x, player.getY() + 1, at.z, 30, 0.3, 0.6, 0.3, 0.2);
+        level.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.NEUTRAL, 0.6F, 1.2F);
+        return ActionResult.ok("company_summoned", c.name());
+    }
+
+    /** Su herramienta se ha roto: aviso al dúo. */
+    public static void onToolBroken(CompanionEntity entity) {
+        Owner owner = find(entity.getUUID());
+        CaricraftServer mod = CaricraftServer.get();
+        if (owner != null && mod != null) {
+            notifyParty(mod, owner.party(), "caricraft.notify.company_tool_broken", List.of(owner.companion().name()));
+        }
+    }
+
+    /** Vuelve a leer la ficha en todas las entidades cargadas del dúo (puestos, casas…). */
+    static void refreshAll(MinecraftServer server, Party party) {
+        refresh(server, party);
     }
 
     public static ActionResult follow(CaricraftServer mod, ServerPlayer player, String id) {
@@ -1223,7 +1348,7 @@ public final class CompanyManager {
     public static PhoneSnapshot.CompanyView view(CaricraftServer mod, ServerPlayer player, Party party) {
         CompanyService service = mod.core().company();
         if (!service.enabled() || party == null) {
-            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0, null);
+            return new PhoneSnapshot.CompanyView(false, null, 0, 0, 0, List.of(), null, null, null, 0, 0, false, 0, null, null);
         }
         var settings = service.settings();
         long now = mod.core().clock().now();
@@ -1246,7 +1371,44 @@ public final class CompanyManager {
         }
         return new PhoneSnapshot.CompanyView(true, village, service.hireCost(party), settings.maxCompanions, settings.jobHearts, companions,
                 townView(mod, party, me, now, day), familyView(mod, party, me, now), chatView(party, me), settings.marryHearts,
-                settings.interactRange, hasRing(player), settings.maxChildren, defenseView(mod, party));
+                settings.interactRange, hasRing(player), settings.maxChildren, defenseView(mod, party), manageView(mod, party));
+    }
+
+    private static PhoneSnapshot.ManageView manageView(CaricraftServer mod, Party party) {
+        long now = mod.core().clock().now();
+        Village v = party.company().village();
+        List<PhoneSnapshot.ResidentView> residents = new ArrayList<>();
+        java.util.Map<String, Integer> workers = new java.util.HashMap<>();
+        for (Companion c : party.company().companions()) {
+            if (c.child()) {
+                continue;
+            }
+            var place = com.chicoestudioso.caricraft.core.company.BuildingType.workplaceOf(c.profession());
+            var building = place == null || v == null ? null : VillageDefense.nearest(party, place, v.dimension(), v.x(), v.z());
+            if (building != null) {
+                workers.merge(building.key(), 1, Integer::sum);
+            }
+            CompanionEntity entity = c.fallen() ? null : loaded(mod.server(), c.id());
+            String tool = c.profession().tool();
+            String toolState = tool == null || mod.core().config().company.freeTools ? "none" : entity == null ? "unknown"
+                    : entity.hasTool() ? "ok" : "missing";
+            residents.add(new PhoneSnapshot.ResidentView(c.id().toString(), c.name(), c.female(), c.profession().id(),
+                    place == null ? "" : place.id(), building != null, tool == null ? "" : tool, toolState, c.home(), entity != null,
+                    c.injured(now)));
+        }
+        List<PhoneSnapshot.PlaceView> places = party.company().town().defense.buildings.stream()
+                .map(b -> new PhoneSnapshot.PlaceView(b.key(), b.type(), b.dimension(), b.x(), b.y(), b.z(), b.ok(), b.size(), b.radius(),
+                        b.capacity(), workers.getOrDefault(b.key(), 0), b.expandCost())).toList();
+        List<PhoneSnapshot.BedView> beds = new ArrayList<>();
+        for (Bed bed : beds(mod, party)) {
+            String owner = party.company().companions().stream().filter(c -> bed.key().equals(c.home())).map(Companion::name)
+                    .findFirst().orElse("");
+            beds.add(new PhoneSnapshot.BedView(bed.key(), bed.x(), bed.y(), bed.z(), owner));
+        }
+        boolean cobblemon = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon");
+        List<String> types = java.util.Arrays.stream(com.chicoestudioso.caricraft.core.company.BuildingType.values())
+                .filter(t -> cobblemon || !t.cobblemon()).map(com.chicoestudioso.caricraft.core.company.BuildingType::id).toList();
+        return new PhoneSnapshot.ManageView(cobblemon, residents, places, beds, types);
     }
 
     private static PhoneSnapshot.DefenseView defenseView(CaricraftServer mod, Party party) {

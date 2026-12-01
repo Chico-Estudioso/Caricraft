@@ -64,6 +64,8 @@ public final class Companion {
     int workUnits;
     /** Último sueldo cobrado. */
     long lastWage;
+    /** Cama asignada («dimensión|x|y|z» de la cabecera), o "" si no tiene casa. */
+    String home = "";
 
     public Companion(UUID id, String name, boolean female, long skinSeed) {
         this.id = id;
@@ -130,6 +132,14 @@ public final class Companion {
     /** Vuelve a la vida. */
     public void revive() {
         recoversAt = 0;
+    }
+
+    public String home() {
+        return home;
+    }
+
+    public void setHome(String home) {
+        this.home = home == null ? "" : home;
     }
 
     public String lastDimension() {

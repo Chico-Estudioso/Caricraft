@@ -21,7 +21,15 @@ public enum Profession {
     /** Abre la sucursal del banco: más tesorería y préstamos en Carins. */
     BANKER("banker"),
     /** Gira la manivela del molino de la aldea y genera energía (Caritech). */
-    MILLER("miller");
+    MILLER("miller"),
+    /** Cantero: saca piedra, andesita, diorita, granito y grava en la cantera (con pico). */
+    QUARRYMAN("quarryman"),
+    /** CobbleCari: cuida los Pokémon del redil de la guardería (amistad y algo de experiencia). */
+    NURSERY("nursery"),
+    /** CobbleCari: caza y trae materiales de Pokémon (plumas, pelo, cuero…) al cofre. */
+    HUNTER("hunter"),
+    /** CobbleCari: recoge los bonguris maduros de la bonguriera y los guarda. */
+    APRICORN("apricorn");
 
     private final String id;
 
@@ -36,6 +44,26 @@ public enum Profession {
     /** Clave de traducción del nombre («caricraft.company.profession.farmer»). */
     public String key() {
         return "caricraft.company.profession." + id;
+    }
+
+    /**
+     * Herramienta que necesita para trabajar ({@code hoe}, {@code axe}, {@code pickaxe}, {@code rod} o {@code weapon}), o
+     * {@code null} si no necesita ninguna. Se la da el jugador en su equipo y se gasta con el trabajo.
+     */
+    public String tool() {
+        return switch (this) {
+            case FARMER -> "hoe";
+            case LUMBERJACK -> "axe";
+            case FISHER -> "rod";
+            case MINER, QUARRYMAN -> "pickaxe";
+            case GUARD, HUNTER -> "weapon";
+            default -> null;
+        };
+    }
+
+    /** Oficios de CobbleCari (necesitan Cobblemon). */
+    public boolean cobblemon() {
+        return this == NURSERY || this == HUNTER || this == APRICORN;
     }
 
     /** Oficios que necesitan la aldea inaugurada (con alcalde). */

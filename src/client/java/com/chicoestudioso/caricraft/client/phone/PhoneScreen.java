@@ -47,6 +47,9 @@ public class PhoneScreen extends Screen {
     int workshopSlot = -1;
     /** Infusor mecánico: hueco de la herramienta abierta (-1 = lista) y botón pendiente de confirmar. */
     int mechSlot = -1;
+    /** Cari &amp; Company: pestaña y vecino abierto. */
+    String manageTab = "residents";
+    String manageFocus;
     String mechConfirm = "";
     /** Compañía: compañero con la lista de oficios abierta, y el que está a un clic de despedir. */
     String companyFocus;
