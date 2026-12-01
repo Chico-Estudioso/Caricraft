@@ -19,6 +19,11 @@ public final class MechTooltip {
 
     public static void register() {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            int totem = MechItems.totemLevel(stack);
+            if (totem > 0) {
+                lines.add(Math.min(1, lines.size()), Component.translatable("caricraft.mech.totem_tooltip", totem).withColor(CaritechPages.TEAL));
+                return;
+            }
             MechData mech = MechItems.read(stack);
             if (mech == null) {
                 return;

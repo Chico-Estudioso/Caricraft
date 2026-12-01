@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/ore_processor_side",
+    "top": "caricraft:block/ore_processor_top",
+    "bottom": "caricraft:block/ore_processor_top"
+  }
+}

@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- **Caritech 3: máquinas** (ver `docs/CARITECH.md`):
+  - **Acuñadora**: gasta mucha energía (512 E/t) y acuña Carins poco a poco (unos 49 al día). Solo se recoge de noche y se acumula hasta 3 días; la luna llena da ×1,5 y la nueva ×0,5. Dos por dúo. App nueva **Acuñadoras** en la sección Caritech para verlas y recogerlas desde el móvil.
+  - **Procesador de menas**: menas (2) y minerales en bruto (1) a **concentrados** (10 tipos), con tolvas.
+  - **Técnico de Caritech**: oficio de aldeano nuevo con el **Terminal Caritech** como puesto. Compra concentrados por esmeraldas y, junto al terminal, por Carins al cambio de la Tienda Élite (con el mismo tope diario).
+  - **Destilador de pociones**: pociones arrojadizas con cristal, agua (fuente, caldero o tanques de cualquier mod) y **almas** de los mobs del desafío (10 tipos; 3, 6 o 9 almas para normal, larga o II).
+  - **Tótem mecanizado** I y II en el Infusor mecánico (el II revivirá aldeanos de la Compañía).
+  - Texturas propias de las máquinas, concentrados, almas y la ropa del técnico. Protocolo de red 24.
 - **Caritech 2: Infusor mecánico** (ver `docs/CARITECH.md`). Sección nueva **Caritech** en el inicio del CariPhone.
   - App **Infusor mecánico**: se paga en la Tienda (800 Carins) y se estrena entregando 3 bloques de diamante y 3 de esmeralda dentro de la app.
   - **Orbes mecánicos** (objeto nuevo) a la venta en la app (20 Carins o 16 por 280) y a veces en el Mercado; solo con Caritech activado.

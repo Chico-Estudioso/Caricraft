@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ICI",
+    "GMG",
+    "IOI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    },
+    "G": {
+      "item": "minecraft:grindstone"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    }
+  },
+  "result": {
+    "id": "caricraft:ore_processor",
+    "count": 1
+  }
+}

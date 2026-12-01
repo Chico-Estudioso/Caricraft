@@ -110,6 +110,25 @@ public final class CaricraftConfig {
         public long orbPackPrice = 280;
         /** Carins por poner (o cambiar) una runa de color a una herramienta mecanizada. */
         public long runePrice = 150;
+        /** Acuñadora: E por tick que gasta (más con mejoras de velocidad). */
+        public long minterRate = 512;
+        /** Acuñadora: E por cada Carin acuñado (con la luna normal). */
+        public long minterEnergyPerCarin = 250_000;
+        /** Acuñadora: días de acuñado que caben dentro si no se recoge. */
+        public int minterMaxDays = 3;
+        /** Acuñadoras que puede tener un dúo a la vez. */
+        public int mintersPerParty = 2;
+        /** Procesador de menas: E por mena procesada y E por tick. */
+        public long processorEnergy = 1600;
+        public long processorRate = 64;
+        /** Destilador de pociones: E por poción y E por tick. */
+        public long distillerEnergy = 3000;
+        public long distillerRate = 64;
+        /** Probabilidad de que un mob del desafío suelte su alma (los élites, siempre). */
+        public double soulChance = 0.3;
+        /** Orbes para mecanizar un tótem de inmortalidad a nivel I y a nivel II. */
+        public int totemOrbs1 = 16;
+        public int totemOrbs2 = 32;
         /** E por tick a mediodía del panel solar (el avanzado, cuatro veces). */
         public long solarRate = 16;
         /** E por tick del aerogenerador a la altura del mar con todo despejado (sube con la altura y con mal tiempo). */
@@ -143,6 +162,19 @@ public final class CaricraftConfig {
             orbPrice = Math.max(1, Math.min(100_000, orbPrice));
             orbPackPrice = Math.max(1, Math.min(1_000_000, orbPackPrice));
             runePrice = Math.max(0, Math.min(100_000, runePrice));
+            minterRate = Math.max(1, Math.min(1_000_000, minterRate));
+            minterEnergyPerCarin = Math.max(1000, Math.min(1_000_000_000L, minterEnergyPerCarin));
+            minterMaxDays = clamp(minterMaxDays, 1, 30);
+            mintersPerParty = clamp(mintersPerParty, 0, 16);
+            processorEnergy = Math.max(1, Math.min(1_000_000, processorEnergy));
+            processorRate = Math.max(1, Math.min(100_000, processorRate));
+            distillerEnergy = Math.max(1, Math.min(1_000_000, distillerEnergy));
+            distillerRate = Math.max(1, Math.min(100_000, distillerRate));
+            if (!(soulChance >= 0 && soulChance <= 1)) {
+                soulChance = 0.3;
+            }
+            totemOrbs1 = clamp(totemOrbs1, 0, 10_000);
+            totemOrbs2 = clamp(totemOrbs2, 0, 10_000);
             ranchRadius = clamp(ranchRadius, 2, 16);
             millPerWorker = Math.max(0, Math.min(100_000, millPerWorker));
             upgradeMax = clamp(upgradeMax, 0, 16);

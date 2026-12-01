@@ -46,6 +46,8 @@ public final class PlayerProfile {
     private long lastBabyAt;
     /** Infusor mecánico: tipo de herramienta → id de la que tiene mecanizada (una por tipo). */
     private final java.util.Map<String, String> mechSlots = new java.util.LinkedHashMap<>();
+    /** Acuñadoras que ha puesto («dimensión|x|y|z»): el dúo tiene un tope entre todos sus miembros. */
+    private final java.util.Set<String> minters = new java.util.LinkedHashSet<>();
 
     public PlayerProfile(UUID uuid, String name) {
         this.uuid = uuid;
@@ -239,5 +241,9 @@ public final class PlayerProfile {
 
     public java.util.Map<String, String> mechSlots() {
         return mechSlots;
+    }
+
+    public java.util.Set<String> minters() {
+        return minters;
     }
 }

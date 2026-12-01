@@ -42,7 +42,21 @@ public record PhoneSnapshot(
         TrashView trash,
         WorkshopView workshop,
         CompanyView company,
-        MechView mech) {
+        MechView mech,
+        CaritechView caritech) {
+
+    /** Sección Caritech: acuñadoras del dúo y si ahora es de noche (cuando se recogen). */
+    public record CaritechView(boolean enabled, boolean night, List<MinterView> minters, int maxMinters) {
+    }
+
+    /**
+     * Una acuñadora del dúo.
+     *
+     * @param loaded su zona está cargada (si no, no se sabe lo que tiene)
+     */
+    public record MinterView(String key, String dimension, int x, int y, int z, String placer, boolean loaded, long minted, long cap,
+                             long rate, boolean working) {
+    }
 
     /**
      * Infusor mecánico de Caritech.

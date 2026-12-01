@@ -102,6 +102,63 @@ El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna
 | Mejora de capacidad | 140 |
 | 2 kits de cable de hierro | 90 |
 
+## Máquinas que gastan energía
+| App Acuñadoras | Técnico de Caritech junto a su terminal |
+|---|---|
+| ![Acuñadoras](img/caritech_acunadoras.png) | ![Técnico](img/caritech_tecnico.png) |
+
+Las tres reciben energía por cualquier lado (cables de Caritech o máquinas de otros mods) y admiten mejoras de velocidad y de capacidad. Clic derecho con la mano vacía: recoger lo hecho o ver su información.
+
+### Acuñadora (Carins pasivos)
+- Gasta **512 E/t** (`minterRate`, más con mejoras de velocidad) y acuña **1 Carin por cada 250.000 E** (`minterEnergyPerCarin`). Con energía constante son unos **49 Carins por día** de Minecraft.
+- Acuña siempre que tenga energía, pero **lo acuñado solo se recoge de noche** (de 13.000 a 23.000 ticks del día). Si no se recoge, se acumula hasta **3 días** de acuñado (`minterMaxDays`); con el tope lleno deja de gastar energía.
+- **La luna cuenta:** con luna llena acuña ×1,5 y con luna nueva ×0,5.
+- Es del dúo de quien la pone. Cada dúo puede tener **2** (`mintersPerParty`): la tercera no se puede poner y vuelve al inventario.
+- Se recoge con clic derecho (de noche) o desde la app **Acuñadoras** de la sección Caritech del CariPhone, que lista las del dúo con lo que llevan dentro. Los Carins van al monedero del dúo y salen en el historial.
+- Receta: bloques de oro, circuitos, diamantes y una carcasa.
+
+### Procesador de menas y Técnico de Caritech
+- El **procesador de menas** convierte con energía (1.600 E cada una, a 64 E/t) las menas en **concentrados**: una mena entera (toque de seda) da **2** y un mineral en bruto, **1**. Vale cualquier mena de la etiqueta común `c:ores/*` (también las de otros mods) y los minerales `c:raw_materials/*`.
+- Concentrados: carbón, cobre, hierro, oro, lapislázuli, redstone, cuarzo, esmeralda, diamante y netherita (de los escombros ancestrales).
+- Entra por arriba y por los lados y sale por abajo: funciona con **tolvas y tuberías**. También se mete con clic derecho y se recoge con la mano vacía.
+- El **Terminal Caritech** es un puesto de trabajo: un aldeano sin oficio que lo encuentra se hace **Técnico de Caritech** (con su ropa: gafas y delantal turquesa).
+  - **Por esmeraldas:** comercio normal de aldeano. Nivel 1 carbón, cobre e hierro; 2 oro, lapislázuli y redstone; 3 cuarzo y esmeralda; 4 diamante; 5 netherita.
+  - **Por Carins:** clic derecho en el terminal con concentrados en la mano (o con la mano vacía para venderlos todos), con un técnico a 6 bloques o menos. Se paga **al cambio de la Tienda Élite** (1 esmeralda = 8 Carins) y cuenta en el **mismo tope diario** que el cambio de monedas (600 Carins).
+
+| Concentrado | Por esmeraldas | Carins por unidad |
+|---|---|---|
+| Carbón | 6 por 1 | 1,3 |
+| Cobre | 4 por 1 | 2 |
+| Hierro, lapislázuli, cuarzo | 2 por 1 | 4 |
+| Redstone | 3 por 1 | 2,7 |
+| Oro, esmeralda | 1 por 1 | 8 |
+| Diamante | 1 por 4 | 32 |
+| Netherita | 1 por 10 | 80 |
+
+### Destilador de pociones
+- Hace **pociones arrojadizas** con energía (3.000 E cada una, a 64 E/t), **solo cristal** (el bloque, no frascos: 1 por poción), **agua** y **almas de mob**.
+- El agua sale de una **fuente** al lado (no se gasta), de un **caldero con agua** (baja un nivel por poción) o de cualquier **tanque o tubería de fluidos** de la API de Fabric, como los de Oritech (250 mB por poción).
+- **3 almas** del mismo tipo dan la poción normal; **6**, la larga; **9**, la de nivel II (si no existe, la mejor que haya).
+- Las **almas** las sueltan los mobs de las noches de desafío al morir: un 30 % de las veces (`soulChance`) y siempre los élites y los jefes. Si desaparecen al amanecer, no sueltan nada.
+
+| Alma | Poción |
+|---|---|
+| Zombi | Fuerza (larga y II) |
+| Momia | Resistencia al fuego (larga) |
+| Ahogado | Respiración acuática (larga) |
+| Esqueleto | Velocidad (larga y II) |
+| Esqueleto glacial | Lentitud (larga y II) |
+| Araña | Visión nocturna (larga) |
+| Araña de cueva | Veneno (larga y II) |
+| Bruja | Curación (II) |
+| Slime | Salto (larga y II) |
+| Enderman | Invisibilidad (larga) |
+
+- Cristal y almas entran por arriba o los lados; las pociones (hasta 4 dentro) salen por abajo.
+
+### Tótem mecanizado
+En el Infusor mecánico, un **tótem de inmortalidad** se mecaniza dos veces: **16 orbes** para el nivel I y **32** para el II (`totemOrbs1`, `totemOrbs2`). Sigue funcionando como tótem. El de nivel II es el que **revive a los aldeanos de la Compañía** desde su lápida (ver `docs/COMPANY.md`).
+
 ## Infusor mecánico (sección Caritech del CariPhone)
 El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `caritech.enabled` está activado (lo está por defecto). Su primera app es el **Infusor mecánico**: mecaniza herramientas con **orbes mecánicos**, al estilo de las mejoras de Brotato.
 
@@ -173,6 +230,11 @@ El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `c
 | `mechDiamondBlocks` / `mechEmeraldBlocks` | 3 / 3 | Bloques que se entregan para estrenar el Infusor mecánico |
 | `orbPrice` / `orbPackPrice` | 20 / 280 | Carins de 1 orbe y de 16 |
 | `runePrice` | 150 | Carins de una runa de color |
+| `minterRate` / `minterEnergyPerCarin` / `minterMaxDays` / `mintersPerParty` | 512 / 250.000 / 3 / 2 | Acuñadora |
+| `processorEnergy` / `processorRate` | 1.600 / 64 | Procesador de menas |
+| `distillerEnergy` / `distillerRate` | 3.000 / 64 | Destilador de pociones |
+| `soulChance` | 0,3 | Probabilidad de que un mob del desafío suelte su alma |
+| `totemOrbs1` / `totemOrbs2` | 16 / 32 | Orbes del tótem mecanizado |
 
 El precio de la app sale en `prices` como el resto: `"mech_infuser": 800`.
 
@@ -185,5 +247,8 @@ El precio de la app sale en `prices` como el resto: `"mech_infuser": 800`.
 - `integration/cobblemon/CobblemonRanch`: cuenta los Pokémon de los rediles para el generador de rancho.
 - `core/mech`: `MechKind` (tipos), `MechStat` (estadísticas, valores y topes), `MechRarity`, `MechRules` (costes, rarezas, tiradas, elegir y devolver), `MechData` (lo guardado en la herramienta) y `MechRunes`. Java puro con tests (`MechRulesTest`).
 - `server/caritech/MechInfuser` (la app: estreno, orbes, infusiones, runas y desmontar), `MechItems` (datos en la herramienta) y `MechCombat` (atributos y efectos en partida). Mixins: `LivingEntityMechMixin` (crítico, flechas, desafío y perforación), `EnchantmentHelperMechMixin` (durabilidad y flechas) e `ItemStackRuneMixin` (color del nombre).
-- Cliente: `CaritechPages` (la app) y `MechTooltip` (descripción de la herramienta).
+- Cliente: `CaritechPages` (Infusor mecánico y Acuñadoras) y `MechTooltip` (descripción de la herramienta y del tótem).
+- Máquinas que gastan energía: `WorkerBlock` y `WorkerBlockEntity` (base), `MinterBlockEntity`, `OreProcessorBlockEntity` y `PotionDistillerBlockEntity` (inventario para tolvas con `WorldlyContainer`; agua con `FluidStorage.SIDED`). `server/caritech/Minters` (app Acuñadoras) y `CaritechTrade` (venta por Carins).
+- `core/caritech`: `MinterRules`, `Concentrate` y `SoulType`, con tests (`CaritechMachinesTest`).
+- `entity/CaritechVillagers`: punto de interés del Terminal Caritech y oficio del Técnico con sus comercios (Fabric `PointOfInterestHelper` y `TradeOfferHelper`).
 - Texturas generadas por código con estilo de mod técnico clásico: `python3 tools/caritech_textures.py src/main/resources/assets/caricraft/textures` (el panel solar avanzado sale del normal con marco dorado).

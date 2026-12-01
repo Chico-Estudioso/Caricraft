@@ -516,6 +516,7 @@ public final class ChallengeManager {
             return;
         }
         boolean elite = victim.getTags().contains(ELITE_TAG);
+        dropSoul(mod, victim, elite);
         int before = mod.core().challenge().level(party);
         long reward = mod.core().challenge().onKill(party, levelOf(victim), elite);
         checkLevelUp(mod, party, before);
@@ -525,5 +526,17 @@ public final class ChallengeManager {
         }
         mod.markDirty();
         mod.sendPartySnapshots(killer.getUUID()); // contador del HUD
+    }
+
+    /** Caritech: los mobs del desafío sueltan su alma (para el destilador) a veces; los élites y jefes, siempre. */
+    private static void dropSoul(CaricraftServer mod, Entity victim, boolean elite) {
+        if (!mod.core().config().caritech.enabled) {
+            return;
+        }
+        com.chicoestudioso.caricraft.core.caritech.SoulType soul = com.chicoestudioso.caricraft.core.caritech.SoulType.byEntity(
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString());
+        if (soul != null && (elite || victim.level().random.nextDouble() < mod.core().config().caritech.soulChance)) {
+            victim.spawnAtLocation(new net.minecraft.world.item.ItemStack(com.chicoestudioso.caricraft.item.CaritechItems.SOULS.get(soul)));
+        }
     }
 }

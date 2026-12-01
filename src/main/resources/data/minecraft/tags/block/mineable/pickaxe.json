@@ -8,6 +8,10 @@
     "caricraft:solar_panel_advanced",
     "caricraft:wind_turbine",
     "caricraft:sculk_resonator",
-    "caricraft:ranch_generator"
+    "caricraft:ranch_generator",
+    "caricraft:minter",
+    "caricraft:ore_processor",
+    "caricraft:potion_distiller",
+    "caricraft:caritech_terminal"
   ]
 }

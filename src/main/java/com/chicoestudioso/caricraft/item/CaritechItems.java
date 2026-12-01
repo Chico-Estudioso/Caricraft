@@ -29,6 +29,20 @@ public final class CaritechItems {
     public static final Item CABLE_KIT_DIAMOND = new CableKitItem(EnergyTier.DIAMOND, new Item.Properties().stacksTo(16));
     /** Orbe mecánico: lo que gasta el Infusor mecánico. Se compra con Carins en la app. */
     public static final Item MECHANICAL_ORB = new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    /** Concentrados de mena (procesador de menas) y almas de mob (destilador), uno por tipo. */
+    public static final java.util.Map<com.chicoestudioso.caricraft.core.caritech.Concentrate, Item> CONCENTRATES =
+            new java.util.EnumMap<>(com.chicoestudioso.caricraft.core.caritech.Concentrate.class);
+    public static final java.util.Map<com.chicoestudioso.caricraft.core.caritech.SoulType, Item> SOULS =
+            new java.util.EnumMap<>(com.chicoestudioso.caricraft.core.caritech.SoulType.class);
+
+    static {
+        for (com.chicoestudioso.caricraft.core.caritech.Concentrate c : com.chicoestudioso.caricraft.core.caritech.Concentrate.values()) {
+            CONCENTRATES.put(c, new Item(new Item.Properties()));
+        }
+        for (com.chicoestudioso.caricraft.core.caritech.SoulType t : com.chicoestudioso.caricraft.core.caritech.SoulType.values()) {
+            SOULS.put(t, new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+        }
+    }
 
     private CaritechItems() {
     }
@@ -44,11 +58,33 @@ public final class CaritechItems {
         reg("cable_kit_gold", CABLE_KIT_GOLD);
         reg("cable_kit_diamond", CABLE_KIT_DIAMOND);
         reg("mechanical_orb", MECHANICAL_ORB);
+        CONCENTRATES.forEach((c, item) -> reg("concentrate_" + c.id(), item));
+        SOULS.forEach((t, item) -> reg("soul_" + t.id(), item));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CaricraftConstants.id("caritech"), FabricItemGroup.builder()
                 .icon(() -> new ItemStack(com.chicoestudioso.caricraft.block.ModBlocks.SOLAR_PANEL))
                 .title(Component.translatable("itemGroup.caricraft.caritech"))
                 .displayItems((params, output) -> TAB_ORDER.forEach(output::accept))
                 .build());
+    }
+
+    /** Tipo de concentrado de un objeto, o {@code null}. */
+    public static com.chicoestudioso.caricraft.core.caritech.Concentrate concentrate(net.minecraft.world.item.ItemStack stack) {
+        for (java.util.Map.Entry<com.chicoestudioso.caricraft.core.caritech.Concentrate, Item> e : CONCENTRATES.entrySet()) {
+            if (stack.is(e.getValue())) {
+                return e.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** Tipo de alma de un objeto, o {@code null}. */
+    public static com.chicoestudioso.caricraft.core.caritech.SoulType soul(net.minecraft.world.item.ItemStack stack) {
+        for (java.util.Map.Entry<com.chicoestudioso.caricraft.core.caritech.SoulType, Item> e : SOULS.entrySet()) {
+            if (stack.is(e.getValue())) {
+                return e.getKey();
+            }
+        }
+        return null;
     }
 
     private static void reg(String id, Item item) {

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/minter_side",
+    "top": "caricraft:block/minter_top",
+    "bottom": "caricraft:block/minter_top"
+  }
+}

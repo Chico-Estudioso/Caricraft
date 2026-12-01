@@ -161,7 +161,11 @@ public enum PhoneAction {
     /** Infusor mecánico: runa de color. arg1 = hueco, arg2 = color (o vacío para quitarla). */
     MECH_RUNE,
     /** Infusor mecánico: liberar el hueco de un tipo cuya herramienta se perdió (sin devolver orbes). arg1 = tipo. */
-    MECH_RELEASE;
+    MECH_RELEASE,
+    /** Infusor mecánico: mecanizar un tótem de inmortalidad (nivel I y II). arg1 = hueco. */
+    MECH_TOTEM,
+    /** Acuñadoras: recoger lo acuñado (solo de noche). arg1 = «dimensión|x|y|z». */
+    MINTER_COLLECT;
 
     private static final PhoneAction[] VALUES = values();
 

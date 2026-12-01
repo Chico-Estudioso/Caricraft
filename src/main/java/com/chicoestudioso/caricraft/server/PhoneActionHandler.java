@@ -198,6 +198,9 @@ public final class PhoneActionHandler {
                 case MECH_DISASSEMBLE -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.disassemble(mod, player, payload.arg1());
                 case MECH_RUNE -> payload.arg2().length() <= 16
                         ? com.chicoestudioso.caricraft.server.caritech.MechInfuser.rune(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case MECH_TOTEM -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.totem(mod, player, payload.arg1());
+                case MINTER_COLLECT -> payload.arg1().length() <= 128
+                        ? com.chicoestudioso.caricraft.server.caritech.Minters.collect(mod, player, payload.arg1()) : invalid();
                 case MECH_RELEASE -> payload.arg1().length() <= 16
                         ? com.chicoestudioso.caricraft.server.caritech.MechInfuser.release(mod, player, payload.arg1()) : invalid();
                 case PHOTO_PAGE -> {

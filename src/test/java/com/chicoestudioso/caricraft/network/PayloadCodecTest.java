@@ -139,7 +139,9 @@ class PayloadCodecTest {
                         80, 8, true, 6),
                 new PhoneSnapshot.MechView(true, true, true, 3, 1, 3, 3, 40, 20, 280, 150, 20, Map.of("sword", 4, "pickaxe", -1),
                         List.of(new PhoneSnapshot.MechItem(0, "minecraft:diamond_sword", "sword", true, true, false, 4,
-                                List.of("damage:rare", "crit:epic"), List.of("reach:common", "lifesteal:rare", "damage:legendary"), 2, 8, 9, "red"))));
+                                List.of("damage:rare", "crit:epic"), List.of("reach:common", "lifesteal:rare", "damage:legendary"), 2, 8, 9, "red"))),
+                new PhoneSnapshot.CaritechView(true, true, List.of(new PhoneSnapshot.MinterView("minecraft:overworld|1|64|2",
+                        "minecraft:overworld", 1, 64, 2, "Alice", true, 12, 147, 512, true)), 2));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

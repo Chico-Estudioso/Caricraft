@@ -55,6 +55,20 @@ public final class ModBlocks {
             .sound(SoundType.WOOD), "caricraft.caritech.tooltip.village_mill", VillageMillBlockEntity::new,
             () -> (BlockEntityType<? extends GeneratorBlockEntity>) (BlockEntityType<?>) ModBlockEntities.VILLAGE_MILL);
 
+    @SuppressWarnings("unchecked")
+    public static final WorkerBlock MINTER = new WorkerBlock(metal().lightLevel(state -> 6), "caricraft.caritech.tooltip.minter",
+            com.chicoestudioso.caricraft.block.entity.MinterBlockEntity::new,
+            () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.MINTER);
+    @SuppressWarnings("unchecked")
+    public static final WorkerBlock ORE_PROCESSOR = new WorkerBlock(metal(), "caricraft.caritech.tooltip.ore_processor",
+            com.chicoestudioso.caricraft.block.entity.OreProcessorBlockEntity::new,
+            () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.ORE_PROCESSOR);
+    @SuppressWarnings("unchecked")
+    public static final WorkerBlock POTION_DISTILLER = new WorkerBlock(metal().noOcclusion(), "caricraft.caritech.tooltip.potion_distiller",
+            com.chicoestudioso.caricraft.block.entity.PotionDistillerBlockEntity::new,
+            () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.POTION_DISTILLER);
+    public static final CaritechTerminalBlock CARITECH_TERMINAL = new CaritechTerminalBlock(metal().lightLevel(state -> 3));
+
     private ModBlocks() {
     }
 
@@ -72,6 +86,10 @@ public final class ModBlocks {
         reg("sculk_resonator", SCULK_RESONATOR);
         reg("ranch_generator", RANCH_GENERATOR);
         reg("village_mill", VILLAGE_MILL);
+        reg("minter", MINTER);
+        reg("ore_processor", ORE_PROCESSOR);
+        reg("potion_distiller", POTION_DISTILLER);
+        reg("caritech_terminal", CARITECH_TERMINAL);
     }
 
     private static void reg(String id, Block block) {

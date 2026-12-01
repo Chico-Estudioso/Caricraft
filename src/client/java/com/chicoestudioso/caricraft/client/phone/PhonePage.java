@@ -27,6 +27,7 @@ public enum PhonePage {
     VILLAGE("village"),
     CARICHAT("carichat"),
     MECH_INFUSER("mech_infuser"),
+    MINTERS("minters"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);
 

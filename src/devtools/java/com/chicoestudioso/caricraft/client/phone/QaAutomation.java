@@ -90,6 +90,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCaritech();
         } else if ("MI".equals(role)) {
             scriptMechInfuser();
+        } else if ("CM".equals(role)) {
+            scriptCaritechMachines();
         } else {
             scriptB();
         }
@@ -3487,5 +3489,160 @@ public final class QaAutomation implements ClientModInitializer {
             logRecentNotices(1);
             log("MECH fin");
         });
+    }
+    /** Caritech 3: acuñadora (tope por dúo, de noche), procesador de menas, técnico y terminal, destilador y tótem. */
+    private void scriptCaritechMachines() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 3000");
+            cmd("tp @s 0 -60 -4 0 40");
+            cmd("fill -6 -60 -2 8 -55 8 minecraft:air");
+            // Baterías de diamante llenas que alimentan cada máquina
+            cmd("setblock -4 -60 1 caricraft:battery_diamond[facing=east]");
+            cmd("setblock 2 -60 1 caricraft:battery_diamond[facing=east]");
+            cmd("setblock 6 -60 1 caricraft:battery_diamond[facing=east]");
+        });
+        then(10, () -> {
+            cmd("data merge block -4 -60 1 {Energy:10000000L}");
+            cmd("data merge block 2 -60 1 {Energy:10000000L}");
+            cmd("data merge block 6 -60 1 {Energy:10000000L}");
+        });
+        // Acuñadoras: dos a mano (la tercera no cabe en el dúo)
+        then(10, () -> holdHotbar("caricraft:minter"));
+        then(10, () -> useOn(-3, -61, 1, net.minecraft.core.Direction.UP));
+        then(10, () -> cmd("tp @s 0 -60 0 0 40"));
+        then(10, () -> useOn(-1, -61, 3, net.minecraft.core.Direction.UP));
+        then(10, () -> useOn(1, -61, 3, net.minecraft.core.Direction.UP));
+        then(20, () -> {
+            log("CM acuñadoras: " + overlay());
+            cmd("execute if block -3 -60 1 caricraft:minter run say acuñadora 1 puesta");
+            cmd("execute if block -1 -60 3 caricraft:minter run say acuñadora 2 puesta");
+            cmd("execute unless block 1 -60 3 caricraft:minter run say la tercera no cabe");
+            log("CM acuñadoras en el inventario=" + itemCount("caricraft:minter"));
+            cmd("tp @s 0 -60 -4 0 40");
+        });
+        // Mejoras de velocidad para que acuñe deprisa en la prueba
+        then(5, () -> cmd("item replace entity @s hotbar.8 with caricraft:speed_upgrade 4"));
+        for (int i = 0; i < 4; i++) {
+            then(6, () -> useOn(-3, -60, 1, net.minecraft.core.Direction.UP));
+        }
+        // Procesador de menas al lado de la segunda batería
+        then(10, () -> cmd("setblock 3 -60 1 caricraft:ore_processor"));
+        then(10, () -> cmd("item replace entity @s hotbar.8 with minecraft:iron_ore 4"));
+        then(6, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 8;
+            cmd("tp @s 3 -60 -2 0 40");
+        });
+        then(10, () -> useOn(3, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> log("CM procesador tras meter: " + overlay()));
+        // Destilador con fuente de agua al lado
+        then(10, () -> {
+            cmd("setblock 7 -60 1 caricraft:potion_distiller");
+            cmd("setblock 7 -60 2 minecraft:water");
+            cmd("tp @s 7 -60 -2 0 40");
+            cmd("item replace entity @s hotbar.8 with minecraft:glass 4");
+        });
+        then(10, () -> useOn(7, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> cmd("item replace entity @s hotbar.8 with caricraft:soul_zombie 12"));
+        then(10, () -> useOn(7, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> log("CM destilador: " + overlay()));
+        // Técnico de Caritech con su terminal
+        then(10, () -> {
+            cmd("setblock 0 -60 6 caricraft:caritech_terminal");
+            cmd("summon minecraft:villager 1 -60 6 {NoAI:1b,Tags:[\"qa_tech\"],VillagerData:{profession:\"caricraft:caritech_technician\",level:5,type:\"minecraft:plains\"}}");
+        });
+        then(200, () -> log("CM tras 10 s"));
+        then(10, () -> {
+            cmd("tp @s 3 -60 -2 0 40");
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        });
+        then(10, () -> useOn(3, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> {
+            logRecentNotices(1);
+            log("CM procesador: " + overlay() + " concentrados de hierro=" + itemCount("caricraft:concentrate_iron"));
+        });
+        then(10, () -> {
+            cmd("tp @s 7 -60 -2 0 40");
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        });
+        then(10, () -> useOn(7, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> {
+            log("CM destilador: " + overlay() + " pociones=" + itemCount("minecraft:splash_potion"));
+            for (var stack : Minecraft.getInstance().player.getInventory().items) {
+                if (stack.is(net.minecraft.world.item.Items.SPLASH_POTION)) {
+                    log("CM poción: " + stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS));
+                }
+            }
+        });
+        // Vender concentrados en el terminal
+        then(10, () -> {
+            cmd("tp @s 0 -60 3 0 40");
+            log("CM saldo antes de vender=" + snap().balance());
+            cmd("item replace entity @s hotbar.7 with caricraft:concentrate_diamond 3");
+            Minecraft.getInstance().player.getInventory().selected = 7;
+        });
+        then(10, () -> useOn(0, -60, 6, net.minecraft.core.Direction.NORTH));
+        then(20, () -> {
+            log("CM terminal: " + overlay() + " saldo=" + snap().balance() + " diamante=" + itemCount("caricraft:concentrate_diamond"));
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        });
+        then(10, () -> useOn(0, -60, 6, net.minecraft.core.Direction.NORTH));
+        then(20, () -> log("CM vender todo: " + overlay() + " saldo=" + snap().balance() + " hierro=" + itemCount("caricraft:concentrate_iron")));
+        then(10, () -> cmd("tp @s 1 -60 3.5 0 15"));
+        shot("cm01_tecnico");
+        // Acuñadora: de día no se recoge; de noche, sí
+        then(10, () -> {
+            cmd("tp @s -3 -60 -2 0 40");
+            Minecraft.getInstance().player.getInventory().selected = 5;
+        });
+        then(10, () -> useOn(-3, -60, 1, net.minecraft.core.Direction.NORTH));
+        then(10, () -> log("CM acuñadora de día: " + overlay()));
+        then(10, () -> {
+            cmd("time set 18000");
+            phone().navigate(PhonePage.MINTERS);
+        });
+        then(20, () -> snap().caritech().minters().forEach(m -> log("CM app acuñadora " + m.key() + " " + m.minted() + "/" + m.cap()
+                + " " + m.rate() + " cargada=" + m.loaded() + " noche=" + snap().caritech().night())));
+        shot("cm02_acunadoras");
+        then(10, () -> {
+            log("CM saldo antes de recoger=" + snap().balance());
+            act(PhoneAction.MINTER_COLLECT, snap().caritech().minters().get(0).key());
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("CM saldo después=" + snap().balance());
+            Minecraft.getInstance().setScreen(null);
+        });
+        // Tótem mecanizado (Infusor mecánico)
+        then(10, () -> {
+            cmd("give @s minecraft:diamond_block 3");
+            cmd("give @s minecraft:emerald_block 3");
+            cmd("give @s caricraft:mechanical_orb 64");
+            cmd("item replace entity @s hotbar.6 with minecraft:totem_of_undying");
+            act(PhoneAction.BUY_ITEM, "mech_infuser");
+        });
+        then(20, () -> act(PhoneAction.MECH_DELIVER, ""));
+        then(20, () -> act(PhoneAction.MECH_TOTEM, "6"));
+        then(20, () -> act(PhoneAction.MECH_TOTEM, "6"));
+        then(20, () -> {
+            logRecentNotices(2);
+            var totem = Minecraft.getInstance().player.getInventory().getItem(6);
+            log("CM tótem nivel=" + com.chicoestudioso.caricraft.server.caritech.MechItems.totemLevel(totem)
+                    + " orbes=" + itemCount("caricraft:mechanical_orb"));
+            phone().navigate(PhonePage.MECH_INFUSER);
+            phone().mechSlot = 6;
+        });
+        shot("cm03_totem");
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("tp @s 3 -59 -3 0 25");
+        });
+        shot("cm04_maquinas");
+        then(20, () -> log("CM fin"));
     }
 }

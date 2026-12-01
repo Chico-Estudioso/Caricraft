@@ -73,6 +73,13 @@ public final class MechInfuser {
             profile.mechSlots().forEach((kind, id) -> slotLevels.put(kind, -1));
             for (int slot : slots()) {
                 ItemStack stack = inventory.getItem(slot);
+                if (stack.is(Items.TOTEM_OF_UNDYING) && stack.getCount() == 1) {
+                    int level = MechItems.totemLevel(stack);
+                    int cost = level == 0 ? cfg.totemOrbs1 : level == 1 ? cfg.totemOrbs2 : 0;
+                    items.add(new PhoneSnapshot.MechItem(slot, MechItems.itemId(stack), "totem", level > 0, false, false, level,
+                            List.of(), List.of(), 0, cost, 0, ""));
+                    continue;
+                }
                 MechKind kind = MechItems.kind(stack);
                 if (kind == null) {
                     continue;
@@ -386,6 +393,46 @@ public final class MechInfuser {
         }
         profile.mechSlots().remove(kind.id());
         return ActionResult.ok("mech_released", "caricraft.mech.kind." + kind.id());
+    }
+
+    /** Mecaniza un tótem de inmortalidad: nivel I y luego II (el que revive a los aldeanos de la Compañía). */
+    public static ActionResult totem(CaricraftServer mod, ServerPlayer player, String slotArg) {
+        CaricraftCore core = mod.core();
+        Party party = core.partyOf(player.getUUID());
+        ActionResult check = check(core, party, true);
+        if (check != null) {
+            return check;
+        }
+        int slot;
+        try {
+            slot = Integer.parseInt(slotArg);
+        } catch (NumberFormatException e) {
+            return ActionResult.fail("invalid_request");
+        }
+        if (!(slot >= 0 && slot < Inventory.INVENTORY_SIZE) && slot != OFFHAND) {
+            return ActionResult.fail("invalid_request");
+        }
+        ItemStack stack = player.getInventory().getItem(slot);
+        if (!stack.is(Items.TOTEM_OF_UNDYING) || stack.getCount() != 1) {
+            return ActionResult.fail("mech_not_tool");
+        }
+        int level = MechItems.totemLevel(stack);
+        if (level >= 2) {
+            return ActionResult.fail("mech_max_level", 2);
+        }
+        CaricraftConfig.CaritechConfig cfg = core.config().caritech;
+        int cost = level == 0 ? cfg.totemOrbs1 : cfg.totemOrbs2;
+        int orbs = player.getInventory().countItem(CaritechItems.MECHANICAL_ORB);
+        if (!player.isCreative() && orbs < cost) {
+            return ActionResult.fail("mech_no_orbs", cost, orbs);
+        }
+        if (!player.isCreative()) {
+            take(player, CaritechItems.MECHANICAL_ORB, cost);
+        }
+        MechItems.setTotemLevel(stack, level + 1);
+        player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.4F, 1.6F);
+        player.containerMenu.broadcastChanges();
+        return ActionResult.ok("mech_totem", level + 1, cost);
     }
 
     // ------------------------------------------------------------------ inventario

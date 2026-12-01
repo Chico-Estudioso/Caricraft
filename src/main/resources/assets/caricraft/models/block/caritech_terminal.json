@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/caritech_terminal_side",
+    "top": "caricraft:block/caritech_terminal_top",
+    "bottom": "caricraft:block/caritech_terminal_top"
+  }
+}
