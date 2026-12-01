@@ -3,6 +3,7 @@ package com.chicoestudioso.caricraft.server.workshop;
 import com.chicoestudioso.caricraft.config.CaricraftConfig;
 import com.chicoestudioso.caricraft.core.ActionResult;
 import com.chicoestudioso.caricraft.core.enchanting.EnchantingRules;
+import com.chicoestudioso.caricraft.core.enchanting.InfuserGate;
 import com.chicoestudioso.caricraft.network.PhoneSnapshot;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
@@ -82,7 +83,25 @@ public final class Workshop {
 
     // ------------------------------------------------------------------ vista para el móvil
 
-    public static PhoneSnapshot.WorkshopView view(ServerPlayer player, CaricraftConfig config) {
+    /**
+     * Requisito del Infusor que el dúo aún no cumple (categoría y nivel del Desafío Dúo), o {@code null} si está abierto.
+     */
+    public static PhoneSnapshot.InfuserLock infuserLock(com.chicoestudioso.caricraft.core.CaricraftCore core,
+                                                        com.chicoestudioso.caricraft.core.party.Party party) {
+        CaricraftConfig config = core.config();
+        com.chicoestudioso.caricraft.core.challenge.ChallengeTier needed = InfuserGate.tierOf(config.workshop.infuserTier);
+        if (party == null) {
+            return new PhoneSnapshot.InfuserLock(needed.key(), config.workshop.infuserLevel, "", 0);
+        }
+        com.chicoestudioso.caricraft.core.challenge.ChallengeTier tier = party.challenge().tier();
+        int level = core.challenge().level(party);
+        if (InfuserGate.open(config.challenge.enabled, config.challenge.tiers, tier, level, needed, config.workshop.infuserLevel)) {
+            return null;
+        }
+        return new PhoneSnapshot.InfuserLock(config.challenge.tiers ? needed.key() : "", config.workshop.infuserLevel, tier.key(), level);
+    }
+
+    public static PhoneSnapshot.WorkshopView view(ServerPlayer player, CaricraftConfig config, PhoneSnapshot.InfuserLock lock) {
         CaricraftConfig.WorkshopConfig cfg = config.workshop;
         if (!cfg.enabled) {
             return PhoneSnapshot.WorkshopView.closed();
@@ -133,7 +152,7 @@ public final class Workshop {
         }
         return new PhoneSnapshot.WorkshopView(true, cfg.range, table != null, shelves, grindstone != null, player.experienceLevel,
                 player.getInventory().countItem(Items.LAPIS_LAZULI), player.getInventory().countItem(Items.BOOK), cfg.costMultiplier,
-                cfg.lapis, player.isCreative(), items);
+                cfg.lapis, player.isCreative(), items, lock);
     }
 
     private static int[] slots() {
@@ -170,10 +189,15 @@ public final class Workshop {
     // ------------------------------------------------------------------ infusor
 
     /** Pone {@code enchantmentId} a nivel {@code level} al objeto del hueco {@code slot}. */
-    public static ActionResult infuse(ServerPlayer player, CaricraftConfig config, String slotArg, String enchantArg) {
+    public static ActionResult infuse(ServerPlayer player, CaricraftConfig config, PhoneSnapshot.InfuserLock lock, String slotArg,
+                                      String enchantArg) {
         CaricraftConfig.WorkshopConfig cfg = config.workshop;
         if (!cfg.enabled) {
             return ActionResult.fail("workshop_closed");
+        }
+        if (lock != null && !player.isCreative()) {
+            return lock.tier().isEmpty() ? ActionResult.fail("workshop_infuser_locked_level", lock.level(), lock.levelNow())
+                    : ActionResult.fail("workshop_infuser_locked", lock.tier(), lock.level(), lock.tierNow(), lock.levelNow());
         }
         BlockPos table = nearest(player, Blocks.ENCHANTING_TABLE, cfg.range);
         if (table == null) {

@@ -1,8 +1,10 @@
-# Cobbleverse: CobbleCentro y pestaña del Mercado
+# CobbleCari: CobbleCentro y pestaña del Mercado
 
-La parte Cobbleverse aparece con `cobbleverse.enabled` (desactivado por defecto) y Cobblemon instalado. La tienda y la venta de Pokémon usan **CobbleDollars**, la moneda del modpack, no Carins. Se puede usar de dos formas:
+CobbleCari es la parte de Pokémon de Caricraft (antes se llamaba «parte Cobbleverse»; los ids internos, como `cobbleverse.enabled`, no cambian). COBBLEVERSE sigue siendo el nombre del modpack.
+
+La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) y Cobblemon instalado. La tienda y la venta de Pokémon usan **CobbleDollars**, la moneda del modpack, no Carins. Se puede usar de dos formas:
 - **CobbleCentro:** app del CariPhone que abre una pantalla grande con los **modelos 3D de los Pokémon**, como en el PC de Cobblemon. Tiene pestañas Inicio, Caza del día, Pokédex dúo, Expediciones, Taller, Tienda, Cajas, Suerte, Prodigioso, Mejoras y Vender.
-- **Pestaña Cobbleverse del Mercado:** lo mismo en formato teléfono, con un botón para abrir el CobbleCentro.
+- **Pestaña CobbleCari del Mercado:** lo mismo en formato teléfono, con un botón para abrir el CobbleCentro.
 
 ## CobbleCentro
 ![CobbleCentro: inicio](img/cobblecentro_inicio.png)
@@ -34,7 +36,7 @@ La parte Cobbleverse aparece con `cobbleverse.enabled` (desactivado por defecto)
 - No se puede intercambiar un legendario (salvo con `sellLegendaries`), el último Pokémon del equipo ni nada en mitad de un combate. El servidor lo vuelve a comprobar todo.
 - Si algo falla al entregar, el intercambio se deshace y cada Pokémon vuelve a su sitio.
 
-![Pestaña Cobbleverse](img/cobbleverse.png)
+![Pestaña CobbleCari](img/cobbleverse.png)
 
 *Captura con datos de ejemplo en el entorno de desarrollo (sin Cobblemon, por eso los iconos y los nombres de movimientos salen genéricos; en el juego salen las Poké Balls y los nombres traducidos).*
 

@@ -217,7 +217,7 @@ public final class CaricraftCommands {
             return 0;
         }
         java.util.List<String> lines = com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseDiagnostics.run(mod);
-        lines.forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] " + line), false));
+        lines.forEach(line -> ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] " + line), false));
         return lines.stream().anyMatch(line -> line.startsWith("FALLO")) ? 0 : 1;
     }
 
@@ -228,7 +228,7 @@ public final class CaricraftCommands {
             return 0;
         }
         int n = com.chicoestudioso.caricraft.server.cobbleverse.ExpeditionManager.finishAll(mod.server());
-        ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] Expediciones terminadas: " + n), true);
+        ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] Expediciones terminadas: " + n), true);
         return n;
     }
 
@@ -238,13 +238,13 @@ public final class CaricraftCommands {
         CaricraftServer mod = CaricraftServer.get();
         var backend = com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.backend();
         if (mod == null || backend == null) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] Cobblemon no está instalado."));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] Cobblemon no está instalado."));
             return 0;
         }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         String id = species.contains(":") ? species : "cobblemon:" + species;
         if (!backend.speciesExists(id)) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] Especie desconocida: " + id));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] Especie desconocida: " + id));
             return 0;
         }
         net.minecraft.server.level.ServerLevel level = player.serverLevel();
@@ -254,11 +254,11 @@ public final class CaricraftCommands {
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         net.minecraft.world.entity.Entity entity = backend.spawnWild(level, id, 20, true, x + 0.5, y, z + 0.5);
         if (entity == null) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] No se pudo crear el Pokémon."));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] No se pudo crear el Pokémon."));
             return 0;
         }
         com.chicoestudioso.caricraft.server.cobbleverse.ShinyAlerts.onShinySpawn(mod, level, entity, id, 20);
-        ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] Variocolor de prueba en " + x + " " + y + " " + z), true);
+        ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] Variocolor de prueba en " + x + " " + y + " " + z), true);
         return 1;
     }
 
@@ -271,8 +271,8 @@ public final class CaricraftCommands {
                 : cap.isPresent() ? "level cap " + cap.getAsInt() : "sin level cap";
         String line = player.getGameProfile().getName() + ": " + text + " · apariciones: "
                 + com.chicoestudioso.caricraft.server.cobbleverse.LevelCapStats.summary();
-        com.chicoestudioso.caricraft.CaricraftMod.LOGGER.info("[Cobbleverse] {}", line);
-        ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] " + line), false);
+        com.chicoestudioso.caricraft.CaricraftMod.LOGGER.info("[CobbleCari] {}", line);
+        ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] " + line), false);
         return cap.orElse(0);
     }
 
@@ -280,11 +280,11 @@ public final class CaricraftCommands {
     private static int hurtParty(CommandContext<CommandSourceStack> ctx) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         var backend = com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.backend();
         if (backend == null) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] Cobblemon no está instalado."));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] Cobblemon no está instalado."));
             return 0;
         }
         backend.hurtParty(ctx.getSource().getPlayerOrException());
-        ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] Equipo a media vida."), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] Equipo a media vida."), false);
         return 1;
     }
 
@@ -297,21 +297,21 @@ public final class CaricraftCommands {
         CaricraftServer mod = CaricraftServer.get();
         var backend = com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.backend();
         if (mod == null || backend == null) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] Cobblemon no está instalado."));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] Cobblemon no está instalado."));
             return 0;
         }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         String species = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "especie");
         String id = species.contains(":") ? species : "cobblemon:" + species;
         if (!backend.speciesExists(id)) {
-            ctx.getSource().sendFailure(Component.literal("[Cobbleverse] Especie desconocida: " + id));
+            ctx.getSource().sendFailure(Component.literal("[CobbleCari] Especie desconocida: " + id));
             return 0;
         }
         Object pokemon = backend.create(id, 15, shiny, 0, java.util.List.of());
         var info = backend.captureInfo(pokemon);
         backend.restore(player, pokemon);
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onCapture(mod, player, info);
-        ctx.getSource().sendSuccess(() -> Component.literal("[Cobbleverse] Captura simulada: " + info), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("[CobbleCari] Captura simulada: " + info), false);
         return 1;
     }
 

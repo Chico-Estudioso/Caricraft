@@ -25,7 +25,7 @@ ObservableSubscription<T> subscribe(Priority priority, java.util.function.Consum
 
 Datos de `Pokemon` usados: `getSpecies()` (`Species.getResourceIdentifier()`, `getName()`), `getShiny()`, `isLegendary()`, `getOwnerPlayer()`.
 
-## API usada por la pestaña Cobbleverse (`CobblemonBackend`)
+## API usada por la pestaña CobbleCari (`CobblemonBackend`)
 Verificada en el JAR de Cobblemon 1.8.4+1.21.1 y en un servidor COBBLEVERSE 1.8.0 real (`/caricraft cobbleverse prueba`).
 
 | Uso | API |

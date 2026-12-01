@@ -33,13 +33,31 @@ final class WorkshopPages {
             return ui.wrapped(Component.translatable("caricraft.workshop.closed"), x, y, w, t.textDim());
         }
         boolean infuser = !"disenchanter".equals(s.workshopTab);
+        PhoneSnapshot.InfuserLock lock = v.infuserLock();
         // Pestañas
         int tabWidth = (w - GAP) / 2;
-        ui.button(x, y, tabWidth, BUTTON_H + 2, Component.translatable("caricraft.workshop.tab.infuser"),
+        Component infuserTab = Component.translatable("caricraft.workshop.tab.infuser");
+        if (lock != null) {
+            infuserTab = Component.literal("🔒 ").append(infuserTab);
+        }
+        ui.button(x, y, tabWidth, BUTTON_H + 2, infuserTab,
                 infuser ? PhoneUi.Style.PRIMARY : PhoneUi.Style.SECONDARY, () -> select(s, "infuser"));
         ui.button(x + tabWidth + GAP, y, tabWidth, BUTTON_H + 2, Component.translatable("caricraft.workshop.tab.disenchanter"),
                 infuser ? PhoneUi.Style.SECONDARY : PhoneUi.Style.PRIMARY, () -> select(s, "disenchanter"));
         y += BUTTON_H + 8;
+
+        if (infuser && lock != null) {
+            // Infusor cerrado hasta cierta categoría y nivel del Desafío Dúo.
+            Component text = lock.tier().isEmpty()
+                    ? Component.translatable("caricraft.workshop.locked_level", lock.level(), lock.levelNow())
+                    : Component.translatable("caricraft.workshop.locked", Component.translatable(lock.tier()), lock.level(),
+                    Component.translatable(lock.tierNow()), lock.levelNow());
+            int h = Math.max(24, ui.wrappedHeight(text, w - 30) + 8);
+            ui.round(x, y, x + w, y + h, PhoneTheme.mix(t.bad(), t.card(), 0.25f));
+            ui.item("minecraft:enchanting_table", x + 4, y + 4);
+            ui.wrapped(text, x + 24, y + 4, w - 30, t.text());
+            return y + h - top;
+        }
 
         // Estado: mesa o afilador cerca, estanterías, experiencia, lapislázuli y libros
         boolean near = infuser ? v.table() : v.grindstone();

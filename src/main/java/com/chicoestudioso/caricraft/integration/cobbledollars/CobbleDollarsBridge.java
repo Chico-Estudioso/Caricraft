@@ -37,7 +37,7 @@ public final class CobbleDollarsBridge {
             playerInterface = Class.forName(INTERFACE);
             getter = playerInterface.getMethod("cobbleDollars$getCobbleDollars");
             setter = playerInterface.getMethod("cobbleDollars$setCobbleDollars", BigInteger.class);
-            CaricraftMod.LOGGER.info("CobbleDollars detectado: la tienda Cobbleverse cobra y paga en CobbleDollars.");
+            CaricraftMod.LOGGER.info("CobbleDollars detectado: la tienda CobbleCari cobra y paga en CobbleDollars.");
         } catch (ReflectiveOperationException | RuntimeException e) {
             getter = null;
             setter = null;

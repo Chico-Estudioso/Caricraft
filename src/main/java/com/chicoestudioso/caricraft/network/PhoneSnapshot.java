@@ -58,9 +58,10 @@ public record PhoneSnapshot(
      * @param grindstone hay un afilador a {@code range} bloques o menos
      */
     public record WorkshopView(boolean enabled, int range, boolean table, int shelves, boolean grindstone, int xpLevel, int lapis,
-                               int books, double costMultiplier, boolean useLapis, boolean creative, List<WorkshopItem> items) {
+                               int books, double costMultiplier, boolean useLapis, boolean creative, List<WorkshopItem> items,
+                               InfuserLock infuserLock) {
         public static WorkshopView closed() {
-            return new WorkshopView(false, 0, false, 0, false, 0, 0, 0, 1.0, true, false, List.of());
+            return new WorkshopView(false, 0, false, 0, false, 0, 0, 0, 1.0, true, false, List.of(), null);
         }
     }
 
@@ -74,6 +75,17 @@ public record PhoneSnapshot(
      */
     public record WorkshopItem(int slot, String item, int count, List<String> enchantments, List<String> curses,
                                List<WorkshopOption> options) {
+    }
+
+    /**
+     * Requisito del Infusor que el dúo aún no cumple ({@code null} si está abierto).
+     *
+     * @param tier       clave de la categoría que hace falta (o vacía si no se exige)
+     * @param level      nivel de desafío que hace falta
+     * @param tierNow    clave de la categoría actual
+     * @param levelNow   nivel actual
+     */
+    public record InfuserLock(String tier, int level, String tierNow, int levelNow) {
     }
 
     /**
