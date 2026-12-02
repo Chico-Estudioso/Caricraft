@@ -2636,5 +2636,14 @@
   "caricraft.notify.village_offline": "Your workers kept working while unloaded: %s items (%s to the communal chest and %s to the village chest).",
   "caricraft.town.communal": "Communal chest: %s items (%s kinds). Workers leave %s %% of what they produce there.",
   "caricraft.town.offline": "Last unloaded day: %s items (%s to the communal chest and %s to the village chest).",
-  "caricraft.town.offline_pending": "Waiting to go into the village chest: %s items (as soon as it is loaded and has room)."
+  "caricraft.town.offline_pending": "Waiting to go into the village chest: %s items (as soon as it is loaded and has room).",
+  "stat.caricraft.gigaconstructor": "Gigaconstructor bought",
+  "stat.caricraft.mech_armor_infusions": "Armour mechanizations",
+  "stat.caricraft.bank_built": "Bank built",
+  "stat.caricraft.casino_built": "Casino built",
+  "stat.caricraft.club_trainers": "Club trainers",
+  "stat.caricraft.club_trainings": "Club trainings",
+  "stat.caricraft.club_bets_won": "Casino bets won",
+  "stat.caricraft.communal_items": "Items in the communal chest",
+  "stat.caricraft.offline_items": "Unloaded production"
 }

@@ -84,6 +84,7 @@ public final class VillageWork {
                 long accepted = storage.insert(stack, Math.min(share, stack.getCount()), config.communalMaxTypes);
                 stack.shrink((int) accepted);
                 if (accepted > 0) {
+                    party.incrementStat("communal_items", accepted);
                     mod.markDirty();
                 }
             }
@@ -167,6 +168,8 @@ public final class VillageWork {
             }
         }
         if (communal + market > 0) {
+            party.incrementStat("communal_items", communal);
+            party.incrementStat("offline_items", communal + market);
             town.offlineDay = closing;
             town.offlineCommunal = communal;
             town.offlineMarket = market;

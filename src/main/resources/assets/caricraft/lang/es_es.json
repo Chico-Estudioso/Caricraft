@@ -2675,5 +2675,14 @@
   "caricraft.notify.village_offline": "Tus trabajadores siguieron trabajando sin estar cargados: %s objetos (%s al cofre comunitario y %s al cofre de la aldea).",
   "caricraft.town.communal": "Cofre comunitario: %s objetos (%s cosas). Los trabajadores dejan ahí el %s %% de lo que producen.",
   "caricraft.town.offline": "Último día sin cargar: %s objetos (%s al comunitario y %s al cofre de la aldea).",
-  "caricraft.town.offline_pending": "Esperan a entrar en el cofre de la aldea: %s objetos (en cuanto esté cargado y tenga sitio)."
+  "caricraft.town.offline_pending": "Esperan a entrar en el cofre de la aldea: %s objetos (en cuanto esté cargado y tenga sitio).",
+  "stat.caricraft.gigaconstructor": "Gigaconstructor comprado",
+  "stat.caricraft.mech_armor_infusions": "Mecanizaciones de armadura",
+  "stat.caricraft.bank_built": "Banco construido",
+  "stat.caricraft.casino_built": "Casino construido",
+  "stat.caricraft.club_trainers": "Entrenadores en el club",
+  "stat.caricraft.club_trainings": "Entrenamientos del club",
+  "stat.caricraft.club_bets_won": "Apuestas ganadas en el casino",
+  "stat.caricraft.communal_items": "Objetos en el cofre comunitario",
+  "stat.caricraft.offline_items": "Producción sin cargar"
 }

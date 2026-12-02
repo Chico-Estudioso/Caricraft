@@ -17,6 +17,14 @@
   - cada vecino guarda una lista de sitios;
   - entre todos hay como mucho 4 búsquedas por tick (antes, unos 4.000 bloques por trabajador cada 2 ticks tras trabajar).
 
+**Libro de misiones v9** (ver `docs/QUESTS.md`): 80 capítulos y 1.521 misiones (81 y 1.536 con Oritech).
+- Capítulos nuevos:
+  - **Gigaconstructor y gadgets**, con las armaduras mecanizadas;
+  - **Casino y club**;
+  - **Banco y cofre comunitario**, con el trabajo sin cargar.
+- Estadísticas nuevas: `gigaconstructor`, `mech_armor_infusions`, `casino_built`, `bank_built`, `club_trainers`, `club_trainings`, `club_bets_won`, `communal_items` y `offline_items`.
+- Un libro v8 sin tocar se actualiza solo, con el progreso intacto.
+
 **Rendimiento y estabilidad**
 - **CariPhone por partes** (protocolo 33):
   - el servidor solo prepara los datos pesados de la app que tienes abierta (mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club);

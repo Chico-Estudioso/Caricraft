@@ -58,7 +58,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **Caritech** | Cables, baterías y generadores (energía común de Fabric); acuñadora, procesador de menas, destilador, Infusor mecánico (herramientas y armaduras) y **Gigaconstructor** con gadgets de construcción, intercambio, destrucción y copiar y pegar, y portabaterías | [`CARITECH.md`](docs/CARITECH.md) |
 | **Taller** | Infusor de encantamientos a la carta y Desencantador | [`WORKSHOP.md`](docs/WORKSHOP.md) |
 | **Comodidades** | Ordenar inventario, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
-| **Libro de misiones** | 77 capítulos y 1.493 misiones para FTB Quests + Cobblemon Quests (78 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
+| **Libro de misiones** | 80 capítulos y 1.521 misiones para FTB Quests + Cobblemon Quests (81 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
 
 ## Uso rápido
 
