@@ -112,9 +112,7 @@ public class CobbleCentroScreen extends Screen {
     // ---------------------------------------------------------------- red
 
     private void request() {
-        if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
-            ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.REQUEST_SNAPSHOT));
-        }
+        ClientPhoneState.requestSnapshot("cobblecentro");
     }
 
     void send(PhoneAction action, String arg) {
@@ -145,6 +143,12 @@ public class CobbleCentroScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        ClientPhoneState.requestSnapshot("closed"); // si vuelve al teléfono, este dice su app enseguida
     }
 
     @Override

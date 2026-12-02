@@ -35,7 +35,8 @@ public final class ClientPhoneState {
                 return;
             }
             protocolMismatch = parsed.protocolVersion() != CaricraftConstants.PROTOCOL_VERSION;
-            snapshot = protocolMismatch ? null : parsed;
+            // Las apps que no están abiertas no vienen (partial): se conserva lo que ya había.
+            snapshot = protocolMismatch ? null : parsed.withPrevious(snapshot);
             snapshotVersion++;
         } catch (JsonParseException e) {
             CaricraftMod.LOGGER.warn("Snapshot del CariPhone no válido", e);
@@ -93,6 +94,25 @@ public final class ClientPhoneState {
 
     public static Deque<Notification> notifications() {
         return NOTIFICATIONS;
+    }
+
+    /** Solo QA: pide siempre el snapshot entero (las pruebas leen apps que no están abiertas). */
+    private static boolean alwaysFull;
+
+    public static void alwaysFullSnapshots() {
+        alwaysFull = true;
+    }
+
+    /**
+     * Pide un snapshot y dice al servidor qué está abierto: el id de una app, {@code home}, {@code cobblecentro} o
+     * {@code closed}. El servidor solo construye las partes pesadas de lo abierto.
+     */
+    public static void requestSnapshot(String focus) {
+        if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
+                com.chicoestudioso.caricraft.network.PhoneActionPayload.TYPE)) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(com.chicoestudioso.caricraft.network.PhoneActionPayload.of(
+                    com.chicoestudioso.caricraft.network.PhoneAction.REQUEST_SNAPSHOT, alwaysFull ? "all" : focus));
+        }
     }
 
     public static void clear() {

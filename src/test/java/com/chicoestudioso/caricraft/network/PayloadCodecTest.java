@@ -183,8 +183,31 @@ class PayloadCodecTest {
                         new PhoneSnapshot.ClubReplayView(7L, "Lola", "Bruno", 3, List.of(new PhoneSnapshot.ClubMonView("cobblemon:squirtle", 22, 60,
                                 List.of("water"))), List.of(new PhoneSnapshot.ClubMonView("cobblemon:charmander", 21, 55, List.of("fire"))),
                                 List.of(new PhoneSnapshot.ClubEventView("MOVE", 0, 0, "water_gun", "water", 31, 24, 55, 1, false)), 0, "home", 100,
-                                180, true)));
+                                180, true)), List.of());
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
+
+        // Snapshot por partes: lo que no viene se toma del anterior.
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(snapshot.toJson()).getAsJsonObject();
+        json.remove("market");
+        json.remove("club");
+        com.google.gson.JsonArray partial = new com.google.gson.JsonArray();
+        partial.add("market");
+        partial.add("club");
+        json.add("partial", partial);
+        json.addProperty("balance", 900);
+        PhoneSnapshot incoming = PhoneSnapshot.fromJson(json.toString());
+        assertEquals(List.of("market", "club"), incoming.partial());
+        assertEquals(null, incoming.market());
+        PhoneSnapshot merged = incoming.withPrevious(snapshot);
+        assertEquals(snapshot.market(), merged.market());
+        assertEquals(snapshot.club(), merged.club());
+        assertEquals(900, merged.balance());
+        assertEquals(List.of(), merged.partial());
+        // Sin anterior se queda como ha llegado.
+        assertEquals(incoming, incoming.withPrevious(null));
+        // Una parte que viene vacía de verdad (no está en «partial») no se rellena.
+        json.add("partial", new com.google.gson.JsonArray());
+        assertEquals(null, PhoneSnapshot.fromJson(json.toString()).withPrevious(snapshot).market());
     }
 }

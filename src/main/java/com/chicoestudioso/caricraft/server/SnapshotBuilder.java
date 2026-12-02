@@ -52,6 +52,14 @@ public final class SnapshotBuilder {
     }
 
     public static PhoneSnapshot build(CaricraftServer mod, ServerPlayer player) {
+        return build(mod, player, "all");
+    }
+
+    /**
+     * @param focus app (o pantalla) abierta en el cliente: las partes pesadas de las demás apps no se construyen y van en
+     *              {@link PhoneSnapshot#partial()}; {@code all} lo manda todo
+     */
+    public static PhoneSnapshot build(CaricraftServer mod, ServerPlayer player, String focus) {
         CaricraftCore core = mod.core();
         CaricraftState state = core.state();
         UUID viewer = player.getUUID();
@@ -103,26 +111,63 @@ public final class SnapshotBuilder {
         List<InviteView> outgoing = core.parties().outgoingInvites(state, viewer).stream()
                 .map(invite -> inviteView(state, invite.to(), invite)).toList();
 
+        List<String> partial = new ArrayList<>();
         return new PhoneSnapshot(CaricraftConstants.PROTOCOL_VERSION, now, viewer.toString(),
                 party.wallet().balance(), profile.theme(), List.copyOf(profile.ownedCosmetics()), partyView, apps,
                 missions, ledger, chronicle, exploration, stats, incoming, outgoing,
                 core.parties().leavePending(state, viewer), FabricLoader.getInstance().isModLoaded("cobblemon"),
                 profile.tipsEnabled(),
-                challengeView(mod, party), marketView(core, party),
-                cobbleverseView(mod, player), campView(mod, party, player),
-                duoTravelView(mod, party, player), lensView(core, party, viewer),
+                challengeView(mod, party),
+                part(focus, "market", partial, () -> marketView(core, party)),
+                part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),
+                campView(mod, party, player),
+                duoTravelView(mod, party, player),
+                part(focus, "lens", partial, () -> lensView(core, party, viewer)),
                 new PhoneSnapshot.BoxView(core.box().hasApp(party), core.box().rows(party),
                         com.chicoestudioso.caricraft.server.box.CariBoxManager.usedSlots(mod, party)),
                 com.chicoestudioso.caricraft.server.routine.RoutineManager.view(mod, party, viewer),
                 com.chicoestudioso.caricraft.server.savings.SavingsManager.view(mod, party),
-                eliteView(core, party, player),
+                part(focus, "elite", partial, () -> eliteView(core, party, player)),
                 com.chicoestudioso.caricraft.server.trash.TrashManager.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.workshop.Workshop.view(player, core.config(),
-                        com.chicoestudioso.caricraft.server.workshop.Workshop.infuserLock(core, party)),
-                com.chicoestudioso.caricraft.server.company.CompanyManager.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.caritech.MechInfuser.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party));
+                part(focus, "workshop", partial, () -> com.chicoestudioso.caricraft.server.workshop.Workshop.view(player, core.config(),
+                        com.chicoestudioso.caricraft.server.workshop.Workshop.infuserLock(core, party))),
+                part(focus, "company", partial, () -> com.chicoestudioso.caricraft.server.company.CompanyManager.view(mod, player, party)),
+                part(focus, "mech", partial, () -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.view(mod, player, party)),
+                part(focus, "caritech", partial, () -> com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party)),
+                part(focus, "club", partial, () -> com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party)),
+                partial);
+    }
+
+    /**
+     * Partes pesadas del snapshot y las apps (o pantallas) que las enseñan. Las demás partes son ligeras y van siempre. Con el
+     * foco {@code all} (al entrar al servidor) va todo.
+     */
+    static final Map<String, java.util.Set<String>> PARTS = Map.of(
+            "market", java.util.Set.of("market"),
+            "cobbleverse", java.util.Set.of("cobblecentro", "market", "settings"),
+            "lens", java.util.Set.of("carilens"),
+            "elite", java.util.Set.of("elite"),
+            "workshop", java.util.Set.of("workshop"),
+            "company", java.util.Set.of("company", "manage", "village", "carichat"),
+            "mech", java.util.Set.of("mech_infuser"),
+            "caritech", java.util.Set.of("minters"),
+            "club", java.util.Set.of("club"));
+
+    /** Si con ese foco hay que construir esa parte. */
+    public static boolean wants(String focus, String part) {
+        if (focus == null || "all".equals(focus)) {
+            return true;
+        }
+        java.util.Set<String> pages = PARTS.get(part);
+        return pages == null || pages.contains(focus);
+    }
+
+    private static <T> T part(String focus, String name, List<String> partial, java.util.function.Supplier<T> view) {
+        if (wants(focus, name)) {
+            return view.get();
+        }
+        partial.add(name);
+        return null;
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */

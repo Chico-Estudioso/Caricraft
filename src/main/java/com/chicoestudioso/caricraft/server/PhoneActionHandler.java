@@ -42,6 +42,10 @@ public final class PhoneActionHandler {
         if (mod == null || payload.action() == null) {
             return;
         }
+        if (payload.action() == PhoneAction.REQUEST_SNAPSHOT && !payload.arg1().isEmpty() && payload.arg1().length() <= 32) {
+            // arg1: la app abierta (o «home», «closed», «all»). El foco se guarda aunque el limitador frene el snapshot.
+            mod.setFocus(player.getUUID(), payload.arg1());
+        }
         if (!mod.rateLimiter().tryAcquire(player.getUUID())) {
             return;
         }
@@ -284,6 +288,10 @@ public final class PhoneActionHandler {
                     mod.notify(inviter, true, "caricraft.notify.invite_accepted", List.of(player.getGameProfile().getName()));
                 }
             }
+        }
+        if (payload.action() == PhoneAction.REQUEST_SNAPSHOT) {
+            mod.sendSnapshot(player); // pedir un snapshot (o cambiar de app) no le cambia nada al compañero
+            return;
         }
         mod.sendPartySnapshots(uuid);
         for (UUID other : alsoRefresh) {

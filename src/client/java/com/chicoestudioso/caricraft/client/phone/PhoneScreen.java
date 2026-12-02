@@ -160,6 +160,7 @@ public class PhoneScreen extends Screen {
         openPhotoId = null;
         deleteArmedAt = 0;
         rebuildInput();
+        requestSnapshot(); // dice al servidor qué app hay abierta (y trae sus datos)
     }
 
     /** Botón de inicio: vuelve a la pantalla principal y olvida el historial. */
@@ -231,6 +232,9 @@ public class PhoneScreen extends Screen {
         history.clear();
         this.page = target;
         lastPage = target;
+        if (minecraft != null) {
+            requestSnapshot(); // ya abierto: cambia el foco; si no, lo hace init()
+        }
     }
 
     void openPhoto(String photoId) {
@@ -282,9 +286,8 @@ public class PhoneScreen extends Screen {
     }
 
     private void requestSnapshot() {
-        if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
-            ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.REQUEST_SNAPSHOT));
-        }
+        com.chicoestudioso.caricraft.client.ClientPhoneState.requestSnapshot(
+                page == null || page.appId() == null ? "home" : page.appId());
     }
 
     // ---------------------------------------------------------------- campo de texto
@@ -349,6 +352,8 @@ public class PhoneScreen extends Screen {
     @Override
     public void removed() {
         super.removed();
+        // Teléfono cerrado (o cambiado por otra pantalla, que dirá lo suyo): el servidor deja de construir las apps pesadas.
+        com.chicoestudioso.caricraft.client.ClientPhoneState.requestSnapshot("closed");
         if (chatThread != null && ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
             ClientPlayNetworking.send(PhoneActionPayload.of(PhoneAction.CHAT_OPEN, ""));
         }

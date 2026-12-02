@@ -34,6 +34,10 @@ public final class QaAutomation implements ClientModInitializer {
         if (role == null) {
             return;
         }
+        if (!Boolean.getBoolean("caricraft.qa.partial")) {
+            // Las pruebas leen datos de apps que no están abiertas: snapshot entero salvo que se pruebe el envío por partes.
+            com.chicoestudioso.caricraft.client.ClientPhoneState.alwaysFullSnapshots();
+        }
         if ("A".equals(role)) {
             scriptA();
         } else if ("C".equals(role)) {

@@ -72,6 +72,7 @@ public final class ServerEvents {
             CaricraftServer mod = CaricraftServer.get();
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);
+                mod.forgetPlayer(uuid);
             }
         });
 
@@ -89,6 +90,7 @@ public final class ServerEvents {
                 com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestReminder.tick(server, mod);
+                mod.flushSnapshots();
             }
         });
 

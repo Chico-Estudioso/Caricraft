@@ -184,10 +184,53 @@ public final class CaricraftServer {
         savedData.setDirty();
     }
 
+    /** App abierta de cada jugador (lo que necesita su snapshot); {@code all} hasta que diga otra cosa. */
+    private final java.util.Map<UUID, String> focus = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Jugadores con un snapshot pendiente: se construye uno solo al final del tick aunque se pida varias veces. */
+    private final java.util.Set<UUID> pendingSnapshots = new java.util.LinkedHashSet<>();
+    /** Jugadores que ya han recibido un snapshot completo en esta conexión (el primero siempre va entero). */
+    private final java.util.Set<UUID> fullSent = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public String focus(UUID player) {
+        return focus.getOrDefault(player, "all");
+    }
+
+    public void setFocus(UUID player, String page) {
+        focus.put(player, page == null || page.isEmpty() ? "all" : page);
+    }
+
+    public void forgetPlayer(UUID player) {
+        focus.remove(player);
+        fullSent.remove(player);
+        synchronized (pendingSnapshots) {
+            pendingSnapshots.remove(player);
+        }
+    }
+
+    /** Pide un snapshot para el jugador: se manda al final del tick (uno solo aunque se pida muchas veces). */
     public void sendSnapshot(ServerPlayer player) {
-        if (ServerPlayNetworking.canSend(player, PhoneSnapshotPayload.TYPE)) {
-            String json = SnapshotBuilder.build(this, player).toJson();
-            ServerPlayNetworking.send(player, new PhoneSnapshotPayload(json));
+        synchronized (pendingSnapshots) {
+            pendingSnapshots.add(player.getUUID());
+        }
+    }
+
+    /** Al final de cada tick: construye y manda los snapshots pendientes. */
+    public void flushSnapshots() {
+        List<UUID> due;
+        synchronized (pendingSnapshots) {
+            if (pendingSnapshots.isEmpty()) {
+                return;
+            }
+            due = List.copyOf(pendingSnapshots);
+            pendingSnapshots.clear();
+        }
+        for (UUID uuid : due) {
+            ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+            if (player != null && ServerPlayNetworking.canSend(player, PhoneSnapshotPayload.TYPE)) {
+                String focusNow = fullSent.add(uuid) ? "all" : focus(uuid);
+                String json = SnapshotBuilder.build(this, player, focusNow).toJson();
+                ServerPlayNetworking.send(player, new PhoneSnapshotPayload(json));
+            }
         }
     }
 
