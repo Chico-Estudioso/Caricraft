@@ -426,6 +426,14 @@ Con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2.
 | Atributos con todo puesto | Armadura 13,25 (+1 del peto, +1,25 de las botas), vida 22 (+1,5 y +0,5), velocidad 0,103 (+3 %): coincide con lo elegido |
 | Quitar el peto (a la barra) | Sus estadísticas desaparecen (armadura 4,25, vida 20,5); al ponérselo, vuelven |
 
+**Banco de la aldea** (rol RC ampliado, 2026-12-02)
+
+| Paso | Resultado |
+|---|---|
+| Banco declarado (atril, oro y cofre), sin banquero | Un premio del libro de 100 Carins da +100; la tesorería dice que el banco no está abierto |
+| Emma pasa a banquera | «Banco abierto: … +2 % extra» |
+| Mismo premio de 100 | +102 (el extra sale aparte en el historial) |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.

@@ -226,6 +226,8 @@ public final class CaricraftConfig {
         public double buyerMultiplier = 4.0;
         /** Lo que el alcalde puede sacar al día de la tesorería, por nivel de la aldea (el doble con banquero). */
         public long withdrawPerLevel = 50;
+        /** Extra sobre las ganancias de Carins del dúo con el banco construido y un banquero trabajando (0,02 = +2 %; 0 = nada). */
+        public double bankerIncomeBonus = 0.02;
         /** Corazones como mucho por jugador, compañero y día con las interacciones en persona. */
         public int interactHeartsPerDay = 15;
         /** Bloques como mucho para interactuar en persona. */

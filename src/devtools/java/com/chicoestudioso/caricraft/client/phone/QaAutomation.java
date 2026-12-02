@@ -4170,6 +4170,29 @@ public final class QaAutomation implements ClientModInitializer {
         shot("rc04_mercado_negro");
         then(10, () -> phone().scrollTo(100_000));
         shot("rc05_puestos");
+        // Banco: con la construcción declarada y un banquero, las ganancias llevan un +2 % (un premio de 100 da 102).
+        then(10, () -> {
+            log("RC banco antes extra=" + snap().company().commerce().bankBonus() + " saldo=" + snap().balance());
+            LG_BEFORE[0] = String.valueOf(snap().balance());
+            cmd("caricraft misiones premio Dev1 banco.sin_banquero 100");
+        });
+        then(20, () -> {
+            log("RC premio sin banquero: +" + (snap().balance() - Long.parseLong(LG_BEFORE[0])));
+            act2(PhoneAction.COMPANY_JOB, companionId(1), "banker");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            log("RC banco con banquero extra=" + snap().company().commerce().bankBonus());
+            LG_BEFORE[0] = String.valueOf(snap().balance());
+            cmd("caricraft misiones premio Dev1 banco.con_banquero 100");
+        });
+        then(20, () -> {
+            log("RC premio con banquero: +" + (snap().balance() - Long.parseLong(LG_BEFORE[0])));
+            phone().navigate(PhonePage.VILLAGE);
+            phone().townTab = "commerce";
+        });
+        then(40, () -> phone().scrollTo(0));
+        shot("rc06_banco");
         then(20, () -> log("RC fin"));
     }
 

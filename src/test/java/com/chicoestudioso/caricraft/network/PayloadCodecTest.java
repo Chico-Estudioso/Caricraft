@@ -166,7 +166,7 @@ class PayloadCodecTest {
                         new PhoneSnapshot.CommerceView(false, 100, 200, List.of(new PhoneSnapshot.StallView("00000000-0000-0000-0000-000000000042",
                                 "Lucía", true, "farmer", 15, List.of(new PhoneSnapshot.GoodView("minecraft:bread", 6, 10, 12, 2)))), true, 300, 1.2,
                                 List.of("minecraft:wheat=3.6"), true, 12000, true,
-                                List.of(new PhoneSnapshot.BlackOfferView("book", "minecraft:enchanted_book", 1, 510, 600, "minecraft:sharpness=6", false)))),
+                                List.of(new PhoneSnapshot.BlackOfferView("book", "minecraft:enchanted_book", 1, 510, 600, "minecraft:sharpness=6", false)), 2)),
                 new PhoneSnapshot.MechView(true, true, true, 3, 1, 3, 3, 40, 20, 280, 150, 20, Map.of("sword", 4, "pickaxe", -1),
                         List.of(new PhoneSnapshot.MechItem(0, "minecraft:diamond_sword", "sword", true, true, false, 4,
                                 List.of("damage:rare", "crit:epic"), List.of("reach:common", "lifesteal:rare", "damage:legendary"), 2, 8, 9, "red"))),

@@ -42,6 +42,11 @@ public final class TownService {
         return state.companions.stream().anyMatch(c -> c.profession == Profession.BANKER && !c.child && !c.injured(now));
     }
 
+    /** Banco abierto: la construcción del banco está en pie y hay un banquero sano trabajando (da el extra sobre las ganancias). */
+    public static boolean bankOpen(CompanyState state, long now) {
+        return hasBanker(state, now) && state.town().defense.buildings.stream().anyMatch(b -> b.ok() && b.kind() == BuildingType.BANK);
+    }
+
     /**
      * Nivel de la aldea: 1 aldea, 2 pueblo (3 vecinos y 3 camas), 3 villa (6 y 6) y 4 ciudad (10 y 10, con banco). Los
      * niños cuentan como vecinos; las camas son las casas.

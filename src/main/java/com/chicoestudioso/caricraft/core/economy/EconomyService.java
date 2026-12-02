@@ -13,6 +13,37 @@ public final class EconomyService {
 
     public enum Result { OK, DUPLICATE, INSUFFICIENT_FUNDS, INVALID_AMOUNT }
 
+    /** Motivo del ingreso extra del banquero en el historial. */
+    public static final String BANK_BONUS = "bank_bonus";
+    /** Ingresos que no son ganancias (movimientos internos, compras de Carins, devoluciones…): no llevan el extra del banco. */
+    private static final java.util.Set<String> NOT_INCOME = java.util.Set.of("starting_balance", "admin_give", "savings_withdraw",
+            "village_loan", "exchange", "party_merge", "party_split", BANK_BONUS);
+
+    /** Extra sobre los ingresos de una cartera (el banquero de la aldea): 0,02 = +2 %. */
+    public interface IncomeBonus {
+        double rate(Wallet wallet);
+    }
+
+    private IncomeBonus incomeBonus = wallet -> 0;
+
+    public void setIncomeBonus(IncomeBonus bonus) {
+        this.incomeBonus = bonus == null ? wallet -> 0 : bonus;
+    }
+
+    /** Si un ingreso es una ganancia (cuenta para el extra del banco). */
+    public static boolean isIncome(String reason) {
+        return reason != null && !NOT_INCOME.contains(reason) && !reason.endsWith("_refund") && !reason.endsWith("_revert");
+    }
+
+    /** Extra del banco para un ingreso (redondeado; 0 si no hay banco o no es una ganancia). */
+    public long bonusFor(Wallet wallet, long amount, String reason) {
+        if (!isIncome(reason)) {
+            return 0;
+        }
+        double rate = incomeBonus.rate(wallet);
+        return rate <= 0 ? 0 : Math.round(amount * rate);
+    }
+
     private final CaricraftConfig config;
     private final Clock clock;
 
@@ -41,6 +72,14 @@ public final class EconomyService {
         }
         wallet.setBalance(newBalance);
         wallet.record(new LedgerEntry(clock.now(), amount, newBalance, reason, detail), config.ledgerSize);
+        if (isIncome(reason)) {
+            double rate = incomeBonus.rate(wallet);
+            long bonus = rate <= 0 ? 0 : Math.round(amount * rate);
+            if (bonus > 0) {
+                // El detalle es el porcentaje; si no cabe por el tope de saldo, no pasa nada.
+                credit(wallet, bonus, BANK_BONUS, String.valueOf(Math.round(rate * 100)), null);
+            }
+        }
         return Result.OK;
     }
 
