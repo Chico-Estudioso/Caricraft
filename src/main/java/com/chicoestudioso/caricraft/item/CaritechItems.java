@@ -29,6 +29,12 @@ public final class CaritechItems {
     public static final Item CABLE_KIT_DIAMOND = new CableKitItem(EnergyTier.DIAMOND, new Item.Properties().stacksTo(16));
     /** Orbe mecánico: lo que gasta el Infusor mecánico. Se compra con Carins en la app. */
     public static final Item MECHANICAL_ORB = new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+    /** Gadgets de construcción de Caritech 4 (de nivel único) y el portabaterías. Se fabrican en el Gigaconstructor. */
+    public static final Item BUILDING_GADGET = new GadgetItem(com.chicoestudioso.caricraft.core.gadget.GadgetKind.BUILDING, new Item.Properties());
+    public static final Item EXCHANGING_GADGET = new GadgetItem(com.chicoestudioso.caricraft.core.gadget.GadgetKind.EXCHANGING, new Item.Properties());
+    public static final Item DESTRUCTION_GADGET = new GadgetItem(com.chicoestudioso.caricraft.core.gadget.GadgetKind.DESTRUCTION, new Item.Properties());
+    public static final Item COPY_PASTE_GADGET = new GadgetItem(com.chicoestudioso.caricraft.core.gadget.GadgetKind.COPY_PASTE, new Item.Properties());
+    public static final Item BATTERY_PACK = new BatteryPackItem(new Item.Properties());
     /** Concentrados de mena (procesador de menas) y almas de mob (destilador), uno por tipo. */
     public static final java.util.Map<com.chicoestudioso.caricraft.core.caritech.Concentrate, Item> CONCENTRATES =
             new java.util.EnumMap<>(com.chicoestudioso.caricraft.core.caritech.Concentrate.class);
@@ -58,6 +64,11 @@ public final class CaritechItems {
         reg("cable_kit_gold", CABLE_KIT_GOLD);
         reg("cable_kit_diamond", CABLE_KIT_DIAMOND);
         reg("mechanical_orb", MECHANICAL_ORB);
+        reg("building_gadget", BUILDING_GADGET);
+        reg("exchanging_gadget", EXCHANGING_GADGET);
+        reg("destruction_gadget", DESTRUCTION_GADGET);
+        reg("copy_paste_gadget", COPY_PASTE_GADGET);
+        reg("battery_pack", BATTERY_PACK);
         CONCENTRATES.forEach((c, item) -> reg("concentrate_" + c.id(), item));
         SOULS.forEach((t, item) -> reg("soul_" + t.id(), item));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, CaricraftConstants.id("caritech"), FabricItemGroup.builder()

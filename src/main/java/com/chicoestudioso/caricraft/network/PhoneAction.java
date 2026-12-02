@@ -195,7 +195,13 @@ public enum PhoneAction {
     /** Mini Liga: retar a un entrenador de la semana. arg1 = id. */
     CV_LEAGUE_CHALLENGE,
     /** Mini Liga: cobrar los premios pendientes. */
-    CV_LEAGUE_CLAIM;
+    CV_LEAGUE_CLAIM,
+    /** Caritech 4: abrir el Gigaconstructor (con una mesa de crafteo cerca). */
+    GIGA_OPEN,
+    /** Gadget de la mano: cambiar un ajuste. arg1 = clave (mode, range, connected, fuzzy, width, height, depth, rotation, clear), arg2 = valor. */
+    GADGET_SET,
+    /** Gadget: deshacer la última obra. */
+    GADGET_UNDO;
 
     private static final PhoneAction[] VALUES = values();
 

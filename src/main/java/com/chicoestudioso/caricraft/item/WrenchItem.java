@@ -72,7 +72,13 @@ public class WrenchItem extends Item {
             give(player, new ItemStack(CaritechItems.SPEED_UPGRADE, upgrades[0]));
             give(player, new ItemStack(CaritechItems.CAPACITY_UPGRADE, upgrades[1]));
         }
-        give(player, new ItemStack(state.getBlock().asItem()));
+        ItemStack drop = new ItemStack(state.getBlock().asItem());
+        if (level.getBlockEntity(pos) instanceof com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity battery
+                && battery.energy().getAmount() > 0) {
+            // La batería se lleva su energía.
+            drop.set(team.reborn.energy.api.EnergyStorage.ENERGY_COMPONENT, battery.energy().getAmount());
+        }
+        give(player, drop);
         level.removeBlock(pos, false);
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6F, 0.9F);
         player.displayClientMessage(Component.translatable("caricraft.caritech.dismantled", state.getBlock().getName()), true);

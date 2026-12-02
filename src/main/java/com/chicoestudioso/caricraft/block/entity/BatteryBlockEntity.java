@@ -32,6 +32,25 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         this.output = new LimitingEnergyStorage(energy, 0, rate(tier));
     }
 
+    /** Al recogerla (botín), la batería se lleva su energía en el objeto. */
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        if (energy.amount > 0) {
+            components.set(EnergyStorage.ENERGY_COMPONENT, energy.amount);
+        }
+    }
+
+    /** Al ponerla, recupera la energía que traía el objeto. */
+    @Override
+    protected void applyImplicitComponents(DataComponentInput components) {
+        super.applyImplicitComponents(components);
+        Long stored = components.get(EnergyStorage.ENERGY_COMPONENT);
+        if (stored != null) {
+            energy.set(stored);
+        }
+    }
+
     /** Capacidad base: cobre 100.000, hierro 1.000.000 y diamante 10.000.000. */
     public static long capacity(EnergyTier tier) {
         return switch (tier) {
