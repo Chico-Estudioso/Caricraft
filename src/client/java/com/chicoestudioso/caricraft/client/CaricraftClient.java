@@ -65,10 +65,13 @@ public final class CaricraftClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientPhoneState.clear();
             NotificationHud.clear();
+            com.chicoestudioso.caricraft.client.hud.BlockHud.clear();
             ClientPhotos.clear();
             com.chicoestudioso.caricraft.client.company.CompanionSkins.clear();
         });
         HudRenderCallback.EVENT.register(NotificationHud::render);
+        // HUD de bloques (nombre, mod, cultivos y energía de lo que se mira); se apaga en Ajustes.
+        com.chicoestudioso.caricraft.client.hud.BlockHud.register();
     }
 
     public static KeyMapping openPhoneKey() {

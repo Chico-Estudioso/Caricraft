@@ -49,6 +49,26 @@ class PayloadCodecTest {
     }
 
     @Test
+    void hudPayloadsRoundTrip() {
+        ByteBuf buf = Unpooled.buffer();
+        HudInfoPayload info = new HudInfoPayload(new net.minecraft.core.BlockPos(10, -60, 3000000), HudInfoPayload.BATTERY,
+                750_000, 1_000_000, 0, 2048, -120, true, 0);
+        HudInfoPayload.CODEC.encode(buf, info);
+        assertEquals(info, HudInfoPayload.CODEC.decode(buf));
+
+        ByteBuf probe = Unpooled.buffer();
+        HudProbePayload.CODEC.encode(probe, new HudProbePayload(new net.minecraft.core.BlockPos(-5, 64, 7), 3));
+        HudProbePayload decoded = HudProbePayload.CODEC.decode(probe);
+        assertEquals(new net.minecraft.core.BlockPos(-5, 64, 7), decoded.pos());
+        assertEquals(3, decoded.face());
+
+        ByteBuf state = Unpooled.buffer();
+        HudStatePayload.CODEC.encode(state, new HudStatePayload(true));
+        assertEquals(true, HudStatePayload.CODEC.decode(state).enabled());
+        assertEquals(HudInfoPayload.NONE, HudInfoPayload.none(net.minecraft.core.BlockPos.ZERO).kind());
+    }
+
+    @Test
     void photoUploadChunksRespectTheLimit() {
         ByteBuf buf = Unpooled.buffer();
         byte[] chunk = new byte[PhotoUploadPayload.MAX_CHUNK];
@@ -67,7 +87,7 @@ class PayloadCodecTest {
                 List.of(new PhoneSnapshot.MissionView("walk", "INDIVIDUAL", "DAILY", "ACCEPTED", 25, false,
                         List.of(new PhoneSnapshot.ObjectiveView("TRAVEL", "", 1000, 250)), Map.of(), 999L, null, null)),
                 List.of(), List.of(), new PhoneSnapshot.ExplorationView(3, 64, List.of("minecraft:plains")), Map.of("distance_m", 250L),
-                List.of(), List.of(), false, true, false,
+                List.of(), List.of(), false, true, false, true,
                 new PhoneSnapshot.ChallengeView(true, false, true, false, false, 0, 3, 1, 30, 0, 0, 0, 0, 0, 2, 50, true, List.of(), 0, 1, true,
                         List.of(new PhoneSnapshot.CacheView("minecraft:overworld", 10.5, 64, -3.5, 2, false)), 230, 150, 315,
                         List.of(new PhoneSnapshot.ChestView("minecraft:overworld", 100.5, 70, -40.5, "GUARDIAN", true, 0, 2,

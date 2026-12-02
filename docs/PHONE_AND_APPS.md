@@ -98,6 +98,11 @@ Con `phone.personal: false` vuelve el comportamiento anterior: un teléfono de r
 - Hay 22 consejos. Se reparten sin repetirse y solo los que vienen a cuento; por ejemplo, no se anuncia TP Dúo a quien ya lo tiene.
 - La tecla del teléfono aparece con la que tenga asignada cada jugador.
 - Cada jugador puede desactivarlos en **Ajustes → Consejos en el chat**. La preferencia se guarda en el servidor.
+
+### HUD de bloques
+- Panel arriba en el centro al mirar un bloque: nombre, mod, crecimiento de los cultivos y energía de generadores, baterías, máquinas y cables (ver `docs/HUD.md`).
+- No enseña el contenido de los cofres ni nada de los Pokémon.
+- Se enciende o apaga en **Ajustes → HUD de bloques**; la preferencia se guarda en el servidor.
 - `/caricraft consejo` muestra uno al momento.
 - `tips.enabled: false` los quita para todo el servidor.
 
@@ -111,7 +116,7 @@ Tres secciones (apps, mejoras y temas), cada una con un contador `compradas/tota
 | Cartera | Gratis | Saldo y últimos movimientos. |
 | Dúo | Gratis | Miembros, invitaciones y desvinculación. |
 | Tienda | Gratis | Comprar apps y temas. |
-| Ajustes | Gratis | Elegir tema del teléfono. |
+| Ajustes | Gratis | Elegir tema del teléfono, consejos en el chat, brújula del variocolor y **HUD de bloques** (`docs/HUD.md`). |
 | Mercado | Gratis | Ofertas diarias de objetos por Carins (`docs/MARKET.md`). Con Cobbleverse activado tiene una segunda pestaña: regalo misterioso, tienda y venta de Pokémon en CobbleDollars (`docs/COBBLEVERSE.md`). |
 | Desafío Dúo | Gratis | Estado de la noche de desafío, nivel, jefes, historial y botón para adelantarla (`docs/CHALLENGE.md`). |
 | Hucha | 300 | Carins apartados que crecen un 2 % al día (máx. 40) con lo que hubo todo el día (`docs/ECONOMY.md`). |

@@ -124,6 +124,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCommunal();
         } else if ("EC".equals(role)) {
             scriptEconomyStart();
+        } else if ("HU".equals(role)) {
+            scriptBlockHud();
         } else {
             scriptB();
         }
@@ -5101,6 +5103,69 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     /** Mercader extranjero (sin aldea) y Banco XP. */
+    /** Mira un bloque desde (px, pz), espera a que llegue la energía y lo apunta en el registro con una captura. */
+    private void look(String label, double px, double pz, double tx, double ty, double tz, String shotName) {
+        then(5, () -> cmd("tp @s " + px + " -60 " + pz));
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(tx, ty, tz)));
+        then(40, () -> {
+            var hit = Minecraft.getInstance().hitResult;
+            String block = hit instanceof net.minecraft.world.phys.BlockHitResult b
+                    ? Minecraft.getInstance().level.getBlockState(b.getBlockPos()).getBlock().getDescriptionId() : "nada";
+            var info = com.chicoestudioso.caricraft.client.hud.BlockHud.info();
+            log("HU " + label + " mira=" + block + " hud=" + com.chicoestudioso.caricraft.client.hud.BlockHud.enabled()
+                    + " info=" + (info == null ? "ninguna" : "kind=" + info.kind() + " amount=" + info.amount() + "/" + info.capacity()
+                    + " rate=" + info.rate() + " max=" + info.max() + " net=" + (info.hasNet() ? info.net() : "?") + " extra=" + info.extra()));
+        });
+        shot(shotName);
+    }
+
+    private void scriptBlockHud() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            // Paneles solares que cargan una batería de cobre por cables; la batería da a un procesador de menas.
+            cmd("setblock -2 -60 2 caricraft:solar_panel");
+            cmd("setblock -1 -60 2 caricraft:solar_panel_advanced");
+            cmd("setblock 0 -60 2 caricraft:solar_panel");
+            cmd("fill -2 -60 3 2 -60 3 caricraft:cable_copper");
+            cmd("setblock 3 -60 3 caricraft:battery_copper[facing=east]");
+            cmd("setblock 4 -60 3 caricraft:cable_iron");
+            cmd("setblock 5 -60 3 caricraft:ore_processor");
+            // Cultivos y un cofre con cosas (el HUD no debe enseñarlas).
+            cmd("setblock -4 -61 0 minecraft:farmland");
+            cmd("setblock -4 -60 0 minecraft:wheat[age=3]");
+            cmd("setblock -5 -61 0 minecraft:farmland");
+            cmd("setblock -5 -60 0 minecraft:carrots[age=7]");
+            cmd("setblock -8 -60 0 minecraft:chest{Items:[{Slot:0b,id:\"minecraft:diamond\",count:20}]}");
+        });
+        // Diez segundos para que los paneles carguen algo.
+        then(200, () -> log("HU listo"));
+        look("panel avanzado", -0.5, -0.5, -0.5, -59.8, 2.5, "hu01_panel");
+        look("cable", 1.5, 0.5, 1.5, -59.6, 3.5, "hu02_cable");
+        look("bateria", 3.5, 0.8, 3.5, -59.5, 3.5, "hu03_bateria");
+        look("procesador", 5.5, 0.8, 5.5, -59.5, 3.5, "hu04_maquina");
+        look("trigo a medias", -3.5, -2.0, -3.5, -59.9, 0.5, "hu05_trigo");
+        look("zanahorias maduras", -4.5, -2.0, -4.5, -59.9, 0.5, "hu06_zanahorias");
+        look("cofre", -7.5, -2.0, -7.5, -59.5, 0.5, "hu07_cofre");
+        // Apagar desde Ajustes: ya no sale nada.
+        then(5, () -> act(PhoneAction.TOGGLE_HUD, ""));
+        then(20, () -> logRecentNotices(1));
+        look("bateria con el HUD apagado", 3.5, 0.8, 3.5, -59.5, 3.5, "hu08_apagado");
+        page(PhonePage.SETTINGS, 0);
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -8));
+        shot("hu09_ajustes");
+        closePhone();
+        then(5, () -> act(PhoneAction.TOGGLE_HUD, ""));
+        then(20, () -> logRecentNotices(1));
+        look("bateria con el HUD otra vez encendido", 3.5, 0.8, 3.5, -59.5, 3.5, "hu10_encendido");
+        then(10, () -> log("HU fin"));
+    }
+
     private void scriptEconomyStart() {
         then(0, () -> {
             cmd("gamemode survival");

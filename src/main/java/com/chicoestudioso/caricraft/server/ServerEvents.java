@@ -51,6 +51,7 @@ public final class ServerEvents {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             com.chicoestudioso.caricraft.server.challenge.ChallengeBossBars.clear();
             com.chicoestudioso.caricraft.server.cobbleverse.ShinyAlerts.clear();
+            com.chicoestudioso.caricraft.server.hud.BlockProbe.clear();
             CaricraftServer.stop();
         });
 
@@ -70,6 +71,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.forget(uuid);
             com.chicoestudioso.caricraft.server.quests.QuestReminder.onLeave(handler.getPlayer());
             com.chicoestudioso.caricraft.server.trash.TrashManager.forget(uuid);
+            com.chicoestudioso.caricraft.server.hud.BlockProbe.forget(uuid);
             CaricraftServer mod = CaricraftServer.get();
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);
@@ -210,6 +212,7 @@ public final class ServerEvents {
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.sync(player, mod);
         com.chicoestudioso.caricraft.server.quests.QuestReminder.onJoin(player);
+        com.chicoestudioso.caricraft.server.hud.BlockProbe.sendState(mod, player);
         // Por si entra directamente en el Nether o en el End.
         com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.check(mod, player);
         mod.markDirty();

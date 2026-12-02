@@ -160,6 +160,16 @@ public final class PhoneActionHandler {
                     profile.setTipsEnabled(!profile.tipsEnabled());
                     yield com.chicoestudioso.caricraft.core.ActionResult.ok(profile.tipsEnabled() ? "tips_on" : "tips_off");
                 }
+                case TOGGLE_HUD -> {
+                    if (!core.config().hud.enabled) {
+                        yield com.chicoestudioso.caricraft.core.ActionResult.fail("hud_disabled");
+                    }
+                    var profile = core.onPlayerJoin(uuid, player.getGameProfile().getName());
+                    profile.setHudEnabled(!profile.hudEnabled());
+                    mod.markDirty();
+                    com.chicoestudioso.caricraft.server.hud.BlockProbe.sendState(mod, player);
+                    yield com.chicoestudioso.caricraft.core.ActionResult.ok(profile.hudEnabled() ? "hud_on" : "hud_off");
+                }
                 case MARKET_BUY -> validId(payload.arg1())
                         ? core.market().buy(state, uuid, payload.arg1(), (item, count) -> giveItem(player, item, count)) : invalid();
                 case ELITE_EXCHANGE -> {

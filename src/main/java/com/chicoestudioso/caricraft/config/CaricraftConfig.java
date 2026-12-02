@@ -89,6 +89,8 @@ public final class CaricraftConfig {
     public SavingsConfig savings = new SavingsConfig();
     /** Banco de experiencia del dúo (app Banco XP). */
     public XpBankConfig xpBank = new XpBankConfig();
+    /** HUD de bloques: nombre, mod, cultivos y energía de lo que se mira (cada jugador lo apaga en Ajustes). */
+    public HudConfig hud = new HudConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -599,6 +601,21 @@ public final class CaricraftConfig {
 
         XpBankConfig validate() {
             maxPoints = Math.max(0, Math.min(1_000_000_000_000L, maxPoints));
+            return this;
+        }
+    }
+
+    public static final class HudConfig {
+        /** Si el servidor ofrece el HUD (con {@code false} no sale a nadie). */
+        public boolean enabled = true;
+        /** Distancia máxima (en bloques) a la que el servidor cuenta la energía de un bloque. */
+        public int maxDistance = 12;
+        /** Ticks mínimos entre dos consultas de un mismo jugador. */
+        public int minProbeTicks = 2;
+
+        HudConfig validate() {
+            maxDistance = Math.max(2, Math.min(64, maxDistance));
+            minProbeTicks = Math.max(1, Math.min(40, minProbeTicks));
             return this;
         }
     }
@@ -1311,6 +1328,10 @@ public final class CaricraftConfig {
             xpBank = new XpBankConfig();
         }
         xpBank.validate();
+        if (hud == null) {
+            hud = new HudConfig();
+        }
+        hud.validate();
         if (workshop == null) {
             workshop = new WorkshopConfig();
         }
