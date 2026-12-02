@@ -235,6 +235,64 @@ El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `c
 - **150 Carins** (`runePrice`): roja, naranja, dorada, verde, cian, azul, morada, rosa o blanca. El nombre de la herramienta sale de ese color (también con nombre puesto en el yunque) y al golpear suelta partículas de ese color. Quitarla es gratis y la runa se queda aunque desmontes la herramienta.
 - El brillo de encantamiento no se tiñe: cambiarlo exige tocar el renderizado del juego.
 
+## Caritech 4: Gigaconstructor, gadgets y portabaterías
+Herramientas de construcción a lo grande, al estilo de Building Gadgets 2 pero con **código propio** (Building Gadgets 2 es MIT, pero solo existe para NeoForge y otra versión de Minecraft; aquí no se copia nada suyo). Los gadgets son de **nivel único**: no hay versiones mejores ni peores.
+
+### App Gigaconstructor (sección Caritech, 800 Carins)
+- Se abre desde el CariPhone **con una mesa de crafteo a 4 bloques o menos** (`gigaconstructorTableRange`). Es un menú con huecos, no una pantalla del teléfono.
+- **Fabricar**: los cuatro gadgets y el portabaterías, con lo que llevas en el inventario. Cada ingrediente sale en verde si lo tienes y en rojo si te falta.
+- **Hueco de descargar**: saca la energía de lo que pongas (una batería de Caritech, un objeto de Oritech o de cualquier mod con Team Reborn Energy) y la guarda en el Gigaconstructor.
+- **Hueco de cargar**: mete esa energía en lo que pongas (un gadget, por ejemplo).
+- La energía guardada es **de cada jugador** (hasta 2.000.000 E) y se conserva al cerrar y entre sesiones. Pasan 16.384 E por tick en cada hueco.
+
+| Receta | Ingredientes |
+|---|---|
+| Gadget de construcción | 2 circuitos, 1 bobina de cobre, 6 lingotes de hierro, 8 de redstone |
+| Gadget de intercambio | 2 circuitos, 1 bobina, 6 lingotes de hierro, 1 diamante |
+| Gadget de destrucción | 2 circuitos, 1 bobina, 6 lingotes de hierro, 1 pico de hierro |
+| Gadget de copiar y pegar | 3 circuitos, 1 bobina, 4 lingotes de oro, 1 diamante |
+| Portabaterías | 2 bobinas, 4 lingotes de hierro, 2 de cuero, 1 cofre |
+
+### Cómo se usan
+- **Clic derecho en un bloque**: actuar. Llegan hasta **32 bloques**: actúan sobre el bloque al que miras aunque esté lejos (el rayo lo traza el servidor).
+- **Mayús + clic derecho en un bloque**: elegir el material (construcción e intercambio) o marcar la segunda esquina (copiar).
+- **Mayús + clic derecho al aire**: pantalla de ajustes con el modo, el alcance, la caja, el giro, **deshacer** y la lista de materiales.
+- Al llevar un gadget en la mano se ve una **vista previa** con los recuadros de los bloques que va a tocar (la misma forma que calcula el servidor).
+- Guardan 500.000 E y gastan **por bloque**: construir 100, intercambiar 150, destruir 75, copiar 5 y pegar 100. Primero gastan la suya y, si no llega, la de los **portabaterías** del inventario. Si no llega para todo, hacen lo que se pueda pagar. En creativo no gastan nada.
+- Los bloques salen **del inventario** (en creativo, no). Una losa doble gasta 2 losas; la mitad de arriba de una puerta o de una planta alta y el cabecero de la cama no gastan nada, pero solo se ponen junto a su otra mitad.
+- Las obras grandes se hacen poco a poco (128 bloques por tick, `gadgetBlocksPerTick`) para no dar tirones, con un tope de 1.024 bloques por acción (`gadgetMaxBlocks`).
+- **Deshacer** (la última obra de cada jugador, mientras sigas conectado y en la misma dimensión): quita lo puesto y te devuelve los bloques, vuelve a poner lo que se cambió (si aún tienes lo que te devolvió) o lo que se destruyó. Solo deshace los bloques que siguen como se dejaron.
+
+### Los cuatro gadgets
+| Gadget | Modos |
+|---|---|
+| **Construcción** | Hacia mí (columna hasta donde estás), columna vertical, fila horizontal, muro vertical, suelo, escalera, rejilla y superficie |
+| **Intercambio** | Superficie, columna vertical, fila horizontal y rejilla. Cambia bloques por el material elegido y **te devuelve lo que quita** (lo mismo que soltaría picado con toque de seda) |
+| **Destrucción** | Caja de ancho, alto y fondo configurables (hasta 15 × 15 × 16) hacia dentro desde la cara pulsada. **No suelta nada** (por eso se puede deshacer) |
+| **Copiar y pegar** | Copiar: clic derecho marca la primera esquina y Mayús + clic la segunda; al tener las dos se copia (hasta **32 bloques de lado** y 8.192 bloques). Pegar: clic derecho pega la plantilla centrada encima del bloque pulsado, con el **giro** que elijas (0°, 90°, 180° o 270°) |
+
+- **Alcance** de 1 a 15 en construcción e intercambio. **Superficie**: solo donde el bloque de detrás es igual al pulsado (con «difuso», cualquiera) y, con «conectada», solo lo que esté unido al bloque pulsado.
+- **La plantilla se queda guardada en el gadget** (el gadget lleva solo su número; los bloques se guardan en el mundo, en `caricraft_templates/`, para que el inventario no pese). En la pantalla de ajustes sale la **lista de materiales** con lo que tienes y **lo que te falta** (primero lo que falta). Al pegar, lo que no tengas se queda sin poner y el aviso dice cuántos.
+- No copian fluidos ni bloques que no tienen objeto (portales, fuego, cabezas de pistón…): esos no se podrían pegar sin pagar. Los bloques con datos (cofres, hornos, carteles…) se copian como bloque vacío y nunca se quitan ni se cambian.
+- Las capas de nieve, velas, pepinos de mar, huevos de tortuga y pétalos gastan uno por unidad.
+
+### Protecciones (lo decide el servidor)
+- Nada en modo aventura ni espectador; en las zonas que el jugador no puede tocar (protección del spawn, límites del mundo, trozos sin cargar) no hace nada.
+- Para quitar, cambiar **y poner** bloques pasa por el evento de romper bloques de Fabric (`PlayerBlockBreakEvents.BEFORE`), el que usan los mods de proteger terreno: si lo prohíben, ese bloque se salta.
+- No toca bloques irrompibles (roca madre, portales…) ni bloques con datos. El intercambiador tampoco toca puertas, camas ni plantas de dos bloques (rompería la otra mitad).
+- Para poner hace falta que el sitio esté libre, que el bloque pueda estar ahí y que no haya ninguna criatura en medio.
+- Un gadget trabajando no acepta otra orden hasta acabar.
+
+### Portabaterías
+- Se lleva en el inventario con **hasta 4 baterías de Caritech** dentro (una por hueco). Clic derecho lo abre; mientras está abierto no se puede mover de su hueco.
+- Los gadgets gastan de él cuando se quedan sin energía propia.
+- Con **«cargar el inventario»** encendido (Mayús + clic derecho, o el botón del menú) recarga **cada tick** (hasta lo que acepte cada objeto) los objetos con energía que llevas: los gadgets y los de otros mods con Team Reborn Energy, como los de **Oritech**. No carga baterías sueltas ni otros portabaterías.
+
+### Las baterías guardan su energía
+Desde Caritech 4, una batería rota con el pico o desmontada con la llave **conserva la energía** que tenía (sale en su descripción y en la barra del objeto) y la recupera al ponerla. Así se pueden llevar a los portabaterías o al Gigaconstructor.
+
+![Gigaconstructor](img/gigaconstructor.png)
+
 ## Configuración (`config/caricraft.json`, bloque `caritech`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
@@ -253,8 +311,11 @@ El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `c
 | `distillerEnergy` / `distillerRate` | 3.000 / 64 | Destilador de pociones |
 | `soulChance` | 0,3 | Probabilidad de que un mob del desafío suelte su alma |
 | `totemOrbs1` / `totemOrbs2` | 16 / 32 | Orbes del tótem mecanizado |
+| `gigaconstructorTableRange` | 4 | Bloques a los que tiene que estar la mesa de crafteo para abrir el Gigaconstructor |
+| `gadgetMaxBlocks` / `gadgetBlocksPerTick` | 1.024 / 128 | Bloques por acción de un gadget y bloques que hace por tick |
+| `copyMaxSide` / `copyMaxBlocks` | 32 / 8.192 | Tamaño máximo de lo que se copia |
 
-El precio de la app sale en `prices` como el resto: `"mech_infuser": 800`.
+Los precios de las apps salen en `prices` como el resto: `"mech_infuser": 800`, `"gigaconstructor": 800`.
 
 ## Código
 - `core/energy`: `EnergyTier` (niveles) y `EnergyRules` (generación, mejoras y reparto). Java puro con tests (`EnergyRulesTest`).
@@ -269,4 +330,5 @@ El precio de la app sale en `prices` como el resto: `"mech_infuser": 800`.
 - Máquinas que gastan energía: `WorkerBlock` y `WorkerBlockEntity` (base), `MinterBlockEntity`, `OreProcessorBlockEntity` y `PotionDistillerBlockEntity` (inventario para tolvas con `WorldlyContainer`; agua con `FluidStorage.SIDED`). `server/caritech/Minters` (app Acuñadoras) y `CaritechTrade` (venta por Carins).
 - `core/caritech`: `MinterRules`, `Concentrate` y `SoulType`, con tests (`CaritechMachinesTest`).
 - `entity/CaritechVillagers`: punto de interés del Terminal Caritech y oficio del Técnico con sus comercios (Fabric `PointOfInterestHelper` y `TradeOfferHelper`).
+- Caritech 4: `core/gadget` (Java puro con tests en `GadgetShapesTest`): `GadgetKind`, `GadgetMode`, `GadgetSettings`, `GadgetShapes` (la forma de cada modo, la misma para el servidor y la vista previa), `GadgetRules` (energía, materiales, giro y tamaños), `Template` y `GigaRecipes`. `item`: `GadgetItem`, `GadgetData` (lo guardado en el gadget), `BatteryPackItem` y `BatteryBlockItem` (batería con energía). `menu`: `GigaconstructorMenu`, `BatteryPackMenu` y `ModMenus`. `server/gadget`: `GadgetService` (usar, obras por ticks, deshacer y protecciones), `GadgetEnergy`, `TemplateStore` (plantillas en el mundo), `Gigaconstructor` (abrir) y `BatteryPackCharger`. Cliente `client/caritech`: `GigaconstructorScreen`, `BatteryPackScreen`, `GadgetScreen` y `GadgetPreview`.
 - Texturas generadas por código con estilo de mod técnico clásico: `python3 tools/caritech_textures.py src/main/resources/assets/caricraft/textures` (el panel solar avanzado sale del normal con marco dorado).

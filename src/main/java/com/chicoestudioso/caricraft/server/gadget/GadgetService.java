@@ -33,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -114,6 +115,7 @@ public final class GadgetService {
 
     public static void register() {
         GadgetItem.onUse = GadgetService::onUse;
+        GadgetItem.onFar = GadgetService::onFar;
         com.chicoestudioso.caricraft.item.BatteryPackItem.openMenu = Gigaconstructor::openPack;
         ServerTickEvents.END_SERVER_TICK.register(GadgetService::tick);
         ServerTickEvents.END_SERVER_TICK.register(BatteryPackCharger::tick);
@@ -167,6 +169,14 @@ public final class GadgetService {
         return InteractionResult.SUCCESS;
     }
 
+    /** Mirando a un bloque lejano: el servidor traza el rayo desde los ojos del jugador. */
+    private static void onFar(ServerPlayer player, ItemStack stack, GadgetKind kind, InteractionHand hand) {
+        net.minecraft.world.phys.HitResult hit = player.pick(GadgetRules.RANGE, 1.0F, false);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult block && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            onUse(player, stack, kind, new UseOnContext(player, hand, block));
+        }
+    }
+
     /** Bloques que no se pueden usar como material (multibloque, con datos, fluidos o sin objeto). */
     static boolean badMaterial(BlockState state) {
         return state.isAir() || state.hasBlockEntity() || state.getBlock() instanceof LiquidBlock || state.getBlock().asItem() == Items.AIR
@@ -205,7 +215,7 @@ public final class GadgetService {
             BlockState current = level.getBlockState(bp);
             boolean ok = switch (op) {
                 case PLACE -> current.canBeReplaced();
-                case EXCHANGE -> !current.equals(material) && removable(level, bp, current);
+                case EXCHANGE -> !current.equals(material) && removable(level, bp, current) && !multipart(current);
                 case REMOVE -> removable(level, bp, current);
             };
             if (ok) {
@@ -272,7 +282,8 @@ public final class GadgetService {
         List<Template.Block> blocks = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(min, max)) {
             BlockState state = level.getBlockState(p);
-            if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.is(Blocks.MOVING_PISTON) || state.is(Blocks.PISTON_HEAD)) {
+            // Ni aire, ni fluidos, ni bloques que no tienen objeto (portales, fuego, cabezas de pistón…): esos no se pueden pegar.
+            if (state.isAir() || state.getBlock() instanceof LiquidBlock || state.getBlock().asItem() == Items.AIR) {
                 continue;
             }
             if (blocks.size() >= cfg.copyMaxBlocks) {
@@ -338,13 +349,15 @@ public final class GadgetService {
             items[i] = itemId.isEmpty() ? Items.AIR : BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId));
         }
         List<Entry> entries = new ArrayList<>();
-        // De abajo arriba, para que lo que necesita apoyo (antorchas, carriles) tenga su bloque debajo.
+        // De abajo arriba, para que lo que necesita apoyo (antorchas, carriles) tenga su bloque debajo, y en cada altura las
+        // mitades que no gastan objeto (cabecero de cama) después de su otra mitad.
         List<Template.Block> ordered = new ArrayList<>(template.blocks());
-        ordered.sort((x, y) -> Integer.compare(x.y(), y.y()));
+        ordered.sort(java.util.Comparator.comparingInt(Template.Block::y)
+                .thenComparingInt(b -> template.itemCounts().get(b.palette()) == 0 ? 1 : 0));
         for (Template.Block b : ordered) {
             BlockState state = states[b.palette()];
-            if (state == null) {
-                continue;
+            if (state == null || items[b.palette()] == Items.AIR) {
+                continue; // plantilla antigua o editada a mano: lo que no tiene objeto no se pega gratis
             }
             int[] xz = GadgetRules.rotate(b.x(), b.z(), template.width(), template.depth(), rot);
             BlockPos pos = origin.offset(xz[0], b.y(), xz[1]);
@@ -390,7 +403,13 @@ public final class GadgetService {
         switch (job.op) {
             case PLACE -> {
                 if (!current.canBeReplaced() || !canModify(player, level, pos, current, false) || !entry.target().canSurvive(level, pos)
-                        || !level.isUnobstructed(entry.target(), pos, CollisionContext.empty())) {
+                        || !level.isUnobstructed(entry.target(), pos, CollisionContext.empty())
+                        || (entry.count() == 0 && !partnerPlaced(level, pos, entry.target()))) {
+                    job.blocked++;
+                    return;
+                }
+                BlockState placed = shaped(level, pos, entry.target());
+                if (placed.isAir()) {
                     job.blocked++;
                     return;
                 }
@@ -398,23 +417,31 @@ public final class GadgetService {
                     job.noMaterial++;
                     return;
                 }
-                level.setBlock(pos, entry.target(), Block.UPDATE_ALL);
-                job.undo.changes.add(new Change(pos, current, entry.target()));
+                level.setBlock(pos, placed, Block.UPDATE_ALL);
+                job.undo.changes.add(new Change(pos, current, placed));
                 job.done++;
             }
             case EXCHANGE -> {
-                if (current.equals(entry.target()) || !removable(level, pos, current) || !canModify(player, level, pos, current, true)
+                if (current.equals(entry.target()) || !removable(level, pos, current) || multipart(current)
+                        || !canModify(player, level, pos, current, true)
                         || !entry.target().canSurvive(level, pos)) {
                     job.blocked++;
                     return;
                 }
+                BlockState placed = shaped(level, pos, entry.target());
+                if (placed.isAir()) {
+                    job.blocked++;
+                    return;
+                }
                 if (!take(player, entry.item(), entry.count())) {
                     job.noMaterial++;
                     return;
                 }
-                level.setBlock(pos, entry.target(), Block.UPDATE_ALL);
-                give(player, current);
-                job.undo.changes.add(new Change(pos, current, entry.target()));
+                // Lo que se quita se devuelve como si se picara con toque de seda (nada que no se pueda conseguir picando).
+                List<ItemStack> drops = silkDrops(level, pos, current, player);
+                level.setBlock(pos, placed, Block.UPDATE_ALL);
+                giveAll(player, drops);
+                job.undo.changes.add(new Change(pos, current, placed));
                 job.done++;
             }
             case REMOVE -> {
@@ -422,7 +449,7 @@ public final class GadgetService {
                     job.blocked++;
                     return;
                 }
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags(current));
                 job.undo.changes.add(new Change(pos, current, Blocks.AIR.defaultBlockState()));
                 job.done++;
             }
@@ -479,13 +506,14 @@ public final class GadgetService {
         for (int i = undo.changes.size() - 1; i >= 0; i--) {
             Change c = undo.changes.get(i);
             BlockState now = level.getBlockState(c.pos());
-            if (!now.equals(c.after()) || !canModify(player, level, c.pos(), now, !c.after().isAir())) {
+            // Por tipo de bloque: una valla o un panel cambian de forma al unirse a lo de al lado y siguen siendo lo puesto.
+            if (now.getBlock() != c.after().getBlock() || !canModify(player, level, c.pos(), now, !c.after().isAir())) {
                 continue;
             }
-            if (undo.op == Op.EXCHANGE && !take(player, c.before().getBlock().asItem(), cost(c.before())[0])) {
-                continue; // sin el bloque que se devolvió, no se deshace ese
+            if (undo.op == Op.EXCHANGE && !takeAll(player, silkDrops(level, c.pos(), c.before(), player))) {
+                continue; // sin lo que se devolvió, ese no se deshace
             }
-            level.setBlock(c.pos(), c.before(), Block.UPDATE_ALL);
+            level.setBlock(c.pos(), c.before(), multipart(now) || multipart(c.before()) ? PART_FLAGS : Block.UPDATE_ALL);
             if (undo.op != Op.REMOVE) {
                 give(player, c.after());
             }
@@ -549,7 +577,53 @@ public final class GadgetService {
         if (state.hasProperty(BlockStateProperties.SLAB_TYPE) && state.getValue(BlockStateProperties.SLAB_TYPE) == SlabType.DOUBLE) {
             return new int[]{2};
         }
+        // Bloques que se apilan en el mismo sitio: uno por capa, vela, pepino, huevo o pétalo.
+        if (state.hasProperty(BlockStateProperties.LAYERS)) {
+            return new int[]{state.getValue(BlockStateProperties.LAYERS)};
+        }
+        if (state.hasProperty(BlockStateProperties.CANDLES)) {
+            return new int[]{state.getValue(BlockStateProperties.CANDLES)};
+        }
+        if (state.hasProperty(BlockStateProperties.PICKLES)) {
+            return new int[]{state.getValue(BlockStateProperties.PICKLES)};
+        }
+        if (state.hasProperty(BlockStateProperties.EGGS)) {
+            return new int[]{state.getValue(BlockStateProperties.EGGS)};
+        }
+        if (state.hasProperty(BlockStateProperties.FLOWER_AMOUNT)) {
+            return new int[]{state.getValue(BlockStateProperties.FLOWER_AMOUNT)};
+        }
         return new int[]{1};
+    }
+
+    /**
+     * Las mitades que no gastan objeto (la de arriba de puertas y plantas altas, el cabecero de la cama) solo se ponen junto a su
+     * otra mitad: si no, se podrían pegar sueltas y romperlas para sacar objetos gratis.
+     */
+    static boolean partnerPlaced(Level level, BlockPos pos, BlockState state) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+            return level.getBlockState(pos.below()).is(state.getBlock());
+        }
+        if (state.hasProperty(BlockStateProperties.BED_PART) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+            BlockState foot = level.getBlockState(pos.relative(state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite()));
+            return foot.is(state.getBlock()) && foot.getValue(BlockStateProperties.BED_PART) == BedPart.FOOT;
+        }
+        return true;
+    }
+
+    /**
+     * Al quitar o restaurar una mitad de puerta, cama o planta alta no se avisa a los bloques de al lado: si no, la otra mitad
+     * se rompería sola (soltando el objeto al suelo) antes de que el gadget llegue a ella.
+     */
+    private static final int PART_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    private static int flags(BlockState state) {
+        return multipart(state) ? PART_FLAGS : Block.UPDATE_ALL;
+    }
+
+    /** Puertas, camas y plantas de dos bloques: el intercambiador no las toca (rompería la otra mitad). */
+    static boolean multipart(BlockState state) {
+        return state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART);
     }
 
     /** Si se puede quitar o cambiar: no es aire, no es irrompible y no guarda datos (cofres, hornos…). */
@@ -563,10 +637,55 @@ public final class GadgetService {
                 || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())) {
             return false;
         }
-        if (removing) {
-            BlockEntity be = level.getBlockEntity(pos);
-            return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, be);
+        // El evento de romper de Fabric también al poner: los mods de terreno que no te dejan romper ahí tampoco te dejarán
+        // llenarlo de bloques con un gadget.
+        BlockEntity be = level.getBlockEntity(pos);
+        return PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, be);
+    }
+
+    /** El estado con la forma que le dan los bloques de al lado (vallas, paneles, escaleras). Aire si no puede estar ahí. */
+    private static BlockState shaped(ServerLevel level, BlockPos pos, BlockState state) {
+        if (multipart(state)) {
+            return state; // las dos mitades se ponen por separado y se encuentran solas
         }
+        return Block.updateFromNeighbourShapes(state, level, pos);
+    }
+
+    /** Lo que soltaría el bloque picado con toque de seda. */
+    static List<ItemStack> silkDrops(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
+        ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
+        tool.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), 1);
+        return Block.getDrops(state, level, pos, null, player, tool);
+    }
+
+    private static void giveAll(ServerPlayer player, List<ItemStack> stacks) {
+        if (player.isCreative()) {
+            return;
+        }
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty() && !player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+        }
+    }
+
+    /** Quita todos esos objetos si los hay; si falta alguno, no quita nada. */
+    private static boolean takeAll(ServerPlayer player, List<ItemStack> stacks) {
+        if (player.isCreative()) {
+            return true;
+        }
+        Map<Item, Integer> need = new HashMap<>();
+        for (ItemStack s : stacks) {
+            if (!s.isEmpty()) {
+                need.merge(s.getItem(), s.getCount(), Integer::sum);
+            }
+        }
+        for (Map.Entry<Item, Integer> e : need.entrySet()) {
+            if (player.getInventory().countItem(e.getKey()) < e.getValue()) {
+                return false;
+            }
+        }
+        need.forEach((item, count) -> take(player, item, count));
         return true;
     }
 

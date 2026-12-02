@@ -16,20 +16,17 @@ import team.reborn.energy.api.EnergyStorage;
 import java.util.List;
 
 /**
- * Portabaterías con la carga encendida: una vez por segundo pasa energía de sus baterías a los objetos con energía del
- * inventario (gadgets de Caritech y objetos de otros mods con Team Reborn Energy, como los de Oritech).
+ * Portabaterías con la carga encendida: cada tick pasa energía de sus baterías a los objetos con energía del inventario
+ * (gadgets de Caritech y objetos de otros mods con Team Reborn Energy, como los de Oritech), hasta lo que acepte cada objeto.
  */
 public final class BatteryPackCharger {
-    /** Lo que puede dar un portabaterías por segundo a cada objeto. */
-    static final long PER_ITEM = GadgetRules.TRANSFER * 20;
+    /** Lo que puede dar un portabaterías por tick a cada objeto (cada objeto, además, pone su propio límite). */
+    static final long PER_ITEM = GadgetRules.TRANSFER;
 
     private BatteryPackCharger() {
     }
 
     static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 20 != 0) {
-            return;
-        }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.isSpectator()) {
                 continue;

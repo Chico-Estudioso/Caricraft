@@ -209,10 +209,10 @@ public class GigaconstructorMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            // Las baterías van primero a descargar; lo demás (gadgets, objetos de otros mods), primero a cargar.
-            int first = stack.getItem() instanceof com.chicoestudioso.caricraft.item.BatteryBlockItem ? DISCHARGE : CHARGE;
-            int second = first == DISCHARGE ? CHARGE : DISCHARGE;
-            boolean moved = moveItemStackTo(stack, first, first + 1, false) || moveItemStackTo(stack, second, second + 1, false);
+            // Las baterías, solo a descargar; lo demás (gadgets, objetos de otros mods), a cargar y, si no se puede, a descargar.
+            boolean moved = stack.getItem() instanceof com.chicoestudioso.caricraft.item.BatteryBlockItem
+                    ? moveItemStackTo(stack, DISCHARGE, DISCHARGE + 1, false)
+                    : moveItemStackTo(stack, CHARGE, CHARGE + 1, false) || moveItemStackTo(stack, DISCHARGE, DISCHARGE + 1, false);
             if (!moved) {
                 return ItemStack.EMPTY;
             }

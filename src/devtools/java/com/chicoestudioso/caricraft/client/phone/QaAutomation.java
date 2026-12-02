@@ -108,6 +108,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptLeague();
         } else if ("MA".equals(role)) {
             scriptMechArmor();
+        } else if ("GG".equals(role)) {
+            scriptGadgets();
         } else {
             scriptB();
         }
@@ -4539,4 +4541,291 @@ public final class QaAutomation implements ClientModInitializer {
         then(10, () -> log("MA fin"));
     }
 
+
+    // ------------------------------------------------------------------ rol GG: Caritech 4 (gadgets)
+
+    /** Gigaconstructor, portabaterías y los cuatro gadgets en supervivencia (materiales y energía de verdad). */
+    private void scriptGadgets() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("effect give @s minecraft:saturation 99999 1 true");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("fill -12 -60 -10 12 -45 20 air");
+            cmd("gamerule sendCommandFeedback false");
+            cmd("tp @s 0 -60 -7 0 30");
+            cmd("clear @s");
+            cmd("carins give Dev1 2000");
+            cmd("setblock 2 -60 -6 minecraft:crafting_table");
+            cmd("give @s caricraft:circuit 11");
+            cmd("give @s caricraft:copper_coil 6");
+            cmd("give @s minecraft:iron_ingot 28");
+            cmd("give @s minecraft:redstone 8");
+            cmd("give @s minecraft:diamond 2");
+            cmd("give @s minecraft:iron_pickaxe");
+            cmd("give @s minecraft:gold_ingot 4");
+            cmd("give @s minecraft:leather 2");
+            cmd("give @s minecraft:chest");
+            cmd("give @s caricraft:battery_iron[team_reborn_energy:energy=1000000] 3");
+        });
+        then(30, () -> act(PhoneAction.BUY_ITEM, "gigaconstructor"));
+        then(20, () -> act(PhoneAction.GIGA_OPEN, ""));
+        then(20, () -> {
+            logRecentNotices(2);
+            log("GG menú: " + Minecraft.getInstance().player.containerMenu.getClass().getSimpleName());
+        });
+        for (int i = 0; i < 5; i++) {
+            final int recipe = i;
+            then(6, () -> Minecraft.getInstance().gameMode.handleInventoryButtonClick(Minecraft.getInstance().player.containerMenu.containerId, recipe));
+        }
+        then(20, () -> logGadgetItems("GG tras fabricar"));
+        then(5, () -> quickMove("caricraft:battery_iron"));
+        then(5, () -> quickMove("caricraft:building_gadget"));
+        then(45, () -> log("GG energía: Gigaconstructor=" + gigaEnergy() + " constructor=" + energyOf("caricraft:building_gadget")));
+        shot("gg01_gigaconstructor");
+        then(5, () -> quickMoveSlot(1));
+        then(5, () -> quickMove("caricraft:copy_paste_gadget"));
+        then(45, () -> log("GG energía: Gigaconstructor=" + gigaEnergy() + " copiar=" + energyOf("caricraft:copy_paste_gadget")));
+        then(5, () -> quickMoveSlot(1));
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        // Portabaterías: dos baterías dentro y la carga encendida (carga los otros dos gadgets).
+        then(10, () -> {
+            bring("caricraft:battery_pack");
+        });
+        then(5, () -> Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND));
+        then(15, () -> {
+            log("GG menú portabaterías: " + Minecraft.getInstance().player.containerMenu.getClass().getSimpleName());
+            quickMove("caricraft:battery_iron");
+        });
+        then(5, () -> quickMove("caricraft:battery_iron"));
+        then(5, () -> Minecraft.getInstance().gameMode.handleInventoryButtonClick(Minecraft.getInstance().player.containerMenu.containerId, 0));
+        shot("gg02_portabaterias");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        then(50, () -> log("GG carga del portabaterías: intercambio=" + energyOf("caricraft:exchanging_gadget") + " destrucción="
+                + energyOf("caricraft:destruction_gadget") + " pack=" + energyOf("caricraft:battery_pack")));
+
+        // Construcción: material, columna vertical, suelo y deshacer.
+        then(5, () -> {
+            cmd("tp @s 0 -60 -7 0 30");
+            cmd("setblock 1 -60 -4 minecraft:stone_bricks");
+            cmd("give @s minecraft:stone_bricks 64");
+            bring("caricraft:building_gadget");
+        });
+        sneakUse(1, -60, -4, net.minecraft.core.Direction.UP);
+        then(10, () -> {
+            log("GG material: " + overlay());
+            act2(PhoneAction.GADGET_SET, "mode", "vertical_column");
+        });
+        then(8, () -> {
+            act2(PhoneAction.GADGET_SET, "range", "5");
+            cmd("tp @s 0 -60 -3 0 30");
+        });
+        then(8, () -> useOn(0, -61, 0, net.minecraft.core.Direction.UP));
+        then(20, () -> log("GG columna: bloques=" + count("minecraft:stone_bricks", 0, -60, 0, 0, -50, 0) + " inventario="
+                + itemCount("minecraft:stone_bricks") + " energía=" + energyOf("caricraft:building_gadget") + " | " + overlay()));
+        then(5, () -> act2(PhoneAction.GADGET_SET, "mode", "horizontal_wall"));
+        then(8, () -> {
+            act2(PhoneAction.GADGET_SET, "range", "3");
+            cmd("tp @s -3 -60 -1 0 30");
+        });
+        then(8, () -> useOn(-3, -61, 3, net.minecraft.core.Direction.UP));
+        then(20, () -> log("GG suelo: bloques=" + count("minecraft:stone_bricks", -6, -60, 0, 0, -60, 6) + " inventario="
+                + itemCount("minecraft:stone_bricks") + " | " + overlay()));
+        then(5, () -> act(PhoneAction.GADGET_UNDO, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("GG deshacer suelo: bloques=" + count("minecraft:stone_bricks", -6, -60, 0, 0, -60, 6) + " inventario="
+                    + itemCount("minecraft:stone_bricks"));
+        });
+        // Vista previa de un muro vertical de 5.
+        then(5, () -> {
+            act2(PhoneAction.GADGET_SET, "mode", "vertical_wall");
+            cmd("tp @s -1 -60 -7 0 35");
+        });
+        then(8, () -> act2(PhoneAction.GADGET_SET, "range", "5"));
+        shot("gg03_vista_previa");
+
+        // Intercambio: superficie de 3×3 de hierba a tablones (devuelve la hierba).
+        then(5, () -> {
+            cmd("tp @s 0 -60 -7 0 30");
+            cmd("setblock -1 -60 -4 minecraft:oak_planks");
+            cmd("give @s minecraft:oak_planks 20");
+            bring("caricraft:exchanging_gadget");
+        });
+        sneakUse(-1, -60, -4, net.minecraft.core.Direction.UP);
+        then(8, () -> {
+            act2(PhoneAction.GADGET_SET, "range", "3");
+            cmd("tp @s -3 -60 -1 0 30");
+        });
+        then(8, () -> useOn(-3, -61, 3, net.minecraft.core.Direction.UP));
+        then(20, () -> log("GG intercambio: tablones en el suelo=" + count("minecraft:oak_planks", -6, -61, 0, 0, -61, 6) + " tablones="
+                + itemCount("minecraft:oak_planks") + " hierba devuelta=" + itemCount("minecraft:grass_block") + " | " + overlay()));
+
+        // Destrucción: caja 3×3×1 contra la columna (quita 3) y deshacer.
+        then(5, () -> {
+            bring("caricraft:destruction_gadget");
+            cmd("tp @s 0 -60 -3 0 0");
+        });
+        then(8, () -> useOn(0, -58, 0, net.minecraft.core.Direction.NORTH));
+        then(20, () -> log("GG destrucción: columna=" + count("minecraft:stone_bricks", 0, -60, 0, 0, -50, 0) + " | " + overlay()));
+        then(5, () -> act(PhoneAction.GADGET_UNDO, ""));
+        then(20, () -> log("GG deshacer destrucción: columna=" + count("minecraft:stone_bricks", 0, -60, 0, 0, -50, 0)));
+
+        // Copiar y pegar: caseta 3×3×3 de tablones con puerta y antorcha dentro.
+        then(5, () -> {
+            cmd("fill 6 -60 6 8 -58 8 minecraft:oak_planks hollow");
+            cmd("setblock 7 -59 7 minecraft:torch");
+            cmd("setblock 7 -60 6 minecraft:oak_door[half=lower,facing=north]");
+            cmd("setblock 7 -59 6 minecraft:oak_door[half=upper,facing=north]");
+            bring("caricraft:copy_paste_gadget");
+            cmd("tp @s 7 -60 3 0 20");
+        });
+        then(10, () -> useOn(6, -60, 6, net.minecraft.core.Direction.UP));
+        then(10, () -> log("GG esquina 1: " + overlay()));
+        sneakUse(8, -58, 8, net.minecraft.core.Direction.UP);
+        then(15, () -> log("GG copiado: " + overlay() + " materiales=" + com.chicoestudioso.caricraft.item.GadgetData.materials(held())));
+        then(5, () -> Minecraft.getInstance().setScreen(new com.chicoestudioso.caricraft.client.caritech.GadgetScreen(
+                net.minecraft.world.InteractionHand.MAIN_HAND)));
+        shot("gg04_materiales");
+        then(5, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("give @s minecraft:oak_door");
+            cmd("give @s minecraft:torch");
+            act2(PhoneAction.GADGET_SET, "mode", "paste");
+            // Pegar de lejos (10 bloques): sin bloque al alcance de la mano, el servidor traza el rayo del gadget.
+            cmd("tp @s 5 -60 -2 facing 0 -61 8");
+        });
+        then(10, () -> {
+            log("GG mirando a: " + Minecraft.getInstance().hitResult.getType());
+            Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(25, () -> log("GG pegado: tablones=" + count("minecraft:oak_planks", -1, -60, 1, 5, -58, 7) + " puerta="
+                + count("minecraft:oak_door", -1, -60, 1, 5, -58, 7) + " antorcha=" + count("minecraft:torch", -1, -60, 1, 5, -58, 7)
+                + " tablones en inventario=" + itemCount("minecraft:oak_planks") + " | " + overlay()));
+        then(5, () -> cmd("tp @s 6 -58 -3 facing 2 -59 4"));
+        shot("gg05_pegado");
+        then(5, () -> act(PhoneAction.GADGET_UNDO, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            log("GG deshacer pegado: tablones=" + count("minecraft:oak_planks", -1, -60, 1, 5, -58, 7) + " inventario="
+                    + itemCount("minecraft:oak_planks") + " puertas=" + itemCount("minecraft:oak_door"));
+        });
+
+        // Aventura: no se puede construir.
+        then(5, () -> {
+            cmd("gamemode adventure");
+            cmd("tp @s -6 -60 -5 0 30");
+            bring("caricraft:building_gadget");
+        });
+        then(10, () -> useOn(-6, -61, -2, net.minecraft.core.Direction.UP));
+        then(20, () -> log("GG aventura: bloques=" + count("minecraft:stone_bricks", -9, -60, -5, -3, -50, 1)));
+        then(5, () -> {
+            cmd("gamemode survival");
+            Minecraft.getInstance().setScreen(new PhoneScreen());
+            phone().navigate(PhonePage.GIGACONSTRUCTOR);
+        });
+        shot("gg06_app");
+        then(10, () -> log("GG fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void sneakUse(int x, int y, int z, net.minecraft.core.Direction face) {
+        then(5, () -> Minecraft.getInstance().options.keyShift.setDown(true));
+        then(6, () -> useOn(x, y, z, face));
+        then(6, () -> Minecraft.getInstance().options.keyShift.setDown(false));
+    }
+
+    private static net.minecraft.world.item.ItemStack held() {
+        return Minecraft.getInstance().player.getMainHandItem();
+    }
+
+    /** Pone el objeto en la mano (si está en la mochila, lo cambia al último hueco de la barra). */
+    private static void bring(String itemId) {
+        Minecraft mc = Minecraft.getInstance();
+        var inv = mc.player.getInventory();
+        for (int i = 0; i < 9; i++) {
+            if (new ItemStackLike(inv.getItem(i)).id().equals(itemId)) {
+                inv.selected = i;
+                return;
+            }
+        }
+        for (int i = 9; i < 36; i++) {
+            if (new ItemStackLike(inv.getItem(i)).id().equals(itemId)) {
+                mc.gameMode.handleInventoryMouseClick(mc.player.inventoryMenu.containerId, i, 8,
+                        net.minecraft.world.inventory.ClickType.SWAP, mc.player);
+                inv.selected = 8;
+                return;
+            }
+        }
+        log("GG no encuentro " + itemId);
+    }
+
+    private static void quickMove(String itemId) {
+        Minecraft mc = Minecraft.getInstance();
+        var menu = mc.player.containerMenu;
+        int best = -1;
+        long bestEnergy = -1;
+        for (int i = 0; i < menu.slots.size(); i++) {
+            var slot = menu.slots.get(i);
+            if (slot.container == mc.player.getInventory() && slot.hasItem() && new ItemStackLike(slot.getItem()).id().equals(itemId)) {
+                long e = team.reborn.energy.api.base.SimpleEnergyItem.getStoredEnergyUnchecked(slot.getItem());
+                if (e > bestEnergy) {
+                    best = i;
+                    bestEnergy = e;
+                }
+            }
+        }
+        if (best < 0) {
+            log("GG sin " + itemId + " en el menú");
+            return;
+        }
+        quickMoveSlot(best);
+    }
+
+    private static void quickMoveSlot(int index) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, index, 0,
+                net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+    }
+
+    private static long gigaEnergy() {
+        return Minecraft.getInstance().player.containerMenu instanceof com.chicoestudioso.caricraft.menu.GigaconstructorMenu m ? m.energy() : -1;
+    }
+
+    private static String energyOf(String itemId) {
+        var inv = Minecraft.getInstance().player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var stack = inv.getItem(i);
+            if (!stack.isEmpty() && new ItemStackLike(stack).id().equals(itemId)) {
+                if (stack.getItem() instanceof com.chicoestudioso.caricraft.item.BatteryPackItem) {
+                    return com.chicoestudioso.caricraft.item.BatteryPackItem.stored(stack) + "";
+                }
+                return team.reborn.energy.api.base.SimpleEnergyItem.getStoredEnergyUnchecked(stack) + "";
+            }
+        }
+        return "(no está)";
+    }
+
+    private static int count(String blockId, int x1, int y1, int z1, int x2, int y2, int z2) {
+        var level = Minecraft.getInstance().level;
+        int n = 0;
+        for (var pos : net.minecraft.core.BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2)) {
+            if (net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString().equals(blockId)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static void logGadgetItems(String label) {
+        StringBuilder b = new StringBuilder(label).append(":");
+        for (String id : new String[]{"caricraft:building_gadget", "caricraft:exchanging_gadget", "caricraft:destruction_gadget",
+                "caricraft:copy_paste_gadget", "caricraft:battery_pack", "caricraft:circuit", "caricraft:copper_coil", "minecraft:iron_ingot"}) {
+            b.append(' ').append(id.substring(id.indexOf(':') + 1)).append('=').append(itemCount(id));
+        }
+        log(b.toString());
+    }
 }

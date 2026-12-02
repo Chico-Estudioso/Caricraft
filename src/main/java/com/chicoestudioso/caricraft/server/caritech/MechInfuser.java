@@ -120,7 +120,7 @@ public final class MechInfuser {
             return ActionResult.fail("mech_disabled");
         }
         if (!core.shop().hasApp(party, AppCatalog.MECH_INFUSER)) {
-            return ActionResult.fail("app_locked");
+            return ActionResult.fail("app_locked", AppCatalog.MECH_INFUSER);
         }
         if (needReady && !ready(party, cfg)) {
             return ActionResult.fail("mech_not_ready", cfg.mechDiamondBlocks, cfg.mechEmeraldBlocks);

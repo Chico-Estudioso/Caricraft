@@ -10,12 +10,13 @@ Estado: aprobada para el MVP (M1). Versiones en `docs/ENVIRONMENT_AUDIT.md`.
 | `config` | común | `config/caricraft.json` (precios, recompensas, límites). |
 | `item` | común | Registro del ítem CariPhone y su vínculo con el dueño (`PhoneBinding`). |
 | `network` | común | Payloads tipados y DTO del snapshot. |
-| `server` | servidor | `SavedData`, códec NBT, manejador de acciones, constructor de snapshots, seguimiento de progreso, comandos `/carins` y `/caricraft`. |
+| `server` | servidor | `SavedData`, códec NBT, manejador de acciones, constructor de snapshots, seguimiento de progreso, comandos `/carins` y `/caricraft`. `server/gadget`: lo que hacen los gadgets de Caritech 4 (obras repartidas en ticks, deshacer, protecciones y plantillas en el mundo). |
 | `mixin` | común (efecto en servidor) | `ItemStack.onCraftedBy` (objetivo de fabricar), filtro de mobs del desafío y CariPhone personal (no tirar, no guardar en contenedores, no perder al morir). |
 | `integration.cobblemon` | servidor | Adaptador opcional; se carga solo si Cobblemon está presente. |
 | `integration.rct` | servidor | Radical Cobblemon Trainers: level cap y campeones por reflexión (`RctBridge`) y combates de la Mini Liga con rctapi (`LeagueBattles`, solo si rctapi y Cobblemon están). El servidor solo ve la interfaz `LeagueBackend`. |
 | `integration.cobbledollars` | servidor | CobbleDollars por reflexión (`CobbleDollarsBridge`): saldo en ₽ para la tienda, la venta y los premios. |
 | `block`, `entity` | común | Bloques y entidades propios: Caritech (cables, baterías, generadores, máquinas), lápidas y los compañeros de Caricraft & Compañía. |
+| `menu` | común | Menús con huecos que no son el CariPhone: Gigaconstructor y portabaterías (Caritech 4). El servidor manda; el cliente solo pinta y pulsa botones. |
 | `client` (source set `client`) | cliente | Pantalla del CariPhone, temas, caché del snapshot, tecla. |
 
 ## Flujo

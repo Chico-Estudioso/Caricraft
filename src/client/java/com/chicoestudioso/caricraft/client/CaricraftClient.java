@@ -37,6 +37,7 @@ public final class CaricraftClient implements ClientModInitializer {
         ClientTrash.register();
         com.chicoestudioso.caricraft.client.phone.MechTooltip.register();
         ClientSort.register();
+        com.chicoestudioso.caricraft.client.caritech.CaritechClient.register();
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.chicoestudioso.caricraft.entity.ModEntities.COMPANION,
                 com.chicoestudioso.caricraft.client.company.CompanionRenderer::new);
         // Clic derecho sobre un compañero: su pantalla de interacción (al estilo de Minecraft Comes Alive).

@@ -33,6 +33,14 @@ public class GadgetItem extends Item implements SimpleEnergyItem {
     };
     /** Lo pone el servidor: qué hacer al usar el gadget en un bloque. */
     public static UseHandler onUse = (player, stack, kind, context) -> InteractionResult.PASS;
+    /** Lo pone el servidor: usar el gadget sobre un bloque lejano (más allá del alcance normal, hasta {@link GadgetRules#RANGE}). */
+    public static FarHandler onFar = (player, stack, kind, hand) -> {
+    };
+
+    /** Lógica del servidor al usar un gadget mirando a un bloque lejano. */
+    public interface FarHandler {
+        void use(ServerPlayer player, ItemStack stack, GadgetKind kind, InteractionHand hand);
+    }
 
     /** Lógica del servidor al usar un gadget sobre un bloque. */
     public interface UseHandler {
@@ -70,7 +78,11 @@ public class GadgetItem extends Item implements SimpleEnergyItem {
             }
             return InteractionResultHolder.success(stack);
         }
-        return InteractionResultHolder.pass(stack);
+        // Sin bloque al alcance de la mano: el servidor busca el bloque al que se mira, hasta 32 bloques.
+        if (!level.isClientSide() && player instanceof ServerPlayer server) {
+            onFar.use(server, stack, kind, hand);
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     @Override

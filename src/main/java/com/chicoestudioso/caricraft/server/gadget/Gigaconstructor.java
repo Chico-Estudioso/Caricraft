@@ -27,7 +27,7 @@ public final class Gigaconstructor {
         }
         Party party = core.partyOf(player.getUUID());
         if (!core.shop().hasApp(party, AppCatalog.GIGACONSTRUCTOR)) {
-            return ActionResult.fail("app_locked");
+            return ActionResult.fail("app_locked", AppCatalog.GIGACONSTRUCTOR);
         }
         int range = core.config().caritech.gigaconstructorTableRange;
         BlockPos table = findTable(player, range);

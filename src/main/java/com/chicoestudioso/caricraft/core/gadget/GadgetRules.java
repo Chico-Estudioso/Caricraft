@@ -10,6 +10,8 @@ public final class GadgetRules {
     public static final long CAPACITY = 500_000;
     /** Lo que entra o sale de un gadget por tick (cargadores, Gigaconstructor, portabaterías). */
     public static final long TRANSFER = 16_384;
+    /** Alcance de los gadgets en bloques (como en Building Gadgets): actúan sobre el bloque al que se mira hasta esa distancia. */
+    public static final int RANGE = 32;
     /** Energía que guarda el Gigaconstructor de cada jugador (entre el hueco de descargar y el de cargar). */
     public static final long GIGA_BUFFER = 2_000_000;
 
