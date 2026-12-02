@@ -65,6 +65,8 @@ final class CommercePages {
         long can = Math.min(town.treasury(), c.withdrawRoom());
         y += card(ui, x, y, w, "minecraft:gold_ingot", Component.translatable("caricraft.commerce.treasury", PhoneText.number(town.treasury()),
                 PhoneText.number(town.treasuryCap()), PhoneText.number(c.withdrawRoom()), PhoneText.number(c.withdrawLimit())), GOLD);
+        y += ui.wrapped(c.bankBonus() > 0 ? Component.translatable("caricraft.commerce.bank_open", c.bankBonus())
+                : Component.translatable("caricraft.commerce.bank_closed"), x + 2, y, w - 4, c.bankBonus() > 0 ? GOLD : ui.theme.textDim()) + 4;
         ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.commerce.withdraw", PhoneText.number(can)),
                 town.mayorIsMe() && can > 0 ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.TOWN_COLLECT, ""));
         y += BUTTON_H + 6;

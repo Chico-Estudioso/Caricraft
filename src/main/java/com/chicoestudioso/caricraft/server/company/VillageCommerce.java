@@ -107,7 +107,8 @@ public final class VillageCommerce {
         return new PhoneSnapshot.CommerceView(mod.core().town().wagesEnabled(), commerce.withdrawRoom(town, level, banker, day),
                 commerce.withdrawLimit(level, banker), stalls, town.inaugurated() && CommerceService.buyerHere(town, day),
                 commerce.buyerRoom(town, level, day), bonus, prices, open, open ? town.market.blackUntil() - gameTime : 0,
-                town.market.blackFlawless(), black);
+                town.market.blackFlawless(), black,
+                TownService.bankOpen(state, now) ? (int) Math.round(mod.core().config().company.bankerIncomeBonus * 100) : 0);
     }
 
     // ------------------------------------------------------------------ puestos

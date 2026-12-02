@@ -2421,5 +2421,8 @@
   "caricraft.mech.statname.knockback_resistance": "resistencia al empuje",
   "caricraft.mech.statname.challenge_defense": "defensa contra el desafío",
   "caricraft.mech.statname.reflect": "reflejo de daño",
-  "caricraft.mech.statname.move_speed": "velocidad"
+  "caricraft.mech.statname.move_speed": "velocidad",
+  "caricraft.commerce.bank_open": "Banco abierto: las ganancias de Carins del dúo llevan un +%s %% extra.",
+  "caricraft.commerce.bank_closed": "Con el banco construido y un banquero trabajando dentro, las ganancias de Carins del dúo llevan un extra.",
+  "caricraft.ledger.bank_bonus": "Banco de la aldea (+%s %%)"
 }

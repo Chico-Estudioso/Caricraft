@@ -2382,5 +2382,8 @@
   "caricraft.mech.statname.knockback_resistance": "knockback resistance",
   "caricraft.mech.statname.challenge_defense": "challenge defence",
   "caricraft.mech.statname.reflect": "damage reflection",
-  "caricraft.mech.statname.move_speed": "speed"
+  "caricraft.mech.statname.move_speed": "speed",
+  "caricraft.commerce.bank_open": "Bank open: the duo's Carins earnings get an extra +%s%%.",
+  "caricraft.commerce.bank_closed": "With the bank built and a banker working inside, the duo's Carins earnings get a bonus.",
+  "caricraft.ledger.bank_bonus": "Village bank (+%s%%)"
 }

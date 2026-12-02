@@ -183,9 +183,10 @@ public record PhoneSnapshot(
      * @param buyerPrices  lo que paga el comprador por cada 64 (ya con su extra), «objeto=precio»
      * @param blackLeft    ticks que le quedan abierto al mercado negro
      */
+    /** @param bankBonus extra del banco sobre las ganancias del dúo, en porcentaje (0 si el banco no está abierto) */
     public record CommerceView(boolean wages, long withdrawRoom, long withdrawLimit, List<StallView> stalls, boolean buyerToday,
                                long buyerRoom, double buyerBonus, List<String> buyerPrices, boolean blackOpen, long blackLeft,
-                               boolean blackFlawless, List<BlackOfferView> black) {
+                               boolean blackFlawless, List<BlackOfferView> black, int bankBonus) {
     }
 
     public record StallView(String id, String name, boolean female, String profession, int discount, List<GoodView> goods) {

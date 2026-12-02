@@ -273,6 +273,14 @@ Ejemplo: 8 trabajadores que cobran 20 y un 20 % de impuesto dejan 32 Carins al d
 Vende lo que sobra del cofre de la aldea de 64 en 64 y deja siempre 64 de cada cosa. Precios por 64 (`merchantPrices`): cosechas 3, troncos 4, pescado 6–8, piedra 1, carbón 8, cobre 6, hierro 16 y oro 24 (en bruto), huevos 2, cuero 6… Como mucho **30 Carins al día por nivel** (`merchantCapPerLevel`). Todo va a la tesorería.
 
 ### Banco
+**Extra del banco:** con la construcción del **banco** en pie (declarada y con sus bloques) y un **banquero** trabajando en ella, **todas las ganancias de Carins del dúo llevan un +2 %** (`bankerIncomeBonus`).
+- Cuenta todo lo que se gana: misiones, libro de misiones, Desafío, ventas, Mini Liga, acuñadoras, asedios, impuestos…
+- **No** cuentan los movimientos internos ni las compras de Carins: sacar de la Hucha, préstamos de la tesorería, el cambio de monedas, devoluciones, el saldo inicial ni lo que da un administrador. Así no se puede ganar dinero metiendo y sacando.
+- El extra sale aparte en el historial del monedero («Banco de la aldea (+2 %)»).
+- La pestaña Comercio de la app Aldea dice si el banco está abierto.
+
+![Banco abierto](img/banco_abierto.png)
+
 Con un **banquero**, la sucursal abre:
 - La tesorería crece mucho (ver la tabla).
 - **Préstamos** de 100 a 2.000 Carins, hasta **250 por nivel** (`loanPerLevel`), con un **10 % de comisión** (`loanFee`). El dinero va al monedero del dúo.
@@ -408,6 +416,7 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `wages` / `wagesMinLevel` | `false` / 3 | Sueldos e impuestos, y nivel de la aldea desde el que cuentan |
 | `buyerCapPerLevel` / `buyerMultiplier` | 150 / 4,0 | Lo más que paga el comprador de mercancías en cada visita (por nivel) y cuánto más que el comerciante |
 | `withdrawPerLevel` | 50 | Lo que el alcalde puede sacar al día de la tesorería, por nivel (el doble con banquero) |
+| `bankerIncomeBonus` | 0.02 | Extra sobre las ganancias de Carins del dúo con el banco construido y un banquero (0 = nada) |
 
 ## Código
 - `core/company`:

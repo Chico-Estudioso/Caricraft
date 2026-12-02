@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **Banco de la aldea: +2 % en las ganancias** (ver `docs/COMPANY.md`). Con la construcción del banco en pie y un banquero trabajando, todas las ganancias de Carins del dúo llevan un +2 % (`company.bankerIncomeBonus`).
+  - Quedan fuera la Hucha, los préstamos, el cambio de monedas y las devoluciones, para que no se pueda ganar dinero metiendo y sacando.
+  - Sale aparte en el historial y la pestaña Comercio dice si el banco está abierto.
+  - Protocolo de red 31.
 - **Infusor mecánico: armaduras** (ver `docs/CARITECH.md`):
   - Cascos, petos, grebas y botas se mecanizan como las herramientas, una pieza de cada tipo por jugador.
   - Tienen estadísticas propias que cuentan mientras se llevan puestas: armadura, dureza, vida máxima, resistencia al empuje, menos daño de los mobs del desafío, reflejo del daño cuerpo a cuerpo y, en las botas, velocidad al andar.

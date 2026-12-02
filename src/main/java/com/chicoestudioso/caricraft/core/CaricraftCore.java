@@ -90,6 +90,19 @@ public final class CaricraftCore {
         this.config = config;
         this.clock = clock;
         this.economy = new EconomyService(config, clock);
+        // Banco de la aldea: con la construcción en pie y un banquero trabajando, las ganancias del dúo llevan un extra.
+        this.economy.setIncomeBonus(wallet -> {
+            double rate = config.company == null ? 0 : config.company.bankerIncomeBonus;
+            if (rate <= 0) {
+                return 0;
+            }
+            for (Party p : state.parties().values()) {
+                if (p.wallet() == wallet) {
+                    return com.chicoestudioso.caricraft.core.company.TownService.bankOpen(p.company(), clock.now()) ? rate : 0;
+                }
+            }
+            return 0;
+        });
         this.chronicle = new ChronicleService(config, clock);
         this.shop = new ShopService(AppCatalog.createDefault(config), economy, chronicle);
         this.missions = new MissionService(missionCatalog, shop, economy, chronicle, config, clock);
