@@ -1,6 +1,34 @@
 # Changelog
 
 ## Unreleased
+- Nada todavía.
+
+## 0.9.0 (2026-12-02)
+Primera versión completa para el servidor **Caricraft 2** (COBBLEVERSE 1.8.0). Desde la 0.1.0 se han añadido todos los bloques grandes del mod:
+- **CariPhone**: secciones, avisos, consejos y teléfono personal e indestructible.
+- **Apps y comodidades**: Mercado, Tienda Élite, Hucha, Rutina, CariCamp, TP Dúo, CariLens y CariBox; además, ordenar el inventario, papelera y limpieza del suelo.
+- **Desafío Dúo**: noches por niveles y categorías, escuadrones, cofres, jefes, Pokémon aliados y pases.
+- **CobbleCari**:
+  - el CobbleCentro con modelos 3D: regalos, intercambio prodigioso, tienda en ₽, caza del día, expediciones y Pokédex del dúo;
+  - suerte y paneles destacados;
+  - **Mini Liga semanal**.
+- **Caricraft & Compañía**:
+  - vecinos con personalidad, CariChat y familia;
+  - aldea con alcalde, oficios, construcciones, defensa, comercio y banco;
+  - **casino con club de entrenadores**.
+- **Caritech**:
+  - energía compatible con Oritech y Tech Reborn;
+  - generadores, máquinas e Infusor mecánico (herramientas y armaduras);
+  - **Gigaconstructor, gadgets de construcción y portabaterías**.
+- **Taller**: encantar a la carta y desencantar.
+- **Libro de misiones** de FTB Quests: 77 capítulos y 1.493 misiones (78 con Oritech).
+
+**Al actualizar desde la 0.1.0**:
+- Instala el mismo JAR en el **servidor y en todos los clientes**: el protocolo de red es el 32 y un cliente de otra versión no se conecta.
+- Los mundos y `config/caricraft.json` se actualizan solos: lo nuevo se crea con sus valores por defecto.
+- El libro de misiones se reescribe solo si no se ha tocado a mano (ver `docs/UPDATING.md`).
+
+Detalle de cada parte, de lo más nuevo a lo más antiguo:
 - **Casino de la aldea: club de entrenadores Pokémon** (ver `docs/CLUB.md`). Necesita CobbleCari, Cari & Company y Caritech activos.
   - **Construcción «Casino»** con la aldea a nivel 3. Pide el **terminal del club** (bloque de Caritech que gasta 32 E/t sin parar: sin energía, el casino cierra), 4 luces y un cartel.
   - Oficio nuevo: **crupier**.

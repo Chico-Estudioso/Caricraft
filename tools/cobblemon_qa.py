@@ -105,10 +105,20 @@ def client_classpath(server_source):
     return ":".join(dict.fromkeys(jars))
 
 
+def mod_version():
+    """La versión del mod en gradle.properties (así el guion no hay que tocarlo al subir de versión)."""
+    with open(os.path.join(REPO, "gradle.properties"), encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("mod_version="):
+                return line.split("=", 1)[1].strip()
+    raise SystemExit("No encuentro mod_version en gradle.properties")
+
+
 def prepare(server_source, work, role=""):
     prefixes = MODS + ROLE_MODS.get(role, ())
-    mod_jar = os.path.join(REPO, "build/libs/caricraft-0.1.0.jar")
-    qa_jar = os.path.join(REPO, "build/qa/caricraft-0.1.0-qa.jar")
+    version = mod_version()
+    mod_jar = os.path.join(REPO, "build/libs/caricraft-%s.jar" % version)
+    qa_jar = os.path.join(REPO, "build/qa/caricraft-%s-qa.jar" % version)
     for jar in (mod_jar, qa_jar):
         if not os.path.exists(jar):
             sys.exit(f"falta {jar}: ejecuta ./gradlew build remapQaJar")

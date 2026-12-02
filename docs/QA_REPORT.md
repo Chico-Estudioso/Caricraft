@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-24 (ampliado el 2026-11-25 con las apps nuevas) · Versión: 0.1.0 + Unreleased
 
+> Desde entonces, cada bloque nuevo hasta la **0.9.0** se ha probado en partida real con su propio rol del guion de QA (lista en `docs/TESTING.md`) y los resultados están en la descripción de su PR.
+
 ## Resumen
 | Área | Resultado |
 |---|---|

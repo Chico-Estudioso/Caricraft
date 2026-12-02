@@ -4,7 +4,7 @@ Qué necesita Caricraft Mod para funcionar, qué mods opcionales aprovecha y qu�
 
 Leyenda: **Obligatoria** = sin ella no arranca. **Opcional** = si está, se activa algo más; si no, el resto funciona igual.
 
-Las versiones y requisitos salen del `fabric.mod.json` de cada JAR (comprobado el 2026-11-29). Caricraft no incluye ni redistribuye ningún mod de esta lista, salvo **Team Reborn Energy**, la librería de energía de Caritech (MIT), que va dentro de su JAR.
+Las versiones y requisitos salen del `fabric.mod.json` de cada JAR (comprobado el 2026-11-29; revisado para la 0.9.0 el 2026-12-02: Caritech 4 y el casino **no añaden dependencias**, usan Team Reborn Energy, que ya iba dentro, y Cobblemon como opcional). Caricraft no incluye ni redistribuye ningún mod de esta lista, salvo **Team Reborn Energy**, la librería de energía de Caritech (MIT), que va dentro de su JAR.
 
 ## Caricraft Mod
 
