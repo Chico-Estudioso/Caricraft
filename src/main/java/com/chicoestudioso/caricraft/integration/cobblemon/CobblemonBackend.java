@@ -304,6 +304,72 @@ final class CobblemonBackend implements PokemonBackend {
         return out;
     }
 
+    @Override
+    public com.chicoestudioso.caricraft.core.club.ClubMon clubMon(String speciesId, int level) {
+        com.cobblemon.mod.common.pokemon.Species species;
+        try {
+            species = PokemonSpecies.getByName(speciesArg(speciesId));
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (species == null) {
+            return null;
+        }
+        var stats = species.getBaseStats();
+        int[] base = {stats.getOrDefault(Stats.HP, 50), stats.getOrDefault(Stats.ATTACK, 50), stats.getOrDefault(Stats.DEFENCE, 50),
+                stats.getOrDefault(Stats.SPECIAL_ATTACK, 50), stats.getOrDefault(Stats.SPECIAL_DEFENCE, 50), stats.getOrDefault(Stats.SPEED, 50)};
+        List<String> types = new ArrayList<>();
+        types.add(species.getPrimaryType().getName().toLowerCase(java.util.Locale.ROOT));
+        if (species.getSecondaryType() != null) {
+            types.add(species.getSecondaryType().getName().toLowerCase(java.util.Locale.ROOT));
+        }
+        var status = com.cobblemon.mod.common.api.moves.categories.DamageCategories.INSTANCE.getSTATUS();
+        var special = com.cobblemon.mod.common.api.moves.categories.DamageCategories.INSTANCE.getSPECIAL();
+        List<com.chicoestudioso.caricraft.core.club.ClubMove> all = new ArrayList<>();
+        for (com.cobblemon.mod.common.api.moves.MoveTemplate move : species.getMoves().getLevelUpMovesUpTo(Math.max(1, level))) {
+            if (move.getDamageCategory() == status || move.getPower() <= 0) {
+                continue;
+            }
+            int accuracy = move.getAccuracy() <= 0 ? 0 : (int) Math.round(move.getAccuracy());
+            all.add(new com.chicoestudioso.caricraft.core.club.ClubMove(move.getName(),
+                    move.getElementalType().getName().toLowerCase(java.util.Locale.ROOT), (int) Math.round(move.getPower()),
+                    move.getDamageCategory() == special, accuracy));
+        }
+        // Los cuatro más fuertes, a poder ser de tipos distintos (así el combate tiene variedad).
+        all.sort((a, b) -> Integer.compare(b.power(), a.power()));
+        List<com.chicoestudioso.caricraft.core.club.ClubMove> moves = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (var m : all) {
+            if (moves.size() < 4 && seen.add(m.type())) {
+                moves.add(m);
+            }
+        }
+        for (var m : all) {
+            if (moves.size() < 4 && !moves.contains(m)) {
+                moves.add(m);
+            }
+        }
+        return com.chicoestudioso.caricraft.core.club.ClubMon.of(speciesArg(speciesId), level, types, base, moves);
+    }
+
+    private static List<com.chicoestudioso.caricraft.core.cobbleverse.WonderPool.Candidate> clubPool;
+
+    @Override
+    public List<String> clubRivals(int level) {
+        if (clubPool == null) {
+            clubPool = wonderCandidates();
+        }
+        int maxStage = level < 20 ? 1 : level < 36 ? 2 : 3;
+        int minStage = level >= 45 ? 2 : 1;
+        List<String> out = new ArrayList<>();
+        for (var c : clubPool) {
+            if (c.stage() <= maxStage && c.stage() >= Math.min(minStage, maxStage)) {
+                out.add(c.species());
+            }
+        }
+        return out;
+    }
+
     private static Pokemon find(ServerPlayer player, UUID uuid) {
         PlayerPartyStore party = store(player);
         for (int slot = 0; slot < party.size(); slot++) {

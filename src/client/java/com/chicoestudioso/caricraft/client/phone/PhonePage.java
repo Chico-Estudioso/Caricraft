@@ -29,6 +29,7 @@ public enum PhonePage {
     MECH_INFUSER("mech_infuser"),
     MINTERS("minters"),
     GIGACONSTRUCTOR("gigaconstructor"),
+    CLUB("club"),
     MANAGE("manage"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);

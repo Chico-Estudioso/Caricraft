@@ -343,6 +343,9 @@ public final class VillageDefense {
                     if (state.is(ModBlocks.VILLAGE_MILL)) {
                         counts.merge("mill", 1, Integer::sum);
                     }
+                    if (state.is(ModBlocks.CLUB_TERMINAL)) {
+                        counts.merge("club", 1, Integer::sum);
+                    }
                     ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
                     if ("cobblemon".equals(id.getNamespace())) {
                         if ("pasture".equals(id.getPath())) {
@@ -371,6 +374,13 @@ public final class VillageDefense {
         if (v == null) {
             return ActionResult.fail("company_no_village");
         }
+        if (type == BuildingType.CASINO) {
+            CompanyManager.recountBeds(mod.server(), party.company());
+            ActionResult club = com.chicoestudioso.caricraft.server.club.ClubManager.canBuild(mod, party);
+            if (club != null) {
+                return club;
+            }
+        }
         String dimension = player.level().dimension().location().toString();
         BlockPos pos = player.blockPosition();
         double dx = pos.getX() - v.x();
@@ -390,6 +400,7 @@ public final class VillageDefense {
         d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true, 1,
                 counts.getOrDefault(type.capacityGroup(), 0)));
         CompanyManager.refreshAll(mod.server(), party);
+        CompanyManager.recountBeds(mod.server(), party.company());
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 2, 1, 2, 0.02);
         mod.markDirty();
         return ActionResult.ok("town_build_ok", "caricraft.building." + type.id());

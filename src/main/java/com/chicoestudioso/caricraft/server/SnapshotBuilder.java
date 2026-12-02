@@ -121,7 +121,8 @@ public final class SnapshotBuilder {
                         com.chicoestudioso.caricraft.server.workshop.Workshop.infuserLock(core, party)),
                 com.chicoestudioso.caricraft.server.company.CompanyManager.view(mod, player, party),
                 com.chicoestudioso.caricraft.server.caritech.MechInfuser.view(mod, player, party),
-                com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party));
+                com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party),
+                com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party));
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */

@@ -61,6 +61,7 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.company.CompanyService company;
     private final com.chicoestudioso.caricraft.core.company.FamilyService family;
     private final com.chicoestudioso.caricraft.core.company.TownService town;
+    private final com.chicoestudioso.caricraft.core.club.ClubService club;
     private final com.chicoestudioso.caricraft.core.company.ChatService chat;
     private final com.chicoestudioso.caricraft.core.cobbleverse.BannerService banners;
     private final com.chicoestudioso.caricraft.core.company.RecruitService recruit;
@@ -123,6 +124,7 @@ public final class CaricraftCore {
         this.company = new com.chicoestudioso.caricraft.core.company.CompanyService(config, economy);
         this.family = new com.chicoestudioso.caricraft.core.company.FamilyService(config, state);
         this.town = new com.chicoestudioso.caricraft.core.company.TownService(config, economy);
+        this.club = new com.chicoestudioso.caricraft.core.club.ClubService(config, economy);
         this.chat = new com.chicoestudioso.caricraft.core.company.ChatService();
         this.recruit = new com.chicoestudioso.caricraft.core.company.RecruitService(config, economy);
         this.commerce = new com.chicoestudioso.caricraft.core.company.CommerceService(config, economy);
@@ -139,6 +141,11 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.FamilyService family() {
         return family;
+    }
+
+    /** Club de entrenadores del casino de la aldea. */
+    public com.chicoestudioso.caricraft.core.club.ClubService club() {
+        return club;
     }
 
     public com.chicoestudioso.caricraft.core.company.TownService town() {

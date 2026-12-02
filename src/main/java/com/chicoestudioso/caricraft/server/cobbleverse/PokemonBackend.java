@@ -127,4 +127,17 @@ public interface PokemonBackend {
 
     /** La captura de un Pokémon (creado, cargado o quitado) en términos del núcleo. */
     com.chicoestudioso.caricraft.core.cobbleverse.CaptureInfo captureInfo(Object pokemon);
+
+    /**
+     * Club del casino: ese Pokémon a ese nivel (tipos, estadísticas base y hasta cuatro movimientos que hacen daño de los que
+     * aprende subiendo de nivel), o {@code null} si la especie no existe.
+     */
+    default com.chicoestudioso.caricraft.core.club.ClubMon clubMon(String species, int level) {
+        return null;
+    }
+
+    /** Club del casino: especies para los rivales a ese nivel (sin legendarios y de una etapa que encaje con el nivel). */
+    default List<String> clubRivals(int level) {
+        return List.of();
+    }
 }

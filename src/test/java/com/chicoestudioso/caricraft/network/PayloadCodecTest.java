@@ -171,7 +171,19 @@ class PayloadCodecTest {
                         List.of(new PhoneSnapshot.MechItem(0, "minecraft:diamond_sword", "sword", true, true, false, 4,
                                 List.of("damage:rare", "crit:epic"), List.of("reach:common", "lifesteal:rare", "damage:legendary"), 2, 8, 9, "red"))),
                 new PhoneSnapshot.CaritechView(true, true, List.of(new PhoneSnapshot.MinterView("minecraft:overworld|1|64|2",
-                        "minecraft:overworld", 1, 64, 2, "Alice", true, 12, 147, 512, true)), 2));
+                        "minecraft:overworld", 1, 64, 2, "Alice", true, 12, 147, 512, true)), 2),
+                new PhoneSnapshot.ClubView("open", 3, 3, 10, 500, 1200, 1500, 4, 6,
+                        List.of(new PhoneSnapshot.ClubTrainerView("c1", "Lola", true, 22, List.of(new PhoneSnapshot.ClubMonView("cobblemon:squirtle",
+                                22, 60, List.of("water"))), 3, 1, 276, false)),
+                        List.of(new PhoneSnapshot.ClubCandidateView("c2", "Pepe", false)),
+                        List.of(new PhoneSnapshot.ClubMatchView(0, "c1", "Lola", 22, List.of(new PhoneSnapshot.ClubMonView("cobblemon:squirtle",
+                                22, 60, List.of("water"))), "Bruno", 3, List.of(new PhoneSnapshot.ClubMonView("cobblemon:charmander", 21, 55,
+                                List.of("fire"))), 21, 180, 200, -1, "", 0, 0)),
+                        List.of("cobblemon:squirtle", "cobblemon:pikachu"),
+                        new PhoneSnapshot.ClubReplayView(7L, "Lola", "Bruno", 3, List.of(new PhoneSnapshot.ClubMonView("cobblemon:squirtle", 22, 60,
+                                List.of("water"))), List.of(new PhoneSnapshot.ClubMonView("cobblemon:charmander", 21, 55, List.of("fire"))),
+                                List.of(new PhoneSnapshot.ClubEventView("MOVE", 0, 0, "water_gun", "water", 31, 24, 55, 1, false)), 0, "home", 100,
+                                180, true)));
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
     }

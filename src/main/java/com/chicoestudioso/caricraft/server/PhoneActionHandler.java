@@ -102,6 +102,16 @@ public final class PhoneActionHandler {
                 case GADGET_SET -> payload.arg1().length() <= 16 && payload.arg2().length() <= 16
                         ? com.chicoestudioso.caricraft.server.gadget.GadgetService.set(player, payload.arg1(), payload.arg2()) : invalid();
                 case GADGET_UNDO -> com.chicoestudioso.caricraft.server.gadget.GadgetService.undo(player);
+                case CLUB_ENROLL -> payload.arg1().length() <= 36
+                        ? com.chicoestudioso.caricraft.server.club.ClubManager.enroll(mod, player, payload.arg1(), true) : invalid();
+                case CLUB_LEAVE -> payload.arg1().length() <= 36
+                        ? com.chicoestudioso.caricraft.server.club.ClubManager.enroll(mod, player, payload.arg1(), false) : invalid();
+                case CLUB_RECOMMEND -> payload.arg1().length() <= 36 && payload.arg2().length() <= 80
+                        ? com.chicoestudioso.caricraft.server.club.ClubManager.recommend(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case CLUB_TRAIN -> payload.arg1().length() <= 36
+                        ? com.chicoestudioso.caricraft.server.club.ClubManager.train(mod, player, payload.arg1()) : invalid();
+                case CLUB_PLAY -> payload.arg1().length() <= 4 && payload.arg2().length() <= 24
+                        ? com.chicoestudioso.caricraft.server.club.ClubManager.play(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CV_BANNER_PULL -> payload.arg1().length() <= 2
                         ? com.chicoestudioso.caricraft.server.cobbleverse.BannerManager.pull(mod, player, payload.arg1()) : invalid();
                 case CV_CRATE -> payload.arg1().length() <= 48

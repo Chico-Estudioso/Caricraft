@@ -33,6 +33,13 @@ class StateCodecTest {
         f.state.profiles().get(f.bob).setPhoneSerial(4);
         f.state.profiles().get(f.bob).setTipsEnabled(false);
         f.state.profiles().get(f.bob).setGigaEnergy(123_456);
+        java.util.UUID lola = java.util.UUID.randomUUID();
+        duo.company().club().restore(new java.util.ArrayList<>(java.util.List.of(
+                        com.chicoestudioso.caricraft.core.club.ClubTrainer.restore(lola, 23, java.util.List.of("cobblemon:squirtle", "cobblemon:pikachu"),
+                                4, 2, 9L))),
+                new java.util.ArrayList<>(java.util.List.of(new com.chicoestudioso.caricraft.core.club.ClubMatch(0, lola,
+                        java.util.List.of("cobblemon:squirtle"), 21, "Bruno", 3,
+                        java.util.List.of("cobblemon:charmander"), 22, 987654321L, 180, 210, 1, "home", 100, 0))), 9L, 500, 360, 7);
         f.core.addNote(f.alice, "Nota de prueba");
         f.core.onBiomeSampled(f.alice, "minecraft:plains", true);
         f.core.missions().accept(f.state, f.alice, "duo_expedition");
@@ -76,6 +83,15 @@ class StateCodecTest {
         assertEquals(4, loaded.profiles().get(f.bob).phoneSerial());
         assertFalse(loaded.profiles().get(f.bob).tipsEnabled());
         assertEquals(123_456L, loaded.profiles().get(f.bob).gigaEnergy(), "energía del Gigaconstructor");
+        var club = loadedDuo.company().club();
+        assertEquals(1, club.trainers().size());
+        assertEquals(java.util.List.of("cobblemon:squirtle", "cobblemon:pikachu"), club.trainers().get(0).team());
+        assertEquals(23, club.trainers().get(0).level());
+        assertEquals(9L, club.trainers().get(0).trainedDay());
+        assertEquals(duo.company().club().card(), club.card(), "la cartelera (con su semilla) se guarda");
+        assertEquals(9L, club.cardDay());
+        assertEquals(360, club.totalWon());
+        assertEquals(7, club.battles());
         assertTrue(loaded.profiles().get(f.alice).tipsEnabled(), "por defecto activados");
         assertTrue(loaded.profiles().get(f.bob).ownedCosmetics().contains("theme_sunset"));
         assertEquals(f.state.profiles().keySet(), loaded.profiles().keySet());

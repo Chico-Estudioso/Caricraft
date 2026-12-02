@@ -201,7 +201,17 @@ public enum PhoneAction {
     /** Gadget de la mano: cambiar un ajuste. arg1 = clave (mode, range, connected, fuzzy, width, height, depth, rotation, clear), arg2 = valor. */
     GADGET_SET,
     /** Gadget: deshacer la última obra. */
-    GADGET_UNDO;
+    GADGET_UNDO,
+    /** Club del casino: apuntar a un vecino. arg1 = id del vecino. */
+    CLUB_ENROLL,
+    /** Club del casino: sacar a un vecino del club. arg1 = id. */
+    CLUB_LEAVE,
+    /** Club del casino: recomendar un Pokémon. arg1 = id, arg2 = «hueco:especie» (especie vacía para quitarlo). */
+    CLUB_RECOMMEND,
+    /** Club del casino: entrenar a un vecino (Carins, una vez al día). arg1 = id. */
+    CLUB_TRAIN,
+    /** Club del casino: jugar un combate de la cartelera. arg1 = índice, arg2 = «home:cantidad», «away:cantidad» o vacío para verlo. */
+    CLUB_PLAY;
 
     private static final PhoneAction[] VALUES = values();
 

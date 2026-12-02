@@ -126,8 +126,9 @@ Hacen falta **10 corazones** (`jobHearts`) para darle un oficio. Trabajan dentro
 | **Cuidador** (CobbleCari) | Cuida los Pokémon del **redil** de la guardería: +2 de amistad y 20 de experiencia a cada uno de vez en cuando | — |
 | **Cazador** (CobbleCari) | Sale de caza desde su puesto y trae materiales que en COBBLEVERSE dan los Pokémon: plumas, cuero, cuerda, huesos, piel de conejo, tinta y, rara vez, slime o perla de ender | Arma |
 | **Bongurero** (CobbleCari) | Coge los **bonguris maduros** de los árboles de la bonguriera (vuelven a crecer) y los guarda | — |
+| **Crupier** (casino) | Lleva el **casino** y su club de entrenadores Pokémon (`docs/CLUB.md`). Sin crupier, el casino no abre | Chaleco granate, papel |
 
-Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un banquero. Los oficios de CobbleCari solo salen con Cobblemon instalado.
+Comerciante, banquero y crupier necesitan la aldea **inaugurada**, y solo puede haber un banquero y un crupier. Los oficios de CobbleCari solo salen con Cobblemon instalado.
 
 ## Construcciones, puestos y herramientas
 **Todos los oficios necesitan su puesto**: una construcción de su tipo declarada en la aldea. Sin ella no se le puede dar el oficio, y si se queda en ruinas, deja de trabajar hasta que se arregle. Trabajan **dentro de la zona** de su puesto (el radio de la construcción), no por toda la aldea.
@@ -149,6 +150,7 @@ Comerciante y banquero necesitan la aldea **inaugurada**, y solo puede haber un 
 | Guardería (CobbleCari) | Cuidador | 1 redil de Cobblemon y 4 vallas (7) | Rediles |
 | Puesto de caza (CobbleCari) | Cazador | 1 mesa de flechas y 1 cofre (5) | Mesas de flechas |
 | Bonguriera (CobbleCari) | Bongurero | 4 bonguris en sus árboles y 1 cofre (7) | Bonguris |
+| **Casino** (CobbleCari + Caritech, aldea nivel 3) | Crupier | 1 terminal del club (con energía siempre), 4 luces y 1 cartel (7) | Luces |
 
 - **Declarar:** en la app **Cari & Company → Edificios**, ponte en el centro y pulsa su tipo. Si falta algo, el aviso dice qué pide y cuánto hay ahora. La del cementerio también sigue en la app Aldea → Defensa.
 - **Ampliar:** cada construcción se puede ampliar hasta el **tamaño 4**; cada tamaño suma **2 bloques de radio** y cuesta **150 Carins por tamaño** (150, 300 y 450). Más zona es más trabajo: una bonguriera ampliada con más árboles da más bonguris; una granja más grande, más cosecha.

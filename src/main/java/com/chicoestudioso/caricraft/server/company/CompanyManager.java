@@ -312,6 +312,11 @@ public final class CompanyManager {
         }
     }
 
+    /** Vuelve a contar las camas al momento (al declarar una construcción, para que el nivel de la aldea se vea ya). */
+    static void recountBeds(MinecraftServer server, CompanyState state) {
+        countBeds(server, state);
+    }
+
     /** Camas dentro de la aldea (las casas), si su centro está cargado. */
     private static void countBeds(MinecraftServer server, CompanyState state) {
         Village v = state.village();
@@ -1439,7 +1444,10 @@ public final class CompanyManager {
         }
         boolean cobblemon = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("cobblemon");
         List<String> types = java.util.Arrays.stream(com.chicoestudioso.caricraft.core.company.BuildingType.values())
-                .filter(t -> cobblemon || !t.cobblemon()).map(com.chicoestudioso.caricraft.core.company.BuildingType::id).toList();
+                .filter(t -> cobblemon || !t.cobblemon())
+                .filter(t -> t != com.chicoestudioso.caricraft.core.company.BuildingType.CASINO
+                        || com.chicoestudioso.caricraft.server.club.ClubManager.available(mod))
+                .map(com.chicoestudioso.caricraft.core.company.BuildingType::id).toList();
         var recruit = mod.core().recruit();
         return new PhoneSnapshot.ManageView(cobblemon, residents, places, beds, types, recruit.enabled(), Recruitment.views(mod, party),
                 recruit.adCost(party), recruit.room(party.company()));

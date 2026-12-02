@@ -52,6 +52,8 @@ public final class AppCatalog {
     public static final String MINTERS = "minters";
     /** Caritech 4: Gigaconstructor (fabrica gadgets y portabaterías y carga objetos; junto a una mesa de crafteo). */
     public static final String GIGACONSTRUCTOR = "gigaconstructor";
+    /** Club de entrenadores del casino de la aldea (gratis; necesita CobbleCari, Compañía y Caritech). */
+    public static final String CLUB = "club";
 
     private final Map<String, ShopItem> items = new LinkedHashMap<>();
 
@@ -89,6 +91,9 @@ public final class AppCatalog {
             catalog.register(builtin(VILLAGE, "minecraft:lectern", 0xFF6A4C93));
             catalog.register(builtin(CARICHAT, "minecraft:paper", 0xFF25D366));
             catalog.register(builtin(MANAGE, "minecraft:cartography_table", 0xFF8D6E63));
+            if (config.club.enabled && config.cobbleverse.enabled && config.caritech.enabled) {
+                catalog.register(builtin(CLUB, "caricraft:club_terminal", 0xFF7F1D1D));
+            }
         }
         catalog.register(app(CHRONICLES, 250, "minecraft:book", 0xFF8E5A3C));
         catalog.register(app(EXPLORER, 400, "minecraft:compass", 0xFF3A86FF));

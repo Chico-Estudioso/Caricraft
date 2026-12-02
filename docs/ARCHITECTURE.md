@@ -16,6 +16,7 @@ Estado: aprobada para el MVP (M1). Versiones en `docs/ENVIRONMENT_AUDIT.md`.
 | `integration.rct` | servidor | Radical Cobblemon Trainers: level cap y campeones por reflexión (`RctBridge`) y combates de la Mini Liga con rctapi (`LeagueBattles`, solo si rctapi y Cobblemon están). El servidor solo ve la interfaz `LeagueBackend`. |
 | `integration.cobbledollars` | servidor | CobbleDollars por reflexión (`CobbleDollarsBridge`): saldo en ₽ para la tienda, la venta y los premios. |
 | `block`, `entity` | común | Bloques y entidades propios: Caritech (cables, baterías, generadores, máquinas), lápidas y los compañeros de Caricraft & Compañía. |
+| `core/club`, `server/club` | común / servidor | Casino de la aldea: club de entrenadores con combates simulados (Java puro, con tests), cartelera, cuotas y apuestas en Carins (`docs/CLUB.md`). |
 | `menu` | común | Menús con huecos que no son el CariPhone: Gigaconstructor y portabaterías (Caritech 4). El servidor manda; el cliente solo pinta y pulsa botones. |
 | `client` (source set `client`) | cliente | Pantalla del CariPhone, temas, caché del snapshot, tecla. |
 

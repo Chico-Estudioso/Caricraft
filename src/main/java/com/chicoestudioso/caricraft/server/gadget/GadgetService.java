@@ -123,6 +123,13 @@ public final class GadgetService {
             JOBS.remove(handler.getPlayer().getUUID());
             UNDO.remove(handler.getPlayer().getUUID());
         });
+        // Al cerrar el mundo no queda nada en memoria (en un jugador se puede abrir otro mundo en la misma sesión).
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            JOBS.clear();
+            UNDO.clear();
+            TemplateStore.clearCache();
+            com.chicoestudioso.caricraft.block.entity.ClubTerminalBlockEntity.clearAll();
+        });
     }
 
     private static CaricraftConfig.CaritechConfig config() {
@@ -320,6 +327,8 @@ public final class GadgetService {
             say(player, "copy_failed");
             return;
         }
+        // La plantilla anterior de este gadget ya no la usa nadie: fuera del disco.
+        TemplateStore.delete(level.getServer(), GadgetData.template(stack));
         GadgetData.setTemplate(stack, id, template.width(), template.height(), template.depth(), template.size());
         GadgetData.setMaterials(stack, GadgetRules.materials(template));
         GadgetData.clearCorners(stack);
@@ -532,6 +541,7 @@ public final class GadgetService {
         if ("clear".equals(key)) {
             GadgetData.clearCorners(stack);
             if (kind == GadgetKind.COPY_PASTE && "template".equals(value)) {
+                TemplateStore.delete(player.server, GadgetData.template(stack));
                 GadgetData.setTemplate(stack, "", 0, 0, 0, 0);
             }
             return ActionResult.ok("gadget_cleared");

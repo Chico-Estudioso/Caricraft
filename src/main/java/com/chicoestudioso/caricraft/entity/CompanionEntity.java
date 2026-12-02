@@ -355,6 +355,7 @@ public class CompanionEntity extends PathfinderMob {
             case MERCHANT -> new ItemStack(Items.EMERALD);
             case BANKER -> new ItemStack(Items.BOOK);
             case MILLER -> new ItemStack(Items.LEVER);
+            case CROUPIER -> new ItemStack(Items.PAPER);
             default -> ItemStack.EMPTY;
         };
     }
@@ -452,6 +453,7 @@ public class CompanionEntity extends PathfinderMob {
             case MILLER -> new ItemStack(Items.LEVER);
             case QUARRYMAN -> new ItemStack(Items.IRON_PICKAXE);
             case HUNTER -> new ItemStack(Items.BOW);
+            case CROUPIER -> new ItemStack(Items.PAPER);
             case GATHERER, NONE, NURSERY, APRICORN -> ItemStack.EMPTY;
         };
     }

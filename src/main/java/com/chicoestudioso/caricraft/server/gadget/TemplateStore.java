@@ -51,6 +51,27 @@ public final class TemplateStore {
         }
     }
 
+    /** Borra una plantilla que ya no usa ningún gadget (al copiar otra encima o al borrarla). */
+    public static void delete(MinecraftServer server, String id) {
+        if (id == null || !valid(id)) {
+            return;
+        }
+        synchronized (CACHE_MAP) {
+            CACHE_MAP.remove(id);
+        }
+        try {
+            Files.deleteIfExists(dir(server).resolve(id + ".nbt"));
+        } catch (IOException e) {
+            CaricraftMod.LOGGER.warn("No se pudo borrar la plantilla {}", id, e);
+        }
+    }
+
+    public static void clearCache() {
+        synchronized (CACHE_MAP) {
+            CACHE_MAP.clear();
+        }
+    }
+
     public static String save(MinecraftServer server, Template template) {
         String id = UUID.randomUUID().toString();
         CompoundTag tag = new CompoundTag();

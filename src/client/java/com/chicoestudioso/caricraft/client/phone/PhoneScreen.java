@@ -61,6 +61,16 @@ public class PhoneScreen extends Screen {
     /** Aldea: pestaña (summary, taxes, bank, jobs) y botón a un clic de confirmar. */
     String townTab = "summary";
     String townConfirm;
+    /** Club del casino: pestaña, apuesta en preparación (combate, lado y cantidad), hueco del equipo que se está eligiendo y
+     * último combate ya visto (para abrir el visor solo con uno nuevo). */
+    String clubTab = "card";
+    int clubBetMatch = -1;
+    String clubBetSide = "home";
+    long clubBetAmount;
+    String clubPickTrainer;
+    int clubPickSlot = -1;
+    long clubSeenReplay = -1;
+    boolean clubAwaitReplay;
     /** CariChat: mensajes vistos en la conversación abierta (para bajar solo al llegar uno nuevo). */
     int chatSeen = -1;
     /** Pokémon que se ha tocado una vez para vender (hay que confirmar). */
