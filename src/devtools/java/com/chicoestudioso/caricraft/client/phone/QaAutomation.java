@@ -4921,12 +4921,12 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(10, () -> act(PhoneAction.CLUB_ENROLL, companionId(2)));
         then(10, () -> act(PhoneAction.CLUB_ENROLL, companionId(3)));
-        then(15, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "0:cobblemon:squirtle"));
-        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "1:cobblemon:pikachu"));
-        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "0:cobblemon:charmander"));
-        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "1:cobblemon:gastly"));
-        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "0:cobblemon:gyarados"));
-        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "1:cobblemon:mewtwo"));
+        then(15, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "0:squirtle"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "1:pikachu"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "0:charmander"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "1:gastly"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "0:gyarados"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "1:mewtwo"));
         then(15, () -> {
             logRecentNotices(6);
             act(PhoneAction.CLUB_TRAIN, companionId(1));

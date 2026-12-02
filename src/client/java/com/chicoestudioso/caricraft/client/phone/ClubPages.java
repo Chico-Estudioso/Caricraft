@@ -267,7 +267,7 @@ final class ClubPages {
         int bw = (w - GAP) / cols;
         int i = 0;
         for (String species : v.known()) {
-            boolean inTeam = tr.team().stream().anyMatch(m -> m.species().equals(species));
+            boolean inTeam = tr.team().stream().anyMatch(m -> bare(m.species()).equals(bare(species)));
             int bx = x + (i % cols) * (bw + GAP);
             int by = y + (i / cols) * (BUTTON_H + 2);
             ui.button(bx, by, bw, BUTTON_H, PhoneText.idName(species), inTeam ? PhoneUi.Style.DISABLED : PhoneUi.Style.SECONDARY, () -> {
@@ -278,6 +278,10 @@ final class ClubPages {
         }
         y += ((i + cols - 1) / cols) * (BUTTON_H + 2);
         return y - top;
+    }
+
+    private static String bare(String species) {
+        return species.startsWith("cobblemon:") ? species.substring("cobblemon:".length()) : species;
     }
 
     // ------------------------------------------------------------------ apuntarse

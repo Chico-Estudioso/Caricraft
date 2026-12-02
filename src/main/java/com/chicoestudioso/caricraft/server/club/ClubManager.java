@@ -233,7 +233,8 @@ public final class ClubManager {
         List<PhoneSnapshot.ClubMonView> out = new ArrayList<>();
         for (String s : species) {
             ClubMon m = DEX.mon(s, level);
-            out.add(new PhoneSnapshot.ClubMonView(s, level, m == null ? 0 : m.hp(), m == null ? List.of() : m.types()));
+            String id = s.indexOf(':') > 0 ? s : "cobblemon:" + s;
+            out.add(new PhoneSnapshot.ClubMonView(id, level, m == null ? 0 : m.hp(), m == null ? List.of() : m.types()));
         }
         return out;
     }
@@ -308,8 +309,20 @@ public final class ClubManager {
         } catch (NumberFormatException e) {
             return ActionResult.fail("invalid_request");
         }
-        String species = value.substring(sep + 1);
+        String species = known(party.pokemon().species(), value.substring(sep + 1));
         return mod.core().club().recommend(party.company(), id, slot, species, party.pokemon().species(), DEX);
+    }
+
+    /** La especie tal como la guarda la Pokédex del dúo (con o sin «cobblemon:»), para aceptar las dos formas. */
+    static String known(java.util.Set<String> known, String species) {
+        if (species.isEmpty() || known.contains(species)) {
+            return species;
+        }
+        String bare = species.startsWith("cobblemon:") ? species.substring("cobblemon:".length()) : species;
+        if (known.contains(bare)) {
+            return bare;
+        }
+        return known.contains("cobblemon:" + bare) ? "cobblemon:" + bare : species;
     }
 
     public static ActionResult train(CaricraftServer mod, ServerPlayer player, String companion) {
