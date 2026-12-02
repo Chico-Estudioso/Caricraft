@@ -2335,7 +2335,7 @@
   "caricraft.result.league_team_small": "You need at least %s Pokémon in your party that can exist at level %s.",
   "caricraft.result.league_battle_failed": "The league battle could not start.",
   "caricraft.result.league_started": "The battle against %s begins!",
-  "caricraft.result.league_claimed": "Claimed: %s Carins, %s CobbleDollars and %s items.",
+  "caricraft.result.league_claimed": "Claimed: %s Carins, %s CobbleDollars and %s item(s).",
   "caricraft.result.league_nothing_to_claim": "You have no league rewards to claim.",
   "caricraft.notify.league_won": "You beat %s: +%s Carins and +%s CobbleDollars (%s points this week).",
   "caricraft.notify.league_won_again": "You beat %s again (%4$s points this week; the reward is only given the first time).",

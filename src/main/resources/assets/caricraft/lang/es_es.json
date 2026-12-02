@@ -2374,7 +2374,7 @@
   "caricraft.result.league_team_small": "Necesitas al menos %s Pokémon que puedan existir al nivel %s en tu equipo.",
   "caricraft.result.league_battle_failed": "No se pudo empezar el combate de liga.",
   "caricraft.result.league_started": "¡Empieza el combate contra %s!",
-  "caricraft.result.league_claimed": "Cobrado: %s Carins, %s CobbleDollars y %s objetos.",
+  "caricraft.result.league_claimed": "Cobrado: %s Carins, %s CobbleDollars y %s objeto(s).",
   "caricraft.result.league_nothing_to_claim": "No tienes premios de liga por cobrar.",
   "caricraft.notify.league_won": "Has vencido a %s: +%s Carins y +%s CobbleDollars (%s puntos esta semana).",
   "caricraft.notify.league_won_again": "Has vuelto a vencer a %s (%4$s puntos esta semana; el premio solo se da la primera vez).",

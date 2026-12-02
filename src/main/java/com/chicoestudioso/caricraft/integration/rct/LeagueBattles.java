@@ -26,6 +26,13 @@ import com.gitlab.srcmc.rctapi.api.trainer.Trainer;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerNPC;
 import com.gitlab.srcmc.rctapi.api.trainer.TrainerPlayer;
 import com.google.gson.Gson;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -48,8 +55,14 @@ final class LeagueBattles implements LeagueBackend {
     private static final String INSTANCE = "caricraft";
     private static final String PREFIX = "caricraft_league_";
 
-    private record Pending(UUID player, String trainerId, String trainerKey) {
+    private record Pending(UUID player, String trainerId, String trainerKey, Entity rival) {
     }
+
+    /** Etiqueta del marcador invisible al que se une el rival durante el combate. */
+    private static final String RIVAL_TAG = "caricraft_league_rival";
+    /** Marcadores de combates en curso; cualquier otro con la etiqueta es un resto (p. ej. tras un cierre brusco). */
+    private final java.util.Set<UUID> rivals = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private boolean cleanerRegistered;
 
     private RCTApi api;
     private MinecraftServer server;
@@ -66,7 +79,19 @@ final class LeagueBattles implements LeagueBackend {
             api.getEventContext().register(Events.BATTLE_ENDED, event -> ended(event.getValue()));
         }
         api.getTrainerRegistry().init(server);
-        StrongBattleAIConfig.register();
+        if (!cleanerRegistered) {
+            cleanerRegistered = true;
+            ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+                if (entity.getTags().contains(RIVAL_TAG) && !rivals.contains(entity.getUUID())) {
+                    level.getServer().execute(entity::discard);
+                }
+            });
+        }
+        try {
+            StrongBattleAIConfig.register(); // IA «cbl» de rctapi: registro global, una sola vez
+        } catch (IllegalArgumentException alreadyRegistered) {
+            // RCT (rctmod) o una recarga anterior ya la registraron.
+        }
         Gson gson = api.gsonBuilder().create();
         npcs.keySet().forEach(id -> api.getTrainerRegistry().unregisterById(PREFIX + id));
         npcs.clear();
@@ -87,7 +112,6 @@ final class LeagueBattles implements LeagueBackend {
                     problems.add(id + ": " + fault);
                     continue;
                 }
-                npc.setEntity(TrainerNPC.getDummyEntity(server));
                 npcs.put(id, npc);
             } catch (Exception e) {
                 // rctapi junta aquí los fallos del modelo: movimiento, habilidad, naturaleza u objeto que no existe…
@@ -230,6 +254,10 @@ final class LeagueBattles implements LeagueBackend {
         api.getTrainerRegistry().registerPlayer(key, trainer);
         BattleRules rules = new BattleRules.Builder().withMaxItemUses(0).withHealPlayers(false).withAdjustPlayerLevels(false)
                 .withAdjustNPCLevels(false).build();
+        // rctapi exige que el rival esté unido a una entidad viva y cargada (no vale la «dummy»): un marcador invisible
+        // delante del jugador, de donde salen sus Pokémon, que se quita al acabar.
+        ArmorStand rival = spawnRival(player, npc.getName().getComponent().getString());
+        npc.setEntity(rival);
         UUID battle;
         try {
             battle = api.getBattleManager().startBattle(List.<Trainer>of(trainer), List.<Trainer>of(npc), BattleFormat.GEN_9_SINGLES, rules);
@@ -239,10 +267,44 @@ final class LeagueBattles implements LeagueBackend {
         }
         if (battle == null) {
             api.getTrainerRegistry().unregisterById(key);
+            removeRival(rival);
             return "league_battle_failed";
         }
-        pending.put(battle, new Pending(player.getUUID(), trainerId, key));
+        pending.put(battle, new Pending(player.getUUID(), trainerId, key, rival));
         return "";
+    }
+
+    /** Marcador invisible, sin hitbox, sin gravedad e invulnerable a 4 bloques delante del jugador, mirándole. */
+    private ArmorStand spawnRival(ServerPlayer player, String name) {
+        ServerLevel level = player.serverLevel();
+        Vec3 look = player.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+        double x = player.getX() + flat.x * 4;
+        double z = player.getZ() + flat.z * 4;
+        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, level);
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("Marker", true);
+        tag.putBoolean("Invisible", true);
+        tag.putBoolean("NoBasePlate", true);
+        stand.readAdditionalSaveData(tag);
+        stand.setNoGravity(true);
+        stand.setInvulnerable(true);
+        stand.setSilent(true);
+        stand.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        stand.addTag(RIVAL_TAG);
+        float yaw = (float) (Math.toDegrees(Math.atan2(-flat.x, flat.z)) + 180);
+        stand.moveTo(x, player.getY(), z, yaw, 0);
+        rivals.add(stand.getUUID());
+        level.addFreshEntity(stand);
+        return stand;
+    }
+
+    private void removeRival(Entity rival) {
+        if (rival != null) {
+            rivals.remove(rival.getUUID());
+            rival.discard();
+        }
     }
 
     private void ended(BattleState state) {
@@ -263,6 +325,7 @@ final class LeagueBattles implements LeagueBackend {
             }
         }
         api.getTrainerRegistry().unregisterById(p.trainerKey());
+        server.execute(() -> removeRival(p.rival()));
         Result result = new Result(p.player(), p.trainerId(), won && !state.isEndForced(), won ? survivors : 0);
         server.execute(() -> listeners.forEach(l -> l.accept(result)));
     }

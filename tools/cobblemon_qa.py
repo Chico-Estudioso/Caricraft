@@ -31,7 +31,9 @@ import uuid
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = ("Cobblemon-fabric-", "fabric-api-", "fabric-language-kotlin-", "CobbleDollars-fabric-", "architectury-")
 # Mods extra por rol: el D prueba también el level cap de los entrenadores (RCT y sus dependencias).
+# El LG (Mini Liga) necesita rctapi para los combates y rctmod para el level cap.
 ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
+             "LG": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
              "U": ("sophisticatedbackpacks-", "sophisticatedcore-", "ForgeConfigAPIPort-")}
 # Jars extra para el servidor y el cliente (el rol Q necesita FTB Quests, FTB Library, FTB Teams y Cobblemon Quests).
 EXTRA_JARS = os.environ.get("CARICRAFT_QA_EXTRA_JARS", "")

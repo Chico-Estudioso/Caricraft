@@ -118,6 +118,7 @@ Todos empiezan en Bronce.
   objetos y un «as» en Campeones.
 - La IA de RCT va **casi al máximo** en Bronce y Plata y **al máximo** en el resto.
 - Hasta **10 combates al día**.
+- Se combate donde estés: el rival no se ve, y sus Pokémon salen a unos 4 bloques delante de ti.
 
 **Puntos.**
 - La primera victoria de la semana contra cada entrenador da **3 puntos + 1 por cada Pokémon que acabe en pie**, más
@@ -130,6 +131,9 @@ Todos empiezan en Bronce.
 - **Solo el 1.º asciende** a la categoría siguiente, con su premio de ascenso.
 - Los premios se cobran con **Cobrar** en la pestaña Liga. Los CobbleDollars que no se pudieron dar al momento
   también esperan ahí.
+
+![Pestaña Liga del CobbleCentro](img/liga_pestana.png)
+![Combate de liga con el equipo bajado al nivel 20](img/liga_combate.png)
 
 ### Tabla de recompensas
 | Categoría | Nivel máx. | Victoria nueva | 1.º de la semana | 2.º | 3.º | 4.º | Al ascender aquí |

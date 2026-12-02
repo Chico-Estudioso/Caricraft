@@ -120,7 +120,7 @@ public final class LeagueManager {
             listening = true;
             backend.onResult(LeagueManager::onResult);
         }
-        for (Tier tier : Tier.values()) {
+        for (Tier tier : ROSTER.isEmpty() ? new Tier[0] : Tier.values()) {
             long count = ROSTER.stream().filter(t -> t.tier() == tier).count();
             if (count < LeagueService.WEEKLY_TRAINERS) {
                 problems.add("La categoría " + tier.id() + " solo tiene " + count + " entrenadores (cada semana se eligen "
@@ -417,7 +417,15 @@ public final class LeagueManager {
             PhoneActionHandler.giveItemTo(player, parts[0], parts.length > 1 ? Integer.parseInt(parts[1]) : 1);
         }
         mod.markDirty();
-        return ActionResult.ok("league_claimed", reward.carins(), reward.dollars(), reward.items().size());
+        int items = reward.items().stream().mapToInt(i -> {
+            String[] parts = i.split("\\*");
+            try {
+                return parts.length > 1 ? Integer.parseInt(parts[1]) : 1;
+            } catch (NumberFormatException e) {
+                return 1;
+            }
+        }).sum();
+        return ActionResult.ok("league_claimed", reward.carins(), reward.dollars(), items);
     }
 
     // ------------------------------------------------------------------ vista

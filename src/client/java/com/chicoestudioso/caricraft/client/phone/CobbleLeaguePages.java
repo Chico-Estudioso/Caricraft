@@ -70,7 +70,8 @@ final class CobbleLeaguePages {
                 .append(Component.translatable("caricraft.league.max_level", l.maxLevel()).withStyle(ChatFormatting.RESET));
         Component status = l.lock().isEmpty()
                 ? Component.translatable("caricraft.league.status", l.points(), l.position() == 0 ? "—" : "#" + l.position(), l.battlesLeft())
-                : PhoneText.format(ClientPhoneState.snapshot(), "caricraft.result." + l.lock(), l.lockArgs());
+                : PhoneText.format(ClientPhoneState.snapshot(), l.lock().startsWith("caricraft.") ? l.lock() : "caricraft.result." + l.lock(),
+                l.lockArgs());
         int h = Math.max(36, ui.wrappedHeight(status, w - 12) + 22);
         ui.round(x, y, x + w, y + h, PhoneTheme.mix(color, t.card(), 0.3f));
         ui.g.fill(x, y, x + 3, y + h, color);
@@ -97,15 +98,17 @@ final class CobbleLeaguePages {
             ui.round(x, y, x + w, y + th, tr.beaten() ? PhoneTheme.mix(t.good(), t.card(), 0.2f) : t.card());
             ui.textClipped(Component.literal(tr.name()).withStyle(ChatFormatting.BOLD), x + 6, y + 4, w - 84, t.text());
             int ix = x + 6;
-            for (String species : tr.team()) {
-                ui.text(Component.literal("•"), ix, y + 18, color);
-                ix += 4;
-                Component sp = PhoneText.idName(species);
-                ui.text(sp, ix, y + 18, t.textDim());
-                ix += ui.font.width(sp) + 4;
-                if (ix > x + w - 90) {
+            int limit = x + w - 80; // lo que queda a la izquierda del botón
+            for (int i = 0; i < tr.team().size(); i++) {
+                Component sp = PhoneText.idName(tr.team().get(i));
+                int width = 4 + ui.font.width(sp);
+                if (ix + width > limit) {
+                    ui.text(Component.literal("+" + (tr.team().size() - i)), ix, y + 18, t.textDim());
                     break;
                 }
+                ui.text(Component.literal("•"), ix, y + 18, color);
+                ui.text(sp, ix + 4, y + 18, t.textDim());
+                ix += width + 4;
             }
             ui.button(x + w - 74, y + 9, 70, 16, Component.translatable(tr.beaten() ? "caricraft.league.rematch" : "caricraft.league.challenge"),
                     canFight ? (tr.beaten() ? PhoneUi.Style.SECONDARY : PhoneUi.Style.PRIMARY) : PhoneUi.Style.DISABLED,
