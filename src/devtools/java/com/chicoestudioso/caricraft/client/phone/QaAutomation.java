@@ -110,6 +110,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptMechArmor();
         } else if ("GG".equals(role)) {
             scriptGadgets();
+        } else if ("CB".equals(role)) {
+            scriptClub();
         } else {
             scriptB();
         }
@@ -4827,5 +4829,172 @@ public final class QaAutomation implements ClientModInitializer {
             b.append(' ').append(id.substring(id.indexOf(':') + 1)).append('=').append(itemCount(id));
         }
         log(b.toString());
+    }
+
+    // ------------------------------------------------------------------ rol CB: casino y club de entrenadores
+
+    private static PhoneSnapshot.ClubView club() {
+        return snap() == null ? null : snap().club();
+    }
+
+    private static void logClub(String label) {
+        PhoneSnapshot.ClubView v = club();
+        if (v == null) {
+            log("CB " + label + ": sin vista");
+            return;
+        }
+        log("CB " + label + ": estado=" + v.status() + " nivel=" + v.townLevel() + "/" + v.minLevel() + " apuestas=" + v.minBet() + "-" + v.maxBet()
+                + " entrenadores=" + v.trainers().size() + " candidatos=" + v.candidates().size() + " cartelera=" + v.card().size()
+                + " conocidas=" + v.known().size() + " saldo=" + snap().balance());
+        for (var t : v.trainers()) {
+            log("CB   entrenador " + t.name() + " nv" + t.level() + " equipo=" + t.team().stream().map(m -> m.species() + "(" + String.join("/", m.types())
+                    + ",hp" + m.maxHp() + ")").toList() + " " + t.wins() + "-" + t.losses() + " entrenar=" + t.trainCost() + (t.trainedToday() ? " (hoy ya)" : ""));
+        }
+        for (var m : v.card()) {
+            log("CB   combate " + m.index() + ": " + m.trainerName() + " nv" + m.trainerLevel() + " " + m.home().stream().map(x -> x.species()).toList()
+                    + " vs " + m.rivalName() + " (club " + m.rivalClub() + ") nv" + m.rivalLevel() + " " + m.away().stream().map(x -> x.species()).toList()
+                    + " cuotas " + m.oddsHome() + "/" + m.oddsAway() + " ganador=" + m.winner() + " apuesta=" + m.betSide() + ":" + m.bet()
+                    + " cobro=" + m.payout());
+        }
+    }
+
+    private void scriptClub() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule sendCommandFeedback false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 30000");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("fill -16 -60 -16 16 -52 16 minecraft:air");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Casino"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Casino"));
+        for (int i = 0; i < 6; i++) {
+            then(8, () -> cmd("caricraft compania contratar"));
+        }
+        then(20, () -> {
+            cmd("caricraft compania corazones 50");
+            // Casa con 6 camas, puerta y luz.
+            for (int i = 0; i < 6; i++) {
+                int x = -12 + i * 2;
+                cmd("setblock " + x + " -60 6 minecraft:red_bed[part=foot,facing=south]");
+                cmd("setblock " + x + " -60 7 minecraft:red_bed[part=head,facing=south]");
+            }
+            cmd("setblock -6 -60 4 minecraft:oak_door[half=lower]");
+            cmd("setblock -6 -59 4 minecraft:oak_door[half=upper]");
+            cmd("setblock -10 -60 4 minecraft:lantern");
+            // Casino: terminal del club con una batería de diamante llena al lado, 4 luces y un cartel.
+            cmd("setblock 6 -60 -6 caricraft:club_terminal");
+            cmd("setblock 5 -60 -6 caricraft:battery_diamond[facing=east]{Energy:10000000L}");
+            cmd("setblock 4 -60 -9 minecraft:lantern");
+            cmd("setblock 8 -60 -9 minecraft:lantern");
+            cmd("setblock 4 -60 -3 minecraft:lantern");
+            cmd("setblock 8 -60 -3 minecraft:lantern");
+            cmd("setblock 6 -60 -10 minecraft:oak_sign");
+            for (String species : new String[]{"squirtle", "pikachu", "bulbasaur", "charmander", "geodude", "gyarados", "machop", "gastly"}) {
+                cmd("caricraft cobbleverse captura " + species);
+            }
+        });
+        then(40, () -> {
+            logClub("sin casino");
+            cmd("tp @s -8 -60 2");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "house"));
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("tp @s 6 -60 -4");
+        });
+        then(10, () -> act(PhoneAction.TOWN_BUILD, "casino"));
+        then(30, () -> {
+            logRecentNotices(1);
+            logClub("casino sin crupier");
+            act2(PhoneAction.COMPANY_JOB, companionId(0), "croupier");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            logClub("con crupier");
+            act(PhoneAction.CLUB_ENROLL, companionId(1));
+        });
+        then(10, () -> act(PhoneAction.CLUB_ENROLL, companionId(2)));
+        then(10, () -> act(PhoneAction.CLUB_ENROLL, companionId(3)));
+        then(15, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "0:cobblemon:squirtle"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(1), "1:cobblemon:pikachu"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "0:cobblemon:charmander"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(2), "1:cobblemon:gastly"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "0:cobblemon:gyarados"));
+        then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "1:cobblemon:mewtwo"));
+        then(15, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.CLUB_TRAIN, companionId(1));
+        });
+        then(15, () -> act(PhoneAction.CLUB_TRAIN, companionId(1)));
+        then(20, () -> {
+            logRecentNotices(2);
+            logClub("club listo");
+            Minecraft.getInstance().setScreen(new PhoneScreen());
+            phone().navigate(PhonePage.CLUB);
+            phone().clubTab = "card";
+        });
+        shot("cb01_cartelera");
+        then(5, () -> phone().clubTab = "trainers");
+        shot("cb02_entrenadores");
+        // Apostar 200 al del club en el primer combate y ver el combate.
+        then(5, () -> {
+            Minecraft.getInstance().setScreen(null);
+            act2(PhoneAction.CLUB_PLAY, "0", "home:200");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            logClub("tras apostar");
+            var last = club().last();
+            log("CB combate: ganador=" + last.winner() + " apuesta=" + last.betSide() + ":" + last.bet() + " cobro=" + last.payout() + " eventos="
+                    + last.events().size() + " sube=" + last.levelUp());
+            last.events().stream().limit(12).forEach(e -> log("CB   " + e.kind() + " lado" + e.side() + " " + e.move() + " daño=" + e.damage()
+                    + " vida=" + e.hp() + "/" + e.maxHp() + " ef=" + e.effect() + (e.crit() ? " crítico" : "")));
+            snap().ledger().stream().limit(3).forEach(l -> log("CB   historial " + l.reason() + " " + l.delta() + " " + l.detail()));
+            Minecraft.getInstance().setScreen(new com.chicoestudioso.caricraft.client.club.ClubBattleScreen(null, last));
+        });
+        then(70, () -> log("CB visor a mitad"));
+        shot("cb03_combate");
+        then(5, () -> ((com.chicoestudioso.caricraft.client.club.ClubBattleScreen) Minecraft.getInstance().screen).skipForQa());
+        shot("cb04_final");
+        // Apostar al rival en el segundo y solo mirar el tercero.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            act2(PhoneAction.CLUB_PLAY, "1", "away:50");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.CLUB_PLAY, "2", "");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.CLUB_PLAY, "0", "home:100");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            act2(PhoneAction.CLUB_PLAY, "1", "home:5000");
+        });
+        then(20, () -> {
+            logRecentNotices(1);
+            logClub("tras tres combates");
+            // Sin energía, el casino cierra.
+            cmd("setblock 5 -60 -6 minecraft:air");
+        });
+        then(80, () -> {
+            act(PhoneAction.REQUEST_SNAPSHOT, "");
+        });
+        then(20, () -> {
+            logClub("sin energía");
+            Minecraft.getInstance().setScreen(new PhoneScreen());
+            phone().navigate(PhonePage.CLUB);
+        });
+        shot("cb05_cerrado");
+        then(10, () -> log("CB fin"));
+        then(20, () -> Minecraft.getInstance().stop());
     }
 }

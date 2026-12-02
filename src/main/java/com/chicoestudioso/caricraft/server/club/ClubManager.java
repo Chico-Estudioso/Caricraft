@@ -175,7 +175,7 @@ public final class ClubManager {
         ClubState club = company.club();
         long day = mod.core().day();
         if (status == Status.OPEN) {
-            club_refresh(mod, company, day);
+            refreshCard(mod, company, day);
         }
         Building casino = casino(party);
         int size = casino == null ? 1 : casino.size();
@@ -203,7 +203,8 @@ public final class ClubManager {
                 if (t == null || c == null) {
                     continue;
                 }
-                card.add(new PhoneSnapshot.ClubMatchView(m.index(), m.trainer().toString(), c.name(), t.level(), monViews(t.team(), t.level()),
+                card.add(new PhoneSnapshot.ClubMatchView(m.index(), m.trainer().toString(), c.name(), m.homeLevel(),
+                        monViews(m.homeTeam(), m.homeLevel()),
                         m.rivalName(), m.rivalClub(), monViews(m.rivalTeam(), m.rivalLevel()), m.rivalLevel(), m.oddsHome(), m.oddsAway(),
                         m.winner(), m.betSide(), m.bet(), m.payout()));
             }
@@ -214,9 +215,12 @@ public final class ClubManager {
                 replayView(club.last()));
     }
 
-    private static void club_refresh(CaricraftServer mod, CompanyState company, long day) {
-        if (company.club().cardDay() != day) {
-            mod.core().club().refreshCard(company, day, DEX, RANDOM);
+    /** Cartelera al día: nueva si cambió el día y, si no, con los entrenadores que aún no tienen combate. */
+    private static void refreshCard(CaricraftServer mod, CompanyState company, long day) {
+        long before = company.club().cardDay();
+        int size = company.club().card().size();
+        mod.core().club().refreshCard(company, day, DEX, RANDOM);
+        if (before != day || size != company.club().card().size()) {
             mod.markDirty();
         }
     }
@@ -332,7 +336,7 @@ public final class ClubManager {
         }
         String side = sep < 0 ? "" : value.substring(0, sep);
         Building casino = casino(party);
-        club_refresh(mod, party.company(), mod.core().day());
+        refreshCard(mod, party.company(), mod.core().day());
         return mod.core().club().play(party, match, side, side.isEmpty() ? 0 : amount, mod.core().day(), casino == null ? 1 : casino.size(),
                 DEX, REPLAYS.incrementAndGet());
     }

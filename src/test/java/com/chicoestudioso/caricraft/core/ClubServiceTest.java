@@ -175,6 +175,15 @@ class ClubServiceTest {
         assertTrue(card.stream().allMatch(m -> m.oddsHome() >= 105 && m.oddsAway() >= 105));
         club.refreshCard(party.company(), 10, DEX, new Random(99));
         assertEquals(card, party.company().club().card(), "el mismo día no cambia");
+        // c recibe su primer Pokémon: se le añade un combate hoy mismo, sin tocar los otros.
+        club.recommend(party.company(), c.id(), 0, "bulbasaur", caught, DEX);
+        club.refreshCard(party.company(), 10, DEX, new Random(7));
+        assertEquals(3, party.company().club().card().size());
+        assertEquals(c.id(), party.company().club().card().get(2).trainer());
+        // Cambiar el equipo después de ver las cuotas no cambia el combate: se juega con el equipo de entonces.
+        club.recommend(party.company(), a.id(), 0, "pikachu", caught, DEX);
+        ClubMatch ofA = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
+        assertEquals(List.of("squirtle"), ofA.homeTeam());
 
         long before = party.wallet().balance();
         assertEquals("caricraft.result.club_bet_limits", club.play(party, 0, "home", 5, 10, 1, DEX, 1).key(), "por debajo del mínimo");
@@ -215,7 +224,7 @@ class ClubServiceTest {
             party.company().club().restore(new java.util.ArrayList<>(party.company().club().trainers()), List.of(), Long.MIN_VALUE, 0, 0, 0);
             club.refreshCard(party.company(), 100 + seed, DEX, new Random(seed));
             ClubMatch m = party.company().club().card().get(0);
-            if (ClubBattle.fight(List.of(DEX.mon("squirtle", party.company().club().trainer(a.id()).level())),
+            if (ClubBattle.fight(List.of(DEX.mon("squirtle", m.homeLevel())),
                     m.rivalTeam().stream().map(s -> DEX.mon(s, m.rivalLevel())).toList(), m.seed()).winner() != 0) {
                 continue;
             }

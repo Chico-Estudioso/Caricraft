@@ -151,25 +151,28 @@ public final class ClubService {
 
     // ------------------------------------------------------------------ cartelera
 
-    /** Rehace la cartelera si es de otro día: un combate por entrenador con equipo (hasta {@code matchesPerDay}). */
+    /**
+     * Cartelera del día: un combate por entrenador con equipo (hasta {@code matchesPerDay}). Si es de otro día se rehace; si es
+     * de hoy, solo se añaden los entrenadores que aún no tienen combate (los que acaban de recibir su primer Pokémon).
+     */
     public void refreshCard(CompanyState company, long day, Dex dex, Random random) {
         ClubState club = company.club();
-        if (club.cardDay == day) {
-            return;
+        if (club.cardDay != day) {
+            club.card.clear();
+            club.cardDay = day;
         }
-        club.card.clear();
-        club.cardDay = day;
-        List<ClubTrainer> ready = new ArrayList<>(club.trainers.stream().filter(t -> !t.team.isEmpty()).toList());
+        Set<UUID> scheduled = new java.util.HashSet<>();
+        club.card.forEach(m -> scheduled.add(m.trainer()));
+        List<ClubTrainer> ready = new ArrayList<>(club.trainers.stream()
+                .filter(t -> !t.team.isEmpty() && !scheduled.contains(t.companion)).toList());
         Collections.shuffle(ready, random);
-        int index = 0;
         for (ClubTrainer trainer : ready) {
-            if (index >= settings().matchesPerDay) {
+            if (club.card.size() >= settings().matchesPerDay) {
                 break;
             }
-            ClubMatch match = rival(index, trainer, dex, random);
+            ClubMatch match = rival(club.card.size(), trainer, dex, random);
             if (match != null) {
                 club.card.add(match);
-                index++;
             }
         }
     }
@@ -197,8 +200,8 @@ public final class ClubService {
         List<ClubMon> away = mons(team, level, dex);
         int[] odds = odds(home, away, settings().houseEdge);
         String name = RIVAL_NAMES.get(random.nextInt(RIVAL_NAMES.size()));
-        return new ClubMatch(index, trainer.companion, name, random.nextInt(RIVAL_CLUBS), team, level, random.nextLong(), odds[0], odds[1],
-                -1, "", 0, 0);
+        return new ClubMatch(index, trainer.companion, trainer.team, trainer.level, name, random.nextInt(RIVAL_CLUBS), team, level,
+                random.nextLong(), odds[0], odds[1], -1, "", 0, 0);
     }
 
     static List<ClubMon> mons(List<String> species, int level, Dex dex) {
@@ -271,10 +274,11 @@ public final class ClubService {
         }
         ClubTrainer trainer = club.trainer(match.trainer());
         Companion companion = company.get(match.trainer());
-        if (trainer == null || companion == null || trainer.team.isEmpty()) {
+        if (trainer == null || companion == null) {
             return ActionResult.fail("club_not_member");
         }
-        List<ClubMon> home = mons(trainer.team, trainer.level, dex);
+        // El equipo y el nivel de cuando se fijaron las cuotas (si no, se podría cambiar a uno fuerte tras ver una cuota alta).
+        List<ClubMon> home = mons(match.homeTeam(), match.homeLevel(), dex);
         List<ClubMon> away = mons(match.rivalTeam(), match.rivalLevel(), dex);
         if (home.isEmpty() || away.isEmpty()) {
             return ActionResult.fail("club_unknown_species");

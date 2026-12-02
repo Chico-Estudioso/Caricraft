@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **Casino de la aldea: club de entrenadores Pokémon** (ver `docs/CLUB.md`). Necesita CobbleCari, Cari & Company y Caritech activos.
+  - **Construcción «Casino»** con la aldea a nivel 3. Pide el **terminal del club** (bloque de Caritech que gasta 32 E/t sin parar: sin energía, el casino cierra), 4 luces y un cartel.
+  - Oficio nuevo: **crupier**.
+  - **App Club**:
+    - apunta vecinos al club;
+    - recomiéndales Pokémon de los que ha capturado el dúo (hasta 3 por equipo);
+    - entrénalos una vez al día;
+    - **apuesta Carins** en la cartelera diaria contra entrenadores de otros clubes, o mira el combate sin apostar.
+  - **Combates simulados** con la fórmula de daño de los juegos, tabla de tipos completa, movimientos de verdad de Cobblemon, críticos y fallos. El resultado sale de una semilla que solo conoce el servidor.
+  - **Cuotas** de la casa (5 % de margen) calculadas sin mirar los tipos: estudiar al rival y recomendar bien da ventaja. El equipo y el nivel quedan fijados al crear la cartelera.
+  - **Visor del combate** con modelos 3D, barras de vida animadas, crónica de colores, sonidos, velocidad ×1/×2/×4 y resultado de la apuesta.
+  - Protocolo de red 32.
 - **Caritech 4: Gigaconstructor, gadgets de construcción y portabaterías** (ver `docs/CARITECH.md`):
   - App **Gigaconstructor** (sección Caritech, 800 Carins): se abre con una mesa de crafteo a 4 bloques o menos. Fabrica los gadgets y el portabaterías con lo que llevas, y tiene un hueco para **descargar** y otro para **cargar** objetos con energía (de Caritech, Oritech o cualquier mod con Team Reborn Energy). La energía guardada es de cada jugador.
   - Cuatro gadgets de **nivel único** con código propio:

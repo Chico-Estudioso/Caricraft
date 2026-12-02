@@ -778,6 +778,8 @@ public final class StateCodec {
             CompoundTag one = new CompoundTag();
             one.putInt("i", m.index());
             one.putUUID("trainer", m.trainer());
+            one.putString("home", String.join(",", m.homeTeam()));
+            one.putInt("homeLevel", m.homeLevel());
             one.putString("rival", m.rivalName());
             one.putInt("club", m.rivalClub());
             one.putString("team", String.join(",", m.rivalTeam()));
@@ -827,7 +829,8 @@ public final class StateCodec {
             if (!one.hasUUID("trainer")) {
                 continue;
             }
-            card.add(new com.chicoestudioso.caricraft.core.club.ClubMatch(card.size(), one.getUUID("trainer"), one.getString("rival"),
+            card.add(new com.chicoestudioso.caricraft.core.club.ClubMatch(card.size(), one.getUUID("trainer"), csv(one.getString("home")),
+                    one.getInt("homeLevel"), one.getString("rival"),
                     one.getInt("club"), csv(one.getString("team")), one.getInt("level"), one.getLong("seed"), one.getInt("oh"), one.getInt("oa"),
                     one.getInt("winner"), one.getString("side"), one.getLong("bet"), one.getLong("payout")));
         }

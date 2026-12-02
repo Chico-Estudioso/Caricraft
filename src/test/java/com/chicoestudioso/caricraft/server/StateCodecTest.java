@@ -37,7 +37,8 @@ class StateCodecTest {
         duo.company().club().restore(new java.util.ArrayList<>(java.util.List.of(
                         com.chicoestudioso.caricraft.core.club.ClubTrainer.restore(lola, 23, java.util.List.of("cobblemon:squirtle", "cobblemon:pikachu"),
                                 4, 2, 9L))),
-                new java.util.ArrayList<>(java.util.List.of(new com.chicoestudioso.caricraft.core.club.ClubMatch(0, lola, "Bruno", 3,
+                new java.util.ArrayList<>(java.util.List.of(new com.chicoestudioso.caricraft.core.club.ClubMatch(0, lola,
+                        java.util.List.of("cobblemon:squirtle"), 21, "Bruno", 3,
                         java.util.List.of("cobblemon:charmander"), 22, 987654321L, 180, 210, 1, "home", 100, 0))), 9L, 500, 360, 7);
         f.core.addNote(f.alice, "Nota de prueba");
         f.core.onBiomeSampled(f.alice, "minecraft:plains", true);
