@@ -29,7 +29,9 @@ public enum Profession {
     /** CobbleCari: caza y trae materiales de Pokémon (plumas, pelo, cuero…) al cofre. */
     HUNTER("hunter"),
     /** CobbleCari: recoge los bonguris maduros de la bonguriera y los guarda. */
-    APRICORN("apricorn");
+    APRICORN("apricorn"),
+    /** Casino (CobbleCari + Compañía + Caritech): lleva el club de entrenadores y organiza los combates de cada día. */
+    CROUPIER("croupier");
 
     private final String id;
 
@@ -63,12 +65,12 @@ public enum Profession {
 
     /** Oficios de CobbleCari (necesitan Cobblemon). */
     public boolean cobblemon() {
-        return this == NURSERY || this == HUNTER || this == APRICORN;
+        return this == NURSERY || this == HUNTER || this == APRICORN || this == CROUPIER;
     }
 
     /** Oficios que necesitan la aldea inaugurada (con alcalde). */
     public boolean needsTown() {
-        return this == MERCHANT || this == BANKER;
+        return this == MERCHANT || this == BANKER || this == CROUPIER;
     }
 
     public static Profession of(String id) {

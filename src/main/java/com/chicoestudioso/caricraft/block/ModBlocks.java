@@ -67,6 +67,11 @@ public final class ModBlocks {
     public static final WorkerBlock POTION_DISTILLER = new WorkerBlock(metal().noOcclusion(), "caricraft.caritech.tooltip.potion_distiller",
             com.chicoestudioso.caricraft.block.entity.PotionDistillerBlockEntity::new,
             () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.POTION_DISTILLER);
+    /** Terminal del club del casino de la aldea: gasta energía sin parar; sin ella, el casino cierra. */
+    @SuppressWarnings("unchecked")
+    public static final WorkerBlock CLUB_TERMINAL = new WorkerBlock(metal().lightLevel(state -> 7), "caricraft.caritech.tooltip.club_terminal",
+            com.chicoestudioso.caricraft.block.entity.ClubTerminalBlockEntity::new,
+            () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.CLUB_TERMINAL);
     public static final CaritechTerminalBlock CARITECH_TERMINAL = new CaritechTerminalBlock(metal().lightLevel(state -> 3));
     /** Lápida de los aldeanos de la Compañía (no es de Caritech: no va en su pestaña). */
     public static final TombstoneBlock TOMBSTONE = new TombstoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
@@ -93,6 +98,7 @@ public final class ModBlocks {
         reg("ore_processor", ORE_PROCESSOR);
         reg("potion_distiller", POTION_DISTILLER);
         reg("caritech_terminal", CARITECH_TERMINAL);
+        reg("club_terminal", CLUB_TERMINAL);
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("tombstone"), TOMBSTONE);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tombstone"), new BlockItem(TOMBSTONE, new Item.Properties().stacksTo(1)));
     }

@@ -740,7 +740,8 @@ final class CompanionGoals {
 
         @Override
         public boolean canUse() {
-            if (mob.profession() != Profession.BANKER || mob.workplace() == null || mob.following != null || mob.isBaby() || --check > 0) {
+            if ((mob.profession() != Profession.BANKER && mob.profession() != Profession.CROUPIER) || mob.workplace() == null
+                    || mob.following != null || mob.isBaby() || --check > 0) {
                 return false;
             }
             check = 100;

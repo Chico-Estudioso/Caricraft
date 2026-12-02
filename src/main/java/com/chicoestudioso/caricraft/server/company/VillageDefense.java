@@ -343,6 +343,9 @@ public final class VillageDefense {
                     if (state.is(ModBlocks.VILLAGE_MILL)) {
                         counts.merge("mill", 1, Integer::sum);
                     }
+                    if (state.is(ModBlocks.CLUB_TERMINAL)) {
+                        counts.merge("club", 1, Integer::sum);
+                    }
                     ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
                     if ("cobblemon".equals(id.getNamespace())) {
                         if ("pasture".equals(id.getPath())) {
@@ -370,6 +373,12 @@ public final class VillageDefense {
         }
         if (v == null) {
             return ActionResult.fail("company_no_village");
+        }
+        if (type == BuildingType.CASINO) {
+            ActionResult club = com.chicoestudioso.caricraft.server.club.ClubManager.canBuild(mod, party);
+            if (club != null) {
+                return club;
+            }
         }
         String dimension = player.level().dimension().location().toString();
         BlockPos pos = player.blockPosition();

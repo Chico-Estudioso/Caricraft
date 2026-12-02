@@ -43,7 +43,46 @@ public record PhoneSnapshot(
         WorkshopView workshop,
         CompanyView company,
         MechView mech,
-        CaritechView caritech) {
+        CaritechView caritech,
+        ClubView club) {
+
+    /**
+     * Casino de la aldea con el club de entrenadores Pokémon.
+     *
+     * @param status    {@code disabled}, {@code no_casino}, {@code level}, {@code no_croupier}, {@code no_power} u {@code open}
+     * @param known     especies capturadas por el dúo (las que se pueden recomendar)
+     * @param last      último combate visto (para reproducirlo), o {@code null}
+     */
+    public record ClubView(String status, int minLevel, int townLevel, long minBet, long maxBet, long totalBet, long totalWon,
+                           int battles, int maxTrainers, List<ClubTrainerView> trainers, List<ClubCandidateView> candidates,
+                           List<ClubMatchView> card, List<String> known, ClubReplayView last) {
+    }
+
+    public record ClubTrainerView(String id, String name, boolean female, int level, List<ClubMonView> team, int wins, int losses,
+                                  long trainCost, boolean trainedToday) {
+    }
+
+    /** Vecino adulto que aún no está en el club. */
+    public record ClubCandidateView(String id, String name, boolean female) {
+    }
+
+    /** Combate de la cartelera (cuotas ×100; {@code winner} -1 si no se ha jugado). */
+    public record ClubMatchView(int index, String trainerId, String trainerName, int trainerLevel, List<ClubMonView> home,
+                                String rivalName, int rivalClub, List<ClubMonView> away, int rivalLevel, int oddsHome, int oddsAway,
+                                int winner, String betSide, long bet, long payout) {
+    }
+
+    public record ClubMonView(String species, int level, int maxHp, List<String> types) {
+    }
+
+    public record ClubReplayView(long id, String homeName, String awayName, int awayClub, List<ClubMonView> home, List<ClubMonView> away,
+                                 List<ClubEventView> events, int winner, String betSide, long bet, long payout, boolean levelUp) {
+    }
+
+    /** Lo que pasa en el combate ({@code kind}: SEND, MOVE, MISS, FAINT o END). */
+    public record ClubEventView(String kind, int side, int slot, String move, String type, int damage, int hp, int maxHp, int effect,
+                                boolean crit) {
+    }
 
     /** Sección Caritech: acuñadoras del dúo y si ahora es de noche (cuando se recogen). */
     public record CaritechView(boolean enabled, boolean night, List<MinterView> minters, int maxMinters) {

@@ -754,7 +754,85 @@ public final class StateCodec {
         tag.put("babies", babies);
         tag.put("chat", writeChat(company.chat()));
         tag.put("board", writeBoard(company));
+        tag.put("club", writeClub(company.club()));
         return tag;
+    }
+
+    /** Club del casino: vecinos apuntados (con su equipo) y la cartelera del día (con sus semillas, que no salen del servidor). */
+    private static CompoundTag writeClub(com.chicoestudioso.caricraft.core.club.ClubState club) {
+        CompoundTag tag = new CompoundTag();
+        ListTag trainers = new ListTag();
+        for (com.chicoestudioso.caricraft.core.club.ClubTrainer t : club.trainers()) {
+            CompoundTag one = new CompoundTag();
+            one.putUUID("id", t.companion());
+            one.putInt("level", t.level());
+            one.putString("team", String.join(",", t.team()));
+            one.putInt("wins", t.wins());
+            one.putInt("losses", t.losses());
+            one.putLong("trained", t.trainedDay());
+            trainers.add(one);
+        }
+        tag.put("trainers", trainers);
+        ListTag card = new ListTag();
+        for (com.chicoestudioso.caricraft.core.club.ClubMatch m : club.card()) {
+            CompoundTag one = new CompoundTag();
+            one.putInt("i", m.index());
+            one.putUUID("trainer", m.trainer());
+            one.putString("rival", m.rivalName());
+            one.putInt("club", m.rivalClub());
+            one.putString("team", String.join(",", m.rivalTeam()));
+            one.putInt("level", m.rivalLevel());
+            one.putLong("seed", m.seed());
+            one.putInt("oh", m.oddsHome());
+            one.putInt("oa", m.oddsAway());
+            one.putInt("winner", m.winner());
+            one.putString("side", m.betSide());
+            one.putLong("bet", m.bet());
+            one.putLong("payout", m.payout());
+            card.add(one);
+        }
+        tag.put("card", card);
+        tag.putLong("day", club.cardDay());
+        tag.putLong("totalBet", club.totalBet());
+        tag.putLong("totalWon", club.totalWon());
+        tag.putInt("battles", club.battles());
+        return tag;
+    }
+
+    private static java.util.List<String> csv(String text) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String s : text.split(",")) {
+            if (!s.isBlank()) {
+                out.add(s.trim());
+            }
+        }
+        return out;
+    }
+
+    private static void readClub(CompoundTag tag, com.chicoestudioso.caricraft.core.club.ClubState club) {
+        java.util.List<com.chicoestudioso.caricraft.core.club.ClubTrainer> trainers = new java.util.ArrayList<>();
+        ListTag list = tag.getList("trainers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < list.size(); i++) {
+            CompoundTag one = list.getCompound(i);
+            if (!one.hasUUID("id")) {
+                continue;
+            }
+            trainers.add(com.chicoestudioso.caricraft.core.club.ClubTrainer.restore(one.getUUID("id"), one.getInt("level"),
+                    csv(one.getString("team")), one.getInt("wins"), one.getInt("losses"), one.getLong("trained")));
+        }
+        java.util.List<com.chicoestudioso.caricraft.core.club.ClubMatch> card = new java.util.ArrayList<>();
+        ListTag matches = tag.getList("card", Tag.TAG_COMPOUND);
+        for (int i = 0; i < matches.size(); i++) {
+            CompoundTag one = matches.getCompound(i);
+            if (!one.hasUUID("trainer")) {
+                continue;
+            }
+            card.add(new com.chicoestudioso.caricraft.core.club.ClubMatch(card.size(), one.getUUID("trainer"), one.getString("rival"),
+                    one.getInt("club"), csv(one.getString("team")), one.getInt("level"), one.getLong("seed"), one.getInt("oh"), one.getInt("oa"),
+                    one.getInt("winner"), one.getString("side"), one.getLong("bet"), one.getLong("payout")));
+        }
+        club.restore(trainers, card, tag.contains("day") ? tag.getLong("day") : Long.MIN_VALUE, tag.getLong("totalBet"),
+                tag.getLong("totalWon"), tag.getInt("battles"));
     }
 
     private static CompoundTag writeBoard(com.chicoestudioso.caricraft.core.company.CompanyState company) {
@@ -1116,6 +1194,9 @@ public final class StateCodec {
         }
         if (tag.contains("board", Tag.TAG_COMPOUND)) {
             readBoard(tag.getCompound("board"), company);
+        }
+        if (tag.contains("club", Tag.TAG_COMPOUND)) {
+            readClub(tag.getCompound("club"), company.club());
         }
     }
 }

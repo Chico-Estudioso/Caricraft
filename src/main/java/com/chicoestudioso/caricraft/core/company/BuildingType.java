@@ -10,8 +10,8 @@ import java.util.Map;
  * {@code light} fuentes de luz, {@code bed} camas, {@code door} puertas, {@code farmland} tierra de cultivo, {@code water}
  * agua, {@code log} troncos, {@code stone} piedra, {@code chest} cofres, {@code barrel} barriles, {@code sign} carteles,
  * {@code lectern} atriles, {@code gold} bloques de oro, {@code bell} campanas, {@code crafting} mesas de trabajo,
- * {@code mill} molinos de Caritech, {@code pasture} rediles de Cobblemon, {@code fletching} mesas de flechas y
- * {@code apricorn} bonguris.
+ * {@code mill} molinos de Caritech, {@code pasture} rediles de Cobblemon, {@code fletching} mesas de flechas,
+ * {@code apricorn} bonguris y {@code club} terminales del club.
  */
 public enum BuildingType {
     /** Cementerio: donde se colocan las lápidas para revivir a los aldeanos. */
@@ -33,7 +33,12 @@ public enum BuildingType {
     /** CobbleCari: puesto de caza. */
     HUNTING_POST("hunting_post", 5, Profession.HUNTER, "fletching", needs("fletching", 1, "chest", 1)),
     /** CobbleCari: bonguriera (árboles de bonguri). */
-    APRICORN_GROVE("apricorn_grove", 7, Profession.APRICORN, "apricorn", needs("apricorn", 4, "chest", 1));
+    APRICORN_GROVE("apricorn_grove", 7, Profession.APRICORN, "apricorn", needs("apricorn", 4, "chest", 1)),
+    /**
+     * Casino con el club de entrenadores Pokémon: hace falta CobbleCari, Caritech y la aldea a buen nivel. Pide el terminal
+     * del club (que tiene que tener energía siempre), luz y un cartel.
+     */
+    CASINO("casino", 7, Profession.CROUPIER, "light", needs("club", 1, "light", 4, "sign", 1));
 
     /** Tamaño máximo al ampliar (cada nivel, +2 bloques de radio). */
     public static final int MAX_SIZE = 4;
@@ -90,7 +95,7 @@ public enum BuildingType {
 
     /** Si hace falta CobbleCari (Cobblemon) para declararla. */
     public boolean cobblemon() {
-        return this == NURSERY || this == HUNTING_POST || this == APRICORN_GROVE;
+        return this == NURSERY || this == HUNTING_POST || this == APRICORN_GROVE || this == CASINO;
     }
 
     /** Lo que falta ({@code grupo → cuántos más}); vacío si cumple. */

@@ -241,6 +241,7 @@ final class VillagePages {
             case NURSERY -> "cobblemon:poke_ball";
             case HUNTER -> "minecraft:bow";
             case APRICORN -> "cobblemon:red_apricorn";
+            case CROUPIER -> "caricraft:club_terminal";
             case NONE -> "minecraft:bread";
         };
     }

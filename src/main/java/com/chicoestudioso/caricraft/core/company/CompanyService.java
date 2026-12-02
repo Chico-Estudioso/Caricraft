@@ -163,6 +163,10 @@ public final class CompanyService {
                 .anyMatch(other -> other != companion && other.profession == Profession.BANKER)) {
             return ActionResult.fail("company_one_banker");
         }
+        if (profession == Profession.CROUPIER && party.company().companions.stream()
+                .anyMatch(other -> other != companion && other.profession == Profession.CROUPIER)) {
+            return ActionResult.fail("company_one_croupier");
+        }
         companion.profession = profession;
         companion.following = null;
         return ActionResult.ok("company_profession", companion.name(), profession.key());

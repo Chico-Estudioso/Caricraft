@@ -478,4 +478,25 @@ def battery_pack(p):
         p[x, 12] = rgba((214, 180, 70))
 item(battery_pack, "battery_pack")
 
+# --------------------------------------------------------------- terminal del club (casino de la aldea)
+club_side = stripe(casing(140, (70, 52, 92)), "gold", 2, 2)
+cp = club_side.load()
+for y in range(6, 14):
+    for x in range(3, 13):
+        cp[x, y] = rgba((18, 16, 30))
+# Dos equipos en la pantalla: azul contra rojo, con un rayo dorado en medio
+for y in range(8, 12):
+    for x in range(4, 7):
+        cp[x, y] = rgba((70, 140, 240))
+    for x in range(9, 12):
+        cp[x, y] = rgba((230, 70, 70))
+for (x, y) in [(8, 7), (7, 8), (8, 9), (7, 10), (8, 11), (7, 12)]:
+    cp[x, y] = rgba((250, 210, 70))
+save(club_side, "block/club_terminal_side")
+club_top = stripe(casing(141, (70, 52, 92)), "gold", 7, 2)
+tp2 = club_top.load()
+for (x, y) in [(4, 4), (11, 4), (4, 11), (11, 11)]:
+    tp2[x, y] = rgba((250, 210, 70))
+save(club_top, "block/club_terminal_top")
+
 print("ok")

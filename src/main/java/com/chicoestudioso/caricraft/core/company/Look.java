@@ -77,6 +77,7 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case NURSERY -> 0xFFF4A6C8;    // bata rosa
             case HUNTER -> 0xFF4E5D2F;     // chaqueta de caza
             case APRICORN -> 0xFFE76F51;   // delantal de recolector
+            case CROUPIER -> 0xFF7F1D1D;   // chaleco granate de crupier
             case NONE -> SHIRTS[shirt];
         };
     }
@@ -86,7 +87,7 @@ public record Look(int skin, int hair, int hairStyle, int eyes, int shirt, int p
             case FARMER -> 0xFF3A5A8C;     // peto vaquero
             case GUARD -> 0xFF4A4E69;
             case MINER -> 0xFF3B3B3B;
-            case BANKER -> 0xFF1F2937;
+            case BANKER, CROUPIER -> 0xFF1F2937;
             case MILLER -> 0xFF6B4F2E;
             default -> PANTS[pants];
         };
