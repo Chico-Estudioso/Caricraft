@@ -53,8 +53,31 @@ class MechRulesTest {
         assertEquals(MechKind.BOW, MechKind.ofItem("minecraft:bow"));
         assertEquals(MechKind.MACE, MechKind.ofItem("minecraft:mace"));
         assertEquals(MechKind.SWORD, MechKind.ofItem("othermod:ruby_sword"));
-        assertNull(MechKind.ofItem("minecraft:diamond_chestplate"), "sin armaduras");
+        assertEquals(MechKind.CHESTPLATE, MechKind.ofItem("minecraft:diamond_chestplate"));
+        assertEquals(MechKind.HELMET, MechKind.ofItem("minecraft:turtle_helmet"));
+        assertEquals(MechKind.LEGGINGS, MechKind.ofItem("minecraft:netherite_leggings"));
+        assertEquals(MechKind.BOOTS, MechKind.ofItem("othermod:ruby_boots"));
+        assertNull(MechKind.ofItem("minecraft:elytra"), "los élitros no son armadura mecanizable");
         assertNull(MechKind.ofItem("minecraft:totem_of_undying"));
+    }
+
+    @Test
+    void armorHasItsOwnStats() {
+        for (MechKind kind : new MechKind[]{MechKind.HELMET, MechKind.CHESTPLATE, MechKind.LEGGINGS, MechKind.BOOTS}) {
+            assertTrue(kind.armor(), kind.id());
+            Set<MechStat> pool = MechStat.poolFor(kind);
+            assertTrue(pool.containsAll(Set.of(MechStat.ARMOR, MechStat.TOUGHNESS, MechStat.MAX_HEALTH, MechStat.KNOCKBACK_RESISTANCE,
+                    MechStat.CHALLENGE_DEFENSE, MechStat.REFLECT, MechStat.DURABILITY)), kind.id());
+            assertFalse(pool.contains(MechStat.DAMAGE) || pool.contains(MechStat.CRIT) || pool.contains(MechStat.MINING_SPEED), kind.id());
+            assertTrue(pool.size() >= MechRules.OPTIONS, kind.id());
+        }
+        assertTrue(MechStat.poolFor(MechKind.BOOTS).contains(MechStat.MOVE_SPEED), "velocidad solo en botas");
+        assertFalse(MechStat.poolFor(MechKind.CHESTPLATE).contains(MechStat.MOVE_SPEED));
+        assertFalse(MechKind.SWORD.armor());
+        assertFalse(MechStat.poolFor(MechKind.SWORD).contains(MechStat.ARMOR), "las armas no tienen estadísticas de armadura");
+        // Las defensas que calcula el servidor tienen tope de conjunto por debajo de la suma de 4 piezas al máximo.
+        assertTrue(MechStat.SET_CAPS.get(MechStat.CHALLENGE_DEFENSE) < 4 * MechStat.CHALLENGE_DEFENSE.cap());
+        assertTrue(MechStat.SET_CAPS.get(MechStat.REFLECT) < 4 * MechStat.REFLECT.cap());
     }
 
     @Test

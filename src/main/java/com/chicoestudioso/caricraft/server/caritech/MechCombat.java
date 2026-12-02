@@ -64,6 +64,28 @@ public final class MechCombat {
         ATTRIBUTES.put(MechStat.MINING_SPEED, Attributes.MINING_EFFICIENCY);
         ATTRIBUTES.put(MechStat.BLOCK_REACH, Attributes.BLOCK_INTERACTION_RANGE);
         ATTRIBUTES.put(MechStat.LUCK, Attributes.LUCK);
+        ATTRIBUTES.put(MechStat.ARMOR, Attributes.ARMOR);
+        ATTRIBUTES.put(MechStat.TOUGHNESS, Attributes.ARMOR_TOUGHNESS);
+        ATTRIBUTES.put(MechStat.MAX_HEALTH, Attributes.MAX_HEALTH);
+        ATTRIBUTES.put(MechStat.KNOCKBACK_RESISTANCE, Attributes.KNOCKBACK_RESISTANCE);
+        ATTRIBUTES.put(MechStat.MOVE_SPEED, Attributes.MOVEMENT_SPEED);
+    }
+
+    private static final net.minecraft.world.entity.EquipmentSlot[] ARMOR_SLOTS = {
+            net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+
+    /** Suma de las estadísticas de la armadura mecanizada que lleva puesta (cada pieza en su hueco). */
+    static Map<MechStat, Double> armorTotals(LivingEntity entity) {
+        Map<MechStat, Double> totals = new EnumMap<>(MechStat.class);
+        for (net.minecraft.world.entity.EquipmentSlot slot : ARMOR_SLOTS) {
+            MechData mech = MechItems.read(entity.getItemBySlot(slot));
+            if (mech != null && mech.kind.armor()) {
+                mech.totals().forEach((stat, value) -> totals.merge(stat, value, Double::sum));
+            }
+        }
+        MechStat.SET_CAPS.forEach((stat, cap) -> totals.computeIfPresent(stat, (s, v) -> Math.min(v, cap)));
+        return totals;
     }
 
     private MechCombat() {
@@ -98,10 +120,17 @@ public final class MechCombat {
         }
     }
 
-    /** Pone (o quita) los atributos de la herramienta mecanizada que el jugador lleva en la mano principal. */
+    /**
+     * Pone (o quita) los atributos de la herramienta mecanizada que el jugador lleva en la mano principal y de la armadura
+     * mecanizada que lleva puesta (una armadura en la mano no cuenta).
+     */
     public static void syncAttributes(ServerPlayer player) {
         MechData mech = MechItems.read(player.getMainHandItem());
-        Map<MechStat, Double> totals = mech == null ? Map.of() : mech.totals();
+        Map<MechStat, Double> totals = new EnumMap<>(MechStat.class);
+        if (mech != null && !mech.kind.armor()) {
+            totals.putAll(mech.totals());
+        }
+        armorTotals(player).forEach((stat, value) -> totals.merge(stat, value, Double::sum));
         for (Map.Entry<MechStat, Holder<Attribute>> entry : ATTRIBUTES.entrySet()) {
             AttributeInstance instance = player.getAttribute(entry.getValue());
             if (instance == null) {
@@ -121,7 +150,9 @@ public final class MechCombat {
             }
             instance.removeModifier(id);
             AttributeModifier.Operation operation = entry.getKey() == MechStat.ATTACK_SPEED
-                    ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL : AttributeModifier.Operation.ADD_VALUE;
+                    ? AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+                    : entry.getKey() == MechStat.MOVE_SPEED ? AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                    : AttributeModifier.Operation.ADD_VALUE;
             instance.addTransientModifier(new AttributeModifier(id, wanted, operation));
         }
     }
@@ -141,6 +172,9 @@ public final class MechCombat {
             return amount;
         }
         amount = pokemonScaler.scale(target, source, amount);
+        if (target instanceof ServerPlayer victim) {
+            amount = defend(victim, source, amount);
+        }
         ItemStack weapon = weapon(source);
         if (weapon == null) {
             return amount;
@@ -171,6 +205,28 @@ public final class MechCombat {
         if (color >= 0) {
             Vector3f rgb = new Vector3f(((color >> 16) & 0xFF) / 255F, ((color >> 8) & 0xFF) / 255F, (color & 0xFF) / 255F);
             level.sendParticles(new DustParticleOptions(rgb, 1.3F), target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.4, 0.3, 0.05);
+        }
+        return result;
+    }
+
+    /**
+     * Armadura mecanizada de quien recibe el golpe: menos daño de los mobs del desafío y reflejo de parte del daño cuerpo a
+     * cuerpo al atacante (como Espinas; no se refleja un reflejo).
+     */
+    static float defend(ServerPlayer victim, DamageSource source, float amount) {
+        Map<MechStat, Double> armor = armorTotals(victim);
+        if (armor.isEmpty()) {
+            return amount;
+        }
+        float result = amount;
+        double defense = armor.getOrDefault(MechStat.CHALLENGE_DEFENSE, 0.0);
+        if (defense > 0 && source.getEntity() != null && source.getEntity().getTags().contains(ChallengeManager.TAG)) {
+            result *= (float) (1 - defense);
+        }
+        double reflect = armor.getOrDefault(MechStat.REFLECT, 0.0);
+        if (reflect > 0 && source.getEntity() instanceof LivingEntity attacker && attacker != victim
+                && source.getDirectEntity() == attacker && !source.is(net.minecraft.world.damagesource.DamageTypes.THORNS)) {
+            attacker.hurt(victim.damageSources().thorns(victim), (float) (result * reflect));
         }
         return result;
     }

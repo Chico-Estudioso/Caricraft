@@ -42,12 +42,17 @@ public final class MechInfuser {
     private MechInfuser() {
     }
 
+    /** Primer hueco de la armadura puesta en el índice combinado del inventario (36 a 39: botas, grebas, peto y casco). */
+    private static final int ARMOR_FIRST = Inventory.INVENTORY_SIZE;
+    private static final int ARMOR_SLOTS = 4;
+
+    /** Huecos que mira el Infusor: el inventario, la armadura puesta y la mano izquierda. */
     private static int[] slots() {
-        int[] slots = new int[Inventory.INVENTORY_SIZE + 1];
-        for (int i = 0; i < Inventory.INVENTORY_SIZE; i++) {
+        int[] slots = new int[Inventory.INVENTORY_SIZE + ARMOR_SLOTS + 1];
+        for (int i = 0; i < Inventory.INVENTORY_SIZE + ARMOR_SLOTS; i++) {
             slots[i] = i;
         }
-        slots[Inventory.INVENTORY_SIZE] = OFFHAND;
+        slots[Inventory.INVENTORY_SIZE + ARMOR_SLOTS] = OFFHAND;
         return slots;
     }
 
@@ -193,7 +198,7 @@ public final class MechInfuser {
         } catch (NumberFormatException e) {
             return new Target(null, null, null, ActionResult.fail("invalid_request"));
         }
-        if (!(slot >= 0 && slot < Inventory.INVENTORY_SIZE) && slot != OFFHAND) {
+        if (!(slot >= 0 && slot < ARMOR_FIRST + ARMOR_SLOTS) && slot != OFFHAND) {
             return new Target(null, null, null, ActionResult.fail("invalid_request"));
         }
         ItemStack stack = player.getInventory().getItem(slot);

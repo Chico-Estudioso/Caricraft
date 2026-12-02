@@ -6,9 +6,9 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Tipos de herramienta que se pueden mecanizar. Cada jugador puede tener <b>una</b> mecanizada de cada tipo. El tipo se
- * saca del id del objeto ({@code *_sword}, {@code *_pickaxe}…), así que valen también las herramientas de otros mods que
- * sigan ese nombre.
+ * Tipos de herramienta y de armadura que se pueden mecanizar. Cada jugador puede tener <b>una</b> mecanizada de cada tipo.
+ * El tipo se saca del id del objeto ({@code *_sword}, {@code *_pickaxe}, {@code *_chestplate}…), así que valen también las
+ * herramientas y armaduras de otros mods que sigan ese nombre.
  */
 public enum MechKind {
     SWORD("sword", EnumSet.of(Group.MELEE)),
@@ -19,7 +19,12 @@ public enum MechKind {
     BOW("bow", EnumSet.of(Group.RANGED)),
     CROSSBOW("crossbow", EnumSet.of(Group.RANGED)),
     TRIDENT("trident", EnumSet.of(Group.MELEE, Group.RANGED)),
-    MACE("mace", EnumSet.of(Group.MELEE));
+    MACE("mace", EnumSet.of(Group.MELEE)),
+    /** Armaduras: dan defensa mientras se llevan puestas (no en la mano). */
+    HELMET("helmet", EnumSet.of(Group.ARMOR)),
+    CHESTPLATE("chestplate", EnumSet.of(Group.ARMOR)),
+    LEGGINGS("leggings", EnumSet.of(Group.ARMOR)),
+    BOOTS("boots", EnumSet.of(Group.ARMOR, Group.FEET));
 
     private final String id;
     private final Set<Group> groups;
@@ -37,6 +42,11 @@ public enum MechKind {
         return groups;
     }
 
+    /** Si es una pieza de armadura (sus estadísticas cuentan puesta, no en la mano). */
+    public boolean armor() {
+        return groups.contains(Group.ARMOR);
+    }
+
     public static MechKind byId(String id) {
         for (MechKind kind : values()) {
             if (kind.id.equals(id)) {
@@ -48,8 +58,9 @@ public enum MechKind {
 
     /**
      * Tipo de un objeto por su id ({@code minecraft:iron_sword} → espada), o {@code null} si no se puede mecanizar. Se mira
-     * la ruta: termina en {@code _sword}, {@code _axe} (sin ser {@code _pickaxe}), {@code _pickaxe}, {@code _shovel} o
-     * {@code _hoe}, o es {@code bow}, {@code crossbow}, {@code trident} o {@code mace}.
+     * la ruta: termina en {@code _sword}, {@code _axe} (sin ser {@code _pickaxe}), {@code _pickaxe}, {@code _shovel},
+     * {@code _hoe}, {@code _helmet}, {@code _chestplate}, {@code _leggings} o {@code _boots}, o es {@code bow},
+     * {@code crossbow}, {@code trident} o {@code mace}.
      */
     public static MechKind ofItem(String itemId) {
         if (itemId == null) {
@@ -70,6 +81,18 @@ public enum MechKind {
         }
         if (path.endsWith("_hoe")) {
             return HOE;
+        }
+        if (path.endsWith("_helmet")) {
+            return HELMET;
+        }
+        if (path.endsWith("_chestplate")) {
+            return CHESTPLATE;
+        }
+        if (path.endsWith("_leggings")) {
+            return LEGGINGS;
+        }
+        if (path.endsWith("_boots")) {
+            return BOOTS;
         }
         return switch (path) {
             case "bow" -> BOW;
