@@ -1,6 +1,22 @@
 # Changelog
 
 ## Unreleased
+- **Libro de misiones v8** (ver `docs/QUESTS.md`): **77 capítulos y 1.493 misiones en 15 grupos** (78 y 1.508 con Oritech). Lo nuevo da sobre todo objetos útiles y pocos Carins.
+  - Grupo nuevo **Caricraft · Compañía y aldea**:
+    - Nuestra aldea: fundar, vecinos, inaugurar y construcciones.
+    - Vecinos y familia: corazones, CariChat, boda e hijos.
+    - Defensa y comercio: equipo, asedios, puestos, comprador y mercado negro.
+  - Grupo nuevo **Caritech**:
+    - Energía: cables, paneles, aerogenerador, baterías, mejoras, resonador, rancho y molino.
+    - Máquinas: acuñadora, procesador de menas, Terminal, destilador e Infusor mecánico.
+    - **Oritech**, solo si Oritech está instalado. Si se instala o se quita después, el libro sin tocar se reescribe solo con o sin ese capítulo, y el progreso de las demás misiones se conserva.
+  - Capítulos nuevos **Taller** (CariPhone) y **Paneles y Mini Liga** (CobbleCentro): tiradas, destacados, victorias, top 4 y ascensos de Bronce a Campeones.
+  - Misiones de **pases** en Noches de desafío.
+  - 20 estadísticas nuevas del dúo (`caricraft:*`). Las de acciones del CariPhone las cuenta `ActionStats` cuando la acción sale bien.
+- **Documentación:**
+  - README nuevo con el mapa de todas las partes.
+  - **Guía de actualización** `docs/UPDATING.md`: dónde está cada versión, qué número interno subir (protocolo, datos guardados, configuración, libro), qué código toca cada dependencia, cómo comprobarlo y cómo añadir contenido sin romper mundos ni progreso.
+  - Módulos al día en `docs/ARCHITECTURE.md`.
 - **Mini Liga semanal de CobbleCari** (pestaña Liga del CobbleCentro; ver `docs/COBBLEVERSE.md`):
   - **Seis categorías** con nivel máximo: Bronce 20, Plata 35, Oro 50, Platino 65, Maestro 80 y **Campeones 100**.
     Campeones se abre al vencer a los campeones de las 4 regiones de COBBLEVERSE.

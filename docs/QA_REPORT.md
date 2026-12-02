@@ -403,6 +403,20 @@ Servidor COBBLEVERSE con rctmod 0.19.2 y rctapi 0.16.2, y cliente real. El comba
 ![Premios y bloqueo por level cap](img/liga_premios_bloqueo.png)
 ![Tabla de recompensas](img/liga_tabla.png)
 
+**Libro de misiones v8** (`tools/cobblemon_qa.py`, rol Q, 2026-12-02)
+
+Con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2.
+
+| Paso | Resultado |
+|---|---|
+| Arrancar el servidor sin libro | «Libro de misiones de Caricraft v8 instalado», sin errores de FTB Quests |
+| Abrir los capítulos nuevos: Nuestra aldea, Vecinos y familia, Defensa y comercio, Energía, Máquinas, Taller y Paneles y Mini Liga | Se dibujan con sus iconos, líneas y bloqueos |
+| Fundar la aldea desde la app Compañía | «¡Fundamos una aldea!» completada sola (estadística `village_founded` copiada por el espejo) con sus premios por recoger |
+| Tener un cable de cobre y un panel solar | Las dos misiones de inventario de Energía se completan |
+| Libro sin Oritech | No aparece el capítulo de Oritech ni ningún objeto de Oritech (lo comprueba también `QuestBookTest`) |
+
+![Energía](img/misiones_v8_energia.png)
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.

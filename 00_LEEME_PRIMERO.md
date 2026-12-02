@@ -17,7 +17,7 @@ Dos jugadores comparten una aventura mediante un teléfono dentro del juego (el 
 
 Origen de los datos: `modrinth.index.json` del `.mrpack` oficial de COBBLEVERSE 1.8.0. Detalle en `docs/ENVIRONMENT_AUDIT.md`. No se actualiza nada automáticamente.
 
-> Caricraft Mod es un mod aparte: no modifica el modpack ni lo redistribuye. Si el modpack cambia de versión, se repite la auditoría antes de tocar dependencias.
+> Caricraft Mod es un mod aparte: no modifica el modpack ni lo redistribuye. Si el modpack cambia de versión, se repite la auditoría antes de tocar dependencias. Cómo actualizar cada versión y dependencia, paso a paso: `docs/UPDATING.md`.
 
 ## Git
 - `main` es la rama estable; no se trabaja directamente sobre ella.

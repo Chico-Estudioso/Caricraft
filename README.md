@@ -1,26 +1,117 @@
 # Caricraft Mod
 
-Mod Fabric para Minecraft 1.21.1 pensado para el servidor privado Caricraft 2 (modpack COBBLEVERSE 1.8.0).
+Mod Fabric para Minecraft 1.21.1, pensado para el servidor privado **Caricraft 2** (modpack **COBBLEVERSE 1.8.0**) y para jugar en **dúo**.
 
-Incluye un teléfono dentro del juego, el **CariPhone**, con aplicaciones desbloqueables, una moneda propia (**Carins**), misiones individuales y cooperativas, vínculo de dúo, crónicas compartidas y exploración. También trae **Caricraft & Compañía** (compañeros, familia, aldea con alcalde y CariChat, `docs/COMPANY.md`) y **Caritech** (energía compatible con Oritech y Tech Reborn, `docs/CARITECH.md`).
-
-- Estado: en desarrollo (ver `ROADMAP.md` y `CHANGELOG.md`).
-- Versiones: Minecraft 1.21.1 · Fabric Loader 0.19.5 · Fabric API 0.116.18 · Java 21 · Cobblemon 1.8.4 opcional.
-- Dependencias obligatorias y opcionales: `docs/DEPENDENCIES.md`. Team Reborn Energy (para Caritech) va dentro del JAR.
-
-Documentación: `00_LEEME_PRIMERO.md`, `docs/` y `prompts/`.
+Gira en torno al **CariPhone**, un teléfono dentro del juego con:
+- apps desbloqueables y una moneda propia, los **Carins**;
+- misiones, crónicas del dúo y viajes;
+- el **Desafío Dúo** (noches de monstruos cada vez más duras);
+- **CobbleCari**, la parte de Pokémon (con Cobblemon);
+- **Caricraft & Compañía**: vecinos, familia y una aldea propia;
+- **Caritech**: energía y máquinas compatibles con Oritech y Tech Reborn;
+- un **libro de misiones** de FTB Quests con todo lo anterior.
 
 ![CariPhone](docs/img/cariphone.png)
 
-## Uso rápido
-- Al entrar por primera vez recibes un **CariPhone**. También se fabrica con 5 lingotes de hierro, 1 panel de cristal y 1 redstone.
-- Ábrelo con clic derecho o con la tecla `O` (configurable).
-- Comandos: `/carins` (saldo), `/caricraft duo invite|accept|decline <jugador>`, `/caricraft duo leave`.
-- Administración (nivel 2): `/carins give|take|set <jugadores> <cantidad>`, `/caricraft info <jugador>`, `/caricraft reload`.
-- Configuración: `config/caricraft.json`. Misiones personalizadas: `config/caricraft_missions.json` (ver `docs/MISSIONS.md`).
+- **Estado:** en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md).
+- **Servidor autoritativo:** el saldo, las compras, las misiones, los premios y el progreso se deciden en el servidor; el cliente solo enseña la interfaz.
+- **Sin** IA, servicios externos, telemetría ni pagos reales.
 
-## Compilar
+## Versiones
+
+| Componente | Versión | Obligatorio |
+|---|---|---|
+| Minecraft | 1.21.1 | Sí |
+| Java | 21 | Sí |
+| Fabric Loader | 0.19.5 o superior | Sí |
+| Fabric API | 0.116.18+1.21.1 o superior | Sí |
+| Team Reborn Energy | 4.1.0 | Va **dentro** del JAR |
+| Cobblemon | 1.8.4+1.21.1 | No: activa CobbleCari |
+| CobbleDollars, Radical Cobblemon Trainers (rctmod y rctapi), MobsBeGone | Las de COBBLEVERSE 1.8.0 | No: tienda en ₽, level cap y Mini Liga, Desafío |
+| FTB Quests + Cobblemon Quests Reloaded | 2101.1.39 / 2.0.2 | No: libro de misiones |
+| Oritech | 1.2.14 | No: comparte la energía con Caritech y suma un capítulo al libro |
+
+Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COMPATIBILITY_AND_LICENSES.md`](docs/COMPATIBILITY_AND_LICENSES.md). Versiones comprobadas del modpack: [`docs/ENVIRONMENT_AUDIT.md`](docs/ENVIRONMENT_AUDIT.md).
+
+## Instalación
+
+1. Compila (ver abajo) o descarga el JAR del CI.
+2. Pon `caricraft-<versión>.jar` en la carpeta `mods` del **servidor y de cada cliente**, junto a Fabric API.
+3. Arranca. Se crea `config/caricraft.json`. Si están FTB Quests y Cobblemon Quests, también se instala el libro de misiones.
+4. La parte de Pokémon se enciende con `cobbleverse.enabled: true` en `config/caricraft.json` (necesita Cobblemon).
+
+## Qué trae
+
+| Parte | Qué es | Documentación |
+|---|---|---|
+| **CariPhone y apps** | Teléfono personal e indestructible, apps por secciones, avisos y consejos | [`PHONE_AND_APPS.md`](docs/PHONE_AND_APPS.md) |
+| **Carins y economía** | Monedero del dúo, historial, Hucha con intereses | [`ECONOMY.md`](docs/ECONOMY.md) |
+| **Mercado y Tienda Élite** | Objetos por Carins; equipo encantado y cambio de monedas | [`MARKET.md`](docs/MARKET.md), [`ELITE_SHOP.md`](docs/ELITE_SHOP.md) |
+| **Misiones del CariPhone** | Individuales y cooperativas, ampliables por JSON | [`MISSIONS.md`](docs/MISSIONS.md) |
+| **Dúo y crónicas** | Vínculo del dúo, crónicas compartidas, campamento y viajes | [`DUO_AND_CHRONICLES.md`](docs/DUO_AND_CHRONICLES.md), [`CARICAMP.md`](docs/CARICAMP.md), [`TPDUO.md`](docs/TPDUO.md) |
+| **CariLens y CariBox** | Álbum de fotos del dúo y cofre compartido | [`CARILENS.md`](docs/CARILENS.md), [`CARIBOX.md`](docs/CARIBOX.md) |
+| **Rutina** | Racha diaria, eventos semanales y Vitrina de medallas | [`ROUTINE.md`](docs/ROUTINE.md) |
+| **Desafío Dúo** | Noches de desafío por niveles y categorías, escuadrones, cofres, jefes y pases | [`CHALLENGE.md`](docs/CHALLENGE.md) |
+| **CobbleCari** | CobbleCentro con modelos 3D: regalos, intercambio prodigioso, tienda en ₽, caza del día, expediciones, Pokédex del dúo, cajas y suerte, paneles destacados y **Mini Liga semanal** | [`COBBLEVERSE.md`](docs/COBBLEVERSE.md), [`LEAGUE_TRAINERS.md`](docs/LEAGUE_TRAINERS.md) |
+| **Caricraft & Compañía** | Vecinos con personalidad y CariChat, oficios y construcciones, bodas e hijos, alcalde, defensa y comercio | [`COMPANY.md`](docs/COMPANY.md) |
+| **Caritech** | Cables, baterías y generadores (energía común de Fabric); acuñadora, procesador de menas, destilador e Infusor mecánico | [`CARITECH.md`](docs/CARITECH.md) |
+| **Taller** | Infusor de encantamientos a la carta y Desencantador | [`WORKSHOP.md`](docs/WORKSHOP.md) |
+| **Comodidades** | Ordenar inventario, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
+| **Libro de misiones** | 77 capítulos y 1.493 misiones para FTB Quests + Cobblemon Quests (78 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
+
+## Uso rápido
+
+- **CariPhone:** al entrar por primera vez recibes uno. Se abre con clic derecho o con la tecla `O`.
+- **Teclas configurables:** ordenar inventario y papelera.
+- **Jugadores:**
+  - `/carins` (saldo);
+  - `/caricraft duo invite|accept|decline <jugador>`;
+  - `/caricraft duo leave`.
+- **Administración (nivel 2):**
+  - `/carins give|take|set <jugadores> <cantidad>`;
+  - `/caricraft info <jugador>`;
+  - `/caricraft reload`;
+  - `/caricraft misiones`;
+  - `/caricraft liga recargar`.
+
+  Cada parte documenta sus propios comandos.
+
+## Configuración
+
+| Archivo | Qué contiene |
+|---|---|
+| `config/caricraft.json` | Todas las opciones, por bloques (`economy`, `challenge`, `cobbleverse`, `company`, `caritech`, `quests`…) |
+| `config/caricraft_missions.json` | Misiones del CariPhone ([`MISSIONS.md`](docs/MISSIONS.md)) |
+| `config/caricraft_cobbleverse.json` | Catálogo del CobbleCentro: ofertas, premios y precios ([`COBBLEVERSE.md`](docs/COBBLEVERSE.md)) |
+| `config/caricraft_league.json` | Entrenadores de la Mini Liga, si quieres los tuyos ([`LEAGUE_TRAINERS.md`](docs/LEAGUE_TRAINERS.md)) |
+
+Si un archivo no existe, se usa el que trae el mod.
+
+## Compilar y probar
+
+Compilar y pasar los tests:
+
 ```bash
 ./gradlew build
 ```
-El JAR queda en `build/libs/caricraft-<versión>.jar`. Se instala en el servidor **y** en los clientes junto a Fabric API.
+
+- Deja el JAR en `build/libs/caricraft-<versión>.jar`.
+- Los tests cubren economía, misiones, vínculo, persistencia, red, liga, libro y más; también se pasan en el CI de cada PR.
+
+QA en partida real (servidor COBBLEVERSE y cliente de producción):
+
+```bash
+python3 tools/cobblemon_qa.py <servidor> <carpeta> <ROL>
+```
+
+Roles y resultados: [`docs/TESTING.md`](docs/TESTING.md) y [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
+
+## Mantenimiento y actualizaciones
+
+- **[`docs/UPDATING.md`](docs/UPDATING.md)**: cómo subir Minecraft, Fabric, Cobblemon, RCT u otro mod. Dónde está cada versión, qué número interno subir (protocolo, datos guardados, configuración, libro), qué código toca cada dependencia, cómo comprobarlo y cómo añadir contenido sin romper los mundos.
+- Arquitectura (`core` en Java puro, `server`, `network`, `client` e `integration/*` para los mods opcionales): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- Forma de trabajar: [`00_LEEME_PRIMERO.md`](00_LEEME_PRIMERO.md). Una rama y un PR por cambio; nunca directo a `main`.
+
+## Licencia
+
+Todos los derechos reservados (ver `fabric.mod.json`). Caricraft no incluye ni redistribuye código, assets ni configuraciones de COBBLEVERSE, Cobblemon, RCT, CobbleDollars ni Oritech. Solo usa sus APIs o los lee si están instalados. Team Reborn Energy (MIT) va dentro del JAR.

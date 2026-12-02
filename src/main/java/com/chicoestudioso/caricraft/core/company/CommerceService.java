@@ -190,6 +190,9 @@ public final class CommerceService {
         amount = Math.min(amount, Math.max(0, treasuryCap - town.treasury));
         m.buyerSold += amount;
         town.treasury += amount;
+        if (amount > 0) {
+            party.incrementStat("buyer_carins", amount);
+        }
         return amount;
     }
 

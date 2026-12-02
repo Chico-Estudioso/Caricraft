@@ -90,6 +90,7 @@ public final class VillageDefense {
         switch (outcome) {
             case WON -> {
                 long reward = DefenseRules.raidReward(mod.core().challenge().level(party));
+                party.incrementStat("sieges_won", 1);
                 mod.core().economy().credit(party.wallet(), reward, "village_raid", village, null);
                 for (ServerPlayer player : online) {
                     mod.notify(player, true, d.lastRaidFlawless ? "caricraft.notify.raid_won_flawless" : "caricraft.notify.raid_won",

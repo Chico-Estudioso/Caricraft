@@ -12,12 +12,21 @@ import com.chicoestudioso.caricraft.core.quests.QuestText;
  * y, por tanto, el progreso guardado de los jugadores).
  */
 public final class CaricraftQuestBook {
-    public static final int VERSION = 7;
+    public static final int VERSION = 8;
 
     private CaricraftQuestBook() {
     }
 
+    /** El libro sin los capítulos de mods opcionales (Oritech). */
     public static QuestBook build() {
+        return build(false);
+    }
+
+    /**
+     * @param oritech si Oritech está instalado: añade su capítulo al grupo Caritech (sin él, sus objetos saldrían como
+     *                «objeto que falta» en FTB Quests)
+     */
+    public static QuestBook build(boolean oritech) {
         QuestBook book = new QuestBook(QuestText.of("Misiones de Caricraft", "Caricraft Quests"), VERSION);
         QuestBook.Group initiation = book.group("iniciacion", "Iniciación", "Initiation");
         QuestBook.Group start = book.group("inicio", "Primeros pasos", "First steps");
@@ -29,6 +38,8 @@ public final class CaricraftQuestBook {
         QuestBook.Group phone = book.group("cariphone", "Caricraft · CariPhone", "Caricraft · CariPhone");
         QuestBook.Group duo = book.group("duo", "Caricraft · Vida en dúo", "Caricraft · Duo life");
         QuestBook.Group centro = book.group("cobblecentro", "Caricraft · CobbleCentro", "Caricraft · CobbleCentro");
+        QuestBook.Group company = book.group("compania", "Caricraft · Compañía y aldea", "Caricraft · Company & village");
+        QuestBook.Group caritech = book.group("caritech", "Caritech", "Caritech");
         QuestBook.Group adventure = book.group("aventura", "Aventura", "Adventure");
         QuestBook.Group world = book.group("mundo", "Vida en el mundo", "Life in the world");
         QuestBook.Group home = book.group("hogar", "Hogar y utilidades", "Home & utilities");
@@ -45,6 +56,10 @@ public final class CaricraftQuestBook {
         CaricraftChapters.addPhone(book, phone, anchors);
         CaricraftChapters.addDuo(book, duo, anchors);
         CaricraftChapters.addCobblecentro(book, centro, anchors);
+        ExtraChapters.addWorkshop(book, phone, anchors);
+        ExtraChapters.addBannersAndLeague(book, centro, anchors);
+        CompanyChapters.add(book, company, anchors);
+        CaritechChapters.add(book, caritech, anchors, oritech);
         AdventureChapters.add(book, adventure, anchors);
         WorldChapters.add(book, world, anchors);
         HomeChapters.add(book, home, anchors);
