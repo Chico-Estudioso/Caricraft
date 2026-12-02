@@ -72,6 +72,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
   - `/carins give|take|set <jugadores> <cantidad>`;
   - `/caricraft info <jugador>`;
   - `/caricraft reload`;
+  - `/caricraft copia` y `/caricraft copia lista` (nivel 3; copias de seguridad, ver [`BACKUPS.md`](docs/BACKUPS.md));
   - `/caricraft misiones`;
   - `/caricraft liga recargar`.
 

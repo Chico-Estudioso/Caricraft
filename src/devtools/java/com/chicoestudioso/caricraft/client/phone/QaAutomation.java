@@ -34,6 +34,10 @@ public final class QaAutomation implements ClientModInitializer {
         if (role == null) {
             return;
         }
+        if (!"OP".equals(role) && !Boolean.getBoolean("caricraft.qa.partial")) {
+            // Las pruebas leen datos de apps que no están abiertas: snapshot entero salvo que se pruebe el envío por partes.
+            com.chicoestudioso.caricraft.client.ClientPhoneState.alwaysFullSnapshots();
+        }
         if ("A".equals(role)) {
             scriptA();
         } else if ("C".equals(role)) {
@@ -112,6 +116,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptGadgets();
         } else if ("CB".equals(role)) {
             scriptClub();
+        } else if ("OP".equals(role)) {
+            scriptOptimization();
         } else {
             scriptB();
         }
@@ -4856,6 +4862,60 @@ public final class QaAutomation implements ClientModInitializer {
                     + " cuotas " + m.oddsHome() + "/" + m.oddsAway() + " ganador=" + m.winner() + " apuesta=" + m.betSide() + ":" + m.bet()
                     + " cobro=" + m.payout());
         }
+    }
+
+    /** Snapshot por partes (solo lo de la app abierta) y copias de seguridad del guardado (rol OP). */
+    private void scriptOptimization() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("carins give Dev1 5000");
+            cmd("tp @s 0 -60 0 0 20");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Rápida"));
+        then(30, () -> cmd("caricraft compania contratar"));
+        then(40, () -> logParts("antes de abrir"));
+        then(10, () -> phone().navigate(PhonePage.HOME));
+        then(40, () -> logParts("inicio"));
+        then(10, () -> phone().navigate(PhonePage.MARKET));
+        then(40, () -> logParts("mercado"));
+        then(10, () -> phone().navigate(PhonePage.COMPANY));
+        then(40, () -> logParts("compañía"));
+        closePhone();
+        then(40, () -> logParts("cerrado"));
+        // Con el teléfono cerrado la Compañía no se actualiza; al abrirla vuelve a llegar al día.
+        then(10, () -> cmd("caricraft compania contratar"));
+        then(40, () -> logParts("cerrado tras contratar"));
+        then(10, () -> phone().navigate(PhonePage.COMPANY));
+        then(40, () -> logParts("compañía otra vez"));
+        // Muchas peticiones en el mismo tick: un solo snapshot.
+        then(10, () -> {
+            snapshotsSeen = ClientPhoneState.snapshotVersion();
+            for (int i = 0; i < 8; i++) {
+                act(PhoneAction.REQUEST_SNAPSHOT, "");
+            }
+        });
+        then(40, () -> log("OP ráfaga de 8 peticiones: " + (ClientPhoneState.snapshotVersion() - snapshotsSeen) + " snapshots"));
+        closePhone();
+        then(10, () -> cmd("caricraft copia"));
+        then(20, () -> cmd("caricraft copia"));
+        then(40, () -> cmd("caricraft copia lista"));
+        then(40, () -> log("OP fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static long snapshotsSeen;
+
+    private static void logParts(String label) {
+        PhoneSnapshot s = snap();
+        log("OP " + label + ": partial=" + ClientPhoneState.lastPartial()
+                + " market=" + (s != null && s.market() != null)
+                + " company=" + (s != null && s.company() != null)
+                + " companeros=" + (s == null || s.company() == null ? -1 : s.company().companions().size())
+                + " carins=" + (s == null ? -1 : s.balance()));
     }
 
     private void scriptClub() {

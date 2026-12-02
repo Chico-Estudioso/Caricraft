@@ -44,7 +44,43 @@ public record PhoneSnapshot(
         CompanyView company,
         MechView mech,
         CaritechView caritech,
-        ClubView club) {
+        ClubView club,
+        List<String> partial) {
+
+    /**
+     * Partes que no se han enviado en este snapshot (las de las apps que no están abiertas, para no gastar servidor ni red):
+     * el cliente se queda con las que ya tenía. Vacío = snapshot completo.
+     */
+    public PhoneSnapshot {
+        partial = partial == null ? List.of() : List.copyOf(partial);
+    }
+
+    /**
+     * Completa las partes que no han venido ({@link #partial()}) con las del snapshot anterior. El resultado ya no es parcial.
+     * Sin anterior (o si este ya es completo) devuelve este mismo.
+     */
+    public PhoneSnapshot withPrevious(PhoneSnapshot previous) {
+        if (partial.isEmpty() || previous == null) {
+            return this;
+        }
+        java.lang.reflect.RecordComponent[] components = PhoneSnapshot.class.getRecordComponents();
+        Class<?>[] types = new Class<?>[components.length];
+        Object[] values = new Object[components.length];
+        try {
+            for (int i = 0; i < components.length; i++) {
+                java.lang.reflect.RecordComponent component = components[i];
+                types[i] = component.getType();
+                if ("partial".equals(component.getName())) {
+                    values[i] = List.of();
+                } else {
+                    values[i] = component.getAccessor().invoke(partial.contains(component.getName()) ? previous : this);
+                }
+            }
+            return PhoneSnapshot.class.getDeclaredConstructor(types).newInstance(values);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("No se pudo completar el snapshot por partes", e);
+        }
+    }
 
     /**
      * Casino de la aldea con el club de entrenadores Pokémon.

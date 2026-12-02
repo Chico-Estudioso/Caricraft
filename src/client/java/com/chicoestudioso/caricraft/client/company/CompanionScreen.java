@@ -81,13 +81,19 @@ public class CompanionScreen extends Screen {
 
     @Override
     protected void init() {
-        send(PhoneAction.REQUEST_SNAPSHOT, "", "", true);
+        com.chicoestudioso.caricraft.client.ClientPhoneState.requestSnapshot("company");
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        com.chicoestudioso.caricraft.client.ClientPhoneState.requestSnapshot("closed");
     }
 
     @Override
     public void tick() {
         if (++ticks % 40 == 0) {
-            send(PhoneAction.REQUEST_SNAPSHOT, "", "", true);
+            com.chicoestudioso.caricraft.client.ClientPhoneState.requestSnapshot("company");
         }
         CompanionEntity entity = entity();
         if (minecraft != null && minecraft.player != null && (entity == null || entity.distanceToSqr(minecraft.player) > 14 * 14)) {

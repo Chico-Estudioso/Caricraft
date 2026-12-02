@@ -102,6 +102,10 @@ public final class CaricraftCommands {
                                         .then(Commands.literal("variocolor").executes(ctx -> fakeCapture(ctx, true))))))
                 .then(Commands.literal("reload").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::reload))
+                // Copias de seguridad del guardado de Caricraft (docs/BACKUPS.md).
+                .then(Commands.literal("copia").requires(src -> src.hasPermission(3))
+                        .executes(CaricraftCommands::backupNow)
+                        .then(Commands.literal("lista").executes(CaricraftCommands::backupList)))
                 // Papelera: estado y moneda con la que se paga la basura.
                 .then(Commands.literal("papelera").requires(src -> src.hasPermission(2))
                         .executes(CaricraftCommands::trashStatus)
@@ -623,6 +627,33 @@ public final class CaricraftCommands {
         ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.trash.currency_set", name), true);
         mod.server().getPlayerList().getPlayers().forEach(mod::sendSnapshot);
         return 1;
+    }
+
+    private static int backupNow(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null) {
+            return 0;
+        }
+        String name = SaveBackups.backup(ctx.getSource().getServer(), mod, false);
+        if (name == null) {
+            ctx.getSource().sendFailure(Component.literal("[Caricraft] No se pudo hacer la copia; mira el log del servidor."));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("[Caricraft] Copia de seguridad en " + SaveBackups.FOLDER + "/" + name
+                + " (se conservan " + mod.core().config().backups.keep + ")."), true);
+        return 1;
+    }
+
+    private static int backupList(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {
+        java.util.List<String> names = SaveBackups.list(ctx.getSource().getServer());
+        if (names.isEmpty()) {
+            ctx.getSource().sendSuccess(() -> Component.literal("[Caricraft] Aún no hay copias de seguridad."), false);
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal("[Caricraft] " + names.size() + " copias en " + SaveBackups.FOLDER
+                + " (la más reciente primero): " + String.join(", ", names.subList(0, Math.min(10, names.size())))
+                + (names.size() > 10 ? "…" : "")), false);
+        return names.size();
     }
 
     private static int reload(CommandContext<CommandSourceStack> ctx) {

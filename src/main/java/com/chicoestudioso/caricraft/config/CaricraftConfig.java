@@ -96,6 +96,8 @@ public final class CaricraftConfig {
     public CaritechConfig caritech = new CaritechConfig();
     /** Casino de la aldea con el club de entrenadores Pokémon (necesita CobbleCari, Compañía y Caritech). Ver docs/CLUB.md. */
     public ClubConfig club = new ClubConfig();
+    /** Copias de seguridad del guardado de Caricraft en {@code <mundo>/caricraft_backups}. Ver docs/BACKUPS.md. */
+    public BackupConfig backups = new BackupConfig();
 
     /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
     /** Caritech: energía (Team Reborn Energy), cables, baterías y generadores. Ver docs/CARITECH.md. */
@@ -567,6 +569,20 @@ public final class CaricraftConfig {
     }
 
     /** Ajustes del CariPhone personal. */
+    /** Copias de seguridad del guardado de Caricraft. */
+    public static final class BackupConfig {
+        public boolean enabled = true;
+        /** Minutos entre copias (también se hace una al cerrar el servidor). */
+        public int intervalMinutes = 30;
+        /** Copias que se conservan; las más antiguas se borran. */
+        public int keep = 24;
+
+        void validate() {
+            intervalMinutes = clamp(intervalMinutes, 5, 24 * 60);
+            keep = clamp(keep, 1, 500);
+        }
+    }
+
     public static final class PhoneConfig {
         /**
          * Cada jugador tiene un único CariPhone ligado a él: no se puede tirar ni guardar en contenedores, no se
@@ -1171,6 +1187,10 @@ public final class CaricraftConfig {
             club = new ClubConfig();
         }
         club.validate();
+        if (backups == null) {
+            backups = new BackupConfig();
+        }
+        backups.validate();
         if (camp == null) {
             camp = new CampConfig();
         }

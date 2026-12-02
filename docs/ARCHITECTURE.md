@@ -24,7 +24,7 @@ Estado: aprobada para el MVP (M1). Versiones en `docs/ENVIRONMENT_AUDIT.md`.
 
 ```
 Cliente (CariPhone)                       Servidor
-  abrir teléfono ──REQUEST_SNAPSHOT──▶  PhoneActionHandler ─▶ SnapshotBuilder
+  abrir teléfono ──REQUEST_SNAPSHOT(app)▶ PhoneActionHandler ─▶ SnapshotBuilder (al final del tick, por partes)
   pulsar "Comprar" ─BUY_APP(id)──────▶  valida (rate limit, longitud, estado)
                                          └▶ CaricraftCore.shop.buy(...)
                                              └▶ EconomyService.debit(...) + ledger
@@ -56,3 +56,19 @@ Enum de acciones, argumentos con longitud máxima, comprobación de pertenencia 
 ## Rendimiento
 
 Bioma y distancia se muestrean cada 40 ticks por jugador. Sin escaneos de chunks. Snapshots solo bajo demanda o tras acciones.
+
+**Snapshot por partes** (protocolo 33):
+- El cliente dice qué tiene abierto con `REQUEST_SNAPSHOT(arg1)`. Puede ser el id de la app, `home`, `cobblecentro` o `closed`.
+- El servidor solo construye las partes pesadas de lo abierto: mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club (`SnapshotBuilder.PARTS`).
+- Las que no van se nombran en `PhoneSnapshot.partial`, y el cliente se queda con las que ya tenía (`PhoneSnapshot.withPrevious`).
+- El primer snapshot de cada conexión va siempre entero.
+- Los snapshots pedidos en un mismo tick se juntan en uno, que se construye al final del tick (`CaricraftServer.flushSnapshots`).
+- En el cliente, el JSON se lee en otro hilo y solo el cambio de estado va al hilo del juego.
+
+**Máquinas de Caritech**:
+- Guardan sus vecinos de energía en la caché de bloques de Fabric (`BlockApiCache`).
+- Marcan el chunk como modificado sin avisar a los comparadores vecinos: ninguna máquina da señal de comparador.
+
+**Vista previa de los gadgets**: la forma se recalcula solo si cambia lo que se apunta o cada 5 ticks, no en cada fotograma.
+
+**Copias de seguridad** del guardado: ver `BACKUPS.md`.

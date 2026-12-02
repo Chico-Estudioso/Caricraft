@@ -93,13 +93,28 @@ public abstract class MachineBlockEntity extends BlockEntity {
     /** Texto de información (clic derecho con la mano vacía o con la llave). */
     public abstract Component info();
 
+    /** Vecinos de energía por lado: la caché de Fabric guarda el bloque de al lado y solo vuelve a buscar si cambia. */
+    @SuppressWarnings("unchecked")
+    private final net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache<EnergyStorage, Direction>[] neighbours =
+            new net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache[6];
+    private ServerLevel neighboursLevel;
+
     /** Empuja energía a lo que haya en ese lado, como mucho {@code max}. */
     protected long pushTo(ServerLevel level, Direction side, EnergyStorage from, long max) {
         BlockPos target = worldPosition.relative(side);
         if (!level.isLoaded(target)) {
             return 0;
         }
-        EnergyStorage to = EnergyStorage.SIDED.find(level, target, side.getOpposite());
+        if (neighboursLevel != level) {
+            java.util.Arrays.fill(neighbours, null);
+            neighboursLevel = level;
+        }
+        var cache = neighbours[side.ordinal()];
+        if (cache == null) {
+            cache = net.fabricmc.fabric.api.lookup.v1.block.BlockApiCache.create(EnergyStorage.SIDED, level, target);
+            neighbours[side.ordinal()] = cache;
+        }
+        EnergyStorage to = cache.find(side.getOpposite());
         if (to == null || !to.supportsInsertion()) {
             return 0;
         }
@@ -131,6 +146,17 @@ public abstract class MachineBlockEntity extends BlockEntity {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * Como el de Minecraft pero sin avisar a los comparadores de al lado: ninguna máquina da señal de comparador y esto se
+     * llama casi cada tick (al moverse la energía), así que el aviso eran consultas de bloques vecinos para nada.
+     */
+    @Override
+    public void setChanged() {
+        if (level != null) {
+            level.blockEntityChanged(worldPosition);
+        }
     }
 
     protected static boolean server(Level level) {

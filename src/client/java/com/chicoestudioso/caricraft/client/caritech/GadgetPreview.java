@@ -80,7 +80,36 @@ public final class GadgetPreview {
         buffers.endBatch(RenderType.lines());
     }
 
+    /** Lo que decide la forma: si no cambia, se reutilizan los recuadros (y se rehacen igualmente cada pocos ticks). */
+    private record Key(GadgetKind kind, GadgetSettings settings, BlockPos hit, Direction face, BlockPos player, Direction facing) {
+    }
+
+    private static final int REFRESH_TICKS = 5;
+    private static Key lastKey;
+    private static long lastAt;
+    private static List<AABB> lastBoxes = List.of();
+
     private static void shape(PoseStack pose, VertexConsumer lines, Minecraft mc, GadgetKind kind, GadgetSettings settings, BlockHitResult hit) {
+        // Calcular la forma consulta muchos bloques (relleno de las superficies): no en cada fotograma.
+        Key key = new Key(kind, settings, hit.getBlockPos(), hit.getDirection(), mc.player.blockPosition(), mc.player.getDirection());
+        long now = mc.level.getGameTime();
+        if (!key.equals(lastKey) || now - lastAt >= REFRESH_TICKS || now < lastAt) {
+            lastKey = key;
+            lastAt = now;
+            lastBoxes = boxes(mc, kind, settings, hit);
+        }
+        float r, g, b;
+        switch (kind) {
+            case EXCHANGING -> { r = 0.98f; g = 0.75f; b = 0.24f; }
+            case DESTRUCTION -> { r = 0.95f; g = 0.30f; b = 0.25f; }
+            default -> { r = 0.18f; g = 0.85f; b = 0.80f; }
+        }
+        for (AABB box : lastBoxes) {
+            LevelRenderer.renderLineBox(pose, lines, box, r, g, b, 0.9f);
+        }
+    }
+
+    private static List<AABB> boxes(Minecraft mc, GadgetKind kind, GadgetSettings settings, BlockHitResult hit) {
         ClientLevel level = mc.level;
         BlockPos hp = hit.getBlockPos();
         GadgetShapes.Context ctx = new GadgetShapes.Context(new GadgetShapes.Pos(hp.getX(), hp.getY(), hp.getZ()),
@@ -99,12 +128,7 @@ public final class GadgetPreview {
                         == level.getBlockState(new BlockPos(b.x(), b.y(), b.z())).getBlock();
             }
         });
-        float r, g, b;
-        switch (kind) {
-            case EXCHANGING -> { r = 0.98f; g = 0.75f; b = 0.24f; }
-            case DESTRUCTION -> { r = 0.95f; g = 0.30f; b = 0.25f; }
-            default -> { r = 0.18f; g = 0.85f; b = 0.80f; }
-        }
+        List<AABB> boxes = new java.util.ArrayList<>();
         int drawn = 0;
         for (GadgetShapes.Pos p : shape) {
             if (drawn++ >= MAX_BOXES) {
@@ -113,11 +137,11 @@ public final class GadgetPreview {
             BlockPos bp = new BlockPos(p.x(), p.y(), p.z());
             BlockState state = level.getBlockState(bp);
             boolean ok = kind == GadgetKind.BUILDING ? state.canBeReplaced() : !state.isAir();
-            if (!ok) {
-                continue;
+            if (ok) {
+                boxes.add(new AABB(bp).inflate(0.004));
             }
-            LevelRenderer.renderLineBox(pose, lines, new AABB(bp).inflate(0.004), r, g, b, 0.9f);
         }
+        return boxes;
     }
 
     private static void copyPaste(PoseStack pose, VertexConsumer lines, ClientLevel level, ItemStack stack, GadgetSettings settings,
