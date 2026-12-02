@@ -2720,7 +2720,7 @@
   "caricraft.blockhud.using": "Using: %s E/t",
   "caricraft.blockhud.steady": "Steady",
   "caricraft.phone.settings.hud": "Block HUD",
-  "caricraft.phone.settings.hud_help": "At the top centre: the block you are looking at, which mod it comes from, how far crops have grown and the energy of generators, batteries, machines and cables. It never shows what is inside chests or anything about Pokémon.",
+  "caricraft.phone.settings.hud_help": "When you look at a block: its name, its mod, crops and energy. Never chests or Pokémon.",
   "caricraft.result.hud_on": "Block HUD turned on.",
   "caricraft.result.hud_off": "Block HUD turned off.",
   "caricraft.result.hud_disabled": "The server has the block HUD turned off.",

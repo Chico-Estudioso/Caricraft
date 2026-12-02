@@ -2759,7 +2759,7 @@
   "caricraft.blockhud.using": "Gastando: %s E/t",
   "caricraft.blockhud.steady": "Sin cambios",
   "caricraft.phone.settings.hud": "HUD de bloques",
-  "caricraft.phone.settings.hud_help": "Arriba en el centro: el bloque que miras, de qué mod es, cuánto les falta a los cultivos y la energía de generadores, baterías, máquinas y cables. No enseña lo que hay en los cofres ni nada de los Pokémon.",
+  "caricraft.phone.settings.hud_help": "Al mirar un bloque: su nombre, su mod, los cultivos y la energía. Nunca cofres ni Pokémon.",
   "caricraft.result.hud_on": "HUD de bloques encendido.",
   "caricraft.result.hud_off": "HUD de bloques apagado.",
   "caricraft.result.hud_disabled": "El servidor tiene el HUD de bloques desactivado.",
