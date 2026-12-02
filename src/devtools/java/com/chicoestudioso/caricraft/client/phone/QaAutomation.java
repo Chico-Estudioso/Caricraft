@@ -4845,7 +4845,7 @@ public final class QaAutomation implements ClientModInitializer {
         }
         log("CB " + label + ": estado=" + v.status() + " nivel=" + v.townLevel() + "/" + v.minLevel() + " apuestas=" + v.minBet() + "-" + v.maxBet()
                 + " entrenadores=" + v.trainers().size() + " candidatos=" + v.candidates().size() + " cartelera=" + v.card().size()
-                + " conocidas=" + v.known().size() + " saldo=" + snap().balance());
+                + " conocidas=" + v.known() + " saldo=" + snap().balance());
         for (var t : v.trainers()) {
             log("CB   entrenador " + t.name() + " nv" + t.level() + " equipo=" + t.team().stream().map(m -> m.species() + "(" + String.join("/", m.types())
                     + ",hp" + m.maxHp() + ")").toList() + " " + t.wins() + "-" + t.losses() + " entrenar=" + t.trainCost() + (t.trainedToday() ? " (hoy ya)" : ""));
@@ -4928,7 +4928,7 @@ public final class QaAutomation implements ClientModInitializer {
         then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "0:cobblemon:gyarados"));
         then(10, () -> act2(PhoneAction.CLUB_RECOMMEND, companionId(3), "1:cobblemon:mewtwo"));
         then(15, () -> {
-            logRecentNotices(1);
+            logRecentNotices(6);
             act(PhoneAction.CLUB_TRAIN, companionId(1));
         });
         then(15, () -> act(PhoneAction.CLUB_TRAIN, companionId(1)));

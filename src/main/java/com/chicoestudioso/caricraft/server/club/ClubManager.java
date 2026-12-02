@@ -141,8 +141,12 @@ public final class ClubManager {
             ClubMon mon;
             try {
                 mon = backend.clubMon(species, level);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
+                com.chicoestudioso.caricraft.CaricraftMod.LOGGER.warn("Club: no se pudieron leer los datos de {}", species, e);
                 mon = null;
+            }
+            if (mon == null) {
+                com.chicoestudioso.caricraft.CaricraftMod.LOGGER.warn("Club: sin datos para la especie {} (nivel {})", species, level);
             }
             synchronized (MONS) {
                 if (MONS.size() > 4096) {

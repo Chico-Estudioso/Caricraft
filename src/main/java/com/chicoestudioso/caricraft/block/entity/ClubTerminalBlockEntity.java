@@ -26,7 +26,8 @@ public class ClubTerminalBlockEntity extends WorkerBlockEntity {
     private boolean powered;
 
     public ClubTerminalBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.CLUB_TERMINAL, pos, state, 20_000, 1_024);
+        // Poca reserva (unos 6 s a 32 E/t): el casino necesita energía constante, no una batería escondida dentro.
+        super(ModBlockEntities.CLUB_TERMINAL, pos, state, 4_000, 1_024);
     }
 
     private static long rate() {
