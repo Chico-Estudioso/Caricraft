@@ -64,9 +64,7 @@ public final class CommunalChests {
         if (v == null) {
             return "no_village";
         }
-        long dx = pos.getX() - v.x();
-        long dz = pos.getZ() - v.z();
-        if (!v.dimension().equals(dimension) || dx * dx + dz * dz > (long) v.radius() * v.radius()) {
+        if (!v.contains(dimension, pos.getX() + 0.5, pos.getZ() + 0.5)) {
             return "not_owner";
         }
         return "ok";
@@ -91,11 +89,11 @@ public final class CommunalChests {
         Party party = mod.core().partyOf(player.getUUID());
         String access = access(player, party);
         if (!access.equals("ok")) {
-            return ActionResult.fail("caricraft.result.communal_" + access);
+            return ActionResult.fail("communal_" + access);
         }
         CommunalStorage storage = mod.savedData().communal(party.id());
         if (storage.count(key) <= 0) {
-            return ActionResult.fail("caricraft.result.communal_empty");
+            return ActionResult.fail("communal_empty");
         }
         int stacks = mode.equals("all") ? MAX_STACKS : 1;
         long given = 0;
@@ -119,10 +117,10 @@ public final class CommunalChests {
             }
         }
         if (given <= 0) {
-            return ActionResult.fail("caricraft.result.communal_full");
+            return ActionResult.fail("communal_full");
         }
         mod.markDirty();
-        return ActionResult.ok("caricraft.result.communal_taken", given, name);
+        return ActionResult.ok("communal_taken", given, name);
     }
 
     /** Lo que ve en la pantalla del cofre (solo si la tiene abierta: es la parte «communal» del snapshot). */

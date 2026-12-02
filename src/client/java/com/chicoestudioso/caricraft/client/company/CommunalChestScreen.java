@@ -66,7 +66,7 @@ public final class CommunalChestScreen extends Screen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         String query = search == null ? "" : search.getValue();
-        search = new EditBox(font, left + W - PAD - 74, top + 6, 74, 12, Component.translatable("caricraft.communal.search"));
+        search = new EditBox(font, left + W - PAD - 70, top + 20, 70, 12, Component.translatable("caricraft.communal.search"));
         search.setHint(Component.translatable("caricraft.communal.search").withStyle(ChatFormatting.DARK_GRAY));
         search.setMaxLength(32);
         search.setValue(query);
@@ -182,7 +182,8 @@ public final class CommunalChestScreen extends Screen {
                 String count = shortCount(item.count());
                 g.pose().pushPose();
                 g.pose().translate(0, 0, 200);
-                float scale = count.length() > 3 ? 0.5f : 1f;
+                // Como en un inventario: hasta 2 cifras a tamaño normal; más largas, más pequeñas para no pisar la casilla de al lado.
+                float scale = count.length() <= 2 ? 1f : count.length() == 3 ? 0.75f : 0.5f;
                 g.pose().scale(scale, scale, 1);
                 g.drawString(font, count, (int) ((sx + CELL - 1 - font.width(count) * scale) / scale), (int) ((sy + CELL - 1 - 8 * scale) / scale),
                         0xFFFFFFFF, true);
@@ -222,7 +223,8 @@ public final class CommunalChestScreen extends Screen {
         String village = view == null ? "" : view.village();
         g.drawString(font, Component.translatable("block.caricraft.communal_chest").withStyle(ChatFormatting.BOLD), left + PAD, top + 8, 0xFFF0D890, false);
         if (!village.isEmpty()) {
-            g.drawString(font, Component.literal(village), left + PAD, top + 20, 0xFFB8A888, false);
+            String shownName = font.plainSubstrByWidth(village, W - PAD * 2 - 76);
+            g.drawString(font, Component.literal(shownName), left + PAD, top + 22, 0xFFB8A888, false);
         }
     }
 

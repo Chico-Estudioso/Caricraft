@@ -42,8 +42,11 @@ public final class VillageWork {
     /** Oficios que producen objetos y pueden seguir haciéndolo calculados. */
     public static final Set<Profession> PRODUCERS = EnumSet.of(Profession.FARMER, Profession.LUMBERJACK, Profession.FISHER,
             Profession.MINER, Profession.QUARRYMAN, Profession.APRICORN, Profession.HUNTER);
-    /** Un trabajador que no se ha visto en este tiempo está fuera de carga (no hace su tick). */
-    static final long OFFLINE_AFTER_MS = 15_000;
+    /**
+     * Un trabajador que no se ha visto en este tiempo está fuera de carga (no hace su tick, que llega cada 5 s). Con margen:
+     * con el servidor a pocos TPS, uno cargado no debe parecer descargado y producir dos veces.
+     */
+    static final long OFFLINE_AFTER_MS = 60_000;
     /** Cada cuántos ticks se acumula y se entrega. */
     private static final int EVERY = 200;
     /** Montones como mucho por entrega al cofre de la aldea. */

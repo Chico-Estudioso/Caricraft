@@ -243,8 +243,11 @@ public final class CaricraftConfig {
         public int communalMaxTypes = 1000;
         /** Los trabajadores siguen produciendo, calculado, cuando su chunk no está cargado. */
         public boolean offlineWork = true;
-        /** Minutos que hay que verle trabajar (cargado) antes de que produzca fuera de carga. */
-        public int offlineMinObservedMinutes = 5;
+        /**
+         * Minutos que hay que verle trabajar (cargado) antes de que produzca fuera de carga. Con poco tiempo, la primera cosecha
+         * de un campo ya maduro daría un ritmo inflado.
+         */
+        public int offlineMinObservedMinutes = 20;
         /** Tope de objetos por hora y trabajador fuera de carga. */
         public int offlineMaxPerHour = 1200;
         /** Objetos que pueden esperar a entrar en el cofre de la aldea; lo que pase va al cofre comunitario. */

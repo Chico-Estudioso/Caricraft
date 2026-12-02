@@ -130,6 +130,54 @@ Hacen falta **10 corazones** (`jobHearts`) para darle un oficio. Trabajan dentro
 
 Comerciante, banquero y crupier necesitan la aldea **inaugurada**, y solo puede haber un banquero y un crupier. Los oficios de CobbleCari solo salen con Cobblemon instalado.
 
+## Cofre comunitario
+![Cofre comunitario con trigo y semillas](img/cofre_comunitario.png)
+
+Los trabajadores dejan **2/5 (40 %) de lo que producen** en el cofre comunitario de la aldea, y el resto en el cofre de la aldea, como siempre. Cuenta para granjero, leñador, pescador, minero, cantero, bongurero, cazador y lo que recoge el recolector. El 40 % es de media: en una cosecha de 3, a veces van 2 y a veces 1.
+
+- **Bloque «Cofre comunitario»**:
+  - se fabrica con 4 troncos, 2 barriles, 1 cofre, 1 lingote de oro y 1 esmeralda;
+  - se pone **dentro de la aldea**.
+- **Solo lo abren los dueños de la aldea**, los jugadores del dúo. Los trabajadores solo depositan.
+- **No guarda nada dentro**: es la ventanilla del almacén comunitario, que vive en el servidor.
+  - Romperlo no suelta nada.
+  - Varios cofres comunitarios en la aldea abren el mismo almacén.
+  - Un cofre comunitario fuera de la aldea no abre nada.
+- **Cabe muchísimo**: hasta 1.000 cosas distintas (`communalMaxTypes`) y hasta mil millones de cada una. Guarda también los objetos con datos, como un libro encantado pescado.
+- **Pantalla**: cuadrícula con buscador y la cantidad de cada cosa.
+  - Clic saca un montón.
+  - Clic derecho saca medio montón.
+  - **Mayús + clic** saca todo lo que quepa en el inventario.
+  - Hay que estar a 8 bloques del cofre abierto.
+- **Unirse a otro dúo**: lo del cofre comunitario de quien se une pasa al del dúo.
+- La app **Aldea** (resumen) dice cuánto hay y lo último que produjeron fuera de carga.
+
+## Trabajo sin chunks cargados
+Cuando la aldea no está cargada (no hay nadie cerca), los trabajadores **siguen produciendo, calculado**. No hace falta cargar los chunks para que trabajen, que es lo que da lag.
+
+- **Mientras están cargados**, el servidor apunta cuánto tiempo trabajan y qué producen: sus últimas 2 h de trabajo. Ese es su ritmo, y depende de lo grande que sea su granja, cantera o muelle.
+- **Fuera de carga** producen lo mismo a ese ritmo:
+  - con un tope de 1.200 objetos por hora y trabajador (`offlineMaxPerHour`);
+  - solo con el servidor encendido.
+- **Al cerrar el día** (a las 00:00) se reparte lo producido:
+  - **2/5 al cofre comunitario**;
+  - **el resto al cofre de la aldea**, de donde vende el comerciante, en cuanto ese cofre esté cargado y tenga sitio. Entra de 27 montones en 27 montones.
+  - Lo que espera en esa cola tiene un tope de 20.000 objetos (`pendingMarketMax`); lo que pasa va al comunitario.
+  - Llega un aviso con lo que han hecho.
+- Primero **hay que verles trabajar unos 20 minutos** cargados (`offlineMinObservedMinutes`). Con menos tiempo, la primera cosecha de un campo ya maduro daría un ritmo inflado. Si cambian de oficio, el ritmo empieza de cero.
+- No producen fuera de carga:
+  - si estaban siguiendo a alguien, heridos o sin herramienta o puesto cuando se les vio por última vez;
+  - el recolector (recoge lo que hay en el suelo, no produce);
+  - los oficios sin objetos: guardia, comerciante, banquero, molinero, cuidador y crupier.
+- Fuera de carga la herramienta no se gasta.
+- Las unidades de trabajo calculadas cuentan para el sueldo del día si los sueldos están activados.
+
+**Rendimiento con muchos vecinos**:
+- Cada trabajador busca trabajo solo en la zona de su puesto.
+- Guarda una lista con los 32 sitios más cercanos y la va gastando antes de volver a buscar.
+- Entre todos los vecinos hay **como mucho 4 búsquedas por tick**; los demás esperan unos ticks.
+- Antes, cada trabajador recorría unos 4.000 bloques cada 2 ticks justo después de trabajar.
+
 ## Construcciones, puestos y herramientas
 **Todos los oficios necesitan su puesto**: una construcción de su tipo declarada en la aldea. Sin ella no se le puede dar el oficio, y si se queda en ruinas, deja de trabajar hasta que se arregle. Trabajan **dentro de la zona** de su puesto (el radio de la construcción), no por toda la aldea.
 
@@ -386,7 +434,8 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `/caricraft compania corazones <n>` | 2 | Pone esos corazones a todos tus compañeros |
 | `/caricraft compania asedio` | 2 | La próxima noche de desafío será un asedio (para probarlo) |
 | `/caricraft compania crecer` | 2 | Bebés listos para el suelo y niños mayores ya |
-| `/caricraft compania cerrar_dia` | 2 | Cierra el día de la aldea ya (sueldos e impuestos) |
+| `/caricraft compania cerrar_dia` | 2 | Cierra el día de la aldea ya: reparte lo producido fuera de carga y paga sueldos e impuestos |
+| `/caricraft compania fuera <minutos>` | 2 | Hace como si tus trabajadores llevaran esos minutos sin cargar, a su ritmo (sin esperar los 20 min observados); se reparte al cerrar el día |
 | `/caricraft compania contratar` | 2 | Contrata ya un vecino pagando (sin tablón, para probar o administrar) |
 | `/caricraft compania convencer` | 2 | El primero del tablón se deja convencer (llega esta noche) |
 | `/caricraft compania llegar` | 2 | Los convencidos llegan ya |
@@ -419,6 +468,12 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `buyerCapPerLevel` / `buyerMultiplier` | 150 / 4,0 | Lo más que paga el comprador de mercancías en cada visita (por nivel) y cuánto más que el comerciante |
 | `withdrawPerLevel` | 50 | Lo que el alcalde puede sacar al día de la tesorería, por nivel (el doble con banquero) |
 | `bankerIncomeBonus` | 0.02 | Extra sobre las ganancias de Carins del dúo con el banco construido y un banquero (0 = nada) |
+| `communalPercent` | 40 | Parte de lo producido que va al cofre comunitario (2/5) |
+| `communalMaxTypes` | 1000 | Cosas distintas que caben en el cofre comunitario |
+| `offlineWork` | `true` | Los trabajadores siguen produciendo, calculado, sin chunks cargados |
+| `offlineMinObservedMinutes` | 20 | Minutos que hay que verles trabajar antes de producir fuera de carga |
+| `offlineMaxPerHour` | 1200 | Tope de objetos por hora y trabajador fuera de carga |
+| `pendingMarketMax` | 20000 | Objetos que pueden esperar a entrar en el cofre de la aldea |
 
 ## Código
 - `core/company`:

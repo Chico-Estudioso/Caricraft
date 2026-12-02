@@ -1,8 +1,24 @@
 # Changelog
 
 ## Unreleased
+**Aldea** (protocolo **34**: hay que actualizar servidor y clientes a la vez; ver `docs/COMPANY.md`)
+- **Cofre comunitario**:
+  - los trabajadores dejan 2/5 de lo que producen en el almacén comunitario de la aldea;
+  - caben hasta 1.000 cosas distintas, y de cada una casi sin límite;
+  - solo lo abren los dueños, desde el bloque nuevo «Cofre comunitario» dentro de la aldea;
+  - pantalla con buscador: clic saca un montón, clic derecho medio y Mayús + clic todo.
+- **Trabajo sin chunks cargados**:
+  - con la aldea descargada, los trabajadores siguen produciendo, calculado a su ritmo observado (tope de 1.200 objetos por hora);
+  - al cerrar el día, 2/5 van al cofre comunitario y el resto al cofre de la aldea en cuanto esté cargado;
+  - comando `/caricraft compania fuera <minutos>`;
+  - resumen en la app Aldea.
+- **Menos lag con muchos vecinos**:
+  - la búsqueda de trabajo se hace solo en la zona del puesto;
+  - cada vecino guarda una lista de sitios;
+  - entre todos hay como mucho 4 búsquedas por tick (antes, unos 4.000 bloques por trabajador cada 2 ticks tras trabajar).
+
 **Rendimiento y estabilidad**
-- **CariPhone por partes** (protocolo **33**: hay que actualizar servidor y clientes a la vez):
+- **CariPhone por partes** (protocolo 33):
   - el servidor solo prepara los datos pesados de la app que tienes abierta (mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club);
   - con el teléfono cerrado no prepara ninguno;
   - el resto se conserva en el cliente;
