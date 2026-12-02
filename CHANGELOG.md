@@ -1,7 +1,19 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 35**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 36**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Carins desde el principio**
+- **Mercader extranjero** en la app Cari & Company (ver `docs/COMPANY.md`):
+  - compra y vende por lotes minerales y materiales (carbón, hierro, oro, diamante, esmeralda, netherita, perlas, varas de blaze, troncos…);
+  - siempre un 10 % en contra (cobra más y paga menos) hasta tener el mercado de la aldea y un comerciante;
+  - está aunque no tengáis aldea, con un tope de 2.500 Carins por día de juego.
+- **Tienda Élite de serie** (ver `docs/ELITE_SHOP.md`): ya no hay que comprarla ni subir de categoría del Desafío; todos sus artículos, libros incluidos, están desde el principio.
+- **Precios de la Élite reajustados**:
+  - más baratos los libros útiles (Reparación 1.200, Fortuna III 900, Irrompibilidad III 450…) y las herramientas que ya los llevan;
+  - más caros los élitros (16.000), lo de final de partida y los objetos de CobbleCari que rompen el juego (Master Ball, parche y cápsula de habilidad, caramelos raros…).
+- **Infusor de encantamientos abierto desde el principio** (ver `docs/WORKSHOP.md`), sin nivel mínimo; el nivel máximo de cada encantamiento solo se ofrece con la mesa al máximo de librerías (15, nivel 30).
+- **Tu configuración se respeta**: al actualizar, solo cambian los valores que seguían con el valor por defecto antiguo.
 
 **Desafío Dúo más justo** (ver `docs/CHALLENGE.md`)
 - **Valorar la noche**: al amanecer, botones en el chat y en la app (muy fácil, fácil, normal, difícil, muy difícil).

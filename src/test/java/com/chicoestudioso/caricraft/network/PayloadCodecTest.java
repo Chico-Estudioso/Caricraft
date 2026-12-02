@@ -190,6 +190,8 @@ class PayloadCodecTest {
                         new PhoneSnapshot.CommunalItemView("minecraft:wheat", "minecraft:wheat", 64, ""),
                         new PhoneSnapshot.CommunalItemView("minecraft:enchanted_book#1a2b", "minecraft:enchanted_book", 6,
                                 "{components:{\"minecraft:stored_enchantments\":{levels:{\"minecraft:mending\":1}}},count:1,id:\"minecraft:enchanted_book\"}"))),
+                new PhoneSnapshot.ForeignView(true, 10, false, 2500, 2500,
+                        List.of(new PhoneSnapshot.ForeignLotView("minecraft:iron_ingot", 8, 27, 21, 24))),
                 List.of());
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);

@@ -1004,6 +1004,8 @@ public final class StateCodec {
             black.add(one);
         }
         tag.put("black", black);
+        tag.putLong("foreignDay", m.foreignDay());
+        tag.putLong("foreignSold", m.foreignSold());
         return tag;
     }
 
@@ -1024,6 +1026,7 @@ public final class StateCodec {
                 tag.contains("buyerDay") ? tag.getLong("buyerDay") : Long.MIN_VALUE, tag.getLong("buyerSold"),
                 tag.contains("withdrawDay") ? tag.getLong("withdrawDay") : Long.MIN_VALUE, tag.getLong("withdrawn"),
                 tag.getLong("blackUntil"), tag.getBoolean("blackFlawless"), black);
+        m.restoreForeign(tag.contains("foreignDay") ? tag.getLong("foreignDay") : Long.MIN_VALUE, tag.getLong("foreignSold"));
     }
 
     private static CompoundTag writeDefense(com.chicoestudioso.caricraft.core.company.TownDefense d) {

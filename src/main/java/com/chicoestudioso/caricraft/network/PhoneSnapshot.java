@@ -46,6 +46,7 @@ public record PhoneSnapshot(
         CaritechView caritech,
         ClubView club,
         CommunalView communal,
+        ForeignView foreign,
         List<String> partial) {
 
     /**
@@ -366,6 +367,20 @@ public record PhoneSnapshot(
      * @param status {@code ok}, {@code far} (no hay un cofre abierto cerca), {@code no_village} o {@code not_owner}
      * @param items  lo que hay, de más a menos (vacío si no es {@code ok})
      */
+    /**
+     * Mercader extranjero de la app Compañía.
+     *
+     * @param penalty        desventaja en % ahora mismo (0 con el mercado y el comerciante de la aldea)
+     * @param villageMerchant la aldea tiene su mercado y un comerciante
+     * @param room           Carins que aún paga hoy
+     */
+    public record ForeignView(boolean enabled, int penalty, boolean villageMerchant, long room, long cap, List<ForeignLotView> lots) {
+    }
+
+    /** Un lote: unidades, lo que cuesta comprarlo, lo que paga por él y su precio justo. */
+    public record ForeignLotView(String item, int count, long buy, long sell, long fair) {
+    }
+
     public record CommunalView(String status, String village, int types, int maxTypes, long total, List<CommunalItemView> items) {
     }
 

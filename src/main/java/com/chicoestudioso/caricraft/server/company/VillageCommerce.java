@@ -62,6 +62,11 @@ public final class VillageCommerce {
         return state.companions().stream().anyMatch(c -> !c.child() && c.profession() == Profession.MERCHANT);
     }
 
+    /** La aldea tiene su mercado declarado y un comerciante: el mercader extranjero deja de cobrar de más. */
+    static boolean villageMerchant(CompanyState state) {
+        return hasBuilding(state, BuildingType.MARKET) && hasMerchant(state);
+    }
+
     private static double bonus(CompanyState state) {
         return CommerceService.buyerBonus(hasBuilding(state, BuildingType.MARKET), hasMerchant(state));
     }

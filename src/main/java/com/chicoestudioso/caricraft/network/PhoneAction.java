@@ -215,7 +215,11 @@ public enum PhoneAction {
     /** Cofre comunitario abierto: sacar una cosa. arg1 = clave, arg2 = stack, half o all. */
     COMMUNAL_TAKE,
     /** Desafío: valorar la última noche. arg1 = muy_facil, facil, normal, dificil o muy_dificil. */
-    CHALLENGE_RATE;
+    CHALLENGE_RATE,
+    /** Mercader extranjero: venderle. arg1 = objeto, arg2 = número de lotes o all. */
+    FOREIGN_SELL,
+    /** Mercader extranjero: comprarle. arg1 = objeto, arg2 = número de lotes. */
+    FOREIGN_BUY;
 
     private static final PhoneAction[] VALUES = values();
 

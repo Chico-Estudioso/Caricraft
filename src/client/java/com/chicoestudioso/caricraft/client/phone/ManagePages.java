@@ -30,10 +30,13 @@ final class ManagePages {
         }
         int top = y;
         if (company.village() == null) {
-            return ui.wrapped(Component.translatable("caricraft.manage.no_village"), x, y, w, t.textDim());
+            // Sin aldea solo está el mercader extranjero: es la forma de sacar Carins con lo que se mina desde el principio.
+            y += ui.wrapped(Component.translatable("caricraft.manage.no_village"), x, y, w, t.textDim()) + 6;
+            y += ForeignPages.merchant(s, snap, x, y, w);
+            return y - top;
         }
         PhoneSnapshot.ManageView m = company.manage();
-        List<String> tabs = m.recruitment() ? List.of("residents", "places", "board") : List.of("residents", "places");
+        List<String> tabs = m.recruitment() ? List.of("residents", "places", "board", "merchant") : List.of("residents", "places", "merchant");
         int tabW = (w - GAP * (tabs.size() - 1)) / tabs.size();
         for (int i = 0; i < tabs.size(); i++) {
             String tab = tabs.get(i);
@@ -47,6 +50,7 @@ final class ManagePages {
         y += switch (s.manageTab) {
             case "places" -> places(s, snap, m, x, y, w);
             case "board" -> board(s, snap, m, x, y, w);
+            case "merchant" -> ForeignPages.merchant(s, snap, x, y, w);
             default -> residents(s, snap, m, x, y, w);
         };
         return y - top;

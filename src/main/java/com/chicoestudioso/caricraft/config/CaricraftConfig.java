@@ -294,6 +294,8 @@ public final class CaricraftConfig {
         public long merchantCapPerLevel = 30;
         /** Lo que paga el comerciante por cada 64 unidades, por id de objeto. */
         public Map<String, Double> merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
+        /** Mercader extranjero de la app Compañía: compra y vende minerales y materiales desde el principio. */
+        public ForeignConfig foreign = new ForeignConfig();
 
         static Map<String, Double> defaultMerchantPrices() {
             Map<String, Double> prices = new LinkedHashMap<>();
@@ -357,6 +359,88 @@ public final class CaricraftConfig {
                 merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
             }
             merchantPrices.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !(e.getValue() >= 0) || e.getValue() > 10_000);
+            if (foreign == null) {
+                foreign = new ForeignConfig();
+            }
+            foreign.validate();
+            return this;
+        }
+    }
+
+    /** Un lote del mercader extranjero: unidades y su precio justo en Carins. */
+    public static final class ForeignLot {
+        public int count;
+        public long price;
+
+        public ForeignLot() {
+        }
+
+        public ForeignLot(int count, long price) {
+            this.count = count;
+            this.price = price;
+        }
+    }
+
+    /**
+     * Mercader extranjero (app Compañía). Siempre con desventaja: cobra un {@code penaltyPercent} % más de lo justo y paga un
+     * {@code penaltyPercent} % menos, hasta que la aldea tiene su mercado y un comerciante.
+     */
+    public static final class ForeignConfig {
+        public boolean enabled = true;
+        /** Desventaja en % al comprar y al vender. */
+        public int penaltyPercent = 10;
+        /** Carins como mucho que paga al dúo cada día de juego. */
+        public long dailySellCap = 2500;
+        /** La desventaja desaparece con el mercado de la aldea construido y un comerciante trabajando. */
+        public boolean villageMerchantRemovesPenalty = true;
+        /** Lotes por id de objeto: unidades y precio justo del lote. */
+        public Map<String, ForeignLot> lots = new LinkedHashMap<>(defaultLots());
+
+        static Map<String, ForeignLot> defaultLots() {
+            Map<String, ForeignLot> lots = new LinkedHashMap<>();
+            put(lots, "coal", 16, 16);
+            put(lots, "raw_copper", 16, 10);
+            put(lots, "copper_ingot", 16, 14);
+            put(lots, "raw_iron", 8, 18);
+            put(lots, "iron_ingot", 8, 24);
+            put(lots, "raw_gold", 8, 24);
+            put(lots, "gold_ingot", 8, 28);
+            put(lots, "redstone", 16, 14);
+            put(lots, "lapis_lazuli", 16, 14);
+            put(lots, "diamond", 1, 45);
+            put(lots, "emerald", 4, 26);
+            put(lots, "quartz", 16, 18);
+            put(lots, "amethyst_shard", 16, 14);
+            put(lots, "glowstone_dust", 16, 18);
+            put(lots, "obsidian", 8, 26);
+            put(lots, "ancient_debris", 1, 180);
+            put(lots, "netherite_scrap", 1, 220);
+            put(lots, "ender_pearl", 4, 34);
+            put(lots, "blaze_rod", 2, 30);
+            put(lots, "slime_ball", 8, 18);
+            put(lots, "gunpowder", 8, 18);
+            put(lots, "string", 16, 12);
+            put(lots, "leather", 8, 14);
+            put(lots, "feather", 16, 10);
+            put(lots, "bone", 16, 10);
+            put(lots, "oak_log", 32, 14);
+            put(lots, "spruce_log", 32, 14);
+            put(lots, "birch_log", 32, 14);
+            return lots;
+        }
+
+        private static void put(Map<String, ForeignLot> lots, String item, int count, long price) {
+            lots.put("minecraft:" + item, new ForeignLot(count, price));
+        }
+
+        ForeignConfig validate() {
+            penaltyPercent = clamp(penaltyPercent, 0, 90);
+            dailySellCap = Math.max(0, Math.min(10_000_000, dailySellCap));
+            if (lots == null) {
+                lots = new LinkedHashMap<>(defaultLots());
+            }
+            lots.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue().count <= 0
+                    || e.getValue().count > 64 * 36 || e.getValue().price <= 0 || e.getValue().price > 10_000_000);
             return this;
         }
     }

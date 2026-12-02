@@ -50,6 +50,8 @@ public class PhoneScreen extends Screen {
     /** Cari &amp; Company: pestaña y vecino abierto. */
     String manageTab = "residents";
     String manageFocus;
+    /** Pestaña del mercader extranjero: sell o buy. */
+    String foreignMode = "sell";
     /** Desafío: tabla de incrementos de poder desplegada. */
     boolean challengePowerOpen = true;
     String mechConfirm = "";

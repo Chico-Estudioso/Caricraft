@@ -17,7 +17,7 @@ public final class EconomyService {
     public static final String BANK_BONUS = "bank_bonus";
     /** Ingresos que no son ganancias (movimientos internos, compras de Carins, devoluciones…): no llevan el extra del banco. */
     private static final java.util.Set<String> NOT_INCOME = java.util.Set.of("starting_balance", "admin_give", "savings_withdraw",
-            "village_loan", "exchange", "party_merge", "party_split", BANK_BONUS);
+            "village_loan", "exchange", "party_merge", "party_split", "foreign_sell", BANK_BONUS);
 
     /** Extra sobre los ingresos de una cartera (el banquero de la aldea): 0,02 = +2 %. */
     public interface IncomeBonus {
