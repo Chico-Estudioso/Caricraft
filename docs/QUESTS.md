@@ -65,6 +65,9 @@ Las especies de los capítulos de coleccionista se comprobaron en Cobblemon 1.8.
 
 Las especies y etiquetas se comprobaron en Cobblemon 1.8.4 y en el datapack de Cobbleverse: Cobbleverse implementa casi todos los legendarios, salvo el trío del lago y Shaymin, que no salen en el libro. Los objetos se comprobaron en los JAR de los mods del modpack.
 
+![Capítulo Energía (Caritech, v8): cable y panel solar completados](img/misiones_v8_energia.png)
+![«¡Fundamos una aldea!» completada por la estadística del dúo](img/misiones_v8_aldea.png)
+
 ### Guía de Cobbleverse (v5, v6 y v7)
 
 Capítulo de lectura para quien no conoce el modpack, solo en el grupo **Iniciación**, el primero del libro (desde la v7; antes estaba en Primeros pasos, y las misiones conservan sus ids). Está abierto desde el principio y va **en filas, una por tema**: ranchos; tipos; Liga y mundo; capturas; evoluciones y megas; legendarios y variocolores. Cada misión se completa marcándola como leída (o con un objeto fácil) y abre la siguiente de su fila. Todos los datos se comprobaron en la configuración y los JAR de COBBLEVERSE 1.8.0:

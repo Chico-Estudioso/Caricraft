@@ -2467,6 +2467,12 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> cmd("caricraft misiones premio Dev1 bienvenida.hola 25"));
         then(20, () -> cmd("caricraft misiones premio Dev1 bienvenida.hola 25"));
         then(10, () -> cmd("carins give @s 200"));
+        // v8: funda la aldea (estadística «Aldea fundada») y da objetos de Caritech para sus misiones de inventario.
+        then(10, () -> {
+            act(PhoneAction.COMPANY_FOUND, "Villa QA");
+            cmd("give @s caricraft:cable_copper 8");
+            cmd("give @s caricraft:solar_panel 1");
+        });
         // El espejo de estadísticas copia cada 5 s: tras él, «Los primeros Carins» ya cuenta 100.
         then(140, () -> {
         });
@@ -2478,6 +2484,15 @@ public final class QaAutomation implements ClientModInitializer {
         openBook("chapter/monstruos", "q08_monstruos");
         openBook("chapter/granja", "q09_granja");
         openBook("chapter/muebles", "q10_muebles");
+        // v8: capítulos nuevos (Compañía, Caritech, Taller, Paneles y Mini Liga).
+        openBook("chapter/aldea", "q20_aldea");
+        openBook("chapter/vecinos", "q21_vecinos");
+        openBook("chapter/defensa_comercio", "q22_defensa_comercio");
+        openBook("chapter/energia", "q23_energia");
+        openBook("chapter/maquinas", "q24_maquinas");
+        openBook("chapter/taller", "q25_taller");
+        openBook("chapter/paneles_liga", "q26_paneles_liga");
+        openBook("aldea/fundar", "q27_aldea_fundada");
         // Guía generada: escalera sin texto propio, misión de objeto y la Tienda Élite (depende de «Todas las apps»).
         openBook("combate/derrota_100", "q12_guia_escalera");
         openBook("piedras/water_stone", "q13_guia_objeto");
