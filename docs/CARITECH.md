@@ -272,7 +272,7 @@ Herramientas de construcción a lo grande, al estilo de Building Gadgets 2 pero 
 | **Copiar y pegar** | Copiar: clic derecho marca la primera esquina y Mayús + clic la segunda; al tener las dos se copia (hasta **32 bloques de lado** y 8.192 bloques). Pegar: clic derecho pega la plantilla centrada encima del bloque pulsado, con el **giro** que elijas (0°, 90°, 180° o 270°) |
 
 - **Alcance** de 1 a 15 en construcción e intercambio. **Superficie**: solo donde el bloque de detrás es igual al pulsado (con «difuso», cualquiera) y, con «conectada», solo lo que esté unido al bloque pulsado.
-- **La plantilla se queda guardada en el gadget** (el gadget lleva solo su número; los bloques se guardan en el mundo, en `caricraft_templates/`, para que el inventario no pese). En la pantalla de ajustes sale la **lista de materiales** con lo que tienes y **lo que te falta** (primero lo que falta). Al pegar, lo que no tengas se queda sin poner y el aviso dice cuántos.
+- **La plantilla se queda guardada en el gadget** (el gadget lleva solo su número; los bloques se guardan en el mundo, en `caricraft_templates/`, para que el inventario no pese). Al copiar otra o borrarla, el archivo de la anterior se borra. En la pantalla de ajustes sale la **lista de materiales** con lo que tienes y **lo que te falta** (primero lo que falta). Al pegar, lo que no tengas se queda sin poner y el aviso dice cuántos.
 - No copian fluidos ni bloques que no tienen objeto (portales, fuego, cabezas de pistón…): esos no se podrían pegar sin pagar. Los bloques con datos (cofres, hornos, carteles…) se copian como bloque vacío y nunca se quitan ni se cambian.
 - Las capas de nieve, velas, pepinos de mar, huevos de tortuga y pétalos gastan uno por unidad.
 

@@ -375,6 +375,7 @@ public final class VillageDefense {
             return ActionResult.fail("company_no_village");
         }
         if (type == BuildingType.CASINO) {
+            CompanyManager.recountBeds(mod.server(), party.company());
             ActionResult club = com.chicoestudioso.caricraft.server.club.ClubManager.canBuild(mod, party);
             if (club != null) {
                 return club;
@@ -399,6 +400,7 @@ public final class VillageDefense {
         d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true, 1,
                 counts.getOrDefault(type.capacityGroup(), 0)));
         CompanyManager.refreshAll(mod.server(), party);
+        CompanyManager.recountBeds(mod.server(), party.company());
         player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 2, 1, 2, 0.02);
         mod.markDirty();
         return ActionResult.ok("town_build_ok", "caricraft.building." + type.id());

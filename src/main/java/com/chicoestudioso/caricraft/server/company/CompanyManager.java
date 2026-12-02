@@ -312,6 +312,11 @@ public final class CompanyManager {
         }
     }
 
+    /** Vuelve a contar las camas al momento (al declarar una construcción, para que el nivel de la aldea se vea ya). */
+    static void recountBeds(MinecraftServer server, CompanyState state) {
+        countBeds(server, state);
+    }
+
     /** Camas dentro de la aldea (las casas), si su centro está cargado. */
     private static void countBeds(MinecraftServer server, CompanyState state) {
         Village v = state.village();

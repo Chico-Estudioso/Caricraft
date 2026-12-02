@@ -55,6 +55,11 @@ public class ClubTerminalBlockEntity extends WorkerBlockEntity {
         }
     }
 
+    /** Al cerrar el mundo (en un jugador se puede abrir otro en la misma sesión). */
+    public static void clearAll() {
+        POWERED.clear();
+    }
+
     /** Si hay algún terminal con energía en esa dimensión a {@code radius} bloques (en horizontal y vertical) o menos. */
     public static boolean poweredNear(ServerLevel level, BlockPos center, int radius) {
         long time = level.getGameTime();
