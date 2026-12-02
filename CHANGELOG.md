@@ -1,6 +1,26 @@
 # Changelog
 
 ## Unreleased
+- **Mini Liga semanal de CobbleCari** (pestaña Liga del CobbleCentro; ver `docs/COBBLEVERSE.md`):
+  - **Seis categorías** con nivel máximo: Bronce 20, Plata 35, Oro 50, Platino 65, Maestro 80 y **Campeones 100**.
+    Campeones se abre al vencer a los campeones de las 4 regiones de COBBLEVERSE.
+  - **Acceso:** hace falta tener el level cap de COBBLEVERSE en el máximo de la categoría. La liga no sube el level cap
+    ni cuenta para RCT.
+  - **Equipo:** se combate con **copias del equipo bajadas al nivel máximo**, y solo valen las etapas que existen a ese
+    nivel (Charmeleon sí en Bronce; Charizard no). Los Pokémon reales no cambian. Mínimo 3 Pokémon válidos.
+  - **Entrenadores:** 5 por semana de entre 8 personajes que reaparecen mejorados en cada categoría (48 entrenadores),
+    con la IA de RCT casi al máximo en Bronce y Plata y al máximo en el resto. Hasta 10 combates al día.
+  - **Puntos:** 3 por victoria y +1 por Pokémon en pie.
+  - **Semana:** la clasificación se reinicia cada semana. **Premios para el top 4** de cada categoría, que crecen con
+    ella. **Solo el 1.º asciende.** La tabla de recompensas está en la app y en la documentación.
+  - **Entrenadores en un único JSON ampliable** (`data/caricraft/league/trainers.json`), con su guía dentro (`_guide`)
+    y en `docs/LEAGUE_TRAINERS.md`, que incluye un texto para pedirle más a otra IA.
+    - `config/caricraft_league.json` lo sustituye en un servidor.
+    - `/caricraft liga recargar` lo valida y dice por qué descarta cada entrenador.
+    - `tools/league_trainers.py check` lo revisa con los datos reales de Cobblemon.
+  - Comandos `/caricraft liga recargar | categoria <id> | semana`.
+  - Nueva dependencia opcional de compilación: rctapi 0.16.2-beta (LGPL-3.0, `compileOnly`, no va dentro del JAR).
+  - Protocolo de red 30.
 - **Paneles destacados de CobbleCari** (gacha, ver `docs/COBBLEVERSE.md`): pestaña Paneles en el CobbleCentro. Cada 3 días cambia el destacado (Garchomp con Velocidad Extrema, Gengar con Espora…). Llega con 6 IV, EV y naturaleza a juego, habilidad oculta, un movimiento que no puede aprender, 10 % de variocolor, mote dorado y aura de chispas propia. Las tiradas cuestan ₽20.000 una o ₽180.000 diez, hasta 20 al día. El destacado sale con un 0,8 %, la probabilidad sube desde la tirada 60 y es seguro en la 80, con la cuenta por panel y jugador. El resto son premios épicos, raros y comunes. Comando `/caricraft panel pity <n>`. Protocolo de red 29.
 - **App Desafío** (ver `docs/CHALLENGE.md`):
   - **Incrementos de poder:** tabla con cómo salen ahora los mobs y qué añade el siguiente nivel (vida, daño, equipo, efectos, absorción, élites, hordas y escuadrones) y la escala del daño de tus Pokémon.

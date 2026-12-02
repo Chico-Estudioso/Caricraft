@@ -104,6 +104,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptChallengePasses();
         } else if ("GA".equals(role)) {
             scriptBanners();
+        } else if ("LG".equals(role)) {
+            scriptLeague();
         } else {
             scriptB();
         }
@@ -4310,6 +4312,101 @@ public final class QaAutomation implements ClientModInitializer {
         then(40, () -> { });
         shot("ga03_aura");
         then(20, () -> log("GA fin"));
+    }
+
+
+    private static void logLeague(String label) {
+        var l = snap().cobbleverse().league();
+        if (l == null) {
+            log("LG " + label + ": sin liga");
+            return;
+        }
+        log("LG " + label + ": categoría=" + l.tier() + " máx=" + l.maxLevel() + " bloqueo='" + l.lock() + "' " + l.lockArgs()
+                + " levelCap=" + l.levelCap() + " campeones=" + l.champions() + " puntos=" + l.points() + " puesto=" + l.position()
+                + " combatesHoy=" + l.battlesLeft() + " victoriasTotales=" + l.totalWins() + " pendiente=" + l.pending());
+        l.trainers().forEach(t -> log("LG   rival " + t.id() + " '" + t.name() + "' " + t.team() + (t.beaten() ? " (vencido)" : "")));
+        l.team().forEach(m -> log("LG   mío " + m.species() + " nivel=" + m.level() + " combate=" + m.battleLevel() + " etapaDesde="
+                + m.stageMinLevel() + " vale=" + m.eligible()));
+        l.standings().forEach(st -> log("LG   clasif #" + st.position() + " " + st.name() + " " + st.points() + "pts " + st.wins() + "v"));
+    }
+
+    private static String partyLevels() {
+        return snap().cobbleverse().party().stream().map(m -> m.species() + ":" + m.level()).toList().toString();
+    }
+
+    private static final String[] LG_BEFORE = {""};
+
+    private void scriptLeague() {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> QaAutoBattle.tick());
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("clearparty @s");
+            cmd("caricraft liga categoria bronze");
+        });
+        then(20, () -> {
+            cmd("pokegive alakazam level=40");
+            cmd("pokegive gengar level=40");
+            cmd("pokegive arcanine level=40");
+            cmd("pokegive gyarados level=40");
+            cmd("pokegive charmeleon level=30");
+            cmd("pokegive charizard level=50");
+        });
+        then(40, () -> cmd("caricraft liga recargar"));
+        then(60, () -> phone().openCobbleCentro());
+        then(40, () -> {
+            logLeague("inicio");
+            LG_BEFORE[0] = partyLevels();
+            log("LG equipo real antes: " + LG_BEFORE[0]);
+            cc().select(CobbleCentroScreen.Tab.LEAGUE);
+        });
+        shot("lg01_liga");
+        then(10, () -> {
+            var l = snap().cobbleverse().league();
+            if (l != null && !l.trainers().isEmpty()) {
+                log("LG reto a " + l.trainers().get(0).id());
+                act(PhoneAction.CV_LEAGUE_CHALLENGE, l.trainers().get(0).id());
+            }
+        });
+        then(60, () -> {
+            logRecentNotices(1);
+            log("LG en combate=" + QaAutoBattle.inBattle());
+        });
+        then(80, () -> { });
+        shot("lg02_combate");
+        when(() -> QaAutoBattle.seenBattle && !QaAutoBattle.inBattle() || QaAutoBattle.turns > 300, () -> log("LG combate terminado tras "
+                + QaAutoBattle.turns + " turnos"));
+        then(60, () -> {
+            logRecentNotices(2);
+            String after = partyLevels();
+            log("LG equipo real después: " + after + (after.equals(LG_BEFORE[0]) ? " (igual)" : " (CAMBIÓ)"));
+            Minecraft.getInstance().setScreen(null);
+        });
+        then(20, () -> phone().openCobbleCentro());
+        then(40, () -> {
+            logLeague("tras combate");
+            cc().select(CobbleCentroScreen.Tab.LEAGUE);
+        });
+        shot("lg03_tras_combate");
+        then(10, () -> cmd("caricraft liga semana"));
+        then(60, () -> {
+            logRecentNotices(1);
+            logLeague("semana cerrada");
+        });
+        shot("lg04_premios");
+        then(10, () -> act(PhoneAction.CV_LEAGUE_CLAIM, ""));
+        then(40, () -> {
+            logRecentNotices(1);
+            logLeague("tras cobrar");
+            cc().league.showTable = true;
+            for (int i = 0; i < 40; i++) {
+                cc().mouseScrolled(640, 360, 0, -1);
+            }
+        });
+        shot("lg05_tabla");
+        then(20, () -> log("LG fin"));
     }
 
 }

@@ -191,7 +191,11 @@ public enum PhoneAction {
     /** Desafío: usar un pase para saltar la próxima noche obligatoria (Carins). */
     CHALLENGE_SKIP,
     /** CobbleCari: tirar en el panel destacado. arg1 = 1 o 10. */
-    CV_BANNER_PULL;
+    CV_BANNER_PULL,
+    /** Mini Liga: retar a un entrenador de la semana. arg1 = id. */
+    CV_LEAGUE_CHALLENGE,
+    /** Mini Liga: cobrar los premios pendientes. */
+    CV_LEAGUE_CLAIM;
 
     private static final PhoneAction[] VALUES = values();
 

@@ -3,7 +3,7 @@
 CobbleCari es la parte de Pokémon de Caricraft (antes se llamaba «parte Cobbleverse»; los ids internos, como `cobbleverse.enabled`, no cambian). COBBLEVERSE sigue siendo el nombre del modpack.
 
 La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) y Cobblemon instalado. La tienda y la venta de Pokémon usan **CobbleDollars**, la moneda del modpack, no Carins. Se puede usar de dos formas:
-- **CobbleCentro:** app del CariPhone que abre una pantalla grande con los **modelos 3D de los Pokémon**, como en el PC de Cobblemon. Tiene pestañas Inicio, Caza del día, Pokédex dúo, Expediciones, Taller, Tienda, Cajas, Suerte, Prodigioso, Mejoras y Vender.
+- **CobbleCentro:** app del CariPhone que abre una pantalla grande con los **modelos 3D de los Pokémon**, como en el PC de Cobblemon. Tiene pestañas Inicio, Caza del día, Pokédex dúo, Expediciones, Taller, Tienda, Paneles, Liga, Cajas, Suerte, Prodigioso, Mejoras y Vender.
 - **Pestaña CobbleCari del Mercado:** lo mismo en formato teléfono, con un botón para abrir el CobbleCentro.
 
 ## CobbleCentro
@@ -74,6 +74,98 @@ Pestaña **Paneles** del CobbleCentro. Cada **3 días** cambia el panel y su **P
 | Panel | Destacado con su aura |
 |---|---|
 | ![Panel](img/cobblecari_panel.png) | ![Aura](img/cobblecari_aura.png) |
+
+## Mini Liga semanal
+Pestaña **Liga** del CobbleCentro. Es una liga contra entrenadores del mod, con combates de Radical Cobblemon Trainers
+(rctapi, ya incluido en COBBLEVERSE).
+
+### Cómo funciona
+
+**Seis categorías.** Cada una tiene un nivel máximo:
+
+| Categoría | Nivel máximo |
+| --- | --- |
+| Bronce | 20 |
+| Plata | 35 |
+| Oro | 50 |
+| Platino | 65 |
+| Maestro | 80 |
+| Campeones | 100 |
+
+Todos empiezan en Bronce.
+
+**Acceso.**
+- Hace falta que tu **level cap de COBBLEVERSE** llegue al nivel máximo de la categoría.
+- Si asciendes sin tenerlo, no puedes combatir hasta que lo subas avanzando en COBBLEVERSE.
+- La liga **no** sube el level cap ni cuenta para la progresión de RCT. Usa su propia instancia de rctapi, separada de
+  los entrenadores de COBBLEVERSE.
+- La liga de **Campeones** se abre al vencer a los campeones de las 4 regiones de COBBLEVERSE: Kanto, Johto, Hoenn y
+  Sinnoh, o completar sus series de RCT.
+
+**Tu equipo.**
+- Combates con **copias** de tu equipo **bajadas al nivel máximo** de la categoría y curadas. Tus Pokémon reales no
+  ganan experiencia, no suben de nivel y no se debilitan.
+- Solo valen las etapas evolutivas que **existen a ese nivel**:
+  - Charmeleon (evoluciona al 16) vale en Bronce.
+  - Charizard (evoluciona al 36) no vale ni en Bronce ni en Plata.
+  - Las evoluciones sin nivel (piedra, amistad, intercambio) no suben el mínimo.
+- Hacen falta **3 Pokémon válidos** como mínimo. La pestaña dice cuáles valen y a qué nivel combatiría cada uno.
+
+**Entrenadores.**
+- Cada semana salen **5 entrenadores** de tu categoría, los mismos para todos.
+- Sus Pokémon van **siempre al nivel máximo de la categoría**: 20 en Bronce, 35 en Plata… hasta 100 en Campeones.
+- Son 8 personajes que reaparecen **mejorados** en cada categoría: más Pokémon, etapas más evolucionadas, más IV y EV,
+  objetos y un «as» en Campeones.
+- La IA de RCT va **casi al máximo** en Bronce y Plata y **al máximo** en el resto.
+- Hasta **10 combates al día**.
+- Se combate donde estés: el rival no se ve, y sus Pokémon salen a unos 4 bloques delante de ti.
+
+**Puntos.**
+- La primera victoria de la semana contra cada entrenador da **3 puntos + 1 por cada Pokémon que acabe en pie**, más
+  el premio de victoria.
+- Las revanchas no puntúan.
+
+**Semana.**
+- La **clasificación se reinicia cada semana; la categoría no.**
+- Al cerrar la semana, el **top 4** de cada categoría se lleva premios.
+- **Solo el 1.º asciende** a la categoría siguiente, con su premio de ascenso.
+- Los premios se cobran con **Cobrar** en la pestaña Liga. Los CobbleDollars que no se pudieron dar al momento
+  también esperan ahí.
+
+![Pestaña Liga del CobbleCentro](img/liga_pestana.png)
+![Combate de liga con el equipo bajado al nivel 20](img/liga_combate.png)
+
+### Tabla de recompensas
+| Categoría | Nivel máx. | Victoria nueva | 1.º de la semana | 2.º | 3.º | 4.º | Al ascender aquí |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bronce | 20 | 25 Carins + ₽2.000 | 300 Carins + ₽10.000 + 3× Caramelo Raro | 180 Carins + ₽6.000 + 2× Caramelo Raro | 100 Carins + ₽4.000 + 1× Caramelo Raro | 60 Carins + ₽2.000 + 2× Caramelo Exp. M | — |
+| Plata | 35 | 40 Carins + ₽4.000 | 600 Carins + ₽20.000 + 5× Caramelo Raro | 360 Carins + ₽12.000 + 3× Caramelo Exp. L | 200 Carins + ₽8.000 + 2× Caramelo Exp. L | 120 Carins + ₽4.000 + 1× Caramelo Exp. L | 150 Carins + ₽2.000 |
+| Oro | 50 | 60 Carins + ₽6.500 | 900 Carins + ₽32.500 + 1× Cápsula Habilidad, 5× Caramelo Raro | 540 Carins + ₽19.500 + 2× Caramelo Exp. XL | 300 Carins + ₽13.000 + 1× Caramelo Exp. XL | 180 Carins + ₽6.500 + 3× Caramelo Raro | 300 Carins + ₽4.000 |
+| Platino | 65 | 85 Carins + ₽9.000 | 1.200 Carins + ₽45.000 + 1× Parche Habilidad, 3× Caramelo Exp. XL | 720 Carins + ₽27.000 + 1× Cápsula Habilidad | 400 Carins + ₽18.000 + 2× Caramelo Exp. XL | 240 Carins + ₽9.000 + 1× Caramelo Exp. XL | 450 Carins + ₽6.000 |
+| Maestro | 80 | 120 Carins + ₽12.000 | 1.500 Carins + ₽60.000 + 2× Parche Habilidad, 5× Caramelo Exp. XL | 900 Carins + ₽36.000 + 1× Parche Habilidad | 500 Carins + ₽24.000 + 1× Cápsula Habilidad | 300 Carins + ₽12.000 + 3× Caramelo Exp. XL | 600 Carins + ₽8.000 |
+| Campeones | 100 | 180 Carins + ₽18.000 | 1.800 Carins + ₽90.000 + 1× Master Ball, 2× Parche Habilidad | 1.080 Carins + ₽54.000 + 2× Parche Habilidad | 600 Carins + ₽36.000 + 1× Parche Habilidad | 360 Carins + ₽18.000 + 2× Cápsula Habilidad | 750 Carins + ₽10.000 |
+
+- La «victoria nueva» se cobra al momento: los Carins van a la cartera del dúo y los CobbleDollars, a ti.
+- El resto se cobra en la pestaña.
+- Las cifras salen de `LeagueService` (`winReward`, `podiumReward`, `promotionReward`). La misma tabla se ve en el juego
+  con **Ver tabla de recompensas**.
+
+### Entrenadores (JSON ampliable)
+- Todos los entrenadores están en **un solo fichero**: `src/main/resources/data/caricraft/league/trainers.json`.
+- Un servidor puede usar el suyo en `config/caricraft_league.json` y recargarlo con `/caricraft liga recargar`.
+- Cada entrenador lleva su categoría, nombre y equipo completo: especie, nivel, sexo, naturaleza, habilidad,
+  movimientos, IV, EV y objeto.
+- La guía del formato, las reglas, el comprobador `tools/league_trainers.py check` y un texto listo para pedirle más
+  entrenadores a otra IA están en **[`LEAGUE_TRAINERS.md`](LEAGUE_TRAINERS.md)**.
+
+### Comandos de administración (nivel 2)
+- `/caricraft liga recargar`: vuelve a leer los entrenadores y enseña los avisos.
+- `/caricraft liga categoria <bronze|silver|gold|platinum|master|champion>`: te cambia de categoría.
+- `/caricraft liga semana`: cierra ya la semana en curso (premios del top 4 y ascenso), para probar.
+
+### Sin rctapi
+- Si falta Radical Cobblemon Trainers API o Cobblemon, la pestaña Liga no sale y nada más cambia.
+- rctapi (LGPL-3.0) no se incluye en el JAR: solo se compila contra él (`compileOnly`) y se usa si está instalado.
 
 ## Cajas, tragaperras, mejoras y fusiones
 Pestañas **Cajas**, **Suerte** y **Mejoras** del CobbleCentro. Todo se paga en CobbleDollars; el servidor cobra antes, decide el resultado y, si la entrega falla, devuelve el dinero. El cliente solo anima lo que le llega.
@@ -271,6 +363,8 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 | `wonderPoolSize` | 100 | Pokémon que caben en la bolsa de intercambios |
 | `crates` / `slots` / `upgrades` / `fusions` | `true` | Cajas, tragaperras, mejoras de Pokémon y fusiones de objetos |
 | `banners.enabled` / `singlePrice` / `tenPrice` / `dailyPulls` | `true` / 20.000 / 180.000 / 20 | Paneles destacados (gacha) |
+| `league.enabled` | `true` | Mini Liga semanal (necesita rctapi y Cobblemon) |
+| `league.championSeries` / `league.championTrainers` | Kanto, Johto, Hoenn y Sinnoh | Series de RCT completadas o campeones vencidos que abren la liga de Campeones |
 | `shinyAlerts` / `shinyAlertMinutes` | `true` / 5 | Aviso de variocolor con brújula y cuánto dura |
 | `pocketHeal` / `pocketHealPrice` / `pocketHealCooldownMinutes` | `true` / 1500 / 15 | Centro Pokémon de bolsillo |
 | `dailyHunt` | `true` | Caza del día |

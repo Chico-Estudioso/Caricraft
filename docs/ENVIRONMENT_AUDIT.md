@@ -67,7 +67,25 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
 - [H] `depends` (obligatorias): `fabricloader` ≥ 0.19.5, `minecraft` 1.21.1, `java` ≥ 21, `fabric-api` ≥ 0.116.18+1.21.1 y `team_reborn_energy` ≥ 4.1.0.
 - [H] **Team Reborn Energy 4.1.0** (`teamreborn:energy:4.1.0` de maven.fabricmc.net, MIT) para Caritech: la API de energía común de Fabric, la que usan Oritech 1.2.14 (lleva la misma 4.1.0 dentro) y Tech Reborn. Va **dentro del JAR** de Caricraft (jar-in-jar, `include` en `build.gradle`): no hay que instalar nada, y si otro mod trae la misma o una más nueva, Fabric carga una sola copia. Solo pide `fabric-transfer-api-v1` ≥ 5.1.0, que viene en Fabric API. Comprobado en su `fabric.mod.json` y con `javap` (`EnergyStorage.SIDED`, `SimpleEnergyStorage`, `LimitingEnergyStorage`, `EnergyStorageUtil.move`).
 - [H] Cobblemon 1.8.4 para el generador de rancho: `PokemonPastureBlockEntity.getTetheredPokemon()` → `Tethering.getPokemon()` → `Pokemon.getTypes()` y `ElementalType.getName()` (comprobado con `javap`). Solo en el adaptador opcional.
-- [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
+- [H] **Radical Cobblemon Trainers API 0.16.2-beta** (`rctapi`, LGPL-3.0) para la Mini Liga.
+  - **Compilación:** solo `modCompileOnly`, sin dependencias transitivas. Se descarga del maven de Modrinth como
+    `maven.modrinth:rctapi:DoQNDXAU`: `DoQNDXAU` es el id de la versión 0.16.2-beta en Modrinth, fijado en
+    `gradle.properties` (`rctapi_version`).
+  - **No va dentro del JAR.** En el juego se usa la que trae COBBLEVERSE (la misma 0.16.2-beta).
+  - **API comprobada con `javap` en su JAR:**
+    - `RCTApi.initInstance` / `getInstance`, `getTrainerRegistry().registerNPC` / `registerPlayer` / `unregisterById`;
+    - `TrainerNPC.getDummyEntity`, `TrainerPlayer.getTeam`;
+    - `getBattleManager().startBattle(List, List, BattleFormat, BattleRules)` y `BattleRules.Builder`;
+    - `Events.BATTLE_ENDED`, `StrongBattleAIConfig.register()`;
+    - el formato de `TrainerModel` / `PokemonModel` (especie, sexo `MALE` / `FEMALE` / `GENDERLESS`, nivel,
+      naturaleza, habilidad, movimientos, IV / EV, `heldItem` texto o lista con espacio de nombres `cobblemon`
+      por defecto, `shiny`, `aspects`, `gimmicks`).
+  - Para actualizarla:
+    1. Cambia `rctapi_version` por el id de la versión nueva en Modrinth.
+    2. Recompila.
+    3. Revisa `integration/rct/LeagueBattles.java`.
+    4. Pasa `python3 tools/league_trainers.py check` (ver `docs/LEAGUE_TRAINERS.md`).
+- [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `rctapi`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
 - [H] Fabric Loader 0.19.5 trata `suggests` como dependencia blanda (`ModDependency.Kind.isSoft()`): no impide arrancar ni avisa si falta o no coincide la versión.
 - Detalle, para qué sirve cada una y mods de tecnología recomendados (Oritech, Refined Storage 2) con sus propias dependencias: `docs/DEPENDENCIES.md`.
 

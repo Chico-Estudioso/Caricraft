@@ -232,6 +232,45 @@ public final class CaricraftCommands {
                                             ctx.getSource().sendSuccess(() -> Component.literal("[Desafío] Pases para saltar noche: " + n), true);
                                             return 1;
                                         }))))
+                .then(Commands.literal("liga").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("recargar").executes(ctx -> {
+                            var report = com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.reload(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Mini Liga] " + report.loaded() + " entrenadores cargados de "
+                                    + report.source() + (report.problems().isEmpty() ? "." : ". Avisos: " + report.problems().size())), true);
+                            report.problems().stream().limit(20).forEach(p -> ctx.getSource().sendSystemMessage(
+                                    Component.literal(" • " + p).withStyle(net.minecraft.ChatFormatting.YELLOW)));
+                            if (report.problems().size() > 20) {
+                                ctx.getSource().sendSystemMessage(Component.literal(" … y " + (report.problems().size() - 20)
+                                        + " más en el registro del servidor (logs/latest.log)."));
+                                report.problems().forEach(p -> com.chicoestudioso.caricraft.CaricraftMod.LOGGER.warn("Mini Liga: {}", p));
+                            }
+                            return report.loaded();
+                        }))
+                        .then(Commands.literal("categoria")
+                                .then(Commands.argument("categoria", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .executes(ctx -> {
+                                            var player = ctx.getSource().getPlayerOrException();
+                                            var profile = CaricraftServer.get().core().state().profiles().get(player.getUUID());
+                                            var tier = com.chicoestudioso.caricraft.core.cobbleverse.LeagueService.Tier.byId(
+                                                    com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "categoria"));
+                                            profile.setLeagueTier(tier.id());
+                                            CaricraftServer.get().markDirty();
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Mini Liga] Categoría: " + tier.id()), true);
+                                            return 1;
+                                        })))
+                        .then(Commands.literal("semana").executes(ctx -> {
+                            // Pruebas: la semana actual pasa a ser la anterior y se cierra ya.
+                            var core = CaricraftServer.get().core();
+                            long week = core.week();
+                            for (var p : core.state().profiles().values()) {
+                                if (p.leagueWeek() == week) {
+                                    p.setLeagueWeek(week - 1);
+                                }
+                            }
+                            com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.closeWeeksNow(CaricraftServer.get());
+                            ctx.getSource().sendSuccess(() -> Component.literal("[Mini Liga] Semana cerrada."), true);
+                            return 1;
+                        })))
                 .then(Commands.literal("panel").requires(src -> src.hasPermission(2))
                         .then(Commands.literal("pity")
                                 .then(Commands.argument("tiradas", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 79))

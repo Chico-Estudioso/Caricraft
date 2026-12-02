@@ -380,6 +380,29 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 | Un zombi de noche junto al guardia | Derrotado |
 | Despedir a la recolectora | Desaparece del mundo y de la app |
 
+**Mini Liga de CobbleCari** (`tools/cobblemon_qa.py`, rol LG, 2026-12-02)
+
+Servidor COBBLEVERSE con rctmod 0.19.2 y rctapi 0.16.2, y cliente real. El combate lo juega un piloto automático
+(`QaAutoBattle`: usa el movimiento más potente).
+
+| Paso | Resultado |
+|---|---|
+| Arrancar el servidor y `/caricraft liga recargar` | 48 entrenadores cargados de `trainers.json`, sin avisos |
+| Sin rctapi en el servidor | La pestaña Liga no sale; el log dice que la liga queda desactivada y el resto del mod funciona |
+| Equipo con Alakazam 40, Gengar 40, Arcanine 40, Gyarados 40, Charmeleon 30 y Charizard 50; level cap de RCT 25 | Bronce abierta. Alakazam, Arcanine, Gyarados y Charmeleon valen (combatirían al 20). Gengar no (su etapa existe desde el 25) y Charizard tampoco (desde el 36) |
+| Retar a «Hugo, el karateka» | «¡Empieza el combate!»; Alakazam sale al Nv. 20 contra Machop, Riolu y Mankey, que van al nivel máximo de la categoría |
+| Ganar el combate (3 turnos) | +25 Carins y ₽2.000; 7 puntos (3 + 4 Pokémon en pie); Hugo sale como vencido; puesto 1.º |
+| Equipo real después del combate | Idéntico: mismos niveles y sin experiencia ganada |
+| `/caricraft liga semana` | Sube a Plata. Premios por cobrar: 450 Carins, ₽12.000 y 3 Caramelos Raros (1.º de Bronce + ascenso a Plata) |
+| Plata con level cap 25 | «Esta categoría es hasta el nivel 35 y tu level cap de COBBLEVERSE es 25…»; botones «Retar» desactivados |
+| Cobrar | «Cobrado: 450 Carins, 12.000 CobbleDollars y 3 objeto(s)» |
+| Ver tabla de recompensas | Las seis categorías con victoria, top 4 y ascenso |
+
+![Pestaña Liga](img/liga_pestana.png)
+![Combate de liga](img/liga_combate.png)
+![Premios y bloqueo por level cap](img/liga_premios_bloqueo.png)
+![Tabla de recompensas](img/liga_tabla.png)
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -419,6 +442,9 @@ Tras esta pasada se movió la lista de apps que faltan al principio de la ficha 
 34. **Textos cortados en la app Aldea (bajo):** «Resu…», «Impu…» y las filas de oficios. Pestañas con nombres cortos (Inicio, Tasas, Banco, Oficios).
 35. **Mejoras, llave y kits sin efecto (alto):** con algo en la mano, Minecraft prueba antes la acción del bloque sin objeto; la máquina o el cable mostraban su información y el objeto no llegaba a usarse. Ahora con algo en la mano manda el objeto y la información sale con la mano vacía.
 36. **Resonador sin vibraciones en el QA (nota):** `/setblock` no produce vibraciones en Minecraft (sí poner o romper bloques a mano, pasos, puertas…). El guion pone los bloques con la mano.
+37. **Mini Liga: combates rechazados (alto):** rctapi no acepta un rival unido a su entidad «dummy» («is not attached to an entity»). Ahora el rival se une a un marcador invisible delante del jugador, que se quita al acabar; los que queden huérfanos se borran al cargarse.
+38. **Mini Liga apagada con rctmod (alto):** la IA «cbl» ya estaba registrada por RCT y registrarla otra vez fallaba. Ahora se tolera.
+39. **Mini Liga, textos (bajo):** el aviso de bloqueo enseñaba la clave sin traducir, «Cobrado» contaba líneas en vez de objetos y la lista de Pokémon del rival se metía debajo del botón.
 
 ## Pendiente (priorizado)
 1. **Medio:** probar captura, evolución y combate con un cliente COBBLEVERSE completo.

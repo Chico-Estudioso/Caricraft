@@ -635,11 +635,23 @@ public final class CaricraftConfig {
         public int dailyPulls = 20;
     }
 
+    /** Mini Liga de CobbleCari (necesita rctapi y Cobblemon). */
+    public static final class LeagueConfig {
+        public boolean enabled = true;
+        /** Series de RCT de las cuatro regiones de COBBLEVERSE (completarlas abre la liga de Campeones). */
+        public java.util.List<String> championSeries = new java.util.ArrayList<>(java.util.List.of("kanto", "johto", "hoenn", "bdsp"));
+        /** Campeón de cada una de esas regiones (vencerlo también cuenta), en el mismo orden. */
+        public java.util.List<String> championTrainers = new java.util.ArrayList<>(java.util.List.of("kanto_champion_blue",
+                "johto_champion_lance", "hoenn_champion_rocco", "sinnoh_champion_camilla"));
+    }
+
     public static final class CobbleverseConfig {
         /** Activa la parte Cobbleverse (y los objetos de Cobblemon en el Mercado de Carins). Desactivado por defecto. */
         public boolean enabled = false;
         /** Paneles destacados (gacha) en el CobbleCentro. */
         public BannerConfig banners = new BannerConfig();
+        /** Mini Liga semanal contra entrenadores (con rctapi). */
+        public LeagueConfig league = new LeagueConfig();
         /** Regalo misterioso diario para cada jugador. */
         public boolean mysteryGift = true;
         /** Tienda en CobbleDollars (Pokémon especiales y objetos raros). */

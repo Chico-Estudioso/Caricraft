@@ -39,6 +39,7 @@ public final class ServerEvents {
 
     public static void register() {
         com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.register();
+        com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CaricraftServer.start(server);
             ChallengeManager.onServerStarted(CaricraftServer.get());
