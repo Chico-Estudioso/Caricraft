@@ -51,6 +51,8 @@ public final class QuestBookInstaller {
     /** Lo que guardamos junto al libro para saber si sigue tal cual. */
     private static final class Marker {
         int version;
+        /** Capítulos de mods opcionales que lleva ({@code "oritech"} o vacío). */
+        String variant;
         String fingerprint;
         List<String> files = new ArrayList<>();
     }
@@ -77,7 +79,12 @@ public final class QuestBookInstaller {
     }
 
     public static QuestBook book() {
-        return CaricraftQuestBook.build();
+        return CaricraftQuestBook.build(FabricLoader.getInstance().isModLoaded("oritech"));
+    }
+
+    /** Qué capítulos de mods opcionales lleva el libro: {@code "oritech"} o vacío. */
+    public static String variant(QuestBook book) {
+        return book.chapters().stream().anyMatch(c -> c.key().equals("oritech")) ? "oritech" : "";
     }
 
     public static Status status(Path dir, QuestBook book) {
@@ -91,6 +98,10 @@ public final class QuestBookInstaller {
         String onDisk = fingerprintOnDisk(dir);
         if (onDisk == null || !onDisk.equals(marker.fingerprint)) {
             return Status.MODIFIED;
+        }
+        if (marker.version == book.version() && !variant(book).equals(marker.variant == null ? "" : marker.variant)) {
+            // Misma versión, pero se ha instalado o quitado Oritech: se reescribe para añadir o quitar su capítulo.
+            return Status.OUTDATED;
         }
         return marker.version >= book.version() ? Status.CURRENT : Status.OUTDATED;
     }
@@ -152,6 +163,7 @@ public final class QuestBookInstaller {
         }
         Marker marker = new Marker();
         marker.version = book.version();
+        marker.variant = variant(book);
         marker.files = new ArrayList<>(new TreeMap<>(files).keySet());
         marker.fingerprint = QuestBookFingerprint.of(files);
         Files.writeString(dir.resolve(MARKER), GSON.toJson(marker), StandardCharsets.UTF_8);

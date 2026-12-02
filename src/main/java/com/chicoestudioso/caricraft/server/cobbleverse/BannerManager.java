@@ -128,6 +128,10 @@ public final class BannerManager {
             CobbleDollarsBridge.add(player, cost * failed / pulls);
         }
         LAST.put(player.getUUID(), new PhoneSnapshot.BannerPullsView(System.currentTimeMillis(), f.id(), results));
+        Party pullParty = mod.core().partyOf(player.getUUID());
+        if (pullParty != null && pulls - failed > 0) {
+            pullParty.incrementStat("banner_pulls", pulls - failed);
+        }
         player.playNotifySound(featured > 0 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, 0.9f, 1.0f);
         mod.markDirty();

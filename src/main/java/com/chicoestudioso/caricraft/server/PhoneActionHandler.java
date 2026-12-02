@@ -249,6 +249,7 @@ public final class PhoneActionHandler {
                 && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND);
         if (result != null) {
             mod.markDirty();
+            com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);
             if (!quiet) {
                 mod.notify(player, result.success(), result.key(), result.args());
             }

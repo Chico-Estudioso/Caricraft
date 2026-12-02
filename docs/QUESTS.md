@@ -25,6 +25,7 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 - FTB Quests reescribe el libro con su propio formato cada vez que guarda (otra sangría, unidades de las recompensas aparte, `order_index` por grupo…). Por eso la huella se calcula sobre el **contenido** leído (`QuestBookFingerprint`), no sobre el texto: esa reescritura no cuenta como edición, y cambiar un texto, una tarea o añadir una misión sí.
 - **Nunca pisa** un libro ajeno ni uno editado en el editor de FTB Quests: lo avisa en el registro y hay que usar el comando.
 - El progreso de los jugadores **no se pierde** al actualizar: los ids de las misiones salen de claves fijas (`capitulo/mision`).
+- **Oritech (v8):** el capítulo de Oritech solo se escribe si Oritech está instalado (sin él, FTB Quests mostraría sus objetos como «objeto que falta»). Junto a la versión se guarda la variante del libro (`oritech` o vacía): si se instala o se quita Oritech y el libro está sin tocar, se reescribe solo con o sin ese capítulo. El progreso de las demás misiones no cambia.
 - `quests.autoInstall` (por defecto `true`) en `config/caricraft.json` lo desactiva.
 
 ### Comandos
@@ -36,9 +37,9 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 7)
+## Contenido (versión 8)
 
-**70 capítulos y 1.405 misiones** (174 opcionales), repartidos en **13 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal:
+**77 capítulos y 1.493 misiones** (184 opcionales), repartidos en **15 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal. Con **Oritech** instalado se añade su capítulo: **78 capítulos y 1.508 misiones**.
 
 | Grupo | Capítulos |
 |---|---|
@@ -48,10 +49,12 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | **Cobbleverse · Coleccionista** | Capturas (20 Poké Balls, noche/día, niveles, dimensiones) · Pokédex (hasta 800 especies y cada generación) · Los 18 tipos (premio: teselas teracristal) · Variocolores · Legendarios · Iniciales (los 27) · Pokémon de Kanto, Johto, Hoenn, Sinnoh, Teselia, Kalos, Alola, Galar y Paldea (18 conocidos por región) · Formas regionales (Alola, Galar, Hisui, Paldea) · Pokémon bebé |
 | **Cobbleverse · Combate y evolución** | Combate · Dominio de tipos (derrota cada tipo) · Evolución (Eevee, intercambio, iniciales, pseudolegendarios) · Piedras evolutivas (10 piedras y 30 evoluciones) · Entrenamiento · Megas/tera/dinamax/Z (Mega Showdown) · Incursiones (Raid Dens) |
 | **Cobbleverse · Vida Pokémon** | Crianza (Cobbreeding) · Fósiles y pesca · Bonguris y bayas · Cocina Pokémon (CobbleCuisine) · Máquinas técnicas (TMCraft) · Hogar Pokémon (CobbleFurnies) |
-| **Desafío Dúo** | Noches de desafío (noches, nivel y categorías Infierno y Fin) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
-| **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Tienda Élite · Rutina y medallas |
+| **Desafío Dúo** | Noches de desafío (noches, nivel, categorías Infierno y Fin y, en la v8, los pases para saltar noches) · Monstruos del desafío (los 10 monstruos en tres tramos) · Escuadrones y élites · Cofres y emboscadas · Jefes del desafío (y su trofeo) |
+| **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Tienda Élite · Rutina y medallas · **Taller** (v8: Infusor de encantamientos y Desencantador) |
 | **Caricraft · Vida en dúo** | Viajes y campamento · Recuerdos del dúo (fotos y crónicas) · Hucha del dúo |
-| **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo |
+| **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo · **Paneles y Mini Liga** (v8: tiradas, destacados, victorias, top 4 y ascensos de Bronce a Campeones) |
+| **Caricraft · Compañía y aldea** (v8) | Nuestra aldea (fundar, vecinos, inaugurar, construcciones) · Vecinos y familia (corazones, CariChat, boda, hijos) · Defensa y comercio (equipo, asedios, puestos, comprador, mercado negro) |
+| **Caritech** (v8) | Energía (cables, paneles, aerogenerador, baterías, mejoras, resonador, rancho y molino) · Máquinas (carcasa, acuñadora, procesador de menas, Terminal, destilador, Infusor mecánico) · **Oritech** (solo si Oritech está instalado: generador, tuberías, pulverizador, ensambladora, fundición, acero, centrifugadora y la red compartida con Caritech) |
 | **Aventura** | Supervivencia · Minería · El Nether · El End · Explorador (estructuras y biomas) · Arqueología |
 | **Vida en el mundo** | Granja y pesca · Herrería y mesas de trabajo · Redstone · Transporte · Colores · Música · Comercio con aldeanos |
 | **Hogar y utilidades** | Mochilas y waystones · Almacenamiento (Sophisticated Storage, Tom's Storage) · Muebles (Handcrafted, Cozy Home, Beautify, Comforts) · Bloques decorativos (Rechiseled, Moar Concrete, Carved Wood) |
@@ -143,6 +146,12 @@ Las tareas de los capítulos de Caricraft son de tipo **estadística**. El servi
 | `challenge_nights`, `challenge_kills`, `challenge_level`, `challenge_tier`, `challenge_squads`, `challenge_elites`, `challenge_chests`, `challenge_bosses` | Desafío Dúo (`challenge_tier`: 1 superficie, 2 Infierno, 3 Fin) |
 | `streak_best`, `weekly_events`, `medals` | Rutina y Vitrina (tramos de medalla) |
 | `mystery_gifts`, `wonder_trades`, `pokemon_sold`, `pokemon_trained`, `pocket_heals`, `expeditions`, `hunts_cleared`, `shiny_caught`, `duo_species`, `duo_legends` | CobbleCentro y Pokédex del dúo |
+| `village_founded`, `town_inaugurated`, `villagers`, `best_hearts`, `marriages`, `village_children`, `buildings` (v8) | Compañía: aldea fundada e inaugurada, vecinos adultos, corazones del mejor amigo, bodas, niños nacidos en la aldea y construcciones declaradas (se leen del estado de la aldea) |
+| `sieges_won`, `goods_bought`, `buyer_carins`, `black_market` (v8) | Asedios ganados, compras en los puestos, Carins que pagó el comprador y compras en el mercado negro |
+| `enchant_infusions`, `disenchants`, `mech_infusions`, `challenge_passes` (v8) | Taller (encantamientos infundidos y separados), Infusor mecánico y pases del desafío usados |
+| `banner_pulls`, `banner_featured`, `league_wins`, `league_podiums`, `league_promotions` (v8) | Paneles destacados y Mini Liga (tiradas, destacados, victorias, semanas en el top 4 y ascensos) |
+
+Los contadores de la v8 empiezan a contar con la versión que los trae (los que salen del estado, como los vecinos o las bodas, cuentan lo que ya había). Los de acciones del CariPhone (Taller, Infusor mecánico, puestos, mercado negro y pases) los sube `core/quests/ActionStats` cuando la acción sale bien.
 
 ## Jugar en dúo
 

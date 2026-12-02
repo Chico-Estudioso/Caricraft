@@ -383,6 +383,13 @@ public final class LeagueManager {
             for (int i = 0; i < standings.size(); i++) {
                 PlayerProfile p = byId.get(UUID.fromString(standings.get(i).player()));
                 Tier promoted = LeagueService.closeWeek(p, i + 1);
+                Party party = mod.core().partyOf(p.uuid());
+                if (party != null && i < LeagueService.PRIZED_PLACES) {
+                    party.incrementStat("league_podiums", 1);
+                }
+                if (party != null && promoted != null) {
+                    party.incrementStat("league_promotions", 1);
+                }
                 ServerPlayer online = mod.server().getPlayerList().getPlayer(p.uuid());
                 if (online != null) {
                     mod.notify(online, true, promoted != null ? "caricraft.notify.league_promoted" : "caricraft.notify.league_week_closed",

@@ -79,7 +79,33 @@ public final class QuestStats {
             counter("shiny_caught", "Variocolores del dúo", "Duo shinies"),
             counter("hunts_cleared", "Cazas del día completadas", "Daily hunts cleared"),
             of("duo_species", "Especies en la Pokédex del dúo", "Duo Pokédex species", party -> party.pokemon().species().size()),
-            of("duo_legends", "Legendarios del dúo", "Duo legendaries", party -> party.pokemon().legends().size()));
+            of("duo_legends", "Legendarios del dúo", "Duo legendaries", party -> party.pokemon().legends().size()),
+            // v8: Compañía y aldea
+            of("village_founded", "Aldea fundada", "Village founded", party -> party.company().village() == null ? 0 : 1),
+            of("town_inaugurated", "Aldea inaugurada", "Village inaugurated", party -> party.company().town().inaugurated() ? 1 : 0),
+            of("villagers", "Vecinos adultos", "Adult villagers",
+                    party -> party.company().companions().stream().filter(c -> !c.child()).count()),
+            of("best_hearts", "Corazones del mejor amigo", "Best friend's hearts",
+                    party -> party.company().companions().stream().mapToLong(c -> c.hearts()).max().orElse(0)),
+            of("marriages", "Bodas en la aldea", "Village weddings",
+                    party -> party.company().companions().stream().filter(c -> c.married()).count()),
+            of("village_children", "Niños nacidos en la aldea", "Children born in the village",
+                    party -> party.company().companions().stream().filter(c -> c.born()).count() + party.company().babies().size()),
+            of("buildings", "Construcciones de la aldea", "Village buildings", party -> party.company().town().defense.buildings.size()),
+            counter("sieges_won", "Asedios ganados", "Sieges won"),
+            counter("goods_bought", "Compras en los puestos", "Stall purchases"),
+            counter("buyer_carins", "Carins del comprador", "Carins from the buyer"),
+            counter("black_market", "Compras en el mercado negro", "Black market purchases"),
+            // v8: Taller, Caritech, Desafío y CobbleCari
+            counter("enchant_infusions", "Encantamientos infundidos", "Enchantments infused"),
+            counter("disenchants", "Encantamientos separados", "Enchantments removed"),
+            counter("mech_infusions", "Mecanizaciones", "Mechanizations"),
+            counter("challenge_passes", "Pases del desafío usados", "Challenge passes used"),
+            counter("banner_pulls", "Tiradas en los paneles", "Banner pulls"),
+            counter("banner_featured", "Destacados conseguidos", "Featured Pokémon obtained"),
+            counter("league_wins", "Victorias en la Mini Liga", "Mini League wins"),
+            counter("league_podiums", "Semanas en el top 4 de la liga", "Weeks in the league top 4"),
+            counter("league_promotions", "Ascensos en la liga", "League promotions"));
 
     /** Estadística del nivel del desafío. */
     public static final Stat CHALLENGE_LEVEL = of("challenge_level", "Nivel del desafío", "Challenge level", party -> 0);

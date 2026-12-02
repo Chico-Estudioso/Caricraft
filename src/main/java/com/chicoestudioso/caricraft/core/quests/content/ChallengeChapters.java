@@ -78,6 +78,17 @@ final class ChallengeChapters {
                 .title("Escudo en mano", "Shield up")
                 .task(QuestTask.item("minecraft:shield"))
                 .carins(20);
+        QuestDef pass = c.quest("pase_desafio").at(0, 8).after(intro).icon("minecraft:paper")
+                .title("Saltarse una noche", "Skipping a night")
+                .line("Cada 3 noches superadas ganáis un pase (como mucho 2). En la app Desafío sirve para saltar la próxima noche, pagando unos Carins.",
+                        "Every 3 nights survived you earn a pass (2 at most). In the Challenge app it skips the next night for a few Carins.")
+                .line("Los asedios a la aldea no se pueden saltar.", "Village sieges can't be skipped.")
+                .task(QuestTask.stat(QuestStats.id("challenge_passes"), 1).withTitle("Un pase usado", "One pass used"))
+                .carins(10);
+        c.quest("pases_5").at(1.5, 8).after(pass).optional().icon("minecraft:map")
+                .title("Noches libres", "Nights off")
+                .task(QuestTask.stat(QuestStats.id("challenge_passes"), 5).withTitle("Cinco pases usados", "Five passes used"))
+                .carins(20);
         c.quest("antorchas").at(3, 4).after(intro).icon("minecraft:torch")
                 .title("Base iluminada", "Lit base")
                 .line("La luz no evita las oleadas, pero ayuda a verlas venir.", "Light won't stop the waves, but helps you see them coming.")

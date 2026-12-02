@@ -45,7 +45,7 @@ class QuestBookTest {
         Set<String> groups = new HashSet<>();
         BOOK.chapters().forEach(chapter -> groups.add(chapter.group()));
         assertEquals(Set.of("iniciacion", "inicio", "liga", "coleccion", "combate", "vida_pokemon", "desafio", "cariphone", "duo",
-                "cobblecentro", "aventura", "mundo", "hogar"), groups);
+                "cobblecentro", "compania", "caritech", "aventura", "mundo", "hogar"), groups);
         // Iniciación tiene un único capítulo, la Guía de Cobbleverse, y es el primero del libro; los demás grupos tienen varios.
         assertEquals(List.of("guia_cobbleverse"), BOOK.chapters().stream().filter(chapter -> chapter.group().equals("iniciacion"))
                 .map(ChapterDef::key).toList());
@@ -55,6 +55,53 @@ class QuestBookTest {
                 assertTrue(BOOK.chapters().stream().filter(chapter -> group.equals(chapter.group())).count() >= 2, group);
             }
         }
+    }
+
+    @Test
+    void version8AddsCompanyCaritechWorkshopAndLeague() {
+        assertEquals(8, BOOK.version());
+        Set<String> keys = new HashSet<>();
+        BOOK.chapters().forEach(chapter -> keys.add(chapter.key()));
+        assertTrue(keys.containsAll(Set.of("aldea", "vecinos", "defensa_comercio", "energia", "maquinas", "taller", "paneles_liga")), keys.toString());
+        assertFalse(keys.contains("oritech"), "sin Oritech no se escribe su capítulo");
+        // Ninguna misión del libro sin Oritech pide objetos de Oritech.
+        assertFalse(FILES.values().stream().anyMatch(content -> content.contains("oritech:")));
+    }
+
+    @Test
+    void oritechChapterOnlyWhenOritechIsInstalled() {
+        QuestBook withOritech = CaricraftQuestBook.build(true);
+        assertEquals(List.of(), withOritech.validate());
+        List<ChapterDef> oritech = withOritech.chapters().stream().filter(chapter -> chapter.key().equals("oritech")).toList();
+        assertEquals(1, oritech.size());
+        assertEquals("caritech", oritech.get(0).group());
+        assertTrue(oritech.get(0).quests().size() >= 10);
+        assertEquals(BOOK.allQuests().size() + oritech.get(0).quests().size(), withOritech.allQuests().size());
+        // El resto del libro es igual: mismos ids para las mismas misiones (el progreso no se pierde al instalar Oritech).
+        Set<String> ids = new HashSet<>();
+        withOritech.allQuests().forEach(quest -> ids.add(quest.id()));
+        BOOK.allQuests().forEach(quest -> assertTrue(ids.contains(quest.id()), quest.key()));
+    }
+
+    @Test
+    void newStatTasksUseRealStats() {
+        Set<String> stats = new HashSet<>();
+        QuestStats.all().forEach(stat -> stats.add(stat.id()));
+        for (String key : List.of("village_founded", "town_inaugurated", "villagers", "best_hearts", "marriages", "village_children",
+                "buildings", "sieges_won", "goods_bought", "buyer_carins", "black_market", "enchant_infusions", "disenchants",
+                "mech_infusions", "challenge_passes", "banner_pulls", "banner_featured", "league_wins", "league_podiums",
+                "league_promotions")) {
+            assertTrue(stats.contains(QuestStats.id(key)), key);
+        }
+        Party party = new Party(java.util.UUID.randomUUID(), 0L);
+        assertEquals("enchant_infusions", com.chicoestudioso.caricraft.core.quests.ActionStats.count(party,
+                com.chicoestudioso.caricraft.core.ActionResult.ok("workshop_infused", "x", "y", 3)));
+        assertEquals(1, party.stat("enchant_infusions"));
+        assertEquals(null, com.chicoestudioso.caricraft.core.quests.ActionStats.count(party,
+                com.chicoestudioso.caricraft.core.ActionResult.fail("workshop_need_lapis", 3)));
+        assertEquals(null, com.chicoestudioso.caricraft.core.quests.ActionStats.count(party,
+                com.chicoestudioso.caricraft.core.ActionResult.ok("market_bought")));
+        assertEquals(1, party.stat("enchant_infusions"));
     }
 
     @Test
