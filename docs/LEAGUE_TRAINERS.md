@@ -72,7 +72,7 @@ Es el formato de equipo de Radical Cobblemon Trainers API (rctapi 0.16.2), compr
 | --- | --- | --- | --- | --- |
 | `species` | **Sí** | texto | **Especie**, en minúsculas, en inglés y sin espacios ni signos (`mrmime`, `ironvaliant`, `farfetchd`). Sin `cobblemon:` | `"garchomp"` |
 | `moveset` | **Sí** | lista | **De 1 a 4 movimientos**, en minúsculas, en inglés y sin espacios ni guiones (`closecombat`, `uturn`, `willowisp`). Deberían ser movimientos que la especie aprende (el comprobador avisa si no) | `["earthquake","dragonclaw","stoneedge","swordsdance"]` |
-| `level` | Recomendado | número | Nivel. **Usa el nivel máximo de la categoría.** Si falta, se pone el máximo. Si lo pasa, se baja al máximo y se avisa | `50` |
+| `level` | Recomendado | número | Nivel. **Siempre el nivel máximo de la categoría** (Bronce 20, Plata 35, Oro 50, Platino 65, Maestro 80, Campeones 100). Los rivales combaten siempre a ese nivel: si falta o se pone otro, el mod pone el máximo y avisa | `50` |
 | `gender` | Recomendado | texto | **Sexo:** `MALE` (macho), `FEMALE` (hembra) o `GENDERLESS` (sin sexo), en mayúsculas. Tiene que ser posible para la especie: Chansey solo `FEMALE`, Tauros solo `MALE`, Magnemite solo `GENDERLESS`. Si falta o no es posible, el mod elige uno válido (siempre el mismo) | `"FEMALE"` |
 | `nature` | Recomendado | texto | **Naturaleza**, en minúsculas y en inglés (tabla en §7). Si falta, sale al azar en cada combate | `"jolly"` |
 | `ability` | Recomendado | texto | **Habilidad**, en minúsculas, en inglés y sin espacios. Puede ser la oculta. Tiene que poder tenerla la especie (o su forma) | `"roughskin"` |
@@ -114,7 +114,8 @@ que siguen los 48 entrenadores base, para que la dificultad suba de forma pareja
 ## 6. Reglas que comprueba el mod
 
 1. `id` único y no vacío, `tier` válido y de 1 a 6 Pokémon. Si no, **el entrenador se descarta**.
-2. **Nivel:** como mucho el máximo de la categoría. Si lo pasa, se baja y se avisa.
+2. **Nivel:** los rivales van **siempre al nivel máximo de su categoría**. Si el fichero pone otro nivel (o ninguno),
+   se pone el máximo y se avisa.
 3. **Etapa:** solo especies que **existan a ese nivel** por su cadena de evolución. Si no, **el entrenador se descarta**.
    Es la misma regla que se aplica a los Pokémon del jugador:
    - Charizard evoluciona al 36: no vale en Bronce (20) ni en Plata (35).
@@ -280,7 +281,8 @@ Reglas obligatorias:
 - Ids en inglés de Pokémon Showdown, en minúsculas y sin espacios ni guiones: especies (mrmime), movimientos (uturn),
   habilidades (swiftswim), naturalezas (jolly) y objetos (life_orb).
 - gender en mayúsculas: MALE, FEMALE o GENDERLESS, y posible para la especie.
-- level = nivel máximo de la categoría: bronze 20, silver 35, gold 50, platinum 65, master 80, champion 100.
+- level = SIEMPRE el nivel máximo de la categoría: bronze 20, silver 35, gold 50, platinum 65, master 80,
+  champion 100.
 - Solo etapas evolutivas que existan a ese nivel. Ejemplo: Charizard evoluciona al 36, así que no vale en bronze
   ni silver; usa Charmeleon.
 - Las habilidades y los movimientos tienen que ser legales para esa especie en la generación 9.

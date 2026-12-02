@@ -113,6 +113,7 @@ Todos empiezan en Bronce.
 
 **Entrenadores.**
 - Cada semana salen **5 entrenadores** de tu categoría, los mismos para todos.
+- Sus Pokémon van **siempre al nivel máximo de la categoría**: 20 en Bronce, 35 en Plata… hasta 100 en Campeones.
 - Son 8 personajes que reaparecen **mejorados** en cada categoría: más Pokémon, etapas más evolucionadas, más IV y EV,
   objetos y un «as» en Campeones.
 - La IA de RCT va **casi al máximo** en Bronce y Plata y **al máximo** en el resto.

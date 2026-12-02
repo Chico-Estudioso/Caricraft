@@ -228,7 +228,7 @@ class LeagueServiceTest {
                 JsonObject mon = m.getAsJsonObject();
                 assertFalse(mon.get("species").getAsString().isBlank(), id);
                 int level = mon.get("level").getAsInt();
-                assertTrue(level >= 1 && level <= tier.maxLevel(), id + " nivel " + level);
+                assertEquals(tier.maxLevel(), level, id + ": los rivales van siempre al máximo de su categoría");
                 assertTrue(mon.getAsJsonArray("moveset").size() >= 1 && mon.getAsJsonArray("moveset").size() <= 4, id);
                 assertTrue(Set.of("MALE", "FEMALE", "GENDERLESS").contains(mon.get("gender").getAsString()), id);
                 int evTotal = 0;

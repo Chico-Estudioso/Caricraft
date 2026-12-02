@@ -164,8 +164,8 @@ public final class LeagueManager {
      *       "team": [ { "species": "pidgeotto", "level": 20, ... } ]   // obligatorio: de 1 a 6 Pokémon (formato rctapi)
      *     } ] }
      * </pre>
-     * Reglas que se aplican aquí: id único y no vacío, categoría válida, de 1 a 6 Pokémon con especie, y nivel como mucho el
-     * máximo de la categoría (si falta se pone el máximo; si se pasa, se baja y se avisa). Las claves que empiezan por
+     * Reglas que se aplican aquí: id único y no vacío, categoría válida, de 1 a 6 Pokémon con especie, y nivel: todos los
+     * Pokémon rivales van siempre al nivel máximo de su categoría (si el fichero pone otro, se cambia y se avisa). Las claves que empiezan por
      * {@code _} se ignoran, así que sirven de comentario. Lo que depende de Cobblemon (que exista la especie, su sexo, la
      * etapa a ese nivel, movimientos, habilidad, naturaleza u objeto) lo revisa {@link LeagueBackend#init}.
      *
@@ -242,7 +242,7 @@ public final class LeagueManager {
         return source[0];
     }
 
-    /** Revisa cada Pokémon del equipo: especie presente, nivel dentro de la categoría, IV de 0 a 31 y EV de 0 a 252 (510 en total). */
+    /** Revisa cada Pokémon del equipo: especie presente, nivel = máximo de la categoría, IV de 0 a 31 y EV de 0 a 252 (510 en total). */
     private static String checkTeam(JsonArray team, Tier tier, String label, List<String> problems) {
         for (int i = 0; i < team.size(); i++) {
             if (!team.get(i).isJsonObject()) {
@@ -252,14 +252,13 @@ public final class LeagueManager {
             if (!mon.has("species") || mon.get("species").getAsString().isBlank()) {
                 return "al Pokémon " + (i + 1) + " le falta «species»";
             }
-            int level = mon.has("level") ? mon.get("level").getAsInt() : 0;
-            if (level <= 0) {
-                mon.addProperty("level", tier.maxLevel());
-            } else if (level > tier.maxLevel()) {
-                problems.add(label + ": " + mon.get("species").getAsString() + " iba al nivel " + level + "; se baja a "
-                        + tier.maxLevel() + " (máximo de " + tier.id() + ").");
-                mon.addProperty("level", tier.maxLevel());
+            // Los rivales combaten SIEMPRE al nivel máximo de su categoría, ponga lo que ponga el fichero.
+            int level = mon.has("level") && mon.get("level").isJsonPrimitive() ? mon.get("level").getAsInt() : tier.maxLevel();
+            if (level != tier.maxLevel()) {
+                problems.add(label + ": " + mon.get("species").getAsString() + " iba al nivel " + level + "; se pone al "
+                        + tier.maxLevel() + " (los rivales van siempre al máximo de " + tier.id() + ").");
             }
+            mon.addProperty("level", tier.maxLevel());
             for (String key : new String[]{"ivs", "evs"}) {
                 if (!mon.has(key)) {
                     continue;

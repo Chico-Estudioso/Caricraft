@@ -153,7 +153,7 @@ GUIDE = {
         "2. Ponle un 'id' nuevo que no exista (recomendado: categoría_personaje, p. ej. gold_nuria).",
         "3. Elige su 'tier' (categoría) según la dificultad: bronze < silver < gold < platinum < master < champion.",
         "4. Escribe su 'name' y su equipo 'team' (de 1 a 6 Pokémon) con los campos de 'pokemon_fields'.",
-        "5. Cada Pokémon va al nivel máximo de su categoría y tiene que ser una etapa que exista a ese nivel.",
+        "5. Todos los Pokémon del rival van SIEMPRE al nivel máximo de su categoría y tienen que ser etapas que existan a ese nivel.",
         "6. Revisa el fichero: python3 tools/league_trainers.py check ruta/al/fichero.json (o /caricraft liga recargar en el servidor).",
     ],
     "trainer_fields": {
@@ -171,7 +171,8 @@ GUIDE = {
     "pokemon_fields": {
         "species": "OBLIGATORIO · especie de Cobblemon en minúsculas y sin espacios ni guiones raros: 'charizard', "
                    "'mrmime', 'ironvaliant'. Sin 'cobblemon:' (se añade solo).",
-        "level": "recomendado · nivel; usa el nivel máximo de la categoría. Si falta, se pone el máximo; si lo pasa, se baja al máximo.",
+        "level": "recomendado · nivel = SIEMPRE el nivel máximo de la categoría (bronze 20, silver 35, gold 50, platinum 65, "
+                 "master 80, champion 100). Los rivales combaten siempre a ese nivel: si falta o pone otro, el mod pone el máximo.",
         "gender": "recomendado · sexo: MALE (macho), FEMALE (hembra) o GENDERLESS (sin sexo), en mayúsculas. Tiene que ser "
                   "posible para la especie (Chansey solo FEMALE, Magnemite solo GENDERLESS). Si falta o no es posible, el mod "
                   "elige uno válido.",
@@ -194,7 +195,8 @@ GUIDE = {
     },
     "tiers": TIER_HINTS,
     "rules": [
-        "Nivel: como mucho el máximo de la categoría (bronze 20, silver 35, gold 50, platinum 65, master 80, champion 100).",
+        "Nivel: los rivales van SIEMPRE al nivel máximo de su categoría (bronze 20, silver 35, gold 50, platinum 65, master 80, "
+        "champion 100). El mod lo fuerza al cargar.",
         "Etapa: solo especies que existan a ese nivel por su evolución (Charizard evoluciona al 36: no vale en bronze ni silver; "
         "Charmeleon, al 16, sí vale en bronze). Si no, el entrenador se descarta al cargar.",
         "Evoluciones sin nivel (piedra, amistad, intercambio) se permiten, pero los entrenadores base no las usan antes de silver.",
@@ -534,11 +536,9 @@ def check(args):
             if not isinstance(level, int) or level < 1:
                 err(f"{where}: 'level' tiene que ser un número entero")
                 continue
-            if level > max_level:
-                warn(f"{where}: nivel {level} > {max_level}; el mod lo bajará a {max_level}")
+            if level != max_level:
+                warn(f"{where}: nivel {level}; los rivales van siempre al máximo de la categoría y el mod lo pondrá al {max_level}")
                 level = max_level
-            elif level < max_level:
-                warn(f"{where}: nivel {level}; lo normal es el máximo de la categoría ({max_level})")
             need = cob.min_level(species)
             if need > level:
                 err(f"{where}: esa etapa existe desde el nivel {need} y va al {level} (usa una etapa anterior)")
