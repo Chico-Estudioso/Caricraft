@@ -1,7 +1,25 @@
 # Changelog
 
 ## Unreleased
-- Nada todavía.
+**Rendimiento y estabilidad**
+- **CariPhone por partes** (protocolo **33**: hay que actualizar servidor y clientes a la vez):
+  - el servidor solo prepara los datos pesados de la app que tienes abierta (mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club);
+  - con el teléfono cerrado no prepara ninguno;
+  - el resto se conserva en el cliente;
+  - varias peticiones en el mismo tick se juntan en un solo envío;
+  - el cliente lee los datos en otro hilo para no dar tirones.
+- **Copias de seguridad del guardado de Caricraft** (ver `docs/BACKUPS.md`):
+  - cada 30 minutos y al cerrar el servidor, en `<mundo>/caricraft_backups`;
+  - se conservan las 24 últimas;
+  - comandos `/caricraft copia` y `/caricraft copia lista`;
+  - se configura en `backups` de `config/caricraft.json`.
+- **Mini Liga más estable**:
+  - el rival invisible ya no se guarda con el mundo (antes, un cierre a mitad de combate dejaba un soporte de armadura);
+  - sus Pokémon salen en el primer hueco libre delante de ti;
+  - los combates que terminan sin aviso se recogen solos.
+- **Caritech**: las máquinas guardan sus vecinos de energía y no avisan a comparadores en cada tick.
+- **Gadgets**: la vista previa ya no recalcula la forma en cada fotograma.
+- **Compañeros**: su textura se busca sin crear texto en cada fotograma.
 
 ## 0.9.0 (2026-12-02)
 Primera versión completa para el servidor **Caricraft 2** (COBBLEVERSE 1.8.0). Desde la 0.1.0 se han añadido todos los bloques grandes del mod:

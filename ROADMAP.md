@@ -38,12 +38,11 @@ Lo que falta para llamarla 1.0, por orden:
 1. **Temporada real en dúo** (2-3 semanas en el servidor Caricraft 2) con dos jugadores de verdad: anotar lo que se rompe, lo que aburre y lo que da demasiados Carins.
 2. **Equilibrio de la economía** con esos datos. Hoy hay muchas fuentes de Carins: misiones, desafío, liga, acuñadoras, club, banco, comprador de la aldea… Hace falta ver cuánto entra y cuánto sale de verdad. Una herramienta de administrador que resuma el historial del dúo por motivo lo haría fácil, sin telemetría.
 3. **Libro de misiones v9** con lo último: Gigaconstructor y gadgets, casino y club, armaduras mecanizadas y banco.
-4. **Copias de seguridad del guardado**: rotar varias copias del estado de Caricraft al guardar el mundo y añadir una prueba de carga de mundos antiguos de cada versión.
+4. **Carga de mundos antiguos**: una prueba que cargue un guardado de cada versión. Las copias de seguridad automáticas ya están hechas (`BACKUPS.md`).
 5. **QA con dos clientes** de lo nuevo (casino y gadgets con dos jugadores a la vez, protecciones con un mod de terreno instalado).
 6. **Congelar la compatibilidad** a partir de la 1.0: protocolo y formato de guardado solo cambian con migración y nota en el changelog.
 
 ## Ideas para después de la 1.0
-- **Snapshot por partes**: el CariPhone manda ahora todo el estado en cada acción; mandar solo la app abierta ahorraría red con muchas apps.
 - **Club 2**: torneos semanales entre clubes, rachas y trofeos del club, y que los entrenadores usen objetos y habilidades en los combates.
 - **Gadgets 2**: plantillas compartidas entre el dúo (una «biblioteca de planos» en la app) y deshacer varias obras atrás.
 - **Buscador en las listas largas** del CariPhone (especies del club, mercado, Pokédex).

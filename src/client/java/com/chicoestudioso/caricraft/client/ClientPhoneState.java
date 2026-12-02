@@ -28,19 +28,47 @@ public final class ClientPhoneState {
     private ClientPhoneState() {
     }
 
+    /** Lee el JSON de los snapshots fuera del hilo del juego (uno detrás de otro, en orden) para no dar tirones. */
+    private static final java.util.concurrent.ExecutorService PARSER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "CariPhone snapshot");
+        thread.setDaemon(true);
+        return thread;
+    });
+    /** Partes que no vinieron en el último snapshot (para pruebas y depuración). */
+    private static java.util.List<String> lastPartial = java.util.List.of();
+
+    public static java.util.List<String> lastPartial() {
+        return lastPartial;
+    }
+
+    /** Se incrementa al desconectar: lo que se estuviera leyendo de la conexión anterior se descarta. */
+    private static int connection;
+
     public static void acceptSnapshot(String json) {
-        try {
-            PhoneSnapshot parsed = PhoneSnapshot.fromJson(json);
-            if (parsed == null) {
+        int from = connection;
+        PARSER.execute(() -> {
+            PhoneSnapshot parsed;
+            try {
+                parsed = PhoneSnapshot.fromJson(json);
+            } catch (JsonParseException e) {
+                CaricraftMod.LOGGER.warn("Snapshot del CariPhone no válido", e);
                 return;
             }
-            protocolMismatch = parsed.protocolVersion() != CaricraftConstants.PROTOCOL_VERSION;
-            // Las apps que no están abiertas no vienen (partial): se conserva lo que ya había.
-            snapshot = protocolMismatch ? null : parsed.withPrevious(snapshot);
-            snapshotVersion++;
-        } catch (JsonParseException e) {
-            CaricraftMod.LOGGER.warn("Snapshot del CariPhone no válido", e);
+            if (parsed != null) {
+                Minecraft.getInstance().execute(() -> apply(parsed, from));
+            }
+        });
+    }
+
+    private static void apply(PhoneSnapshot parsed, int from) {
+        if (from != connection) {
+            return;
         }
+        protocolMismatch = parsed.protocolVersion() != CaricraftConstants.PROTOCOL_VERSION;
+        lastPartial = parsed.partial();
+        // Las apps que no están abiertas no vienen (partial): se conserva lo que ya había.
+        snapshot = protocolMismatch ? null : parsed.withPrevious(snapshot);
+        snapshotVersion++;
     }
 
     public static void acceptNotification(PhoneNotifyPayload payload) {
@@ -116,6 +144,7 @@ public final class ClientPhoneState {
     }
 
     public static void clear() {
+        connection++;
         snapshot = null;
         lastTrashResult = null;
         lastCompanionResult = null;

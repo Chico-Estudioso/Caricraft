@@ -118,7 +118,11 @@ Todos empiezan en Bronce.
   objetos y un «as» en Campeones.
 - La IA de RCT va **casi al máximo** en Bronce y Plata y **al máximo** en el resto.
 - Hasta **10 combates al día**.
-- Se combate donde estés: el rival no se ve, y sus Pokémon salen a unos 4 bloques delante de ti.
+- Se combate donde estés: el rival no se ve, y sus Pokémon salen delante de ti, en el primer hueco libre a 4, 3 o 2
+  bloques (para que no salgan dentro de una pared).
+- El rival es un marcador invisible que **nunca se guarda con el mundo**: si el servidor se cierra a mitad de combate,
+  no queda nada. Si un combate termina sin que llegue su aviso de fin (un error de rctapi, por ejemplo), el mod lo
+  recoge solo a los pocos segundos y puedes volver a intentarlo: ese combate no cuenta.
 
 **Puntos.**
 - La primera victoria de la semana contra cada entrenador da **3 puntos + 1 por cada Pokémon que acabe en pie**, más

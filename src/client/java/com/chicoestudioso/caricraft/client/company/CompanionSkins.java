@@ -18,7 +18,11 @@ import java.util.Random;
  * partida.
  */
 public final class CompanionSkins {
-    private static final Map<String, ResourceLocation> CACHE = new HashMap<>();
+    /** Se consulta en cada fotograma por compañero: clave sin textos para no crear basura. */
+    private record Key(long seed, boolean female, Profession profession, long parentSeed) {
+    }
+
+    private static final Map<Key, ResourceLocation> CACHE = new HashMap<>();
 
     private CompanionSkins() {
     }
@@ -29,10 +33,11 @@ public final class CompanionSkins {
 
     /** @param parentSeed semilla del padre o madre compañero de un hijo (se le parece), o 0 */
     public static ResourceLocation texture(long seed, boolean female, Profession profession, long parentSeed) {
-        String key = Long.toHexString(seed) + (female ? "f" : "m") + profession.id() + (parentSeed == 0 ? "" : "_" + Long.toHexString(parentSeed));
-        return CACHE.computeIfAbsent(key, k -> {
+        return CACHE.computeIfAbsent(new Key(seed, female, profession, parentSeed), k -> {
             NativeImage image = paint(seed, female, profession, parentSeed);
-            ResourceLocation id = CaricraftConstants.id("companion/" + k);
+            String name = Long.toHexString(seed) + (female ? "f" : "m") + profession.id()
+                    + (parentSeed == 0 ? "" : "_" + Long.toHexString(parentSeed));
+            ResourceLocation id = CaricraftConstants.id("companion/" + name);
             Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
             return id;
         });

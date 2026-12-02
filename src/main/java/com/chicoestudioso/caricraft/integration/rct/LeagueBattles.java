@@ -55,7 +55,7 @@ final class LeagueBattles implements LeagueBackend {
     private static final String INSTANCE = "caricraft";
     private static final String PREFIX = "caricraft_league_";
 
-    private record Pending(UUID player, String trainerId, String trainerKey, Entity rival) {
+    private record Pending(UUID player, String trainerId, String trainerKey, Entity rival, long startedAt) {
     }
 
     /** Etiqueta del marcador invisible al que se une el rival durante el combate. */
@@ -67,7 +67,13 @@ final class LeagueBattles implements LeagueBackend {
     private RCTApi api;
     private MinecraftServer server;
     private final Map<String, TrainerNPC> npcs = new HashMap<>();
-    private final Map<UUID, Pending> pending = new HashMap<>();
+    /** Combates en curso. El fin de combate puede llegar desde otro hilo. */
+    private final Map<UUID, Pending> pending = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Revisión de combates huérfanos cada 5 s. */
+    private static final int WATCHDOG_TICKS = 100;
+    private static final long WATCHDOG_GRACE_MS = 10_000;
+    private int watchdogTicks;
+    private final java.util.Set<UUID> orphans = new java.util.HashSet<>();
     private final List<Consumer<Result>> listeners = new CopyOnWriteArrayList<>();
 
     @Override
@@ -82,9 +88,20 @@ final class LeagueBattles implements LeagueBackend {
         if (!cleanerRegistered) {
             cleanerRegistered = true;
             ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+                // Restos de versiones antiguas (antes el marcador se guardaba con el chunk).
                 if (entity.getTags().contains(RIVAL_TAG) && !rivals.contains(entity.getUUID())) {
                     level.getServer().execute(entity::discard);
                 }
+            });
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+                if (++watchdogTicks >= WATCHDOG_TICKS) {
+                    watchdogTicks = 0;
+                    watchdog();
+                }
+            });
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+                pending.values().forEach(p -> removeRival(p.rival()));
+                pending.clear();
             });
         }
         try {
@@ -270,19 +287,39 @@ final class LeagueBattles implements LeagueBackend {
             removeRival(rival);
             return "league_battle_failed";
         }
-        pending.put(battle, new Pending(player.getUUID(), trainerId, key, rival));
+        pending.put(battle, new Pending(player.getUUID(), trainerId, key, rival, System.currentTimeMillis()));
         return "";
     }
 
-    /** Marcador invisible, sin hitbox, sin gravedad e invulnerable a 4 bloques delante del jugador, mirándole. */
+    /**
+     * Marcador invisible, sin hitbox, sin gravedad e invulnerable delante del jugador, mirándole. No se guarda nunca con el
+     * chunk (si el servidor se cierra a mitad de combate no queda nada) y se coloca en el primer hueco libre a 4, 3 o 2
+     * bloques para que sus Pokémon no salgan dentro de una pared.
+     */
     private ArmorStand spawnRival(ServerPlayer player, String name) {
         ServerLevel level = player.serverLevel();
         Vec3 look = player.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0, look.z);
         flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
-        double x = player.getX() + flat.x * 4;
-        double z = player.getZ() + flat.z * 4;
-        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, level);
+        double x = player.getX() + flat.x * 1.5;
+        double z = player.getZ() + flat.z * 1.5;
+        for (int distance = 4; distance >= 2; distance--) {
+            double cx = player.getX() + flat.x * distance;
+            double cz = player.getZ() + flat.z * distance;
+            net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(cx, player.getY(), cz);
+            if (level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                    && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+                x = cx;
+                z = cz;
+                break;
+            }
+        }
+        ArmorStand stand = new ArmorStand(EntityType.ARMOR_STAND, level) {
+            @Override
+            public boolean shouldBeSaved() {
+                return false;
+            }
+        };
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Marker", true);
         tag.putBoolean("Invisible", true);
@@ -304,6 +341,36 @@ final class LeagueBattles implements LeagueBackend {
         if (rival != null) {
             rivals.remove(rival.getUUID());
             rival.discard();
+        }
+    }
+
+    /**
+     * Combates que Cobblemon ya no tiene (cancelados, un error de rctapi…) sin que llegara su fin: se quita el marcador y se
+     * libera el entrenador. No cuenta como resultado: el jugador puede volver a intentarlo.
+     */
+    private void watchdog() {
+        long now = System.currentTimeMillis();
+        orphans.retainAll(pending.keySet());
+        for (Map.Entry<UUID, Pending> entry : List.copyOf(pending.entrySet())) {
+            Pending p = entry.getValue();
+            if (now - p.startedAt() < WATCHDOG_GRACE_MS) {
+                continue;
+            }
+            com.cobblemon.mod.common.api.battles.model.PokemonBattle battle = BattleRegistry.getBattle(entry.getKey());
+            if (battle != null && !battle.getEnded()) {
+                orphans.remove(entry.getKey());
+                continue;
+            }
+            // Dos pasadas seguidas (5 s) sin combate: el aviso de fin de rctapi puede llegar un poco después que el fin.
+            if (orphans.add(entry.getKey())) {
+                continue;
+            }
+            orphans.remove(entry.getKey());
+            if (pending.remove(entry.getKey(), p)) {
+                CaricraftMod.LOGGER.info("Mini Liga: combate {} contra {} terminado sin aviso; se recoge", entry.getKey(), p.trainerId());
+                api.getTrainerRegistry().unregisterById(p.trainerKey());
+                removeRival(p.rival());
+            }
         }
     }
 

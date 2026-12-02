@@ -44,6 +44,7 @@ public final class ServerEvents {
             CaricraftServer.start(server);
             ChallengeManager.onServerStarted(CaricraftServer.get());
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(SaveBackups::onStopping);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeSquads::clearAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeChests::clearAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeBosses::clearAll);
@@ -90,6 +91,7 @@ public final class ServerEvents {
                 com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestReminder.tick(server, mod);
+                SaveBackups.tick(server, mod);
                 mod.flushSnapshots();
             }
         });
