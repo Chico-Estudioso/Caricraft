@@ -129,6 +129,16 @@ public final class CaricraftCommands {
                             ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] Bebés listos; " + n + " niños se han hecho mayores."), true);
                             return 1;
                         }))
+                        .then(Commands.literal("fuera")
+                                .then(Commands.argument("minutos", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 24 * 60))
+                                        .executes(ctx -> {
+                                            var party = CaricraftServer.get().core().partyOf(ctx.getSource().getPlayerOrException().getUUID());
+                                            int minutes = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "minutos");
+                                            int n = com.chicoestudioso.caricraft.server.company.VillageWork.simulate(CaricraftServer.get(), party, minutes);
+                                            ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] " + n + " trabajadores han producido "
+                                                    + minutes + " min fuera de carga (se reparte al cerrar el día)."), true);
+                                            return n;
+                                        })))
                         .then(Commands.literal("cerrar_dia").executes(ctx -> {
                             var payday = com.chicoestudioso.caricraft.server.company.CompanyManager.adminPayday(CaricraftServer.get(),
                                     ctx.getSource().getPlayerOrException());

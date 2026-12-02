@@ -105,7 +105,23 @@ public final class QuestStats {
             counter("banner_featured", "Destacados conseguidos", "Featured Pokémon obtained"),
             counter("league_wins", "Victorias en la Mini Liga", "Mini League wins"),
             counter("league_podiums", "Semanas en el top 4 de la liga", "Weeks in the league top 4"),
-            counter("league_promotions", "Ascensos en la liga", "League promotions"));
+            counter("league_promotions", "Ascensos en la liga", "League promotions"),
+            // v9: Caritech 4, armaduras, casino, banco y cofre comunitario
+            of("gigaconstructor", "Gigaconstructor comprado", "Gigaconstructor bought",
+                    party -> party.ownedApps().contains("gigaconstructor") ? 1 : 0),
+            counter("mech_armor_infusions", "Mecanizaciones de armadura", "Armour mechanizations"),
+            of("bank_built", "Banco construido", "Bank built", party -> building(party, "bank")),
+            of("casino_built", "Casino construido", "Casino built", party -> building(party, "casino")),
+            of("club_trainers", "Entrenadores en el club", "Club trainers", party -> party.company().club().trainers().size()),
+            counter("club_trainings", "Entrenamientos del club", "Club trainings"),
+            counter("club_bets_won", "Apuestas ganadas en el casino", "Casino bets won"),
+            counter("communal_items", "Objetos en el cofre comunitario", "Items in the communal chest"),
+            counter("offline_items", "Producción sin cargar", "Unloaded production"));
+
+    /** 1 si la aldea tiene declarada (y en pie) una construcción de ese tipo. */
+    private static long building(com.chicoestudioso.caricraft.core.party.Party party, String type) {
+        return party.company().town().defense.buildings.stream().anyMatch(b -> b.type().equals(type) && b.ok()) ? 1 : 0;
+    }
 
     /** Estadística del nivel del desafío. */
     public static final Stat CHALLENGE_LEVEL = of("challenge_level", "Nivel del desafío", "Challenge level", party -> 0);

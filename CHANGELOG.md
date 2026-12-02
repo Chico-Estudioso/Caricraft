@@ -1,7 +1,9 @@
 # Changelog
 
 ## Unreleased
-**Desafío Dúo más justo** (protocolo 34; ver `docs/CHALLENGE.md`)
+**Protocolo 35**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Desafío Dúo más justo** (ver `docs/CHALLENGE.md`)
 - **Valorar la noche**: al amanecer, botones en el chat y en la app (muy fácil, fácil, normal, difícil, muy difícil).
   - El ajuste se acumula (de −8 a +4) y cambia el nivel con el que salen los mobs.
   - En negativo, además, aparecen menos mobs (hasta la mitad).
@@ -10,8 +12,32 @@
 - **Pokémon aliados con sus movimientos de verdad**: animación, partículas y sonido de Cobblemon; el daño depende del movimiento (físico o especial, potencia, mismo tipo).
 - **Corazones de colores**: con más de 20 de vida o de absorción, una sola fila que cambia de color cada 20 (rojo, naranja, amarillo, verde, cian, azul, morado, rosa, blanco); la absorción va encima.
 
+**Aldea** (ver `docs/COMPANY.md`)
+- **Cofre comunitario**:
+  - los trabajadores dejan 2/5 de lo que producen en el almacén comunitario de la aldea;
+  - caben hasta 1.000 cosas distintas, y de cada una casi sin límite;
+  - solo lo abren los dueños, desde el bloque nuevo «Cofre comunitario» dentro de la aldea;
+  - pantalla con buscador: clic saca un montón, clic derecho medio y Mayús + clic todo.
+- **Trabajo sin chunks cargados**:
+  - con la aldea descargada, los trabajadores siguen produciendo, calculado a su ritmo observado (tope de 1.200 objetos por hora);
+  - al cerrar el día, 2/5 van al cofre comunitario y el resto al cofre de la aldea en cuanto esté cargado;
+  - comando `/caricraft compania fuera <minutos>`;
+  - resumen en la app Aldea.
+- **Menos lag con muchos vecinos**:
+  - la búsqueda de trabajo se hace solo en la zona del puesto;
+  - cada vecino guarda una lista de sitios;
+  - entre todos hay como mucho 4 búsquedas por tick (antes, unos 4.000 bloques por trabajador cada 2 ticks tras trabajar).
+
+**Libro de misiones v9** (ver `docs/QUESTS.md`): 80 capítulos y 1.521 misiones (81 y 1.536 con Oritech).
+- Capítulos nuevos:
+  - **Gigaconstructor y gadgets**, con las armaduras mecanizadas;
+  - **Casino y club**;
+  - **Banco y cofre comunitario**, con el trabajo sin cargar.
+- Estadísticas nuevas: `gigaconstructor`, `mech_armor_infusions`, `casino_built`, `bank_built`, `club_trainers`, `club_trainings`, `club_bets_won`, `communal_items` y `offline_items`.
+- Un libro v8 sin tocar se actualiza solo, con el progreso intacto.
+
 **Rendimiento y estabilidad**
-- **CariPhone por partes** (protocolo **33**: hay que actualizar servidor y clientes a la vez):
+- **CariPhone por partes** (protocolo 33):
   - el servidor solo prepara los datos pesados de la app que tienes abierta (mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club);
   - con el teléfono cerrado no prepara ninguno;
   - el resto se conserva en el cliente;

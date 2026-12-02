@@ -135,6 +135,7 @@ public final class SnapshotBuilder {
                 part(focus, "mech", partial, () -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.view(mod, player, party)),
                 part(focus, "caritech", partial, () -> com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party)),
                 part(focus, "club", partial, () -> com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party)),
+                part(focus, "communal", partial, () -> com.chicoestudioso.caricraft.server.company.CommunalChests.view(mod, player, party)),
                 partial);
     }
 
@@ -151,7 +152,8 @@ public final class SnapshotBuilder {
             "company", java.util.Set.of("company", "manage", "village", "carichat"),
             "mech", java.util.Set.of("mech_infuser"),
             "caritech", java.util.Set.of("minters"),
-            "club", java.util.Set.of("club"));
+            "club", java.util.Set.of("club"),
+            "communal", java.util.Set.of("communal"));
 
     /** Si con ese foco hay que construir esa parte. */
     public static boolean wants(String focus, String part) {

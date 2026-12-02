@@ -239,6 +239,9 @@ public final class MechInfuser {
         }
         MechItems.write(target.stack(), mech);
         profile.mechSlots().put(target.kind().id(), mech.id);
+        if (target.kind().armor()) {
+            party.incrementStat("mech_armor_infusions", 1); // libro de misiones v9
+        }
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 1.6F);
         player.containerMenu.broadcastChanges();
         return outcome.result();

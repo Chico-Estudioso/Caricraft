@@ -379,6 +379,12 @@ public class CompanionEntity extends PathfinderMob {
         };
     }
 
+    /** Está en condiciones de producir: oficio que produce, puesto, herramienta y en la aldea (no sigue a nadie ni defiende). */
+    public boolean canProduce() {
+        return com.chicoestudioso.caricraft.server.company.VillageWork.PRODUCERS.contains(profession()) && following == null
+                && stayAt == null && village != null && !isBaby() && !defending && workplace != null && hasTool();
+    }
+
     /** Tiene la herramienta que pide su oficio (o no la necesita). */
     public boolean hasTool() {
         String kind = profession().tool();

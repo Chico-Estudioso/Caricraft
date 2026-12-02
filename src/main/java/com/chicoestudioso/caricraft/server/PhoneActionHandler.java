@@ -116,6 +116,9 @@ public final class PhoneActionHandler {
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.train(mod, player, payload.arg1()) : invalid();
                 case CHALLENGE_RATE -> payload.arg1().length() <= 16
                         ? com.chicoestudioso.caricraft.server.challenge.ChallengeManager.rate(mod, player, payload.arg1()) : invalid();
+                case COMMUNAL_TAKE -> !payload.arg1().isEmpty() && (payload.arg2().equals("stack") || payload.arg2().equals("half")
+                        || payload.arg2().equals("all"))
+                        ? com.chicoestudioso.caricraft.server.company.CommunalChests.take(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CLUB_PLAY -> payload.arg1().length() <= 4 && payload.arg2().length() <= 24
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.play(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CV_BANNER_PULL -> payload.arg1().length() <= 2
@@ -268,7 +271,8 @@ public final class PhoneActionHandler {
         }
         boolean quiet = result != null && result.success()
                 && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND
-                || payload.action() == PhoneAction.GADGET_SET || payload.action() == PhoneAction.CHALLENGE_RATE);
+                || payload.action() == PhoneAction.GADGET_SET || payload.action() == PhoneAction.COMMUNAL_TAKE
+                || payload.action() == PhoneAction.CHALLENGE_RATE);
         if (result != null) {
             mod.markDirty();
             com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);

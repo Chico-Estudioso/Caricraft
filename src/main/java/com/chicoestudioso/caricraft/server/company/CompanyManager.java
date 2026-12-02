@@ -79,6 +79,7 @@ public final class CompanyManager {
     }
 
     public static void register() {
+        com.chicoestudioso.caricraft.block.CommunalChestBlock.setServerOpener(CommunalChests::open);
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof CompanionEntity companion) {
                 sync(companion);
@@ -96,6 +97,10 @@ public final class CompanyManager {
                 if (mod != null && mod.core().company().enabled()) {
                     Recruitment.tick(mod, server);
                 }
+            }
+            CaricraftServer mod = CaricraftServer.get();
+            if (mod != null && mod.core().company().enabled()) {
+                VillageWork.tick(server, mod);
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> morning(handler.getPlayer()));
@@ -174,6 +179,11 @@ public final class CompanyManager {
         BlockPos pos = entity.blockPosition();
         owner.companion().seenAt(entity.level().dimension().location().toString(), pos.getX(), pos.getY(), pos.getZ());
         apply(entity, owner.party(), owner.companion());
+        // Ritmo de trabajo (5 s más observado), para seguir produciendo cuando no esté cargado.
+        CaricraftServer self = CaricraftServer.get();
+        if (self != null) {
+            owner.companion().work().observe(owner.companion().profession().id(), entity.canProduce(), 5_000, self.core().clock().now());
+        }
         // Doble trabajo: con equipo, en las noches de desafío defiende la aldea.
         CaricraftServer mod = CaricraftServer.get();
         if (mod != null) {
@@ -192,6 +202,21 @@ public final class CompanyManager {
         return owner == null || mod == null ? 0 : owner.companion().mood(mod.core().clock().now());
     }
 
+    /**
+     * Lo que produce un trabajador (cosecha, troncos, pescado…): su parte va al cofre comunitario de la aldea y el resto se
+     * lo queda para llevarlo al cofre de la aldea.
+     *
+     * @param record si cuenta para su ritmo de trabajo fuera de carga (lo que recoge del suelo el recolector, no)
+     */
+    public static List<ItemStack> onProduce(CompanionEntity entity, List<ItemStack> stacks, boolean record) {
+        Owner owner = find(entity.getUUID());
+        CaricraftServer mod = CaricraftServer.get();
+        if (owner == null || mod == null || stacks.isEmpty()) {
+            return stacks;
+        }
+        return VillageWork.produce(mod, owner.party(), owner.companion(), stacks, record);
+    }
+
     /** Trabajo hecho (cosecha, tronco, pescado, piedra, monstruo…), para el sueldo del día. */
     public static void onWork(CompanionEntity entity, int units) {
         Owner owner = find(entity.getUUID());
@@ -199,6 +224,7 @@ public final class CompanyManager {
         if (owner == null || mod == null) {
             return;
         }
+        owner.companion().work().worked(units);
         TownService.recordWork(owner.companion(), mod.core().day(), units);
         mod.markDirty();
     }
@@ -272,6 +298,9 @@ public final class CompanyManager {
             CompanyState state = party.company();
             if (state.village() == null && state.companions().isEmpty()) {
                 continue;
+            }
+            if (state.town().payday() != Long.MIN_VALUE && state.town().payday() < day) {
+                VillageWork.closeDay(mod, party, state.town().payday()); // lo de fuera de carga, antes de pagar
             }
             TownService.Payday payday = mod.core().town().payday(party, day, now);
             if (payday.closed()) {
@@ -1534,7 +1563,8 @@ public final class CompanyManager {
         return new PhoneSnapshot.TownView(t.inaugurated(), t.mayorName(), me.equals(t.mayor()), t.inauguratedAt(), level, state.companions().size(),
                 TownService.adults(state), t.beds(), t.taxRate(), town.maxTax(level), t.treasury(), town.treasuryCap(state, now), t.debt(),
                 town.maxLoan(state, now), TownService.hasBanker(state, now), t.salesDay() == day ? t.salesToday() : 0, town.merchantCap(state, now),
-                estimate, t.totalTaxes(), mod.core().config().company.loanFee, log, jobs, partner == null ? "" : mod.core().state().nameOf(partner));
+                estimate, t.totalTaxes(), mod.core().config().company.loanFee, log, jobs, partner == null ? "" : mod.core().state().nameOf(partner),
+                CommunalChests.store(mod, party));
     }
 
     private static PhoneSnapshot.FamilyView familyView(CaricraftServer mod, Party party, UUID me, long now) {
@@ -1650,6 +1680,7 @@ public final class CompanyManager {
         }
         long day = mod.core().day();
         mod.core().town().payday(party, day, mod.core().clock().now()); // por si aún no había día abierto
+        VillageWork.closeDay(mod, party, party.company().town().payday());
         TownService.Payday payday = mod.core().town().payday(party, day + 1, mod.core().clock().now());
         mod.markDirty();
         mod.sendPartySnapshots(player.getUUID());

@@ -212,6 +212,8 @@ public enum PhoneAction {
     CLUB_TRAIN,
     /** Club del casino: jugar un combate de la cartelera. arg1 = índice, arg2 = «home:cantidad», «away:cantidad» o vacío para verlo. */
     CLUB_PLAY,
+    /** Cofre comunitario abierto: sacar una cosa. arg1 = clave, arg2 = stack, half o all. */
+    COMMUNAL_TAKE,
     /** Desafío: valorar la última noche. arg1 = muy_facil, facil, normal, dificil o muy_dificil. */
     CHALLENGE_RATE;
 

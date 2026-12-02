@@ -18,7 +18,9 @@ public final class ActionStats {
             "mech_infused", "mech_infusions",
             "goods_bought", "goods_bought",
             "black_bought", "black_market",
-            "challenge_skipped", "challenge_passes");
+            "challenge_skipped", "challenge_passes",
+            "club_bet_won", "club_bets_won",
+            "club_trained", "club_trainings");
 
     private ActionStats() {
     }

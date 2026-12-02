@@ -723,6 +723,7 @@ public final class StateCodec {
             one.putLong("workDay", c.workDay());
             one.putInt("workUnits", c.workUnits());
             one.putLong("lastWage", c.lastWage());
+            one.put("work", writeWork(c.work()));
             net.minecraft.nbt.ListTag memories = new net.minecraft.nbt.ListTag();
             for (com.chicoestudioso.caricraft.core.company.Memory memory : c.memories()) {
                 CompoundTag m = new CompoundTag();
@@ -939,7 +940,44 @@ public final class StateCodec {
         tag.put("log", log);
         tag.put("defense", writeDefense(town.defense));
         tag.put("market", writeMarket(town.market));
+        CompoundTag pending = new CompoundTag();
+        town.pendingMarket.forEach(pending::putLong);
+        tag.put("pendingMarket", pending);
+        tag.putLongArray("offline", new long[]{town.offlineDay, town.offlineCommunal, town.offlineMarket});
         return tag;
+    }
+
+    private static CompoundTag writeWork(com.chicoestudioso.caricraft.core.company.WorkRecord work) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("job", work.job());
+        tag.putLong("observed", work.observedMs());
+        CompoundTag produced = new CompoundTag();
+        work.produced().forEach(produced::putDouble);
+        tag.put("produced", produced);
+        tag.putDouble("units", work.units());
+        tag.putBoolean("could", work.couldWork());
+        CompoundTag pending = new CompoundTag();
+        work.pending().forEach(pending::putDouble);
+        tag.put("pending", pending);
+        tag.putDouble("pendingUnits", work.pendingUnits());
+        tag.putLong("active", work.lastActive());
+        tag.putLong("accrual", work.lastAccrual());
+        return tag;
+    }
+
+    private static void readWork(CompoundTag tag, com.chicoestudioso.caricraft.core.company.WorkRecord work) {
+        java.util.Map<String, Double> produced = new java.util.TreeMap<>();
+        CompoundTag p = tag.getCompound("produced");
+        for (String key : p.getAllKeys()) {
+            produced.put(key, p.getDouble(key));
+        }
+        java.util.Map<String, Double> pending = new java.util.TreeMap<>();
+        CompoundTag q = tag.getCompound("pending");
+        for (String key : q.getAllKeys()) {
+            pending.put(key, q.getDouble(key));
+        }
+        work.restore(tag.getString("job"), tag.getLong("observed"), produced, tag.getDouble("units"), tag.getBoolean("could"), pending,
+                tag.getDouble("pendingUnits"), tag.getLong("active"), tag.getLong("accrual"));
     }
 
     private static CompoundTag writeMarket(com.chicoestudioso.caricraft.core.company.TownMarket m) {
@@ -1054,6 +1092,20 @@ public final class StateCodec {
         readDefense(tag.getCompound("defense"), town.defense);
         if (tag.contains("market", Tag.TAG_COMPOUND)) {
             readMarket(tag.getCompound("market"), town.market);
+        }
+        town.pendingMarket.clear();
+        CompoundTag pending = tag.getCompound("pendingMarket");
+        for (String key : pending.getAllKeys()) {
+            long n = pending.getLong(key);
+            if (n > 0) {
+                town.pendingMarket.put(key, n);
+            }
+        }
+        long[] offline = tag.getLongArray("offline");
+        if (offline.length == 3) {
+            town.offlineDay = offline[0];
+            town.offlineCommunal = offline[1];
+            town.offlineMarket = offline[2];
         }
     }
 
@@ -1183,6 +1235,9 @@ public final class StateCodec {
                 } catch (IllegalArgumentException ignored) {
                     // clave rota: se ignora
                 }
+            }
+            if (one.contains("work", Tag.TAG_COMPOUND)) {
+                readWork(one.getCompound("work"), c.work());
             }
             companions.add(c);
         }

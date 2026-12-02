@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "caricraft:block/communal_chest_front",
+    "side": "caricraft:block/communal_chest_side",
+    "top": "caricraft:block/communal_chest_top",
+    "bottom": "caricraft:block/communal_chest_top"
+  }
+}

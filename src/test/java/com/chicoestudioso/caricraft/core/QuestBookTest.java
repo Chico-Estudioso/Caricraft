@@ -58,11 +58,15 @@ class QuestBookTest {
     }
 
     @Test
-    void version8AddsCompanyCaritechWorkshopAndLeague() {
-        assertEquals(8, BOOK.version());
+    void version9AddsCaritech4CasinoAndCommunalChest() {
+        assertEquals(9, BOOK.version());
         Set<String> keys = new HashSet<>();
         BOOK.chapters().forEach(chapter -> keys.add(chapter.key()));
         assertTrue(keys.containsAll(Set.of("aldea", "vecinos", "defensa_comercio", "energia", "maquinas", "taller", "paneles_liga")), keys.toString());
+        // v9: Gigaconstructor y armaduras (Caritech), casino y banco con cofre comunitario (Compañía).
+        assertTrue(keys.containsAll(Set.of("gigaconstructor", "casino", "banco_cofre")), keys.toString());
+        assertEquals("caritech", BOOK.chapters().stream().filter(c -> c.key().equals("gigaconstructor")).findFirst().orElseThrow().group());
+        assertEquals("compania", BOOK.chapters().stream().filter(c -> c.key().equals("casino")).findFirst().orElseThrow().group());
         assertFalse(keys.contains("oritech"), "sin Oritech no se escribe su capítulo");
         // Ninguna misión del libro sin Oritech pide objetos de Oritech.
         assertFalse(FILES.values().stream().anyMatch(content -> content.contains("oritech:")));
@@ -90,7 +94,8 @@ class QuestBookTest {
         for (String key : List.of("village_founded", "town_inaugurated", "villagers", "best_hearts", "marriages", "village_children",
                 "buildings", "sieges_won", "goods_bought", "buyer_carins", "black_market", "enchant_infusions", "disenchants",
                 "mech_infusions", "challenge_passes", "banner_pulls", "banner_featured", "league_wins", "league_podiums",
-                "league_promotions")) {
+                "league_promotions", "gigaconstructor", "mech_armor_infusions", "bank_built", "casino_built", "club_trainers",
+                "club_trainings", "club_bets_won", "communal_items", "offline_items")) {
             assertTrue(stats.contains(QuestStats.id(key)), key);
         }
         Party party = new Party(java.util.UUID.randomUUID(), 0L);
