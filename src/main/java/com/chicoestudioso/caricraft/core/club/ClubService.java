@@ -226,11 +226,36 @@ public final class ClubService {
                 out.add(m.withHome(out.size(), m.homeTeam(), m.homeLevel(), new int[]{m.oddsHome(), m.oddsAway()}));
                 continue;
             }
-            int[] odds = odds(mons(t.team, t.level, dex), mons(m.rivalTeam(), m.rivalLevel(), dex), settings().houseEdge);
-            out.add(m.withHome(out.size(), t.team, t.level, odds));
+            List<String> rival = rivalOfSize(m, t.team.size(), dex);
+            int[] odds = odds(mons(t.team, t.level, dex), mons(rival, m.rivalLevel(), dex), settings().houseEdge);
+            out.add(m.withHome(out.size(), t.team, t.level, rival, odds));
         }
         club.card.clear();
         club.card.addAll(out);
+    }
+
+    /**
+     * El rival lleva tantos Pokémon como el entrenador: si a este le han recomendado más, el rival suma otros (siempre los
+     * mismos para ese combate, porque salen de su semilla); si tiene menos, el rival se queda con los primeros.
+     */
+    static List<String> rivalOfSize(ClubMatch m, int size, Dex dex) {
+        List<String> rival = new ArrayList<>(m.rivalTeam());
+        if (rival.size() > size) {
+            return new ArrayList<>(rival.subList(0, Math.max(1, size)));
+        }
+        if (rival.size() < size) {
+            List<String> pool = new ArrayList<>(dex.rivalPool(m.rivalLevel()));
+            Collections.shuffle(pool, new Random(m.seed() + rival.size()));
+            for (String species : pool) {
+                if (rival.size() >= size) {
+                    break;
+                }
+                if (!rival.contains(species) && dex.mon(species, m.rivalLevel()) != null) {
+                    rival.add(species);
+                }
+            }
+        }
+        return rival;
     }
 
     static List<ClubMon> mons(List<String> species, int level, Dex dex) {

@@ -188,6 +188,18 @@ class ClubServiceTest {
         ClubMatch ofA = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
         assertEquals(List.of("pikachu"), ofA.homeTeam());
         assertEquals(oldA.seed(), ofA.seed(), "mismo rival y misma semilla");
+        // Con un segundo Pokémon, el rival también lleva dos (siempre los mismos para ese combate).
+        club.recommend(party.company(), a.id(), 1, "squirtle", caught, DEX);
+        club.sync(party.company(), DEX);
+        ClubMatch two = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
+        assertEquals(2, two.rivalTeam().size());
+        assertEquals(oldA.rivalTeam().get(0), two.rivalTeam().get(0), "el primero sigue siendo el mismo");
+        club.sync(party.company(), DEX);
+        assertEquals(two, party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow());
+        club.recommend(party.company(), a.id(), 1, "", caught, DEX);
+        club.sync(party.company(), DEX);
+        ofA = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
+        assertEquals(1, ofA.rivalTeam().size(), "y si vuelve a uno, el rival también");
         if (oldA.oddsHome() != ofA.oddsHome()) {
             assertEquals("caricraft.result.club_odds_changed", club.play(party, ofA.index(), "home", 100, oldA.oddsHome(), 10, 1, DEX, 9).key());
         }

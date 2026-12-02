@@ -29,7 +29,11 @@ public record ClubMatch(int index, UUID trainer, List<String> homeTeam, int home
     }
 
     ClubMatch withHome(int newIndex, List<String> team, int level, int[] odds) {
-        return new ClubMatch(newIndex, trainer, team, level, rivalName, rivalClub, rivalTeam, rivalLevel, seed, odds[0], odds[1], winner,
+        return withHome(newIndex, team, level, rivalTeam, odds);
+    }
+
+    ClubMatch withHome(int newIndex, List<String> team, int level, List<String> rival, int[] odds) {
+        return new ClubMatch(newIndex, trainer, team, level, rivalName, rivalClub, rival, rivalLevel, seed, odds[0], odds[1], winner,
                 betSide, bet, payout);
     }
 
