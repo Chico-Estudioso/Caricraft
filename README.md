@@ -7,13 +7,13 @@ Gira en torno al **CariPhone**, un teléfono dentro del juego con:
 - misiones, crónicas del dúo y viajes;
 - el **Desafío Dúo** (noches de monstruos cada vez más duras);
 - **CobbleCari**, la parte de Pokémon (con Cobblemon);
-- **Caricraft & Compañía**: vecinos, familia y una aldea propia;
-- **Caritech**: energía y máquinas compatibles con Oritech y Tech Reborn;
+- **Caricraft & Compañía**: vecinos, familia y una aldea propia, con **casino y club de entrenadores Pokémon**;
+- **Caritech**: energía y máquinas compatibles con Oritech y Tech Reborn, y **gadgets de construcción**;
 - un **libro de misiones** de FTB Quests con todo lo anterior.
 
 ![CariPhone](docs/img/cariphone.png)
 
-- **Estado:** en desarrollo activo. Ver [`CHANGELOG.md`](CHANGELOG.md) y [`ROADMAP.md`](ROADMAP.md).
+- **Versión:** 0.9.0, completa para el servidor Caricraft 2. La 1.0.0 llegará tras una temporada de juego real en dúo (ver [`ROADMAP.md`](ROADMAP.md)). Cambios en [`CHANGELOG.md`](CHANGELOG.md).
 - **Servidor autoritativo:** el saldo, las compras, las misiones, los premios y el progreso se deciden en el servidor; el cliente solo enseña la interfaz.
 - **Sin** IA, servicios externos, telemetría ni pagos reales.
 
@@ -53,8 +53,9 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **Rutina** | Racha diaria, eventos semanales y Vitrina de medallas | [`ROUTINE.md`](docs/ROUTINE.md) |
 | **Desafío Dúo** | Noches de desafío por niveles y categorías, escuadrones, cofres, jefes y pases | [`CHALLENGE.md`](docs/CHALLENGE.md) |
 | **CobbleCari** | CobbleCentro con modelos 3D: regalos, intercambio prodigioso, tienda en ₽, caza del día, expediciones, Pokédex del dúo, cajas y suerte, paneles destacados y **Mini Liga semanal** | [`COBBLEVERSE.md`](docs/COBBLEVERSE.md), [`LEAGUE_TRAINERS.md`](docs/LEAGUE_TRAINERS.md) |
-| **Caricraft & Compañía** | Vecinos con personalidad y CariChat, oficios y construcciones, bodas e hijos, alcalde, defensa y comercio | [`COMPANY.md`](docs/COMPANY.md) |
-| **Caritech** | Cables, baterías y generadores (energía común de Fabric); acuñadora, procesador de menas, destilador e Infusor mecánico | [`CARITECH.md`](docs/CARITECH.md) |
+| **Caricraft & Compañía** | Vecinos con personalidad y CariChat, oficios y construcciones, bodas e hijos, alcalde, defensa, comercio y banco | [`COMPANY.md`](docs/COMPANY.md) |
+| **Casino de la aldea** | Club de entrenadores Pokémon: apunta vecinos, recomiéndales Pokémon, entrénalos y apuesta Carins en combates contra otros clubes, con visor animado. Necesita CobbleCari, Compañía y Caritech | [`CLUB.md`](docs/CLUB.md) |
+| **Caritech** | Cables, baterías y generadores (energía común de Fabric); acuñadora, procesador de menas, destilador, Infusor mecánico (herramientas y armaduras) y **Gigaconstructor** con gadgets de construcción, intercambio, destrucción y copiar y pegar, y portabaterías | [`CARITECH.md`](docs/CARITECH.md) |
 | **Taller** | Infusor de encantamientos a la carta y Desencantador | [`WORKSHOP.md`](docs/WORKSHOP.md) |
 | **Comodidades** | Ordenar inventario, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
 | **Libro de misiones** | 77 capítulos y 1.493 misiones para FTB Quests + Cobblemon Quests (78 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
@@ -80,7 +81,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 
 | Archivo | Qué contiene |
 |---|---|
-| `config/caricraft.json` | Todas las opciones, por bloques (`economy`, `challenge`, `cobbleverse`, `company`, `caritech`, `quests`…) |
+| `config/caricraft.json` | Todas las opciones, por bloques (`economy`, `challenge`, `cobbleverse`, `company`, `caritech`, `club`, `quests`…) |
 | `config/caricraft_missions.json` | Misiones del CariPhone ([`MISSIONS.md`](docs/MISSIONS.md)) |
 | `config/caricraft_cobbleverse.json` | Catálogo del CobbleCentro: ofertas, premios y precios ([`COBBLEVERSE.md`](docs/COBBLEVERSE.md)) |
 | `config/caricraft_league.json` | Entrenadores de la Mini Liga, si quieres los tuyos ([`LEAGUE_TRAINERS.md`](docs/LEAGUE_TRAINERS.md)) |

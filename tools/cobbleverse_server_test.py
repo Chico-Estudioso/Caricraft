@@ -4,7 +4,7 @@ Prepara un servidor de prueba con los mods de servidor de un .mrpack de COBBLEVE
 Caricraft Mod, para comprobar la compatibilidad real antes de actualizar versiones.
 
 Uso:
-    python3 tools/cobbleverse_server_test.py "COBBLEVERSE 1.8.0.mrpack" /ruta/servidor build/libs/caricraft-0.1.0.jar
+    python3 tools/cobbleverse_server_test.py "COBBLEVERSE 1.8.0.mrpack" /ruta/servidor build/libs/caricraft-0.9.0.jar
 
 Después:
     cd /ruta/servidor && java -Xmx6G -jar fabric-server-launch.jar nogui
