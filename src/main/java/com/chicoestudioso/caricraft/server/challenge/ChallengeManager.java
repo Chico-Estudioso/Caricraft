@@ -250,6 +250,7 @@ public final class ChallengeManager {
                     com.chicoestudioso.caricraft.integration.cobblemon.CobblemonCompat.onChallengeNightEnd(player,
                             event.kind() == ChallengeEvent.Kind.SURVIVED);
                     despawnAround(player, mod.core().config().challenge.radius);
+                    askRating(mod, party, player);
                     if (event.kind() == ChallengeEvent.Kind.SURVIVED) {
                         mod.notify(player, true, "caricraft.notify.challenge_survived",
                                 List.of(String.valueOf(event.kills()), String.valueOf(event.carins())));
@@ -264,6 +265,45 @@ public final class ChallengeManager {
         if (!online.isEmpty()) {
             mod.sendPartySnapshots(online.getFirst().getUUID());
         }
+    }
+
+    /** Al amanecer: «¿Qué tal la noche?» con un botón por valoración (y también en la app Desafío). */
+    static void askRating(CaricraftServer mod, Party party, ServerPlayer player) {
+        if (party.challenge().ratePendingDay() == com.chicoestudioso.caricraft.core.challenge.ChallengeState.NONE) {
+            return;
+        }
+        net.minecraft.network.chat.MutableComponent line = Component.translatable("caricraft.challenge.rate_ask")
+                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD).append(" ");
+        String[][] buttons = {{"muy_facil", "GREEN"}, {"facil", "DARK_GREEN"}, {"normal", "YELLOW"}, {"dificil", "RED"},
+                {"muy_dificil", "DARK_RED"}};
+        for (String[] b : buttons) {
+            line.append(Component.literal("[").append(Component.translatable("caricraft.challenge.rating." + b[0])).append("]")
+                    .withStyle(style -> style.withColor(ChatFormatting.valueOf(b[1])).withBold(false)
+                            .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND,
+                                    "/caricraft desafio valorar " + b[0]))
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                    Component.translatable("caricraft.challenge.rate_hover." + b[0])))))
+                    .append(" ");
+        }
+        player.sendSystemMessage(line);
+    }
+
+    /** Valoración de la última noche (desde el chat o la app). Avisa a todo el dúo. */
+    public static com.chicoestudioso.caricraft.core.ActionResult rate(CaricraftServer mod, ServerPlayer player, String rating) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return com.chicoestudioso.caricraft.core.ActionResult.fail("invalid_request");
+        }
+        com.chicoestudioso.caricraft.core.ActionResult result = mod.core().challenge().rate(party, rating, player.getGameProfile().getName());
+        if (result.success()) {
+            mod.markDirty();
+            for (ServerPlayer member : onlineMembers(mod, party)) {
+                mod.notify(member, true, "caricraft.notify.challenge_rated", List.of(player.getGameProfile().getName(),
+                        "caricraft.challenge.rating." + rating, String.valueOf(party.challenge().adjust())));
+            }
+            mod.sendPartySnapshots(player.getUUID());
+        }
+        return result;
     }
 
     /** Si el grupo ha subido de nivel desde {@code before}, lo anuncia. */
@@ -320,9 +360,10 @@ public final class ChallengeManager {
     /**
      * Con qué fuerza aparece un mob del desafío: nivel (0 = impedir), categoría y si el grupo está en días de gracia.
      */
-    record Spawn(int level, ChallengeTier tier, boolean grace) {
-        static final Spawn IGNORE = new Spawn(-1, ChallengeTier.OVERWORLD, false);
-        static final Spawn BLOCK = new Spawn(0, ChallengeTier.OVERWORLD, false);
+    /** @param skip probabilidad de que no aparezca (noches valoradas difíciles) */
+    record Spawn(int level, ChallengeTier tier, boolean grace, double skip) {
+        static final Spawn IGNORE = new Spawn(-1, ChallengeTier.OVERWORLD, false, 0);
+        static final Spawn BLOCK = new Spawn(0, ChallengeTier.OVERWORLD, false, 0);
     }
 
     /**
@@ -348,7 +389,8 @@ public final class ChallengeManager {
             }
             Party party = mod.core().partyOf(player.getUUID());
             if (party != null && party.challenge().active()) {
-                Spawn candidate = new Spawn(service.effectiveLevel(party, wave), service.tier(party), service.graceDaysLeft(party) > 0);
+                Spawn candidate = new Spawn(service.effectiveLevel(party, wave), service.tier(party), service.graceDaysLeft(party) > 0,
+                        service.spawnSkipChance(party));
                 if (candidate.tier().ordinal() > best.tier().ordinal()
                         || (candidate.tier() == best.tier() && candidate.level() > best.level())) {
                     best = candidate;
@@ -386,6 +428,10 @@ public final class ChallengeManager {
                 return true;
             }
             if (challengeLevel == 0) {
+                return false;
+            }
+            // Noches valoradas difíciles: aparecen menos mobs (las hordas, escuadrones y jefes no pasan por aquí).
+            if (spawn.skip() > 0 && !entity.getTags().contains(HORDE_TAG) && level.getRandom().nextDouble() < spawn.skip()) {
                 return false;
             }
             if (entity.addTag(TAG)) {

@@ -294,7 +294,9 @@ public final class SnapshotBuilder {
                 service.xpForLevel(service.level(party)),
                 service.level(party) >= config.maxLevel ? -1 : service.xpForLevel(service.level(party) + 1),
                 com.chicoestudioso.caricraft.server.challenge.ChallengeChests.views(party), bossesView(mod, party),
-                tierView(mod, party), powerView(mod, party));
+                tierView(mod, party), powerView(mod, party),
+                new PhoneSnapshot.RatingView(state.ratePendingDay() != ChallengeState.NONE, state.adjust(), ChallengeService.MIN_ADJUST,
+                        ChallengeService.MAX_ADJUST, state.lastRating(), state.ratedBy(), service.spawnSkipChance(party)));
     }
 
     private static PhoneSnapshot.PowerStep step(ChallengeService.Power p) {

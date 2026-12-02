@@ -1693,6 +1693,43 @@ final class PhonePages {
         ui.wrapped(subtitle, x + 6, y + 5 + titleHeight + 2, textWidth, 0xFFFFE3E3);
         y += cardHeight + 6;
 
+        // Valoración de la última noche: la dificultad se adapta a lo que diga el dúo.
+        PhoneSnapshot.RatingView rating = c.rating();
+        if (rating != null) {
+            if (rating.pending()) {
+                Component ask = Component.translatable("caricraft.phone.challenge.rate_ask").withStyle(ChatFormatting.BOLD);
+                int askH = ui.wrappedHeight(ask, w - 12);
+                int rowH = BUTTON_H + 2;
+                int boxH = 5 + askH + 4 + rowH * 2 + 3 + 5;
+                ui.round(x, y, x + w, y + boxH, PhoneTheme.mix(t.warn(), t.card(), 0.35f));
+                ui.wrapped(ask, x + 6, y + 5, w - 12, t.text());
+                int by = y + 5 + askH + 4;
+                String[] keys = {"muy_facil", "facil", "normal", "dificil", "muy_dificil"};
+                PhoneUi.Style[] styles = {PhoneUi.Style.SECONDARY, PhoneUi.Style.SECONDARY, PhoneUi.Style.PRIMARY, PhoneUi.Style.SECONDARY,
+                        PhoneUi.Style.DANGER};
+                int bw3 = (w - 12 - 2 * GAP) / 3;
+                for (int i = 0; i < keys.length; i++) {
+                    String key = keys[i];
+                    int row = i < 3 ? 0 : 1;
+                    int col = i < 3 ? i : i - 3;
+                    int bw = i < 3 ? bw3 : (w - 12 - GAP) / 2;
+                    ui.button(x + 6 + col * (bw + GAP), by + row * (rowH + 3), bw, rowH,
+                            Component.translatable("caricraft.challenge.rating." + key), styles[i],
+                            () -> s.send(PhoneAction.CHALLENGE_RATE, key));
+                }
+                y += boxH + 6;
+            }
+            Component adjust = rating.adjust() == 0
+                    ? Component.translatable("caricraft.phone.challenge.adjust_none")
+                    : Component.translatable(rating.adjust() < 0 ? "caricraft.phone.challenge.adjust_easier" : "caricraft.phone.challenge.adjust_harder",
+                    Math.abs(rating.adjust()), Math.round(rating.skip() * 100));
+            if (!rating.last().isEmpty()) {
+                adjust = adjust.copy().append(" ").append(Component.translatable("caricraft.phone.challenge.adjust_last",
+                        Component.translatable("caricraft.challenge.rating." + rating.last()), rating.by()));
+            }
+            y += ui.wrapped(adjust, x, y, w, t.textDim()) + 4;
+        }
+
         // Nivel: sube con la experiencia (kills, escuadrones, cofres y noches superadas)
         Component level = Component.translatable("caricraft.phone.challenge.level", c.level(), c.maxLevel())
                 .withStyle(ChatFormatting.BOLD);

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+**Desafío Dúo más justo** (protocolo 34; ver `docs/CHALLENGE.md`)
+- **Valorar la noche**: al amanecer, botones en el chat y en la app (muy fácil, fácil, normal, difícil, muy difícil).
+  - El ajuste se acumula (de −8 a +4) y cambia el nivel con el que salen los mobs.
+  - En negativo, además, aparecen menos mobs (hasta la mitad).
+- **Sin velocidad extra**: los mobs del desafío ya no se hacen más rápidos (ni atributo ni efecto de Velocidad).
+- **Superficie: como mucho hierro encantado** en el equipo de los mobs (ni diamante ni netherita, encantamientos moderados).
+- **Pokémon aliados con sus movimientos de verdad**: animación, partículas y sonido de Cobblemon; el daño depende del movimiento (físico o especial, potencia, mismo tipo).
+- **Corazones de colores**: con más de 20 de vida o de absorción, una sola fila que cambia de color cada 20 (rojo, naranja, amarillo, verde, cian, azul, morado, rosa, blanco); la absorción va encima.
+
 **Rendimiento y estabilidad**
 - **CariPhone por partes** (protocolo **33**: hay que actualizar servidor y clientes a la vez):
   - el servidor solo prepara los datos pesados de la app que tienes abierta (mercado, CobbleCari, CariLens, Élite, Taller, Compañía, Infusor mecánico, acuñadoras y club);

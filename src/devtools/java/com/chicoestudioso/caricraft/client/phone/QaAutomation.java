@@ -116,6 +116,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptGadgets();
         } else if ("CB".equals(role)) {
             scriptClub();
+        } else if ("HC".equals(role)) {
+            scriptHearts();
         } else if ("OP".equals(role)) {
             scriptOptimization();
         } else {
@@ -4916,6 +4918,42 @@ public final class QaAutomation implements ClientModInitializer {
                 + " company=" + (s != null && s.company() != null)
                 + " companeros=" + (s == null || s.company() == null ? -1 : s.company().companions().size())
                 + " carins=" + (s == null ? -1 : s.balance()));
+    }
+
+    /** Corazones de colores con más de 20 de vida, absorción y veneno (rol HC). */
+    private void scriptHearts() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("tp @s 0 -60 0 0 10");
+        });
+        then(20, () -> {
+            cmd("attribute @s minecraft:generic.max_health base set 20");
+            cmd("effect give @s minecraft:instant_health 1 10 true");
+        });
+        then(40, () -> log("HC vida=" + Minecraft.getInstance().player.getHealth() + "/" + Minecraft.getInstance().player.getMaxHealth()));
+        shot("hc01_vanilla_20");
+        then(10, () -> {
+            cmd("attribute @s minecraft:generic.max_health base set 76");
+            cmd("effect give @s minecraft:instant_health 1 20 true");
+        });
+        then(40, () -> log("HC vida=" + Minecraft.getInstance().player.getHealth() + "/" + Minecraft.getInstance().player.getMaxHealth()));
+        shot("hc02_colores_76");
+        then(10, () -> cmd("damage @s 21 minecraft:generic"));
+        then(60, () -> log("HC vida tras daño=" + Minecraft.getInstance().player.getHealth()));
+        shot("hc03_colores_tras_dano");
+        then(10, () -> cmd("effect give @s minecraft:absorption 120 9 true"));
+        then(40, () -> log("HC absorción=" + Minecraft.getInstance().player.getAbsorptionAmount()));
+        shot("hc04_absorcion");
+        then(10, () -> cmd("effect give @s minecraft:poison 30 0 true"));
+        then(30, () -> { });
+        shot("hc05_veneno");
+        then(20, () -> log("HC fin"));
+        then(20, () -> Minecraft.getInstance().stop());
     }
 
     private void scriptClub() {

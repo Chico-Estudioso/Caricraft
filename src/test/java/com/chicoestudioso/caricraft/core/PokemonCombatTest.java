@@ -58,4 +58,36 @@ class PokemonCombatTest {
         assertEquals(1.5, PokemonCombat.effectiveness("minecraft:slime", List.of("ice")));
         assertEquals(1.0, PokemonCombat.effectiveness("minecraft:spider", List.of("water")));
     }
+
+    @Test
+    void picksTheBestDamagingMove() {
+        var ember = new PokemonCombat.MoveOption("ember", "fire", false, 40);
+        var scratch = new PokemonCombat.MoveOption("scratch", "normal", true, 40);
+        var growl = new PokemonCombat.MoveOption("growl", "normal", false, 0);
+        var flamethrower = new PokemonCombat.MoveOption("flamethrower", "fire", false, 90);
+        List<String> charmander = List.of("fire");
+        // Contra un zombi, el fuego es eficaz y del mismo tipo: Ascuas antes que Arañazo.
+        assertEquals("ember", PokemonCombat.pickMove(List.of(scratch, ember, growl), "minecraft:zombie", charmander, 0.0).name());
+        assertEquals("ember", PokemonCombat.pickMove(List.of(scratch, ember, growl), "minecraft:zombie", charmander, 0.99).name());
+        // Lanzallamas gana a Ascuas; sin movimientos de daño, ninguno.
+        assertEquals("flamethrower", PokemonCombat.pickMove(List.of(ember, flamethrower), "minecraft:zombie", charmander, 0.5).name());
+        assertEquals(null, PokemonCombat.pickMove(List.of(growl), "minecraft:zombie", charmander, 0.5));
+        // Dos parecidos: a veces uno y a veces otro.
+        var tackle = new PokemonCombat.MoveOption("tackle", "normal", true, 40);
+        assertEquals("scratch", PokemonCombat.pickMove(List.of(scratch, tackle), "minecraft:creeper", List.of("normal"), 0.1).name());
+        assertEquals("tackle", PokemonCombat.pickMove(List.of(scratch, tackle), "minecraft:creeper", List.of("normal"), 0.9).name());
+    }
+
+    @Test
+    void moveDamageUsesTheRightStatPowerAndStab() {
+        var physical = new PokemonCombat.MoveOption("tackle", "normal", true, 70);
+        var special = new PokemonCombat.MoveOption("swift", "normal", false, 70);
+        double base = PokemonCombat.damage(30, 100, 100, 1, 1, false, S);
+        // Con 70 de potencia y sin mismo tipo, como el golpe de siempre con ese ataque.
+        assertEquals(base, PokemonCombat.moveDamage(30, 100, 50, physical, List.of("fire"), 1, 1, false, S), 1e-9);
+        assertTrue(PokemonCombat.moveDamage(30, 100, 50, special, List.of("fire"), 1, 1, false, S) < base, "usa el ataque especial, más bajo");
+        assertEquals(base * 1.2, PokemonCombat.moveDamage(30, 100, 50, physical, List.of("normal"), 1, 1, false, S), 1e-9);
+        var strong = new PokemonCombat.MoveOption("hyperbeam", "normal", false, 150);
+        assertTrue(PokemonCombat.moveDamage(30, 100, 100, strong, List.of("fire"), 1, 1, false, S) > base * 1.4);
+    }
 }

@@ -211,7 +211,9 @@ public enum PhoneAction {
     /** Club del casino: entrenar a un vecino (Carins, una vez al día). arg1 = id. */
     CLUB_TRAIN,
     /** Club del casino: jugar un combate de la cartelera. arg1 = índice, arg2 = «home:cantidad», «away:cantidad» o vacío para verlo. */
-    CLUB_PLAY;
+    CLUB_PLAY,
+    /** Desafío: valorar la última noche. arg1 = muy_facil, facil, normal, dificil o muy_dificil. */
+    CHALLENGE_RATE;
 
     private static final PhoneAction[] VALUES = values();
 

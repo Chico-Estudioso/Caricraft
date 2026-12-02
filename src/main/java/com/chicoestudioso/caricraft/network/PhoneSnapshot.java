@@ -551,7 +551,16 @@ public record PhoneSnapshot(
                                 long nightCarins, long killReward, long nightReward, boolean blockSleep,
                                 List<String> blockedMobs, int wave, int effectiveLevel, boolean waves,
                                 List<CacheView> caches, long xp, long xpLevelStart, long xpNextLevel, List<ChestView> chests,
-                                BossesView bosses, TierView tier, PowerView power) {
+                                BossesView bosses, TierView tier, PowerView power, RatingView rating) {
+    }
+
+    /**
+     * Valoración de las noches: si falta valorar la última, el ajuste de dificultad acumulado y la última valoración.
+     *
+     * @param adjust niveles que se suman (o restan) al de los mobs
+     * @param skip   parte de los mobs que no aparece (0 a 0,5)
+     */
+    public record RatingView(boolean pending, int adjust, int minAdjust, int maxAdjust, String last, String by, double skip) {
     }
 
     /**

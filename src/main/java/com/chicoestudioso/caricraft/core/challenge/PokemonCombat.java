@@ -37,6 +37,53 @@ public final class PokemonCombat {
         return boss ? value * settings.bossFactor() : value;
     }
 
+    /** Un movimiento que sabe el Pokémon: nombre de Cobblemon, tipo, si es físico y su potencia. */
+    public record MoveOption(String name, String type, boolean physical, double power) {
+    }
+
+    /**
+     * Movimiento con el que ataca: de los que hacen daño, uno de los mejores contra ese mob (potencia × mismo tipo ×
+     * eficacia); entre los que se quedan a un 85 % del mejor, al azar, para que no repita siempre el mismo.
+     *
+     * @param roll número en [0, 1) para elegir entre los mejores
+     * @return el movimiento, o {@code null} si no sabe ninguno que haga daño
+     */
+    public static MoveOption pickMove(java.util.List<MoveOption> moves, String mobEntity, Collection<String> pokemonTypes, double roll) {
+        java.util.List<MoveOption> damaging = moves.stream().filter(m -> m.power() > 0).toList();
+        if (damaging.isEmpty()) {
+            return null;
+        }
+        double best = damaging.stream().mapToDouble(m -> expected(m, mobEntity, pokemonTypes)).max().orElse(0);
+        java.util.List<MoveOption> top = damaging.stream().filter(m -> expected(m, mobEntity, pokemonTypes) >= best * 0.85).toList();
+        return top.get(Math.min(top.size() - 1, (int) (Math.max(0, Math.min(0.999999, roll)) * top.size())));
+    }
+
+    private static double expected(MoveOption move, String mobEntity, Collection<String> pokemonTypes) {
+        return move.power() * stab(move, pokemonTypes) * effectiveness(mobEntity, java.util.List.of(move.type()));
+    }
+
+    /** ×1,2 si el movimiento es de un tipo del Pokémon (como el bonus de mismo tipo de los juegos, pero más suave). */
+    public static double stab(MoveOption move, Collection<String> pokemonTypes) {
+        for (String type : pokemonTypes) {
+            if (type.equalsIgnoreCase(move.type())) {
+                return 1.2;
+            }
+        }
+        return 1.0;
+    }
+
+    /**
+     * Daño de un movimiento: el de siempre ({@link #damage}) con el ataque que toca (físico o especial), por
+     * {@code (potencia / 70)^0,5} y el bonus de mismo tipo. Un movimiento de 70 de potencia de un tipo del Pokémon pega como
+     * antes ×1,2; uno flojo (40), un 25 % menos; uno fuerte (120), un 30 % más.
+     */
+    public static double moveDamage(int level, int attack, int specialAttack, MoveOption move, Collection<String> pokemonTypes, double scale,
+                                    double effectiveness, boolean boss, Settings settings) {
+        int stat = move.physical() ? attack : specialAttack;
+        double power = Math.pow(Math.max(10, Math.min(250, move.power())) / 70.0, 0.5);
+        return damage(level, stat, stat, scale, effectiveness, boss, settings) * power * stab(move, pokemonTypes);
+    }
+
     /** Ticks entre golpes: {@code 40 − Velocidad / 10} (2 s menos la velocidad), como poco 16 (0,8 s). */
     public static int cooldownTicks(int speed) {
         return (int) Math.max(16, Math.round(40 - Math.max(0, speed) / 10.0));

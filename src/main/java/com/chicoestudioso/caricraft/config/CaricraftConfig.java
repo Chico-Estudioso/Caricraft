@@ -1014,6 +1014,10 @@ public final class CaricraftConfig {
         public int graceDays = 10;
         /** En la superficie (sin haber entrado en el Nether), los mobs no pasan de esta fuerza aunque el nivel siga. */
         public int overworldCap = 15;
+        /** En la superficie, el equipo de los mobs es como mucho de hierro encantado (sin diamante ni netherita). */
+        public boolean overworldIronCap = true;
+        /** Tras cada noche de desafío se pide al dúo que la valore y la dificultad se ajusta (ver docs/CHALLENGE.md). */
+        public boolean nightRatings = true;
         /** Categoría Infierno. */
         public TierConfig nether = TierConfig.nether();
         /** Categoría Fin. */

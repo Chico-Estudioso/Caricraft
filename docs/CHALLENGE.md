@@ -70,6 +70,27 @@ Además de los mobs normales del desafío, de vez en cuando aparece cerca del d�
 - **Al amanecer** (o con `/caricraft desafio terminar`) los cofres que no se han ganado desaparecen con sus guardias. Los ya abiertos se quedan.
 - Los escuadrones viven en memoria: al parar el servidor se quitan los cofres que seguían bloqueados.
 
+## Valorar la noche: la dificultad se adapta
+Al amanecer de cada noche de desafío (superada o no), el chat pregunta **«¿Qué tal la noche de desafío?»** con cinco botones. La app Desafío muestra los mismos botones hasta que alguien conteste. Vale una valoración por noche: la del primero del dúo que conteste, y llega un aviso a los dos.
+
+| Valoración | Ajuste |
+|---|---|
+| Muy fácil | +2 |
+| Fácil | +1 |
+| Normal | 0 |
+| Difícil | −1 |
+| Muy difícil | −2 |
+
+El ajuste se acumula noche a noche, entre −8 y +4:
+- **Se suma al nivel con el que salen los mobs**, nunca por debajo de 1. Cambia la vida, el daño, el equipo, los efectos, las élites, las hordas, los escuadrones, los cofres con emboscada, los asedios de la aldea y el equipo de los jefes.
+- **En negativo, además, aparecen menos mobs**: un 8 % menos por punto, hasta la mitad.
+- En positivo no aparecen más: solo son más fuertes.
+- El nivel del dúo (el de la experiencia) no cambia: lo que cambia es con qué fuerza salen los mobs.
+- La app Desafío dice el ajuste actual y la última valoración.
+- Se valora también con `/caricraft desafio valorar <muy_facil|facil|normal|dificil|muy_dificil>`.
+- Al actualizar, la última noche jugada se puede valorar enseguida.
+- `nightRatings: false` lo apaga.
+
 ## Barra de la noche
 Barra de jefe del dúo (`challenge.bossBar`, activada). La ven los miembros conectados en el mundo normal.
 - **Amarilla, en los 75 s antes de anochecer** si esa noche toca desafío: «El Desafío Dúo empieza en 1:00: ¡prepárate!».
@@ -92,14 +113,16 @@ Barra de jefe del dúo (`challenge.bossBar`, activada). La ven los miembros cone
 - **Oleadas:** dentro de cada noche, la segunda oleada (desde medianoche) suma +1 nivel y la tercera (de madrugada) +2 (`waves`).
 - **Élites:** probabilidad del 4 % + 1 % por nivel (máx. 25 %). Tienen +3 niveles de equipo, brillan, llevan el nombre "Élite: …" y dan el triple de Carins (`elites`).
 - **Hordas:** con probabilidad del 3 % por nivel (máx. 50 %), un mob aparece acompañado de otro igual (`hordes`).
-- **Por cada nivel:** +12 % de vida, +8 % de daño, +2 % de velocidad (máx. +25 %), resistencia al empuje (máx. 60 %) y más alcance de detección. Los zombis también llaman más refuerzos.
+- **Por cada nivel:** +12 % de vida, +8 % de daño, resistencia al empuje (máx. 60 %) y más alcance de detección. Los zombis también llaman más refuerzos.
+- **Velocidad:** los mobs del desafío **no se hacen más rápidos** con el nivel ni con efectos. Antes ganaban hasta +25 % y Velocidad II, y desequilibraba mucho las noches.
+- **En la Superficie, como mucho hierro encantado** (`overworldIronCap`): ni diamante ni netherita, con Protección hasta II, Filo hasta II, Poder hasta II, Aspecto ígneo I y sin Espinas. La tabla de abajo es la del Infierno y el Fin.
 
 | Nivel | Armadura | Armas | Efectos |
 |---|---|---|---|
 | 1–2 | Cota de malla | Espada de piedra o de hierro; arco con Poder I | — |
 | 3–5 | Hierro, Protección I | Hacha o espada de hierro, Filo I; Poder II–IV, Retroceso | — |
-| 6–9 | Hierro y diamante, Protección II–III | Espada de diamante, Filo II–III, Aspecto ígneo; Poder V, Fuego | Velocidad I (6+), Fuerza I (8+) |
-| 10–14 | Diamante, Protección IV, Espinas | Hacha de diamante, Filo IV–V, Empuje | Resistencia I (10+), Resistencia al fuego (12+), Velocidad II (14+) |
+| 6–9 | Hierro y diamante, Protección II–III | Espada de diamante, Filo II–III, Aspecto ígneo; Poder V, Fuego | Fuerza I (8+) |
+| 10–14 | Diamante, Protección IV, Espinas | Hacha de diamante, Filo IV–V, Empuje | Resistencia I (10+), Resistencia al fuego (12+) |
 | 15–19 | Diamante y netherita | Espada de netherita o hacha de diamante | Fuerza II (16+), Regeneración (18+) |
 | 20+ | Netherita completa, Protección IV, Espinas III | Espada o hacha de netherita, Filo V, Aspecto ígneo II | Resistencia II (20+), Regeneración II (26+) |
 
@@ -171,8 +194,14 @@ Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap` y 
 Con Cobblemon instalado, los Pokémon que tengas **sacados** te ayudan en las noches de desafío. Se ajusta en `challenge.pokemon` (y se apaga con `enabled: false`).
 
 - **Quién lucha:** hasta **2 Pokémon por jugador** (`maxPerPlayer`), los más cercanos. No luchan si están en un combate Pokémon o debilitados.
-- **A quién atacan:** al mob del desafío más cercano a menos de **12 bloques** de su entrenador (`range`). Atacan **a distancia**, con un rayo de partículas del color de su tipo, y se acercan si el mob está lejos.
-- **Daño por golpe:** `(2 + nivel × 0,15) × (mejor de Ataque y At. Esp. / 100)^0,6 × escala × eficacia`.
+- **A quién atacan:** al mob del desafío más cercano a menos de **12 bloques** de su entrenador (`range`).
+- **Con sus movimientos de verdad:** cada golpe es uno de los movimientos que sabe el Pokémon.
+  - Elige el mejor contra ese mob (potencia × mismo tipo × eficacia) o uno parecido, al azar, para no repetir siempre.
+  - Se ve como en un combate de Cobblemon: la **animación** del Pokémon, las **partículas** del movimiento y su **sonido**. Salen del efecto de acción del propio movimiento (`data/cobblemon/action_effects/moves`); los que no tienen uno propio usan el genérico de su tipo.
+  - El golpe llega cuando lo marca el movimiento.
+  - Los movimientos **físicos** hacen que el Pokémon se acerque al mob; los **especiales** atacan desde donde está.
+  - Sin movimientos de daño, ataca con su tipo como antes.
+- **Daño por golpe:** `(2 + nivel × 0,15) × (Ataque o At. Esp., según el movimiento / 100)^0,6 × (potencia / 70)^0,5 × mismo tipo (×1,2) × escala × eficacia del tipo del movimiento`. Un movimiento de 70 de potencia de un tipo del Pokémon pega como antes ×1,2.
   - La **escala** acompaña al refuerzo de los mobs: `1 + 0,7 × (vida del mob − 1)` (`scaleShare`). Así un Pokémon fuerte sigue sirviendo en el desafío alto y uno flojo no arrasa al principio.
   - Ejemplos: un Garchomp de nivel 50 hace unos **24** por golpe a un zombi de nivel 10 de la Superficie (que tiene 44 de vida); un inicial de nivel 15, unos **2–3** a un zombi de nivel 3.
   - Ignoran la **mitad de la armadura** del mob y la mitad de lo que quitan sus encantamientos de protección y la Resistencia (`armorPierce`). A los **jefes** les hacen la mitad (`bossFactor`).

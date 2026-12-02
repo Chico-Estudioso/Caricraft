@@ -40,6 +40,42 @@ class ChallengeServiceTest {
     }
 
     @Test
+    void ratingTheNightAdjustsTheDifficulty() {
+        TestFixture f = TestFixture.withDefaultMissions();
+        ChallengeService service = f.core.challenge();
+        Party party = f.state.partyOf(f.alice);
+        // Sin noche jugada no hay nada que valorar.
+        assertFalse(service.rate(party, "dificil", "Alice").success());
+        long start = 100;
+        for (long d = start; d < start + 3; d++) {
+            night(service, party, d);
+        }
+        assertEquals(ChallengeEvent.Kind.SURVIVED, night(service, party, start + 3)[3].kind());
+        assertEquals(start + 3, party.challenge().ratePendingDay());
+        int before = service.effectiveLevel(party, 0);
+        assertTrue(service.rate(party, "muy_dificil", "Alice").success());
+        assertEquals(-2, party.challenge().adjust());
+        assertEquals(ChallengeState.NONE, party.challenge().ratePendingDay());
+        assertFalse(service.rate(party, "facil", "Bob").success(), "una valoración por noche");
+        assertEquals(Math.max(1, before - 2), service.effectiveLevel(party, 0));
+        assertEquals(0.16, service.spawnSkipChance(party), 1e-9);
+        assertFalse(service.rate(party, "rarisimo", "Alice").success());
+        // Muchas noches difíciles: el ajuste tiene tope, y el nivel de los mobs nunca baja de 1.
+        for (int i = 0; i < 10; i++) {
+            party.challenge().restoreRating(party.challenge().adjust(), 5, "", "");
+            service.rate(party, "muy_dificil", "Alice");
+        }
+        assertEquals(ChallengeService.MIN_ADJUST, party.challenge().adjust());
+        assertEquals(0.5, service.spawnSkipChance(party), 1e-9);
+        assertTrue(service.difficultyLevel(party) >= 1);
+        // Fácil sube, pero sin hacer aparecer más mobs.
+        party.challenge().restoreRating(0, 5, "", "");
+        service.rate(party, "muy_facil", "Alice");
+        assertEquals(2, party.challenge().adjust());
+        assertEquals(0, service.spawnSkipChance(party), 1e-9);
+    }
+
+    @Test
     void forcedChallengeEveryThreeNights() {
         TestFixture f = TestFixture.withDefaultMissions();
         ChallengeService service = f.core.challenge();

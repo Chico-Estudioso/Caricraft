@@ -33,6 +33,40 @@ public final class ChallengeState {
     long currentDay = UNSET;
     /** Jefes derrotados, del primero al último. */
     final java.util.List<BossRecord> bosses = new java.util.ArrayList<>();
+    /**
+     * Ajuste de dificultad que el dúo ha ido pidiendo al valorar las noches (de {@link ChallengeService#MIN_ADJUST} a
+     * {@link ChallengeService#MAX_ADJUST}): se suma al nivel con el que salen los mobs.
+     */
+    int adjust;
+    /** Noche que falta por valorar ({@link #NONE} si ninguna). */
+    long ratePendingDay = NONE;
+    /** Última valoración (muy_facil, facil, normal, dificil, muy_dificil) y quién la dio. */
+    String lastRating = "";
+    String ratedBy = "";
+
+    public int adjust() {
+        return adjust;
+    }
+
+    public long ratePendingDay() {
+        return ratePendingDay;
+    }
+
+    public String lastRating() {
+        return lastRating;
+    }
+
+    public String ratedBy() {
+        return ratedBy;
+    }
+
+    /** Solo para cargar desde disco. */
+    public void restoreRating(int adjust, long ratePendingDay, String lastRating, String ratedBy) {
+        this.adjust = Math.max(ChallengeService.MIN_ADJUST, Math.min(ChallengeService.MAX_ADJUST, adjust));
+        this.ratePendingDay = ratePendingDay;
+        this.lastRating = lastRating == null ? "" : lastRating;
+        this.ratedBy = ratedBy == null ? "" : ratedBy;
+    }
 
     /**
      * Un jefe del desafío derrotado.

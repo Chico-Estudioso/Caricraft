@@ -199,6 +199,10 @@ public final class StateCodec {
             bosses.add(e);
         }
         challenge.put("bosses", bosses);
+        challenge.putInt("adjust", ch.adjust());
+        challenge.putLong("ratePending", ch.ratePendingDay());
+        challenge.putString("lastRating", ch.lastRating());
+        challenge.putString("ratedBy", ch.ratedBy());
         tag.put("challenge", challenge);
         tag.put("routine", writeRoutine(party.routine()));
         CompoundTag caritech = new CompoundTag();
@@ -339,6 +343,11 @@ public final class StateCodec {
                         e.getString("boss"), e.getLong("time"), e.getString("players")));
             }
             party.challenge().restoreBosses(records);
+            // Mundos de antes de las valoraciones: la última noche jugada se puede valorar nada más actualizar.
+            long lastNight = c.getLong("last");
+            long pending = c.contains("ratePending") ? c.getLong("ratePending")
+                    : lastNight >= 0 ? lastNight : com.chicoestudioso.caricraft.core.challenge.ChallengeState.NONE;
+            party.challenge().restoreRating(c.getInt("adjust"), pending, c.getString("lastRating"), c.getString("ratedBy"));
         }
         if (tag.contains("routine", Tag.TAG_COMPOUND)) {
             readRoutine(tag.getCompound("routine"), party.routine());

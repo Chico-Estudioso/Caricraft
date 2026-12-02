@@ -195,6 +195,13 @@ public final class CaricraftCommands {
                 .then(Commands.literal("desafio")
                         .executes(CaricraftCommands::challengeStatus)
                         .then(Commands.literal("estado").executes(CaricraftCommands::challengeStatus))
+                        // Valorar la última noche (los botones del chat al amanecer usan esto).
+                        .then(Commands.literal("valorar")
+                                .then(Commands.literal("muy_facil").executes(ctx -> rateNight(ctx, "muy_facil")))
+                                .then(Commands.literal("facil").executes(ctx -> rateNight(ctx, "facil")))
+                                .then(Commands.literal("normal").executes(ctx -> rateNight(ctx, "normal")))
+                                .then(Commands.literal("dificil").executes(ctx -> rateNight(ctx, "dificil")))
+                                .then(Commands.literal("muy_dificil").executes(ctx -> rateNight(ctx, "muy_dificil"))))
                         .then(Commands.literal("preparar").requires(src -> src.hasPermission(3))
                                 .executes(CaricraftCommands::challengePrepare))
                         .then(Commands.literal("iniciar").requires(src -> src.hasPermission(2))
@@ -627,6 +634,20 @@ public final class CaricraftCommands {
         ctx.getSource().sendSuccess(() -> Component.translatable("caricraft.command.trash.currency_set", name), true);
         mod.server().getPlayerList().getPlayers().forEach(mod::sendSnapshot);
         return 1;
+    }
+
+    private static int rateNight(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx, String rating)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        CaricraftServer mod = CaricraftServer.get();
+        if (mod == null) {
+            return 0;
+        }
+        com.chicoestudioso.caricraft.core.ActionResult result = com.chicoestudioso.caricraft.server.challenge.ChallengeManager.rate(mod, player, rating);
+        if (!result.success()) {
+            mod.notify(player, false, result.key(), result.args());
+        }
+        return result.success() ? 1 : 0;
     }
 
     private static int backupNow(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) {

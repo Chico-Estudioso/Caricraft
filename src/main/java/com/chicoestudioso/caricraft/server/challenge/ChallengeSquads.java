@@ -118,7 +118,7 @@ public final class ChallengeSquads {
                 if (!party.challenge().active()) {
                     continue;
                 }
-                int count = service.squadsPerNight(service.level(party));
+                int count = service.squadsPerNight(service.difficultyLevel(party));
                 long[] done = SPAWNED.computeIfAbsent(party.id(), id -> new long[]{day, 0});
                 if (done[0] != day) {
                     done[0] = day;
