@@ -20,6 +20,8 @@ public final class PlayerProfile {
     private int phoneSerial;
     /** Recibir consejos del CariPhone en el chat. */
     private boolean tipsEnabled = true;
+    /** Ver el HUD de bloques (nombre, mod, cultivos y energía de lo que mira). */
+    private boolean hudEnabled = true;
     /** Día (índice) del último regalo misterioso abierto; -1 si nunca. */
     private long giftDay = -1;
     /** Regalos abiertos el día {@link #giftDay} (los guardados antes de contar valen como 1). */
@@ -135,6 +137,14 @@ public final class PlayerProfile {
 
     public void setTipsEnabled(boolean tipsEnabled) {
         this.tipsEnabled = tipsEnabled;
+    }
+
+    public boolean hudEnabled() {
+        return hudEnabled;
+    }
+
+    public void setHudEnabled(boolean hudEnabled) {
+        this.hudEnabled = hudEnabled;
     }
 
     public long lastHealAt() {

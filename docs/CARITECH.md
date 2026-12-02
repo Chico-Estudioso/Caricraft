@@ -10,6 +10,8 @@ Caritech usa **Team Reborn Energy**, la API de energía común de Fabric que usa
 - Una máquina de otro mod puede meter energía en un cable de Caritech o sacarla de un generador o de la salida de una batería.
 - La librería va **dentro del JAR** de Caricraft (MIT): no hay que instalar nada aparte. Si Oritech trae la misma, Fabric carga una sola copia (ver `docs/DEPENDENCIES.md`).
 
+Sin clic: el **HUD de bloques** (arriba en el centro, se apaga en Ajustes del CariPhone) enseña al mirarlos lo que genera un generador, la energía que pasa por una red de cables y la que guarda una batería o una máquina, también de otros mods (ver `docs/HUD.md`).
+
 Todo está en la pestaña **Caritech** del modo creativo, se fabrica en la mesa de trabajo y algunas piezas salen a veces en el **Mercado** del CariPhone.
 
 ## Cables

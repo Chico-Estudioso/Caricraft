@@ -46,6 +46,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 |---|---|---|
 | **CariPhone y apps** | Teléfono personal e indestructible, apps por secciones, avisos y consejos | [`PHONE_AND_APPS.md`](docs/PHONE_AND_APPS.md) |
 | **Carins y economía** | Monedero del dúo, historial, Hucha con intereses, mercader extranjero y **Banco XP** | [`ECONOMY.md`](docs/ECONOMY.md), [`XP_BANK.md`](docs/XP_BANK.md) |
+| **HUD de bloques** | Al estilo de Jade: bloque, mod, cultivos y energía de generadores, baterías, máquinas y cables; se apaga desde Ajustes | [`HUD.md`](docs/HUD.md) |
 | **Mercado y Tienda Élite** | Objetos por Carins; equipo encantado y cambio de monedas | [`MARKET.md`](docs/MARKET.md), [`ELITE_SHOP.md`](docs/ELITE_SHOP.md) |
 | **Misiones del CariPhone** | Individuales y cooperativas, ampliables por JSON | [`MISSIONS.md`](docs/MISSIONS.md) |
 | **Dúo y crónicas** | Vínculo del dúo, crónicas compartidas, campamento y viajes | [`DUO_AND_CHRONICLES.md`](docs/DUO_AND_CHRONICLES.md), [`CARICAMP.md`](docs/CARICAMP.md), [`TPDUO.md`](docs/TPDUO.md) |

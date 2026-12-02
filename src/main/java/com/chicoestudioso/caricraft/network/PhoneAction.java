@@ -223,7 +223,9 @@ public enum PhoneAction {
     /** Banco XP: guardar experiencia. arg1 = niveles (1, 10…) o all. */
     XP_DEPOSIT,
     /** Banco XP: sacar experiencia. arg1 = niveles (1, 10…), to30 o all. */
-    XP_WITHDRAW;
+    XP_WITHDRAW,
+    /** Ajustes: encender o apagar el HUD de bloques (personal). */
+    TOGGLE_HUD;
 
     private static final PhoneAction[] VALUES = values();
 

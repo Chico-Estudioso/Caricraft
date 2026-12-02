@@ -32,6 +32,10 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         this.output = new LimitingEnergyStorage(energy, 0, rate(tier));
     }
 
+    public EnergyTier tier() {
+        return tier;
+    }
+
     /** Al recogerla (botín), la batería se lleva su energía en el objeto. */
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {

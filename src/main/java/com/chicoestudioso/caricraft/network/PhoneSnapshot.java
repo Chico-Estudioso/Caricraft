@@ -29,6 +29,7 @@ public record PhoneSnapshot(
         boolean leavePending,
         boolean cobblemonLoaded,
         boolean tipsEnabled,
+        Boolean hudEnabled,
         ChallengeView challenge,
         MarketView market,
         CobbleverseView cobbleverse,

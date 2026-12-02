@@ -117,6 +117,7 @@ public final class SnapshotBuilder {
                 missions, ledger, chronicle, exploration, stats, incoming, outgoing,
                 core.parties().leavePending(state, viewer), FabricLoader.getInstance().isModLoaded("cobblemon"),
                 profile.tipsEnabled(),
+                core.config().hud.enabled ? profile.hudEnabled() : null,
                 challengeView(mod, party),
                 part(focus, "market", partial, () -> marketView(core, party)),
                 part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),

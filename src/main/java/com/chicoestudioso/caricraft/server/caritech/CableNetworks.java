@@ -6,6 +6,7 @@ import com.chicoestudioso.caricraft.block.ModBlocks;
 import com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.MachineEnergy;
 import com.chicoestudioso.caricraft.core.energy.EnergyRules;
+import com.chicoestudioso.caricraft.core.hud.FlowAverage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
@@ -50,9 +51,21 @@ public final class CableNetworks {
         final List<Endpoint> endpoints = new ArrayList<>();
         long rate = Long.MAX_VALUE;
         MachineEnergy buffer;
+        /** Energía que ha movido por tick (media de los últimos ticks), para el HUD. */
+        final FlowAverage flow = new FlowAverage();
 
         public long rate() {
             return rate;
+        }
+
+        /** Energía que pasa ahora por la red, en E/t (media suavizada). */
+        public long flow() {
+            return flow.get();
+        }
+
+        /** Depósito de la red (lo que ya ha entrado y aún no ha salido). */
+        public MachineEnergy buffer() {
+            return buffer;
         }
 
         public int size() {
@@ -151,14 +164,12 @@ public final class CableNetworks {
             return;
         }
         for (Network network : List.copyOf(networks)) {
-            if (network.buffer.getAmount() > 0) {
-                distribute(network);
-            }
+            network.flow.add(network.buffer.getAmount() > 0 ? distribute(network) : 0);
         }
     }
 
-    /** Reparte lo que hay en la red entre las máquinas que aceptan energía. */
-    private static void distribute(Network network) {
+    /** Reparte lo que hay en la red entre las máquinas que aceptan energía. Devuelve lo que ha movido. */
+    private static long distribute(Network network) {
         long available = Math.min(network.buffer.getAmount(), network.rate);
         List<EnergyStorage> targets = new ArrayList<>();
         List<Long> demands = new ArrayList<>();
@@ -177,7 +188,7 @@ public final class CableNetworks {
             }
         }
         if (targets.isEmpty()) {
-            return;
+            return 0;
         }
         long[] given = EnergyRules.distribute(available, demands.stream().mapToLong(Long::longValue).toArray());
         long moved = 0;
@@ -192,6 +203,7 @@ public final class CableNetworks {
             }
         }
         network.buffer.set(network.buffer.getAmount() - moved);
+        return moved;
     }
 
     /** Información de la red de ese cable (clic derecho). */

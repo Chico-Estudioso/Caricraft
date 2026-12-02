@@ -1,7 +1,18 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 36**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 37**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**HUD de bloques** (ver `docs/HUD.md`)
+- Panel propio al estilo de Jade arriba en el centro: icono, nombre y mod del bloque que miras.
+- Cultivos: porcentaje de crecimiento o «Listo para cosechar».
+- Energía:
+  - generadores: lo que generan ahora y lo guardado;
+  - baterías: lo guardado y si se cargan o descargan;
+  - cables: la energía que pasa por la red sobre lo que aguanta, y cuántos cables tiene;
+  - máquinas de Caritech y de otros mods: lo guardado y si se cargan o gastan.
+- Nunca enseña el contenido de cofres ni nada de los Pokémon.
+- Se enciende o apaga en **CariPhone → Ajustes → HUD de bloques** (personal; viene encendido). Configuración `hud` en `caricraft.json`.
 
 **Carins desde el principio**
 - **Mercader extranjero** en la app Cari & Company (ver `docs/COMPANY.md`):

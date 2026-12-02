@@ -13,5 +13,8 @@ public final class CaricraftNetworking {
         PayloadTypeRegistry.playS2C().register(PhoneNotifyPayload.TYPE, PhoneNotifyPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(PhotoUploadPayload.TYPE, PhotoUploadPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(PhotoDataPayload.TYPE, PhotoDataPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(HudProbePayload.TYPE, HudProbePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HudInfoPayload.TYPE, HudInfoPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(HudStatePayload.TYPE, HudStatePayload.CODEC);
     }
 }

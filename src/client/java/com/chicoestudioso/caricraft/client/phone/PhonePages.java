@@ -787,6 +787,21 @@ final class PhonePages {
         ui.button(x + w - 5 - tw, y + th - BUTTON_H - 5, tw, BUTTON_H, tipsState, snap.tipsEnabled() ? Style.GOOD : Style.SECONDARY,
                 () -> s.send(PhoneAction.TOGGLE_TIPS, ""));
         y += th + 8;
+        if (snap.hudEnabled() != null) {
+            // HUD de bloques (personal)
+            boolean hud = snap.hudEnabled();
+            ui.text(Component.translatable("caricraft.phone.settings.hud").copy().withStyle(ChatFormatting.BOLD), x, y, t.text());
+            y += 12;
+            Component hudState = Component.translatable(hud ? "caricraft.phone.settings.hud_on" : "caricraft.phone.settings.hud_off");
+            int hw = ui.buttonWidth(hudState);
+            Component hudHelp = Component.translatable("caricraft.phone.settings.hud_help");
+            int hh = 4 + ui.wrappedHeight(hudHelp, w - 10) + 4 + BUTTON_H + 5;
+            ui.round(x, y, x + w, y + hh, t.card());
+            ui.wrapped(hudHelp, x + 5, y + 4, w - 10, t.textDim());
+            ui.button(x + w - 5 - hw, y + hh - BUTTON_H - 5, hw, BUTTON_H, hudState, hud ? Style.GOOD : Style.SECONDARY,
+                    () -> s.send(PhoneAction.TOGGLE_HUD, ""));
+            y += hh + 8;
+        }
         if (snap.cobbleverse() != null) {
             // Brújula del aviso de variocolor (personal)
             boolean compass = snap.cobbleverse().shinyCompass();
