@@ -47,6 +47,7 @@ public record PhoneSnapshot(
         ClubView club,
         CommunalView communal,
         ForeignView foreign,
+        XpBankView xpBank,
         List<String> partial) {
 
     /**
@@ -367,6 +368,18 @@ public record PhoneSnapshot(
      * @param status {@code ok}, {@code far} (no hay un cofre abierto cerca), {@code no_village} o {@code not_owner}
      * @param items  lo que hay, de más a menos (vacío si no es {@code ok})
      */
+    /**
+     * Banco de experiencia del dúo.
+     *
+     * @param points      puntos guardados
+     * @param levels      niveles que serían esos puntos empezando de cero
+     * @param playerLevel nivel del jugador que mira
+     * @param playerPoints puntos totales del jugador que mira
+     */
+    public record XpBankView(boolean enabled, long points, int levels, int playerLevel, long playerPoints, long max, long deposited,
+                             long withdrawn) {
+    }
+
     /**
      * Mercader extranjero de la app Compañía.
      *

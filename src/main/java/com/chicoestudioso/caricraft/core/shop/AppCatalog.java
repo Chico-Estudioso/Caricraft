@@ -40,6 +40,8 @@ public final class AppCatalog {
     /** Cari &amp; Company: gestión de vecinos, puestos, casas y construcciones (gratis). */
     public static final String MANAGE = "manage";
     public static final String SAVINGS = "savings";
+    /** Banco de experiencia del dúo (gratis). */
+    public static final String XP_BANK = "xpbank";
     /** Tienda Élite: objetos potentes por muchos Carins. */
     public static final String ELITE = "elite";
     /** Mejoras del CobbleCentro (Carins). */
@@ -114,6 +116,9 @@ public final class AppCatalog {
         }
         if (config.savings.enabled) {
             catalog.register(app(SAVINGS, 300, "minecraft:decorated_pot", 0xFFE76F51));
+        }
+        if (config.xpBank.enabled) {
+            catalog.register(builtin(XP_BANK, "minecraft:experience_bottle", 0xFF7CB518));
         }
         if (config.elite.enabled) {
             // De serie: abierta desde el principio (salvo que el servidor quiera venderla).

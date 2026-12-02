@@ -42,6 +42,7 @@ public final class Party {
     /** Hucha del dúo. */
     private final com.chicoestudioso.caricraft.core.savings.SavingsState savings =
             new com.chicoestudioso.caricraft.core.savings.SavingsState();
+    private final com.chicoestudioso.caricraft.core.xp.XpBank xpBank = new com.chicoestudioso.caricraft.core.xp.XpBank();
     private final com.chicoestudioso.caricraft.core.caritech.CaritechState caritech = new com.chicoestudioso.caricraft.core.caritech.CaritechState();
     /** Racha diaria, evento semanal y medallas. */
     private final com.chicoestudioso.caricraft.core.routine.RoutineState routine =
@@ -167,6 +168,10 @@ public final class Party {
 
     public com.chicoestudioso.caricraft.core.caritech.CaritechState caritech() {
         return caritech;
+    }
+
+    public com.chicoestudioso.caricraft.core.xp.XpBank xpBank() {
+        return xpBank;
     }
 
     public com.chicoestudioso.caricraft.core.savings.SavingsState savings() {

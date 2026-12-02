@@ -215,6 +215,11 @@ public final class StateCodec {
         savings.putLong("total", party.savings().totalInterest());
         savings.putLong("last", party.savings().lastInterest());
         tag.put("savings", savings);
+        CompoundTag xp = new CompoundTag();
+        xp.putLong("points", party.xpBank().points());
+        xp.putLong("in", party.xpBank().deposited());
+        xp.putLong("out", party.xpBank().withdrawn());
+        tag.put("xpBank", xp);
 
         CompoundTag market = new CompoundTag();
         party.marketPurchases().forEach(market::putInt);
@@ -357,6 +362,10 @@ public final class StateCodec {
             CompoundTag sv = tag.getCompound("savings");
             party.savings().restore(sv.getLong("balance"), sv.contains("day") ? sv.getLong("day") : Long.MIN_VALUE, sv.getLong("min"),
                     sv.getLong("total"), sv.getLong("last"));
+        }
+        if (tag.contains("xpBank", Tag.TAG_COMPOUND)) {
+            CompoundTag xp = tag.getCompound("xpBank");
+            party.xpBank().restore(xp.getLong("points"), xp.getLong("in"), xp.getLong("out"));
         }
         if (tag.contains("duoPokemon", Tag.TAG_COMPOUND)) {
             readDuoPokemon(tag.getCompound("duoPokemon"), party.pokemon());

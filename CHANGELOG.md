@@ -13,6 +13,7 @@
   - más baratos los libros útiles (Reparación 1.200, Fortuna III 900, Irrompibilidad III 450…) y las herramientas que ya los llevan;
   - más caros los élitros (16.000), lo de final de partida y los objetos de CobbleCari que rompen el juego (Master Ball, parche y cápsula de habilidad, caramelos raros…).
 - **Infusor de encantamientos abierto desde el principio** (ver `docs/WORKSHOP.md`), sin nivel mínimo; el nivel máximo de cada encantamiento solo se ofrece con la mesa al máximo de librerías (15, nivel 30).
+- **Banco XP** (ver `docs/XP_BANK.md`): app de serie para guardar experiencia del dúo y sacarla cuando haga falta (1 nivel, 10, hasta el 30 o todo). Se cuenta en puntos, así que no se pierde nada.
 - **Tu configuración se respeta**: al actualizar, solo cambian los valores que seguían con el valor por defecto antiguo.
 
 **Desafío Dúo más justo** (ver `docs/CHALLENGE.md`)

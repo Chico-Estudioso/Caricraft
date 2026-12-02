@@ -2,7 +2,6 @@ package com.chicoestudioso.caricraft.client.phone;
 
 import com.chicoestudioso.caricraft.network.PhoneAction;
 import com.chicoestudioso.caricraft.network.PhoneSnapshot;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,13 +52,16 @@ final class ForeignPages {
                 ? Component.translatable("caricraft.foreign.intro", v.penalty(), v.penalty())
                 : Component.translatable("caricraft.foreign.intro_fair");
         int textH = ui.wrappedHeight(intro, w - 28);
-        int cardH = Math.max(24, textH + 8) + 14;
+        int cardH = Math.max(24, textH + 8) + 12;
         ui.round(x, y, x + w, y + cardH, PhoneTheme.mix(TRADER, t.card(), 0.35f));
         ui.item("minecraft:emerald", x + 4, y + 4);
         ui.wrapped(intro, x + 24, y + 4, w - 28, t.text());
+        // Lo que aún paga hoy: el texto a la derecha y la barra en el hueco que queda.
+        Component room = Component.translatable("caricraft.foreign.room", PhoneText.number(v.room()));
+        int roomW = ui.font.width(room);
         int barY = y + cardH - 11;
-        ui.progressBar(x + 4, barY + 2, w - 70, v.cap() - v.room(), Math.max(1, v.cap()), v.room() > 0 ? t.good() : t.bad());
-        ui.textRight(Component.translatable("caricraft.foreign.room", PhoneText.number(v.room())), x + w - 4, barY, t.textDim());
+        ui.progressBar(x + 4, barY + 3, Math.max(10, w - 14 - roomW), v.room(), Math.max(1, v.cap()), v.room() > 0 ? t.good() : t.bad());
+        ui.textRight(room, x + w - 4, barY, t.text());
         y += cardH + 4;
 
         boolean selling = !"buy".equals(s.foreignMode);
@@ -81,31 +83,36 @@ final class ForeignPages {
             int h = 22;
             ui.round(x, y, x + w, y + h, t.card());
             ui.item(lot.item(), x + 3, y + 3);
-            Component name = Component.literal(lot.count() + "× ").append(PhoneText.idName(lot.item()));
-            Component price = selling
-                    ? Component.translatable("caricraft.foreign.pays", PhoneText.number(lot.sell()), units)
-                    : Component.translatable("caricraft.foreign.costs", PhoneText.number(lot.buy()));
-            if (lot.buy() != lot.fair() || lot.sell() != lot.fair()) {
-                price = price.copy().append(Component.literal("  (" + PhoneText.number(lot.fair()) + ")").withStyle(ChatFormatting.DARK_GRAY));
+            if (selling && units > 0) {
+                // Lo que llevas, como el número de un montón del inventario.
+                String count = units > 999 ? "999+" : String.valueOf(units);
+                ui.g.pose().pushPose();
+                ui.g.pose().translate(0, 0, 200);
+                ui.g.drawString(ui.font, count, x + 20 - ui.font.width(count), y + 12, 0xFFFFFFFF, true);
+                ui.g.pose().popPose();
             }
-            int bw = 34;
-            int textW = w - 26 - 2 * (bw + GAP) - 4;
+            Component name = Component.literal(lot.count() + "× ").append(PhoneText.idName(lot.item()));
+            Component price = Component.translatable(selling ? "caricraft.foreign.pays" : "caricraft.foreign.costs",
+                    PhoneText.number(selling ? lot.sell() : lot.buy()));
+            int bw = 22;
+            int bw2 = 32;
+            int textW = w - 26 - bw - bw2 - GAP - 6;
             ui.textClipped(name, x + 23, y + 3, textW, t.text());
             ui.textClipped(price, x + 23, y + 12, textW, t.textDim());
-            int bx = x + w - 2 * bw - GAP - 3;
+            int bx = x + w - bw - bw2 - GAP - 3;
             if (selling) {
                 int lotsHeld = units / lot.count();
                 boolean can = lotsHeld > 0 && v.room() >= lot.sell();
-                ui.button(bx, y + 4, bw, BUTTON_H + 1, Component.translatable("caricraft.foreign.sell_one"),
+                ui.button(bx, y + 4, bw, BUTTON_H + 1, Component.literal("×1"),
                         can ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED, () -> s.send(PhoneAction.FOREIGN_SELL, lot.item(), "1"));
-                ui.button(bx + bw + GAP, y + 4, bw, BUTTON_H + 1, Component.translatable("caricraft.foreign.sell_all"),
+                ui.button(bx + bw + GAP, y + 4, bw2, BUTTON_H + 1, Component.translatable("caricraft.foreign.sell_all"),
                         can && lotsHeld > 1 ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED,
                         () -> s.send(PhoneAction.FOREIGN_SELL, lot.item(), "all"));
             } else {
                 ui.button(bx, y + 4, bw, BUTTON_H + 1, Component.literal("×1"),
                         snap.balance() >= lot.buy() ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
                         () -> s.send(PhoneAction.FOREIGN_BUY, lot.item(), "1"));
-                ui.button(bx + bw + GAP, y + 4, bw, BUTTON_H + 1, Component.literal("×4"),
+                ui.button(bx + bw + GAP, y + 4, bw2, BUTTON_H + 1, Component.literal("×4"),
                         snap.balance() >= lot.buy() * 4 ? PhoneUi.Style.SECONDARY : PhoneUi.Style.DISABLED,
                         () -> s.send(PhoneAction.FOREIGN_BUY, lot.item(), "4"));
             }

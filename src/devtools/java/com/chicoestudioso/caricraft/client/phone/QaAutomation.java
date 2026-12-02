@@ -122,6 +122,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptOptimization();
         } else if ("CO".equals(role)) {
             scriptCommunal();
+        } else if ("EC".equals(role)) {
+            scriptEconomyStart();
         } else {
             scriptB();
         }
@@ -5095,6 +5097,88 @@ public final class QaAutomation implements ClientModInitializer {
         then(30, () -> { });
         shot("hc05_veneno");
         then(20, () -> log("HC fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Mercader extranjero (sin aldea) y Banco XP. */
+    private void scriptEconomyStart() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("give @s minecraft:raw_iron 40");
+            cmd("give @s minecraft:diamond 5");
+            cmd("give @s minecraft:coal 10");
+        });
+        then(40, () -> {
+            var f = snap().foreign();
+            log("EC mercader enabled=" + f.enabled() + " penalty=" + f.penalty() + " aldea=" + f.villageMerchant() + " room=" + f.room()
+                    + "/" + f.cap() + " lotes=" + f.lots().size() + " saldo=" + snap().balance());
+            f.lots().stream().filter(l -> l.item().equals("minecraft:raw_iron") || l.item().equals("minecraft:diamond"))
+                    .forEach(l -> log("EC lote " + l.item() + " x" + l.count() + " compra=" + l.buy() + " vende=" + l.sell() + " justo=" + l.fair()));
+        });
+        page(PhonePage.MANAGE, 0);
+        shot("ec01_mercader_vender");
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -6));
+        shot("ec01b_mercader_lista");
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:raw_iron", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras vender 1 lote: hierro=" + itemCount("minecraft:raw_iron") + " saldo=" + snap().balance() + " room=" + snap().foreign().room());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:raw_iron", "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras vender todo: hierro=" + itemCount("minecraft:raw_iron") + " saldo=" + snap().balance());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:diamond", "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC diamantes=" + itemCount("minecraft:diamond") + " saldo=" + snap().balance() + " room=" + snap().foreign().room());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:coal", "1"));
+        then(30, () -> logRecentNotices(1));
+        then(10, () -> act2(PhoneAction.FOREIGN_BUY, "minecraft:iron_ingot", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras comprar: lingotes=" + itemCount("minecraft:iron_ingot") + " saldo=" + snap().balance());
+        });
+        then(10, () -> phone().foreignMode = "buy");
+        shot("ec02_mercader_comprar");
+        // Banco XP
+        then(10, () -> cmd("xp set @s 50 levels"));
+        then(20, () -> log("EC xp nivel=" + Minecraft.getInstance().player.experienceLevel));
+        page(PhonePage.XPBANK, 0);
+        shot("ec03_banco_xp");
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras guardar 1: nivel=" + Minecraft.getInstance().player.experienceLevel + " banco=" + snap().xpBank().points());
+        });
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "10"));
+        then(30, () -> log("EC tras guardar 10: nivel=" + Minecraft.getInstance().player.experienceLevel + " banco=" + snap().xpBank().points()));
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "all"));
+        then(30, () -> log("EC tras guardar todo: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points() + " niveles=" + snap().xpBank().levels()));
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "to30"));
+        then(30, () -> log("EC tras sacar hasta 30: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points()));
+        shot("ec04_banco_xp_30");
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras sacar todo: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                    + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points());
+        });
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "1"));
+        then(30, () -> logRecentNotices(1));
+        page(PhonePage.HOME, 0);
+        shot("ec05_inicio");
+        then(20, () -> log("EC fin"));
         then(20, () -> Minecraft.getInstance().stop());
     }
 

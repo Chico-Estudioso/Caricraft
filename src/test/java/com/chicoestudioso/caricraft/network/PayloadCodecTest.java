@@ -192,6 +192,7 @@ class PayloadCodecTest {
                                 "{components:{\"minecraft:stored_enchantments\":{levels:{\"minecraft:mending\":1}}},count:1,id:\"minecraft:enchanted_book\"}"))),
                 new PhoneSnapshot.ForeignView(true, 10, false, 2500, 2500,
                         List.of(new PhoneSnapshot.ForeignLotView("minecraft:iron_ingot", 8, 27, 21, 24))),
+                new PhoneSnapshot.XpBankView(true, 1395, 30, 12, 312, 2_000_000_000L, 1500, 105),
                 List.of());
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);

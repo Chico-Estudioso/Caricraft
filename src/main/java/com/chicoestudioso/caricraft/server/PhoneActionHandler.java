@@ -114,6 +114,10 @@ public final class PhoneActionHandler {
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.recommend(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CLUB_TRAIN -> payload.arg1().length() <= 36
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.train(mod, player, payload.arg1()) : invalid();
+                case XP_DEPOSIT -> payload.arg1().length() <= 8
+                        ? com.chicoestudioso.caricraft.server.xp.XpBankManager.deposit(mod, player, payload.arg1()) : invalid();
+                case XP_WITHDRAW -> payload.arg1().length() <= 8
+                        ? com.chicoestudioso.caricraft.server.xp.XpBankManager.withdraw(mod, player, payload.arg1()) : invalid();
                 case FOREIGN_SELL -> payload.arg1().length() <= 128 && payload.arg2().length() <= 4
                         ? com.chicoestudioso.caricraft.server.company.ForeignTrade.sell(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case FOREIGN_BUY -> payload.arg1().length() <= 128 && payload.arg2().length() <= 4

@@ -231,10 +231,10 @@ La app de gestión de la aldea (sección Dúo del CariPhone):
 Pestaña **Mercader** de la app Cari & Company. Está **desde el principio**, aunque aún no hayáis fundado la aldea (entonces es lo único que enseña la app). Sirve para sacar Carins con lo que se mina y se caza.
 
 - Compra y vende **por lotes** minerales y materiales: carbón, cobre, hierro y oro (en bruto y en lingote), redstone, lapislázuli, diamante, esmeralda, cuarzo, amatista, polvo de piedra luminosa, obsidiana, escombros ancestrales, fragmentos de netherita, perlas de ender, varas de blaze, bolas de slime, pólvora, cuerda, cuero, plumas, huesos y troncos (roble, abeto y abedul).
-- **Siempre con un 10 % en contra**: lo que le compras cuesta un 10 % más que su precio justo y lo que le vendes te lo paga un 10 % menos (redondeando a su favor). Entre paréntesis se ve el precio justo.
+- **Siempre con un 10 % en contra**: lo que le compras cuesta un 10 % más que su precio justo y lo que le vendes te lo paga un 10 % menos (redondeando a su favor).
 - **Con el mercado de la aldea declarado y un comerciante trabajando**, os trata a precio justo.
 - Lo que paga va al **monedero del dúo**, con un **tope de 2.500 Carins por día de juego** (la barra de la tarjeta enseña lo que aún paga hoy).
-- Se le vende desde el **inventario** (no desde los cofres) y solo lo que no está encantado ni renombrado. Botones **1 lote** y **Todo**.
+- Se le vende desde el **inventario** (no desde los cofres) y solo lo que no está encantado ni renombrado. Botones **×1** (un lote) y **Todo**; el número sobre cada icono es lo que llevas.
 - Se le compra de 1 en 1 o de 4 en 4 lotes. Lo que no cabe en el inventario cae a tus pies.
 - Lo que paga **no suma el extra del banquero** (+2 %): así no hay bucle de comprar y vender con ganancia.
 - Nunca deja ganar comprando y volviendo a vender: su precio de compra es siempre mayor o igual que el de venta.

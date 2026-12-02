@@ -137,6 +137,7 @@ public final class SnapshotBuilder {
                 part(focus, "club", partial, () -> com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party)),
                 part(focus, "communal", partial, () -> com.chicoestudioso.caricraft.server.company.CommunalChests.view(mod, player, party)),
                 part(focus, "foreign", partial, () -> com.chicoestudioso.caricraft.server.company.ForeignTrade.view(mod, party)),
+                com.chicoestudioso.caricraft.server.xp.XpBankManager.view(mod, player, party),
                 partial);
     }
 

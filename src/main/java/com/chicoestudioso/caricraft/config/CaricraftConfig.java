@@ -87,6 +87,8 @@ public final class CaricraftConfig {
     public CleanerConfig cleaner = new CleanerConfig();
     /** Hucha del dúo (app de pago). */
     public SavingsConfig savings = new SavingsConfig();
+    /** Banco de experiencia del dúo (app Banco XP). */
+    public XpBankConfig xpBank = new XpBankConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -587,6 +589,18 @@ public final class CaricraftConfig {
         public double rewardMultiplier = 1.0;
         /** Cada cuántos minutos se avisa de las misiones completadas sin recoger (0 = nunca). */
         public int reminderMinutes = 10;
+    }
+
+    /** Banco de experiencia: guardar y sacar experiencia sin perderla, compartida por el dúo. */
+    public static final class XpBankConfig {
+        public boolean enabled = true;
+        /** Puntos de experiencia como mucho en el banco de un dúo (por defecto, unos 2.000 millones). */
+        public long maxPoints = 2_000_000_000L;
+
+        XpBankConfig validate() {
+            maxPoints = Math.max(0, Math.min(1_000_000_000_000L, maxPoints));
+            return this;
+        }
     }
 
     public static final class SavingsConfig {
@@ -1293,6 +1307,10 @@ public final class CaricraftConfig {
             trash = new TrashConfig();
         }
         trash.validate();
+        if (xpBank == null) {
+            xpBank = new XpBankConfig();
+        }
+        xpBank.validate();
         if (workshop == null) {
             workshop = new WorkshopConfig();
         }

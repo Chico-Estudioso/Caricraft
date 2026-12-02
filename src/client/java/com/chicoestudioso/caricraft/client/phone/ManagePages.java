@@ -31,8 +31,8 @@ final class ManagePages {
         int top = y;
         if (company.village() == null) {
             // Sin aldea solo está el mercader extranjero: es la forma de sacar Carins con lo que se mina desde el principio.
-            y += ui.wrapped(Component.translatable("caricraft.manage.no_village"), x, y, w, t.textDim()) + 6;
             y += ForeignPages.merchant(s, snap, x, y, w);
+            y += ui.wrapped(Component.translatable("caricraft.manage.no_village_merchant"), x, y + 2, w, t.textDim()) + 6;
             return y - top;
         }
         PhoneSnapshot.ManageView m = company.manage();

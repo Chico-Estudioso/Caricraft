@@ -43,20 +43,19 @@ final class CaricraftChapters {
                         "The luxury app: enchanted gear, books, resources by the stack and impossible items.");
         QuestDef savings = c.quest("ahorro_elite").at(0, 0).after(anchors.phone()).shape("diamond").icon("minecraft:gold_block")
                 .title("Ahorrando para lo mejor", "Saving for the best")
-                .line("La Tienda Élite cuesta 2.000 Carins. Juntad el dinero entre los dos.",
-                        "The Elite Shop costs 2,000 Carins. Save up together.")
+                .line("Lo de la Tienda Élite no es barato: juntad 2.000 Carins entre los dos para el primer capricho.",
+                        "Elite Shop items aren't cheap: save up 2,000 Carins together for your first treat.")
                 .task(QuestTask.stat(QuestStats.id("carins"), 2000).withTitle("2.000 Carins en el monedero", "2,000 Carins in the wallet"))
                 .carins(50);
-        QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings, allApps).milestone().icon("minecraft:netherite_sword")
+        QuestDef owned = c.quest("abierta").at(1.5, 0).after(savings).milestone().icon("minecraft:netherite_sword")
                 .title("¡Tienda Élite abierta!", "Elite Shop open!")
-                .line("Compra la app Tienda Élite en la tienda del CariPhone.", "Buy the Elite Shop app in the CariPhone shop.")
-                .line("Es la última app: la tienda solo la vende cuando el dúo ya tiene todas las demás. Una vez comprada, "
-                                + "no se vuelve a bloquear aunque salgan apps nuevas.",
-                        "It's the last app: the shop only sells it once your duo owns every other app. Once bought, it never "
-                                + "locks again, even if new apps come out.")
+                .line("La Tienda Élite viene de serie en el CariPhone (sección Día a día), con todo abierto desde el principio: "
+                                + "libros, equipo encantado, recursos a granel y objetos imposibles.",
+                        "The Elite Shop comes built into the CariPhone (Daily section), with everything open from the start: "
+                                + "books, enchanted gear, bulk resources and impossible items.")
                 .line("Dentro también está el cambio de Carins por esmeraldas y CobbleDollars.",
                         "Inside there is also the Carins exchange for emeralds and CobbleDollars.")
-                .task(QuestTask.stat(QuestStats.id("elite_owned"), 1).withTitle("Tienda Élite comprada", "Elite Shop bought"))
+                .task(QuestTask.stat(QuestStats.id("elite_owned"), 1).withTitle("Tienda Élite abierta", "Elite Shop open"))
                 .carins(150);
         ladder(c, "elite_purchases", Kit.of(1, 5, 10, 25, 50, 100), "{n} compras en la Tienda Élite", "{n} Elite Shop purchases",
                 30, 4, 600, "minecraft:emerald", owned, 3, 0);

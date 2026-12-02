@@ -79,6 +79,7 @@ final class PhonePages {
             case CARIBOX -> hasApp(snap, "caribox") ? caribox(s, snap, x, y, w) : locked(s, snap, x, y, w, "caribox");
             case SHOWCASE -> RoutinePages.showcase(s, snap, x, y, w);
             case SAVINGS -> hasApp(snap, "savings") ? RoutinePages.savings(s, snap, x, y, w) : locked(s, snap, x, y, w, "savings");
+            case XPBANK -> XpBankPages.xpBank(s, snap, x, y, w);
             case ELITE -> hasApp(snap, "elite") ? ElitePages.elite(s, snap, x, y, w) : locked(s, snap, x, y, w, "elite");
             case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
             case MECH_INFUSER -> CaritechPages.infuser(s, snap, x, y, w);
@@ -101,7 +102,7 @@ final class PhonePages {
     }
 
     private static final List<HomeSection> HOME_SECTIONS = List.of(
-            new HomeSection("daily", List.of("missions", "wallet", "savings", "market", "elite", "shop", "cobblecentro")),
+            new HomeSection("daily", List.of("missions", "wallet", "savings", "xpbank", "market", "elite", "shop", "cobblecentro")),
             new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "manage", "village", "club", "carichat", "chronicles", "showcase")),
             new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
             new HomeSection("caritech", List.of("minters", "mech_infuser", "gigaconstructor")),

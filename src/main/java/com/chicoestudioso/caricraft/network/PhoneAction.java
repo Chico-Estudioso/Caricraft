@@ -219,7 +219,11 @@ public enum PhoneAction {
     /** Mercader extranjero: venderle. arg1 = objeto, arg2 = número de lotes o all. */
     FOREIGN_SELL,
     /** Mercader extranjero: comprarle. arg1 = objeto, arg2 = número de lotes. */
-    FOREIGN_BUY;
+    FOREIGN_BUY,
+    /** Banco XP: guardar experiencia. arg1 = niveles (1, 10…) o all. */
+    XP_DEPOSIT,
+    /** Banco XP: sacar experiencia. arg1 = niveles (1, 10…), to30 o all. */
+    XP_WITHDRAW;
 
     private static final PhoneAction[] VALUES = values();
 
