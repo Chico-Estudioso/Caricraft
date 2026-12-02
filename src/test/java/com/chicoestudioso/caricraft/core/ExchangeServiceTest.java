@@ -103,7 +103,7 @@ class ExchangeServiceTest {
 
     @Test
     void needsTheEliteAppAndAValidAmount() {
-        TestFixture f = TestFixture.withMissions(List.of());
+        TestFixture f = TestFixture.withMissions(List.of(), config -> config.elite.unlockedFromStart = false);
         f.give(f.alice, 1000);
         FakePurse purse = new FakePurse(10, 0L);
         assertEquals("caricraft.result.app_locked", run(f, Direction.BUY_EMERALD, 1, purse));

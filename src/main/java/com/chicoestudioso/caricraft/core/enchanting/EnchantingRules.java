@@ -20,16 +20,19 @@ public final class EnchantingRules {
     }
 
     /**
-     * Nivel más alto que deja elegir la mesa con esas estanterías: con 15, el máximo del encantamiento; con menos, la parte
-     * proporcional (redondeando hacia arriba); sin ninguna, nivel I.
+     * Nivel más alto que deja elegir la mesa con esas estanterías: el máximo del encantamiento solo con las 15 (la mesa a nivel
+     * 30); con menos, la parte proporcional (redondeando hacia arriba) pero nunca el máximo; sin ninguna, nivel I.
      */
     public static int maxLevelFor(int enchantmentMax, int shelves) {
         if (enchantmentMax <= 1) {
             return 1;
         }
         int clamped = Math.max(0, Math.min(MAX_SHELVES, shelves));
+        if (clamped >= MAX_SHELVES) {
+            return enchantmentMax;
+        }
         int level = (int) Math.ceil(enchantmentMax * clamped / (double) MAX_SHELVES);
-        return Math.max(1, Math.min(enchantmentMax, level));
+        return Math.max(1, Math.min(enchantmentMax - 1, level));
     }
 
     /**

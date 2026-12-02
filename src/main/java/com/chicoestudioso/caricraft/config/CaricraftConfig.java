@@ -26,7 +26,7 @@ public final class CaricraftConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static final String FILE_NAME = "caricraft.json";
     /** Versión del formato de configuración; permite migrar valores por defecto antiguos. */
-    public static final int CURRENT_VERSION = 3;
+    public static final int CURRENT_VERSION = 4;
 
     /** Versión con la que se escribió el archivo (0 = anterior a las migraciones). */
     public int configVersion = CURRENT_VERSION;
@@ -377,9 +377,9 @@ public final class CaricraftConfig {
          * Categoría del Desafío Dúo que hace falta para usar el Infusor ({@code overworld}, {@code nether} o {@code end}).
          * Si las categorías están desactivadas, no se exige.
          */
-        public String infuserTier = "nether";
+        public String infuserTier = "overworld";
         /** Nivel del Desafío Dúo que hace falta para usar el Infusor (1 = ninguno). Si el desafío está desactivado, no se exige. */
-        public int infuserLevel = 10;
+        public int infuserLevel = 1;
 
         WorkshopConfig validate() {
             range = clamp(range, 2, 16);
@@ -467,7 +467,9 @@ public final class CaricraftConfig {
          * Los artículos del Infierno y del Fin solo se pueden comprar cuando el dúo ha llegado a esa categoría del
          * Desafío Dúo (ver {@code challenge.tiers}). Falso = todo a la venta desde el principio.
          */
-        public boolean tierGating = true;
+        public boolean tierGating = false;
+        /** La Tienda Élite viene de serie (sin comprarla ni tener las demás apps). */
+        public boolean unlockedFromStart = true;
         /** Cambio de monedas dentro de la tienda. */
         public ExchangeConfig exchange = new ExchangeConfig();
     }
@@ -1152,6 +1154,18 @@ public final class CaricraftConfig {
                 cobbleverse = new CobbleverseConfig();
             }
             cobbleverse.enabled = true;
+        }
+        if (configVersion < 4) {
+            // v4: Tienda Élite de serie y sin bloqueos por categoría, e Infusor abierto desde el principio. Solo cambia lo que
+            // seguía con el valor por defecto antiguo.
+            if (elite != null && elite.tierGating) {
+                elite.tierGating = false;
+            }
+            if (workshop != null && "nether".equals(workshop.infuserTier) && workshop.infuserLevel == 10) {
+                workshop.infuserTier = "overworld";
+                workshop.infuserLevel = 1;
+            }
+            LOGGER.info("Configuración de Caricraft Mod migrada a la versión 4 (Élite e Infusor abiertos desde el principio).");
         }
         configVersion = CURRENT_VERSION;
         return this;

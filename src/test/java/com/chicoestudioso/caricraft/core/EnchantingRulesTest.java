@@ -42,6 +42,11 @@ class EnchantingRulesTest {
         assertEquals(1, EnchantingRules.maxLevelFor(1, 0));
         assertEquals(3, EnchantingRules.maxLevelFor(3, 15));
         assertEquals(2, EnchantingRules.maxLevelFor(3, 6));
+        // El máximo solo con las 15 estanterías (mesa a nivel 30): con 14 o 13, uno menos.
+        assertEquals(4, EnchantingRules.maxLevelFor(5, 14));
+        assertEquals(4, EnchantingRules.maxLevelFor(5, 13));
+        assertEquals(2, EnchantingRules.maxLevelFor(3, 14));
+        assertEquals(1, EnchantingRules.maxLevelFor(1, 14));
     }
 
     @Test

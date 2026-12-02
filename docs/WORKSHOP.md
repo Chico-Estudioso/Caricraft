@@ -12,7 +12,7 @@ App gratuita del CariPhone (sección Aventura) con dos herramientas que usan blo
 - O desde la app **Taller** del móvil, estando a **8 bloques o menos** (`workshop.range`) de la mesa o del afilador.
 
 ## Infusor
-- **Se abre a mitad de camino del Infierno:** cuando el dúo está en la **categoría Infierno** del Desafío Dúo (alguien ha entrado en el Nether) y llega al **nivel 10** de desafío (`workshop.infuserTier` y `workshop.infuserLevel`). Antes, la pestaña sale con un candado y dice qué falta («Ahora: Superficie, nivel 4»); el servidor lo rechaza aunque se intente. En la categoría Fin está abierto. Si las categorías del desafío están desactivadas solo cuenta el nivel, y sin Desafío Dúo no hay requisito. El **Desencantador** no tiene requisito.
+- **Abierto desde el principio**, con todos los encantamientos y a cualquier nivel del desafío (configuración v4: `infuserTier: overworld`, `infuserLevel: 1`). Los servidores que seguían con el requisito antiguo (Infierno, nivel 10) se migran solos; si el administrador había puesto otro, se respeta. Con un requisito, la pestaña sale con un candado y dice qué falta. El **Desencantador** no tiene requisito.
 
   ![Infusor con candado](img/taller_infusor_bloqueado.png)
 - Lista lo que llevas encima que se puede encantar: herramientas, armas, armaduras, libros… (y la mano secundaria).
@@ -21,7 +21,7 @@ App gratuita del CariPhone (sección Aventura) con dos herramientas que usan blo
 - Un **libro** normal se convierte en un libro encantado (de uno en uno).
 
 ### Estanterías
-Como en la mesa de Minecraft, las estanterías alrededor (a dos bloques, con aire entre medias) suben el nivel máximo. Con **15**, cualquier nivel; con menos, la parte proporcional: con 8 estanterías, hasta Afilado III; sin ninguna, solo nivel I. El botón de un nivel sin estanterías suficientes dice «· estanterías».
+Como en la mesa de Minecraft, las estanterías alrededor (a dos bloques, con aire entre medias) suben el nivel máximo. **El nivel máximo de cada encantamiento solo sale con las 15 estanterías** (la mesa a nivel 30). Con menos, la parte proporcional y nunca el máximo: con 14, hasta Afilado IV; con 8, hasta Afilado III; sin ninguna, solo nivel I. El botón de un nivel sin estanterías suficientes dice «· estanterías».
 
 ### Coste
 | | Fórmula |
@@ -61,8 +61,8 @@ Todo lo comprueba el servidor: la categoría y el nivel del desafío, la distanc
 | `costMultiplier` | 1,0 | Multiplica los niveles que cuesta todo (0,1 a 5) |
 | `lapis` | `true` | El Infusor gasta lapislázuli |
 | `disenchant` | `true` | Activa el Desencantador |
-| `infuserTier` | `nether` | Categoría del Desafío Dúo que abre el Infusor (`overworld`, `nether` o `end`) |
-| `infuserLevel` | 10 | Nivel del Desafío Dúo que abre el Infusor (1 = sin requisito) |
+| `infuserTier` | `overworld` | Categoría del Desafío Dúo que abre el Infusor (`overworld`, `nether` o `end`) |
+| `infuserLevel` | 1 | Nivel del Desafío Dúo que abre el Infusor (1 = sin requisito) |
 
 ## Código
 - `core/enchanting/EnchantingRules`: costes y límite por estanterías, en Java puro con tests (`EnchantingRulesTest`).

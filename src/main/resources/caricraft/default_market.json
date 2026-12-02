@@ -47,8 +47,8 @@
     {"id": "cobblemon_poke_balls", "item": "cobblemon:poke_ball", "count": 8, "price": 40, "dailyStock": 3, "weight": 8, "source": "cobblemon"},
     {"id": "cobblemon_great_balls", "item": "cobblemon:great_ball", "count": 4, "price": 50, "dailyStock": 2, "weight": 6, "source": "cobblemon"},
     {"id": "cobblemon_ultra_balls", "item": "cobblemon:ultra_ball", "count": 2, "price": 70, "dailyStock": 2, "weight": 4, "source": "cobblemon"},
-    {"id": "cobblemon_rare_candy", "item": "cobblemon:rare_candy", "count": 1, "price": 150, "dailyStock": 1, "weight": 2, "source": "cobblemon"},
-    {"id": "cobblemon_exp_candy", "item": "cobblemon:exp_candy_m", "count": 2, "price": 80, "dailyStock": 2, "weight": 4, "source": "cobblemon"},
+    {"id": "cobblemon_rare_candy", "item": "cobblemon:rare_candy", "count": 1, "price": 350, "dailyStock": 1, "weight": 2, "source": "cobblemon"},
+    {"id": "cobblemon_exp_candy", "item": "cobblemon:exp_candy_m", "count": 2, "price": 120, "dailyStock": 2, "weight": 4, "source": "cobblemon"},
     {"id": "cobblemon_potions", "item": "cobblemon:super_potion", "count": 4, "price": 50, "dailyStock": 2, "weight": 5, "source": "cobblemon"},
     {"id": "cobblemon_revive", "item": "cobblemon:revive", "count": 2, "price": 80, "dailyStock": 1, "weight": 4, "source": "cobblemon"},
     {"id": "cobblemon_fire_stone", "item": "cobblemon:fire_stone", "count": 1, "price": 120, "dailyStock": 1, "weight": 2, "source": "cobblemon"},
@@ -56,6 +56,6 @@
     {"id": "cobblemon_thunder_stone", "item": "cobblemon:thunder_stone", "count": 1, "price": 120, "dailyStock": 1, "weight": 2, "source": "cobblemon"},
     {"id": "cobblemon_leaf_stone", "item": "cobblemon:leaf_stone", "count": 1, "price": 120, "dailyStock": 1, "weight": 2, "source": "cobblemon"},
     {"id": "cobblemon_moon_stone", "item": "cobblemon:moon_stone", "count": 1, "price": 150, "dailyStock": 1, "weight": 1, "source": "cobblemon"},
-    {"id": "cobblemon_ability_capsule", "item": "cobblemon:ability_capsule", "count": 1, "price": 400, "dailyStock": 1, "weight": 1, "source": "cobblemon"}
+    {"id": "cobblemon_ability_capsule", "item": "cobblemon:ability_capsule", "count": 1, "price": 1200, "dailyStock": 1, "weight": 1, "source": "cobblemon"}
   ]
 }

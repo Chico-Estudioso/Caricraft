@@ -16,6 +16,8 @@ import java.util.function.ToLongFunction;
  */
 public final class QuestStats {
     public static final String NAMESPACE = "caricraft";
+    /** La Tienda Élite viene de serie en este servidor (la pone {@code CaricraftCore} con la configuración). */
+    public static volatile boolean eliteBuiltin;
 
     /** Una estadística: clave, nombre en los dos idiomas y cómo se calcula. */
     public record Stat(String key, String es, String en, ToLongFunction<Party> source) {
@@ -56,7 +58,7 @@ public final class QuestStats {
             counter("notes", "Notas en las crónicas", "Chronicle notes"),
             counter("purchases", "Compras en la tienda", "Shop purchases"),
             counter("market_purchases", "Compras en el Mercado", "Market purchases"),
-            of("elite_owned", "Tienda Élite comprada", "Elite Shop bought", party -> party.ownedApps().contains("elite") ? 1 : 0),
+            of("elite_owned", "Tienda Élite comprada", "Elite Shop bought", party -> eliteBuiltin || party.ownedApps().contains("elite") ? 1 : 0),
             of("challenge_tier", "Categoría del desafío", "Challenge tier", party -> party.challenge().tier().ordinal() + 1),
             counter("elite_purchases", "Compras en la Tienda Élite", "Elite Shop purchases"),
             counter("elite_spent", "Carins gastados en la Tienda Élite", "Carins spent at the Elite Shop"),

@@ -89,6 +89,8 @@ public final class CaricraftCore {
         this.expeditions = new com.chicoestudioso.caricraft.core.cobbleverse.ExpeditionService(config);
         this.state = state;
         this.config = config;
+        // La misión «Tienda Élite comprada» también se cumple si la Élite viene de serie.
+        com.chicoestudioso.caricraft.core.quests.QuestStats.eliteBuiltin = config.elite.enabled && config.elite.unlockedFromStart;
         this.clock = clock;
         this.economy = new EconomyService(config, clock);
         // Banco de la aldea: con la construcción en pie y un banquero trabajando, las ganancias del dúo llevan un extra.

@@ -43,7 +43,14 @@ public final class TestFixture {
     }
 
     public static TestFixture withMissions(Collection<MissionDefinition> missions) {
+        return withMissions(missions, config -> {
+        });
+    }
+
+    /** Con la configuración retocada antes de crear el núcleo (p. ej. la Tienda Élite de pago). */
+    public static TestFixture withMissions(Collection<MissionDefinition> missions, java.util.function.Consumer<CaricraftConfig> tweak) {
         TestFixture f = new TestFixture();
+        tweak.accept(f.config);
         f.core = new CaricraftCore(f.state, f.config, MissionCatalog.of(missions, mod -> true), f.clock);
         f.joinAll();
         return f;
