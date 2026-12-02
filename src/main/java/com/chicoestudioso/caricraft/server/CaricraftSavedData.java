@@ -23,6 +23,8 @@ public final class CaricraftSavedData extends SavedData {
     private final CaricraftState state;
     /** Contenido de los CariBox por grupo (objetos de Minecraft, por eso no están en el núcleo). */
     private final Map<UUID, SimpleContainer> boxes = new HashMap<>();
+    /** Cofre comunitario de la aldea de cada grupo. */
+    private final Map<UUID, com.chicoestudioso.caricraft.server.company.CommunalStorage> communal = new HashMap<>();
     /** Todos los cofres creados (también los sustituidos al ampliar), para reconocerlos por identidad. */
     private final java.util.Set<SimpleContainer> knownBoxes =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
@@ -53,7 +55,30 @@ public final class CaricraftSavedData extends SavedData {
                 com.chicoestudioso.caricraft.CaricraftMod.LOGGER.error("CariBox {} ilegible", key, e);
             }
         }
+        CompoundTag communal = tag.getCompound("communal");
+        for (String key : communal.getAllKeys()) {
+            try {
+                data.communal.put(UUID.fromString(key), com.chicoestudioso.caricraft.server.company.CommunalStorage.load(
+                        communal.getList(key, net.minecraft.nbt.Tag.TAG_COMPOUND), registries));
+            } catch (RuntimeException e) {
+                com.chicoestudioso.caricraft.CaricraftMod.LOGGER.error("Cofre comunitario {} ilegible", key, e);
+            }
+        }
         return data;
+    }
+
+    /** Cofre comunitario de la aldea del grupo (lo crea vacío si no hay). */
+    public com.chicoestudioso.caricraft.server.company.CommunalStorage communal(UUID partyId) {
+        return communal.computeIfAbsent(partyId, id -> new com.chicoestudioso.caricraft.server.company.CommunalStorage());
+    }
+
+    /** Al unirse a otro dúo: lo del cofre comunitario de quien se une pasa al del dúo. */
+    public void mergeCommunal(UUID sourcePartyId, UUID targetPartyId) {
+        com.chicoestudioso.caricraft.server.company.CommunalStorage source = communal.remove(sourcePartyId);
+        if (source != null && !source.isEmpty()) {
+            communal(targetPartyId).mergeFrom(source);
+            setDirty();
+        }
     }
 
     /** Cofre del grupo con el tamaño pedido (lo crea o lo amplía conservando los objetos). */
@@ -121,6 +146,13 @@ public final class CaricraftSavedData extends SavedData {
             boxesTag.put(partyId.toString(), box);
         });
         tag.put("caribox", boxesTag);
+        CompoundTag communalTag = new CompoundTag();
+        communal.forEach((partyId, storage) -> {
+            if (state.parties().containsKey(partyId) && !storage.isEmpty()) {
+                communalTag.put(partyId.toString(), storage.save(registries));
+            }
+        });
+        tag.put("communal", communalTag);
         return tag;
     }
 }

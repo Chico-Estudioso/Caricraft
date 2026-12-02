@@ -45,6 +45,7 @@ public record PhoneSnapshot(
         MechView mech,
         CaritechView caritech,
         ClubView club,
+        CommunalView communal,
         List<String> partial) {
 
     /**
@@ -346,7 +347,30 @@ public record PhoneSnapshot(
     public record TownView(boolean inaugurated, String mayorName, boolean mayorIsMe, long inauguratedAt, int level, int population,
                            int adults, int beds, int taxRate, int maxTax, long treasury, long treasuryCap, long debt, long maxLoan,
                            boolean bank, long salesToday, long merchantCap, long estimatedTaxes, long totalTaxes, double loanFee,
-                           List<DayLogView> log, List<JobView> jobs, String partnerName) {
+                           List<DayLogView> log, List<JobView> jobs, String partnerName, StoreView store) {
+    }
+
+    /**
+     * Resumen del cofre comunitario y del trabajo fuera de carga para la app Aldea.
+     *
+     * @param offlineDay día del último reparto de producción calculada ({@code Long.MIN_VALUE} si nunca)
+     * @param pending    objetos calculados que esperan a entrar en el cofre de la aldea
+     */
+    public record StoreView(int types, long total, int percent, long offlineDay, long offlineCommunal, long offlineMarket, long pending,
+                            boolean offlineWork) {
+    }
+
+    /**
+     * Pantalla del cofre comunitario (solo con ella abierta).
+     *
+     * @param status {@code ok}, {@code far} (no hay un cofre abierto cerca), {@code no_village} o {@code not_owner}
+     * @param items  lo que hay, de más a menos (vacío si no es {@code ok})
+     */
+    public record CommunalView(String status, String village, int types, int maxTypes, long total, List<CommunalItemView> items) {
+    }
+
+    /** @param data el objeto con sus datos (SNBT) si los tiene; vacío si es un objeto normal */
+    public record CommunalItemView(String key, String item, long count, String data) {
     }
 
     public record DayLogView(long day, long wages, long taxes, long sales, long repaid) {

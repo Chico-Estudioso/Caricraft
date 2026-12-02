@@ -100,6 +100,19 @@ final class VillagePages {
         Component info = Component.translatable("caricraft.town.summary", town.mayorName(), PhoneText.dateTime(town.inauguratedAt()).split(" ")[0],
                 town.population(), town.adults(), town.beds(), PhoneText.number(town.treasury()), PhoneText.number(town.treasuryCap()));
         y += card(ui, x, y, w, "minecraft:emerald", info, PURPLE);
+        PhoneSnapshot.StoreView store = town.store();
+        if (store != null) {
+            Component text = Component.translatable("caricraft.town.communal", PhoneText.number(store.total()), store.types(), store.percent());
+            if (store.offlineWork() && store.offlineDay() != Long.MIN_VALUE) {
+                text = text.copy().append("\n").append(Component.translatable("caricraft.town.offline",
+                        PhoneText.number(store.offlineCommunal() + store.offlineMarket()), PhoneText.number(store.offlineCommunal()),
+                        PhoneText.number(store.offlineMarket())));
+            }
+            if (store.pending() > 0) {
+                text = text.copy().append("\n").append(Component.translatable("caricraft.town.offline_pending", PhoneText.number(store.pending())));
+            }
+            y += card(ui, x, y, w, "caricraft:communal_chest", text, 0xFFE0B040);
+        }
         if (town.level() < 4) {
             y += ui.wrapped(Component.translatable("caricraft.town.next." + (town.level() + 1)), x, y, w, t.textDim()) + 4;
         }

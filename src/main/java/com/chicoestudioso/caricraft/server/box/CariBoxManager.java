@@ -73,6 +73,8 @@ public final class CariBoxManager {
      * quepa vuelve a su inventario (o cae a sus pies).
      */
     public static void onMerge(CaricraftServer mod, UUID sourcePartyId, Party target, ServerPlayer joiner) {
+        // El cofre comunitario de la aldea de quien se une también pasa al dúo.
+        mod.savedData().mergeCommunal(sourcePartyId, target.id());
         SimpleContainer source = mod.savedData().removeBox(sourcePartyId);
         if (source == null || source.isEmpty()) {
             return;

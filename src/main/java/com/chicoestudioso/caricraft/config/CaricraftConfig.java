@@ -237,6 +237,18 @@ public final class CaricraftConfig {
         public boolean recruitment = true;
         /** Sueldos e impuestos de los trabajadores (desactivados: la aldea gana con el comprador de mercancías). */
         public boolean wages = false;
+        /** Parte (en %) de lo que producen los trabajadores que va al cofre comunitario de la aldea. */
+        public int communalPercent = 40;
+        /** Cosas distintas que caben en el cofre comunitario (de cada una, hasta mil millones). */
+        public int communalMaxTypes = 1000;
+        /** Los trabajadores siguen produciendo, calculado, cuando su chunk no está cargado. */
+        public boolean offlineWork = true;
+        /** Minutos que hay que verle trabajar (cargado) antes de que produzca fuera de carga. */
+        public int offlineMinObservedMinutes = 5;
+        /** Tope de objetos por hora y trabajador fuera de carga. */
+        public int offlineMaxPerHour = 1200;
+        /** Objetos que pueden esperar a entrar en el cofre de la aldea; lo que pase va al cofre comunitario. */
+        public int pendingMarketMax = 20_000;
         /** Con sueldos activados, nivel de la aldea desde el que cuentan (3 = villa). */
         public int wagesMinLevel = 3;
         /** Lo más que paga el comprador de mercancías en cada visita, por nivel de la aldea. */
@@ -333,6 +345,11 @@ public final class CaricraftConfig {
                 loanFee = 0.10;
             }
             merchantCapPerLevel = Math.max(0, Math.min(100_000, merchantCapPerLevel));
+            communalPercent = clamp(communalPercent, 0, 100);
+            communalMaxTypes = clamp(communalMaxTypes, 16, 10_000);
+            offlineMinObservedMinutes = clamp(offlineMinObservedMinutes, 1, 120);
+            offlineMaxPerHour = clamp(offlineMaxPerHour, 0, 100_000);
+            pendingMarketMax = clamp(pendingMarketMax, 0, 1_000_000);
             if (merchantPrices == null) {
                 merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
             }

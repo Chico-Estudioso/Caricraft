@@ -32,6 +32,23 @@ public final class Town {
     public final TownDefense defense = new TownDefense();
     /** Puestos de los vecinos, comprador de mercancías, retirada del alcalde y mercado negro. */
     public final TownMarket market = new TownMarket();
+    /**
+     * Producción calculada de los trabajadores que no estaban cargados (sus 3/5) que espera a entrar en el cofre de la aldea,
+     * de donde vende el comerciante: id del objeto → unidades.
+     */
+    public final java.util.Map<String, Long> pendingMarket = new java.util.TreeMap<>();
+    /** Último reparto de producción fuera de carga: día cerrado, objetos al cofre comunitario y objetos al de la aldea. */
+    public long offlineDay = Long.MIN_VALUE;
+    public long offlineCommunal;
+    public long offlineMarket;
+
+    public long pendingMarketTotal() {
+        long total = 0;
+        for (long n : pendingMarket.values()) {
+            total += n;
+        }
+        return total;
+    }
 
     /**
      * @param wages  sueldos de todos los trabajadores
@@ -128,5 +145,6 @@ public final class Town {
         debt += other.debt;
         totalTaxes += other.totalTaxes;
         defense.mergeFrom(other.defense);
+        other.pendingMarket.forEach((item, n) -> pendingMarket.merge(item, n, Long::sum));
     }
 }

@@ -66,6 +66,12 @@ public final class Companion {
     long lastWage;
     /** Cama asignada («dimensión|x|y|z» de la cabecera), o "" si no tiene casa. */
     String home = "";
+    /** Su ritmo de trabajo, para producir cuando no está cargado. */
+    final WorkRecord work = new WorkRecord();
+
+    public WorkRecord work() {
+        return work;
+    }
 
     public Companion(UUID id, String name, boolean female, long skinSeed) {
         this.id = id;
