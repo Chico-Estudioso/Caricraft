@@ -66,6 +66,7 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.cobbleverse.BannerService banners;
     private final com.chicoestudioso.caricraft.core.company.RecruitService recruit;
     private final com.chicoestudioso.caricraft.core.company.CommerceService commerce;
+    private final com.chicoestudioso.caricraft.core.company.ForeignMerchant foreign;
     private final com.chicoestudioso.caricraft.core.energy.EnergyRules energy;
 
     public CaricraftCore(CaricraftState state, CaricraftConfig config, MissionCatalog missionCatalog, Clock clock) {
@@ -89,6 +90,8 @@ public final class CaricraftCore {
         this.expeditions = new com.chicoestudioso.caricraft.core.cobbleverse.ExpeditionService(config);
         this.state = state;
         this.config = config;
+        // La misión «Tienda Élite comprada» también se cumple si la Élite viene de serie.
+        com.chicoestudioso.caricraft.core.quests.QuestStats.eliteBuiltin = config.elite.enabled && config.elite.unlockedFromStart;
         this.clock = clock;
         this.economy = new EconomyService(config, clock);
         // Banco de la aldea: con la construcción en pie y un banquero trabajando, las ganancias del dúo llevan un extra.
@@ -128,6 +131,7 @@ public final class CaricraftCore {
         this.chat = new com.chicoestudioso.caricraft.core.company.ChatService();
         this.recruit = new com.chicoestudioso.caricraft.core.company.RecruitService(config, economy);
         this.commerce = new com.chicoestudioso.caricraft.core.company.CommerceService(config, economy);
+        this.foreign = new com.chicoestudioso.caricraft.core.company.ForeignMerchant(config, economy);
         this.energy = new com.chicoestudioso.caricraft.core.energy.EnergyRules(config.caritech);
         // Ventajas del evento semanal
         missions.setRewardBonus(def -> weekly.missionMultiplier(def, week()));
@@ -166,6 +170,10 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.CommerceService commerce() {
         return commerce;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.ForeignMerchant foreign() {
+        return foreign;
     }
 
     public com.chicoestudioso.caricraft.core.energy.EnergyRules energy() {

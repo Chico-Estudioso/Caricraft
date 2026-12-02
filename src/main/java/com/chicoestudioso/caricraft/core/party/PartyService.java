@@ -196,6 +196,7 @@ public final class PartyService {
         target.pokemon().mergeFrom(source.pokemon());
         target.routine().mergeFrom(source.routine());
         target.savings().mergeFrom(source.savings());
+        target.xpBank().mergeFrom(source.xpBank());
         target.company().mergeFrom(source.company());
         target.caritech().mergeFrom(source.caritech());
         chronicle.mergeInto(target, source.chronicle());
@@ -255,6 +256,7 @@ public final class PartyService {
         solo.caritech().copyFrom(party.caritech());
         com.chicoestudioso.caricraft.core.savings.SavingsState savingsHalf = party.savings().split();
         solo.savings().restore(savingsHalf.balance(), savingsHalf.day(), savingsHalf.minToday(), 0, 0);
+        solo.xpBank().restore(party.xpBank().split(), 0, 0);
         chronicle.mergeInto(solo, party.chronicle());
 
         String suffix = "@" + player;

@@ -45,6 +45,9 @@ public record PhoneSnapshot(
         MechView mech,
         CaritechView caritech,
         ClubView club,
+        CommunalView communal,
+        ForeignView foreign,
+        XpBankView xpBank,
         List<String> partial) {
 
     /**
@@ -346,7 +349,56 @@ public record PhoneSnapshot(
     public record TownView(boolean inaugurated, String mayorName, boolean mayorIsMe, long inauguratedAt, int level, int population,
                            int adults, int beds, int taxRate, int maxTax, long treasury, long treasuryCap, long debt, long maxLoan,
                            boolean bank, long salesToday, long merchantCap, long estimatedTaxes, long totalTaxes, double loanFee,
-                           List<DayLogView> log, List<JobView> jobs, String partnerName) {
+                           List<DayLogView> log, List<JobView> jobs, String partnerName, StoreView store) {
+    }
+
+    /**
+     * Resumen del cofre comunitario y del trabajo fuera de carga para la app Aldea.
+     *
+     * @param offlineDay día del último reparto de producción calculada ({@code Long.MIN_VALUE} si nunca)
+     * @param pending    objetos calculados que esperan a entrar en el cofre de la aldea
+     */
+    public record StoreView(int types, long total, int percent, long offlineDay, long offlineCommunal, long offlineMarket, long pending,
+                            boolean offlineWork) {
+    }
+
+    /**
+     * Pantalla del cofre comunitario (solo con ella abierta).
+     *
+     * @param status {@code ok}, {@code far} (no hay un cofre abierto cerca), {@code no_village} o {@code not_owner}
+     * @param items  lo que hay, de más a menos (vacío si no es {@code ok})
+     */
+    /**
+     * Banco de experiencia del dúo.
+     *
+     * @param points      puntos guardados
+     * @param levels      niveles que serían esos puntos empezando de cero
+     * @param playerLevel nivel del jugador que mira
+     * @param playerPoints puntos totales del jugador que mira
+     */
+    public record XpBankView(boolean enabled, long points, int levels, int playerLevel, long playerPoints, long max, long deposited,
+                             long withdrawn) {
+    }
+
+    /**
+     * Mercader extranjero de la app Compañía.
+     *
+     * @param penalty        desventaja en % ahora mismo (0 con el mercado y el comerciante de la aldea)
+     * @param villageMerchant la aldea tiene su mercado y un comerciante
+     * @param room           Carins que aún paga hoy
+     */
+    public record ForeignView(boolean enabled, int penalty, boolean villageMerchant, long room, long cap, List<ForeignLotView> lots) {
+    }
+
+    /** Un lote: unidades, lo que cuesta comprarlo, lo que paga por él y su precio justo. */
+    public record ForeignLotView(String item, int count, long buy, long sell, long fair) {
+    }
+
+    public record CommunalView(String status, String village, int types, int maxTypes, long total, List<CommunalItemView> items) {
+    }
+
+    /** @param data el objeto con sus datos (SNBT) si los tiene; vacío si es un objeto normal */
+    public record CommunalItemView(String key, String item, long count, String data) {
     }
 
     public record DayLogView(long day, long wages, long taxes, long sales, long repaid) {
@@ -551,7 +603,16 @@ public record PhoneSnapshot(
                                 long nightCarins, long killReward, long nightReward, boolean blockSleep,
                                 List<String> blockedMobs, int wave, int effectiveLevel, boolean waves,
                                 List<CacheView> caches, long xp, long xpLevelStart, long xpNextLevel, List<ChestView> chests,
-                                BossesView bosses, TierView tier, PowerView power) {
+                                BossesView bosses, TierView tier, PowerView power, RatingView rating) {
+    }
+
+    /**
+     * Valoración de las noches: si falta valorar la última, el ajuste de dificultad acumulado y la última valoración.
+     *
+     * @param adjust niveles que se suman (o restan) al de los mobs
+     * @param skip   parte de los mobs que no aparece (0 a 0,5)
+     */
+    public record RatingView(boolean pending, int adjust, int minAdjust, int maxAdjust, String last, String by, double skip) {
     }
 
     /**

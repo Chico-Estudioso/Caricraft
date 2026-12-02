@@ -77,6 +77,10 @@ public final class ModBlocks {
     public static final TombstoneBlock TOMBSTONE = new TombstoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
             .strength(1.5F, 1200.0F).sound(SoundType.STONE).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    /** Cofre comunitario de la aldea (de la Compañía, no de Caritech). */
+    public static final CommunalChestBlock COMMUNAL_CHEST = new CommunalChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+            .strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
+
     private ModBlocks() {
     }
 
@@ -101,6 +105,11 @@ public final class ModBlocks {
         reg("club_terminal", CLUB_TERMINAL);
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("tombstone"), TOMBSTONE);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tombstone"), new BlockItem(TOMBSTONE, new Item.Properties().stacksTo(1)));
+        Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("communal_chest"), COMMUNAL_CHEST);
+        Item communal = new BlockItem(COMMUNAL_CHEST, new Item.Properties());
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("communal_chest"), communal);
+        net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
+                .register(entries -> entries.accept(communal));
     }
 
     private static void reg(String id, Block block) {

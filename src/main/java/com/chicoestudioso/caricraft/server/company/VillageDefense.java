@@ -158,7 +158,7 @@ public final class VillageDefense {
         if (types.isEmpty()) {
             return;
         }
-        int count = DefenseRules.waveSize(mod.core().challenge().level(party));
+        int count = DefenseRules.waveSize(mod.core().challenge().difficultyLevel(party));
         double angle = RANDOM.nextDouble() * Math.PI * 2;
         for (int i = 0; i < count; i++) {
             double a = angle + (RANDOM.nextDouble() - 0.5) * 0.8;

@@ -26,7 +26,7 @@ public final class CaricraftConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static final String FILE_NAME = "caricraft.json";
     /** Versión del formato de configuración; permite migrar valores por defecto antiguos. */
-    public static final int CURRENT_VERSION = 3;
+    public static final int CURRENT_VERSION = 4;
 
     /** Versión con la que se escribió el archivo (0 = anterior a las migraciones). */
     public int configVersion = CURRENT_VERSION;
@@ -87,6 +87,8 @@ public final class CaricraftConfig {
     public CleanerConfig cleaner = new CleanerConfig();
     /** Hucha del dúo (app de pago). */
     public SavingsConfig savings = new SavingsConfig();
+    /** Banco de experiencia del dúo (app Banco XP). */
+    public XpBankConfig xpBank = new XpBankConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -237,6 +239,21 @@ public final class CaricraftConfig {
         public boolean recruitment = true;
         /** Sueldos e impuestos de los trabajadores (desactivados: la aldea gana con el comprador de mercancías). */
         public boolean wages = false;
+        /** Parte (en %) de lo que producen los trabajadores que va al cofre comunitario de la aldea. */
+        public int communalPercent = 40;
+        /** Cosas distintas que caben en el cofre comunitario (de cada una, hasta mil millones). */
+        public int communalMaxTypes = 1000;
+        /** Los trabajadores siguen produciendo, calculado, cuando su chunk no está cargado. */
+        public boolean offlineWork = true;
+        /**
+         * Minutos que hay que verle trabajar (cargado) antes de que produzca fuera de carga. Con poco tiempo, la primera cosecha
+         * de un campo ya maduro daría un ritmo inflado.
+         */
+        public int offlineMinObservedMinutes = 20;
+        /** Tope de objetos por hora y trabajador fuera de carga. */
+        public int offlineMaxPerHour = 1200;
+        /** Objetos que pueden esperar a entrar en el cofre de la aldea; lo que pase va al cofre comunitario. */
+        public int pendingMarketMax = 20_000;
         /** Con sueldos activados, nivel de la aldea desde el que cuentan (3 = villa). */
         public int wagesMinLevel = 3;
         /** Lo más que paga el comprador de mercancías en cada visita, por nivel de la aldea. */
@@ -279,6 +296,8 @@ public final class CaricraftConfig {
         public long merchantCapPerLevel = 30;
         /** Lo que paga el comerciante por cada 64 unidades, por id de objeto. */
         public Map<String, Double> merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
+        /** Mercader extranjero de la app Compañía: compra y vende minerales y materiales desde el principio. */
+        public ForeignConfig foreign = new ForeignConfig();
 
         static Map<String, Double> defaultMerchantPrices() {
             Map<String, Double> prices = new LinkedHashMap<>();
@@ -333,10 +352,97 @@ public final class CaricraftConfig {
                 loanFee = 0.10;
             }
             merchantCapPerLevel = Math.max(0, Math.min(100_000, merchantCapPerLevel));
+            communalPercent = clamp(communalPercent, 0, 100);
+            communalMaxTypes = clamp(communalMaxTypes, 16, 10_000);
+            offlineMinObservedMinutes = clamp(offlineMinObservedMinutes, 1, 120);
+            offlineMaxPerHour = clamp(offlineMaxPerHour, 0, 100_000);
+            pendingMarketMax = clamp(pendingMarketMax, 0, 1_000_000);
             if (merchantPrices == null) {
                 merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
             }
             merchantPrices.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !(e.getValue() >= 0) || e.getValue() > 10_000);
+            if (foreign == null) {
+                foreign = new ForeignConfig();
+            }
+            foreign.validate();
+            return this;
+        }
+    }
+
+    /** Un lote del mercader extranjero: unidades y su precio justo en Carins. */
+    public static final class ForeignLot {
+        public int count;
+        public long price;
+
+        public ForeignLot() {
+        }
+
+        public ForeignLot(int count, long price) {
+            this.count = count;
+            this.price = price;
+        }
+    }
+
+    /**
+     * Mercader extranjero (app Compañía). Siempre con desventaja: cobra un {@code penaltyPercent} % más de lo justo y paga un
+     * {@code penaltyPercent} % menos, hasta que la aldea tiene su mercado y un comerciante.
+     */
+    public static final class ForeignConfig {
+        public boolean enabled = true;
+        /** Desventaja en % al comprar y al vender. */
+        public int penaltyPercent = 10;
+        /** Carins como mucho que paga al dúo cada día de juego. */
+        public long dailySellCap = 2500;
+        /** La desventaja desaparece con el mercado de la aldea construido y un comerciante trabajando. */
+        public boolean villageMerchantRemovesPenalty = true;
+        /** Lotes por id de objeto: unidades y precio justo del lote. */
+        public Map<String, ForeignLot> lots = new LinkedHashMap<>(defaultLots());
+
+        static Map<String, ForeignLot> defaultLots() {
+            Map<String, ForeignLot> lots = new LinkedHashMap<>();
+            put(lots, "coal", 16, 16);
+            put(lots, "raw_copper", 16, 10);
+            put(lots, "copper_ingot", 16, 14);
+            put(lots, "raw_iron", 8, 18);
+            put(lots, "iron_ingot", 8, 24);
+            put(lots, "raw_gold", 8, 24);
+            put(lots, "gold_ingot", 8, 28);
+            put(lots, "redstone", 16, 14);
+            put(lots, "lapis_lazuli", 16, 14);
+            put(lots, "diamond", 1, 45);
+            put(lots, "emerald", 4, 26);
+            put(lots, "quartz", 16, 18);
+            put(lots, "amethyst_shard", 16, 14);
+            put(lots, "glowstone_dust", 16, 18);
+            put(lots, "obsidian", 8, 26);
+            put(lots, "ancient_debris", 1, 180);
+            put(lots, "netherite_scrap", 1, 220);
+            put(lots, "ender_pearl", 4, 34);
+            put(lots, "blaze_rod", 2, 30);
+            put(lots, "slime_ball", 8, 18);
+            put(lots, "gunpowder", 8, 18);
+            put(lots, "string", 16, 12);
+            put(lots, "leather", 8, 14);
+            put(lots, "feather", 16, 10);
+            put(lots, "bone", 16, 10);
+            put(lots, "oak_log", 32, 14);
+            put(lots, "spruce_log", 32, 14);
+            put(lots, "birch_log", 32, 14);
+            return lots;
+        }
+
+        private static void put(Map<String, ForeignLot> lots, String item, int count, long price) {
+            lots.put("minecraft:" + item, new ForeignLot(count, price));
+        }
+
+        ForeignConfig validate() {
+            penaltyPercent = clamp(penaltyPercent, 0, 90);
+            dailySellCap = Math.max(0, Math.min(10_000_000, dailySellCap));
+            if (lots == null) {
+                lots = new LinkedHashMap<>(defaultLots());
+            }
+            lots.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue().count <= 0
+                    || e.getValue().count > 64 * 36 || e.getValue().price <= 0 || e.getValue().price > 10_000_000);
             return this;
         }
     }
@@ -357,9 +463,9 @@ public final class CaricraftConfig {
          * Categoría del Desafío Dúo que hace falta para usar el Infusor ({@code overworld}, {@code nether} o {@code end}).
          * Si las categorías están desactivadas, no se exige.
          */
-        public String infuserTier = "nether";
+        public String infuserTier = "overworld";
         /** Nivel del Desafío Dúo que hace falta para usar el Infusor (1 = ninguno). Si el desafío está desactivado, no se exige. */
-        public int infuserLevel = 10;
+        public int infuserLevel = 1;
 
         WorkshopConfig validate() {
             range = clamp(range, 2, 16);
@@ -447,7 +553,9 @@ public final class CaricraftConfig {
          * Los artículos del Infierno y del Fin solo se pueden comprar cuando el dúo ha llegado a esa categoría del
          * Desafío Dúo (ver {@code challenge.tiers}). Falso = todo a la venta desde el principio.
          */
-        public boolean tierGating = true;
+        public boolean tierGating = false;
+        /** La Tienda Élite viene de serie (sin comprarla ni tener las demás apps). */
+        public boolean unlockedFromStart = true;
         /** Cambio de monedas dentro de la tienda. */
         public ExchangeConfig exchange = new ExchangeConfig();
     }
@@ -481,6 +589,18 @@ public final class CaricraftConfig {
         public double rewardMultiplier = 1.0;
         /** Cada cuántos minutos se avisa de las misiones completadas sin recoger (0 = nunca). */
         public int reminderMinutes = 10;
+    }
+
+    /** Banco de experiencia: guardar y sacar experiencia sin perderla, compartida por el dúo. */
+    public static final class XpBankConfig {
+        public boolean enabled = true;
+        /** Puntos de experiencia como mucho en el banco de un dúo (por defecto, unos 2.000 millones). */
+        public long maxPoints = 2_000_000_000L;
+
+        XpBankConfig validate() {
+            maxPoints = Math.max(0, Math.min(1_000_000_000_000L, maxPoints));
+            return this;
+        }
     }
 
     public static final class SavingsConfig {
@@ -1014,6 +1134,10 @@ public final class CaricraftConfig {
         public int graceDays = 10;
         /** En la superficie (sin haber entrado en el Nether), los mobs no pasan de esta fuerza aunque el nivel siga. */
         public int overworldCap = 15;
+        /** En la superficie, el equipo de los mobs es como mucho de hierro encantado (sin diamante ni netherita). */
+        public boolean overworldIronCap = true;
+        /** Tras cada noche de desafío se pide al dúo que la valore y la dificultad se ajusta (ver docs/CHALLENGE.md). */
+        public boolean nightRatings = true;
         /** Categoría Infierno. */
         public TierConfig nether = TierConfig.nether();
         /** Categoría Fin. */
@@ -1129,6 +1253,18 @@ public final class CaricraftConfig {
             }
             cobbleverse.enabled = true;
         }
+        if (configVersion < 4) {
+            // v4: Tienda Élite de serie y sin bloqueos por categoría, e Infusor abierto desde el principio. Solo cambia lo que
+            // seguía con el valor por defecto antiguo.
+            if (elite != null && elite.tierGating) {
+                elite.tierGating = false;
+            }
+            if (workshop != null && "nether".equals(workshop.infuserTier) && workshop.infuserLevel == 10) {
+                workshop.infuserTier = "overworld";
+                workshop.infuserLevel = 1;
+            }
+            LOGGER.info("Configuración de Caricraft Mod migrada a la versión 4 (Élite e Infusor abiertos desde el principio).");
+        }
         configVersion = CURRENT_VERSION;
         return this;
     }
@@ -1171,6 +1307,10 @@ public final class CaricraftConfig {
             trash = new TrashConfig();
         }
         trash.validate();
+        if (xpBank == null) {
+            xpBank = new XpBankConfig();
+        }
+        xpBank.validate();
         if (workshop == null) {
             workshop = new WorkshopConfig();
         }

@@ -21,6 +21,7 @@ public enum PhonePage {
     CARIBOX("caribox"),
     SHOWCASE("showcase"),
     SAVINGS("savings"),
+    XPBANK("xpbank"),
     ELITE("elite"),
     WORKSHOP("workshop"),
     COMPANY("company"),

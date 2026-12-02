@@ -45,7 +45,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | Parte | Qué es | Documentación |
 |---|---|---|
 | **CariPhone y apps** | Teléfono personal e indestructible, apps por secciones, avisos y consejos | [`PHONE_AND_APPS.md`](docs/PHONE_AND_APPS.md) |
-| **Carins y economía** | Monedero del dúo, historial, Hucha con intereses | [`ECONOMY.md`](docs/ECONOMY.md) |
+| **Carins y economía** | Monedero del dúo, historial, Hucha con intereses, mercader extranjero y **Banco XP** | [`ECONOMY.md`](docs/ECONOMY.md), [`XP_BANK.md`](docs/XP_BANK.md) |
 | **Mercado y Tienda Élite** | Objetos por Carins; equipo encantado y cambio de monedas | [`MARKET.md`](docs/MARKET.md), [`ELITE_SHOP.md`](docs/ELITE_SHOP.md) |
 | **Misiones del CariPhone** | Individuales y cooperativas, ampliables por JSON | [`MISSIONS.md`](docs/MISSIONS.md) |
 | **Dúo y crónicas** | Vínculo del dúo, crónicas compartidas, campamento y viajes | [`DUO_AND_CHRONICLES.md`](docs/DUO_AND_CHRONICLES.md), [`CARICAMP.md`](docs/CARICAMP.md), [`TPDUO.md`](docs/TPDUO.md) |
@@ -58,7 +58,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **Caritech** | Cables, baterías y generadores (energía común de Fabric); acuñadora, procesador de menas, destilador, Infusor mecánico (herramientas y armaduras) y **Gigaconstructor** con gadgets de construcción, intercambio, destrucción y copiar y pegar, y portabaterías | [`CARITECH.md`](docs/CARITECH.md) |
 | **Taller** | Infusor de encantamientos a la carta y Desencantador | [`WORKSHOP.md`](docs/WORKSHOP.md) |
 | **Comodidades** | Ordenar inventario, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
-| **Libro de misiones** | 77 capítulos y 1.493 misiones para FTB Quests + Cobblemon Quests (78 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
+| **Libro de misiones** | 80 capítulos y 1.521 misiones para FTB Quests + Cobblemon Quests (81 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
 
 ## Uso rápido
 

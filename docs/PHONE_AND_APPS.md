@@ -56,7 +56,7 @@ Con `phone.personal: false` vuelve el comportamiento anterior: un teléfono de r
 
 | Sección | Apps |
 |---|---|
-| Día a día | Misiones, Cartera, Hucha, Mercado, Tienda Élite, Tienda, CobbleCentro |
+| Día a día | Misiones, Cartera, Hucha, Banco XP, Mercado, Tienda Élite, Tienda, CobbleCentro |
 | Dúo | Dúo, TP Dúo, CariBox, Compañía, Aldea, CariChat, Crónicas, Vitrina |
 | Aventura | Desafío Dúo, Exploración, CariCamp, CariLens, Taller |
 | Caritech | Infusor mecánico (con `caritech.enabled`, ver `docs/CARITECH.md`) |
@@ -115,11 +115,12 @@ Tres secciones (apps, mejoras y temas), cada una con un contador `compradas/tota
 | Mercado | Gratis | Ofertas diarias de objetos por Carins (`docs/MARKET.md`). Con Cobbleverse activado tiene una segunda pestaña: regalo misterioso, tienda y venta de Pokémon en CobbleDollars (`docs/COBBLEVERSE.md`). |
 | Desafío Dúo | Gratis | Estado de la noche de desafío, nivel, jefes, historial y botón para adelantarla (`docs/CHALLENGE.md`). |
 | Hucha | 300 | Carins apartados que crecen un 2 % al día (máx. 40) con lo que hubo todo el día (`docs/ECONOMY.md`). |
+| Banco XP | Gratis | Guardar y sacar experiencia del dúo sin perder puntos; botón «Hasta 30» para encantar (`docs/XP_BANK.md`). |
 | Compañía | Gratis (contratar cuesta Carins) | Caricraft & Compañía: tu familia (pareja, bebés y peticiones), la aldea del dúo, contratar y la ficha de cada compañero (oficio, forma de ser, ánimo, corazones, pareja). Clic derecho sobre un compañero abre su pantalla de interacción (`docs/COMPANY.md`). |
 | Aldea | Gratis | Inaugurar la aldea y ser su alcalde: nivel, impuestos sobre los sueldos de los trabajadores, tesorería, comerciante y sucursal del banco con préstamos (`docs/COMPANY.md`). |
 | CariChat | Gratis | Mensajes con cada compañero y el grupo de la aldea. Contestan según lo que escribes, lo recuerdan y vienen si les llamas (`docs/COMPANY.md`). |
-| Taller | Gratis | Infusor de encantamientos (eliges encantamiento y nivel, junto a una mesa de encantamientos) y Desencantador (pasa encantamientos a libros, junto a un afilador). También con clic derecho del CariPhone sobre la mesa o el afilador (`docs/WORKSHOP.md`). |
-| Tienda Élite | 2.000 | La última app: solo se puede comprar cuando el dúo tiene todas las demás de pago (y no se vuelve a bloquear si salen apps nuevas). Catálogo fijo por niveles del Desafío Dúo (Superficie, Infierno y Fin) de equipo encantado, libros, recursos a granel, pociones y objetos imposibles en Cobbleverse, con límite semanal en algunos, y cambio de Carins por esmeraldas y CobbleDollars (`docs/ELITE_SHOP.md`). |
+| Taller | Gratis | Infusor de encantamientos (eliges encantamiento y nivel, junto a una mesa de encantamientos; el nivel máximo solo con 15 librerías) y Desencantador (pasa encantamientos a libros, junto a un afilador). Abierto desde el principio. También con clic derecho del CariPhone sobre la mesa o el afilador (`docs/WORKSHOP.md`). |
+| Tienda Élite | Gratis (de serie) | Abierta desde el principio, con todo el catálogo: equipo encantado, libros, recursos a granel, pociones y objetos imposibles en Cobbleverse, con límite semanal en algunos, y cambio de Carins por esmeraldas y CobbleDollars. Con `elite.unlockedFromStart: false` vuelve a ser la última app de pago (`docs/ELITE_SHOP.md`). |
 | Vitrina | Gratis | Medallas del dúo (bronce, plata y oro) y trofeos de los jefes del desafío (`docs/ROUTINE.md`). |
 | Crónicas | 250 | Diario compartido y notas. |
 | Exploración | 400 | Biomas descubiertos + bonificación por bioma nuevo. |

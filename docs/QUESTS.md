@@ -37,9 +37,16 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | `/caricraft misiones recordar` | 2 | Lanza ya el aviso de misiones por recoger a todos los conectados (para probarlo) y dice cuántas tiene cada uno. |
 | `/caricraft misiones premio <jugador> <clave> <carins>` | 2 | Lo usa el propio libro para pagar los Carins (ver abajo). |
 
-## Contenido (versión 8)
+## Contenido (versión 9)
 
-**77 capítulos y 1.493 misiones** (184 opcionales), repartidos en **15 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal. Con **Oritech** instalado se añade su capítulo: **78 capítulos y 1.508 misiones**.
+**80 capítulos y 1.521 misiones** (184 opcionales), repartidos en **15 grupos** para separar bien lo de Cobbleverse, lo del Desafío, lo de Caricraft y lo normal. Con **Oritech** instalado se añade su capítulo: **81 capítulos y 1.536 misiones**.
+
+La **v9** añade tres capítulos (28 misiones):
+- **Gigaconstructor y gadgets**, en Caritech: la app, los cuatro gadgets, el portabaterías y las armaduras mecanizadas;
+- **Casino y club**, en Compañía: casino, entrenadores del club, entrenamientos y apuestas ganadas;
+- **Banco y cofre comunitario**, en Compañía: cofre comunitario, lo que reciben, la producción sin cargar y el banco.
+
+El resto del libro no cambia: el progreso se conserva y un libro v8 sin tocar se actualiza solo al arrancar.
 
 | Grupo | Capítulos |
 |---|---|
@@ -53,8 +60,8 @@ Todos piden Architectury 13 y Fabric API 0.116, que ya vienen en COBBLEVERSE 1.8
 | **Caricraft · CariPhone** | Apps y misiones · Mercado y Carins · Tienda Élite · Rutina y medallas · **Taller** (v8: Infusor de encantamientos y Desencantador) |
 | **Caricraft · Vida en dúo** | Viajes y campamento · Recuerdos del dúo (fotos y crónicas) · Hucha del dúo |
 | **Caricraft · CobbleCentro** | Regalos e intercambios · Expediciones y cazas · Pokédex del dúo · **Paneles y Mini Liga** (v8: tiradas, destacados, victorias, top 4 y ascensos de Bronce a Campeones) |
-| **Caricraft · Compañía y aldea** (v8) | Nuestra aldea (fundar, vecinos, inaugurar, construcciones) · Vecinos y familia (corazones, CariChat, boda, hijos) · Defensa y comercio (equipo, asedios, puestos, comprador, mercado negro) |
-| **Caritech** (v8) | Energía (cables, paneles, aerogenerador, baterías, mejoras, resonador, rancho y molino) · Máquinas (carcasa, acuñadora, procesador de menas, Terminal, destilador, Infusor mecánico) · **Oritech** (solo si Oritech está instalado: generador, tuberías, pulverizador, ensambladora, fundición, acero, centrifugadora y la red compartida con Caritech) |
+| **Caricraft · Compañía y aldea** (v8) | Nuestra aldea (fundar, vecinos, inaugurar, construcciones) · Vecinos y familia (corazones, CariChat, boda, hijos) · Defensa y comercio (equipo, asedios, puestos, comprador, mercado negro) · **Casino y club** (v9) · **Banco y cofre comunitario** (v9) |
+| **Caritech** (v8) | Energía (cables, paneles, aerogenerador, baterías, mejoras, resonador, rancho y molino) · Máquinas (carcasa, acuñadora, procesador de menas, Terminal, destilador, Infusor mecánico) · **Gigaconstructor y gadgets** (v9: gadgets, portabaterías y armaduras mecanizadas) · **Oritech** (solo si Oritech está instalado: generador, tuberías, pulverizador, ensambladora, fundición, acero, centrifugadora y la red compartida con Caritech) |
 | **Aventura** | Supervivencia · Minería · El Nether · El End · Explorador (estructuras y biomas) · Arqueología |
 | **Vida en el mundo** | Granja y pesca · Herrería y mesas de trabajo · Redstone · Transporte · Colores · Música · Comercio con aldeanos |
 | **Hogar y utilidades** | Mochilas y waystones · Almacenamiento (Sophisticated Storage, Tom's Storage) · Muebles (Handcrafted, Cozy Home, Beautify, Comforts) · Bloques decorativos (Rechiseled, Moar Concrete, Carved Wood) |
@@ -153,6 +160,9 @@ Las tareas de los capítulos de Caricraft son de tipo **estadística**. El servi
 | `sieges_won`, `goods_bought`, `buyer_carins`, `black_market` (v8) | Asedios ganados, compras en los puestos, Carins que pagó el comprador y compras en el mercado negro |
 | `enchant_infusions`, `disenchants`, `mech_infusions`, `challenge_passes` (v8) | Taller (encantamientos infundidos y separados), Infusor mecánico y pases del desafío usados |
 | `banner_pulls`, `banner_featured`, `league_wins`, `league_podiums`, `league_promotions` (v8) | Paneles destacados y Mini Liga (tiradas, destacados, victorias, semanas en el top 4 y ascensos) |
+| `gigaconstructor`, `mech_armor_infusions` (v9) | App Gigaconstructor comprada y mecanizaciones de armadura |
+| `casino_built`, `bank_built`, `club_trainers`, `club_trainings`, `club_bets_won` (v9) | Casino y banco declarados y en pie, entrenadores del club, entrenamientos y apuestas ganadas |
+| `communal_items`, `offline_items` (v9) | Objetos que han entrado en el cofre comunitario y objetos producidos sin chunks cargados |
 
 Los contadores de la v8 empiezan a contar con la versión que los trae (los que salen del estado, como los vecinos o las bodas, cuentan lo que ya había). Los de acciones del CariPhone (Taller, Infusor mecánico, puestos, mercado negro y pases) los sube `core/quests/ActionStats` cuando la acción sale bien.
 

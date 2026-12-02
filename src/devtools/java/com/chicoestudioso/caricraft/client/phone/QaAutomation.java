@@ -116,8 +116,14 @@ public final class QaAutomation implements ClientModInitializer {
             scriptGadgets();
         } else if ("CB".equals(role)) {
             scriptClub();
+        } else if ("HC".equals(role)) {
+            scriptHearts();
         } else if ("OP".equals(role)) {
             scriptOptimization();
+        } else if ("CO".equals(role)) {
+            scriptCommunal();
+        } else if ("EC".equals(role)) {
+            scriptEconomyStart();
         } else {
             scriptB();
         }
@@ -3982,6 +3988,146 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> log("AP fin"));
     }
 
+    /** Cofre comunitario y trabajo fuera de carga (rol CO). */
+    private void scriptCommunal() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 1000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("tp @s 0 -60 0 0 20");
+            cmd("fill -14 -60 -14 14 -55 14 minecraft:air");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Comunal"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Comunal"));
+        then(20, () -> cmd("caricraft compania contratar"));
+        then(40, () -> {
+            cmd("caricraft compania corazones 20");
+            cmd("tp " + companionId(0) + " 6 -60 10");
+            // Granja de 24 de trigo maduro con agua y cofre (el cofre de la aldea).
+            cmd("fill 4 -61 4 8 -61 8 minecraft:farmland");
+            cmd("setblock 6 -61 6 minecraft:water");
+            cmd("setblock 10 -60 8 minecraft:chest");
+            cmd("fill 4 -60 4 8 -60 8 minecraft:wheat[age=7]");
+            cmd("setblock 6 -60 6 minecraft:air");
+            cmd("tp @s 10 -60 6");
+            Minecraft mc = Minecraft.getInstance();
+            for (int i = 0; i < 9; i++) {
+                if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(mc.player.getInventory().getItem(i).getItem()).toString()
+                        .equals("caricraft:cariphone")) {
+                    mc.player.getInventory().selected = i;
+                }
+            }
+        });
+        // El cofre de la aldea: clic derecho con el CariPhone.
+        then(10, () -> useBlock(new net.minecraft.core.BlockPos(10, -60, 8)));
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            act(PhoneAction.TOWN_BUILD, "farm");
+        });
+        then(20, () -> act2(PhoneAction.COMPANY_JOB, companionId(0), "farmer"));
+        then(10, () -> {
+            cmd("item replace entity @s hotbar.4 with minecraft:iron_hoe");
+            act2(PhoneAction.COMPANY_SUMMON, companionId(0), "");
+        });
+        then(10, () -> act2(PhoneAction.COMPANY_EQUIP, companionId(0), ""));
+        then(15, () -> menuClick(40));
+        then(5, () -> menuClick(5));
+        then(10, () -> {
+            Minecraft.getInstance().player.closeContainer();
+            logRecentNotices(4);
+        });
+        // A trabajar un rato (el trigo vuelve a madurar cada poco para que no pare).
+        for (int i = 0; i < 6; i++) {
+            then(100, () -> cmd("fill 4 -60 4 8 -60 8 minecraft:wheat[age=7] replace minecraft:wheat"));
+        }
+        then(100, () -> log("CO trigo maduro tras trabajar=" + ripeWheat()));
+        // Cofre comunitario dentro de la aldea, con la mano vacía.
+        then(10, () -> {
+            cmd("setblock 0 -60 3 caricraft:communal_chest[facing=south]");
+            cmd("tp @s 0 -60 1 0 30");
+            Minecraft.getInstance().player.getInventory().selected = 8;
+            cmd("item replace entity @s hotbar.8 with minecraft:air");
+        });
+        then(20, () -> useBlock(new net.minecraft.core.BlockPos(0, -60, 3)));
+        then(40, () -> {
+            logCommunal("abierto");
+            log("CO pantalla=" + (Minecraft.getInstance().screen == null ? "ninguna" : Minecraft.getInstance().screen.getClass().getSimpleName()));
+        });
+        shot("co01_cofre_comunitario");
+        then(10, () -> {
+            log("CO trigo en el inventario antes=" + itemCount("minecraft:wheat"));
+            act2(PhoneAction.COMMUNAL_TAKE, "minecraft:wheat", "half");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("CO trigo en el inventario después=" + itemCount("minecraft:wheat"));
+            logCommunal("tras sacar");
+        });
+        then(10, () -> Minecraft.getInstance().setScreen(null));
+        // Lejos del cofre no se puede sacar.
+        then(10, () -> cmd("tp @s 0 -60 -20"));
+        then(20, () -> act2(PhoneAction.COMMUNAL_TAKE, "minecraft:wheat", "stack"));
+        then(20, () -> logRecentNotices(1));
+        // Un cofre comunitario fuera de la aldea no es de nadie.
+        then(10, () -> {
+            cmd("setblock 0 -60 -70 caricraft:communal_chest");
+            cmd("tp @s 0 -60 -68");
+        });
+        then(20, () -> useBlock(new net.minecraft.core.BlockPos(0, -60, -70)));
+        then(20, () -> {
+            logRecentNotices(1);
+            Minecraft.getInstance().setScreen(null);
+            cmd("tp @s 10 -60 6");
+        });
+        // Fuera de carga: una hora calculada y cierre del día.
+        then(20, () -> {
+            logStore("antes de fuera");
+            cmd("caricraft compania fuera 60");
+        });
+        then(20, () -> cmd("caricraft compania cerrar_dia"));
+        then(30, () -> {
+            logRecentNotices(2);
+            logStore("tras cerrar el día");
+        });
+        then(240, () -> act(PhoneAction.REQUEST_SNAPSHOT, ""));
+        then(20, () -> logStore("tras entregar al cofre de la aldea"));
+        then(10, () -> phone().navigate(PhonePage.VILLAGE));
+        then(10, () -> phone().townTab = "summary");
+        then(40, () -> { });
+        shot("co02_aldea_resumen");
+        closePhone();
+        then(10, () -> {
+            cmd("tp @s 0 -60 1 0 30");
+        });
+        then(20, () -> useBlock(new net.minecraft.core.BlockPos(0, -60, 3)));
+        then(40, () -> logCommunal("con la producción calculada"));
+        shot("co03_cofre_tras_fuera");
+        then(10, () -> Minecraft.getInstance().setScreen(null));
+        then(20, () -> log("CO fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void logCommunal(String label) {
+        PhoneSnapshot s = snap();
+        PhoneSnapshot.CommunalView v = s == null ? null : s.communal();
+        if (v == null) {
+            log("CO " + label + ": sin vista");
+            return;
+        }
+        log("CO " + label + ": estado=" + v.status() + " aldea=" + v.village() + " cosas=" + v.types() + "/" + v.maxTypes() + " total=" + v.total()
+                + " " + v.items().stream().map(i -> i.item() + "x" + i.count()).toList());
+    }
+
+    private void logStore(String label) {
+        PhoneSnapshot s = snap();
+        var store = s == null || s.company() == null ? null : s.company().town().store();
+        log("CO " + label + ": " + store);
+    }
+
     private int ripeWheat() {
         net.minecraft.client.multiplayer.ClientLevel level = Minecraft.getInstance().level;
         int ripe = 0;
@@ -4916,6 +5062,124 @@ public final class QaAutomation implements ClientModInitializer {
                 + " company=" + (s != null && s.company() != null)
                 + " companeros=" + (s == null || s.company() == null ? -1 : s.company().companions().size())
                 + " carins=" + (s == null ? -1 : s.balance()));
+    }
+
+    /** Corazones de colores con más de 20 de vida, absorción y veneno (rol HC). */
+    private void scriptHearts() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("tp @s 0 -60 0 0 10");
+        });
+        then(20, () -> {
+            cmd("attribute @s minecraft:generic.max_health base set 20");
+            cmd("effect give @s minecraft:instant_health 1 10 true");
+        });
+        then(40, () -> log("HC vida=" + Minecraft.getInstance().player.getHealth() + "/" + Minecraft.getInstance().player.getMaxHealth()));
+        shot("hc01_vanilla_20");
+        then(10, () -> {
+            cmd("attribute @s minecraft:generic.max_health base set 76");
+            cmd("effect give @s minecraft:instant_health 1 20 true");
+        });
+        then(40, () -> log("HC vida=" + Minecraft.getInstance().player.getHealth() + "/" + Minecraft.getInstance().player.getMaxHealth()));
+        shot("hc02_colores_76");
+        then(10, () -> cmd("damage @s 21 minecraft:generic"));
+        then(60, () -> log("HC vida tras daño=" + Minecraft.getInstance().player.getHealth()));
+        shot("hc03_colores_tras_dano");
+        then(10, () -> cmd("effect give @s minecraft:absorption 120 9 true"));
+        then(40, () -> log("HC absorción=" + Minecraft.getInstance().player.getAbsorptionAmount()));
+        shot("hc04_absorcion");
+        then(10, () -> cmd("effect give @s minecraft:poison 30 0 true"));
+        then(30, () -> { });
+        shot("hc05_veneno");
+        then(20, () -> log("HC fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Mercader extranjero (sin aldea) y Banco XP. */
+    private void scriptEconomyStart() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("give @s minecraft:raw_iron 40");
+            cmd("give @s minecraft:diamond 5");
+            cmd("give @s minecraft:coal 10");
+        });
+        then(40, () -> {
+            var f = snap().foreign();
+            log("EC mercader enabled=" + f.enabled() + " penalty=" + f.penalty() + " aldea=" + f.villageMerchant() + " room=" + f.room()
+                    + "/" + f.cap() + " lotes=" + f.lots().size() + " saldo=" + snap().balance());
+            f.lots().stream().filter(l -> l.item().equals("minecraft:raw_iron") || l.item().equals("minecraft:diamond"))
+                    .forEach(l -> log("EC lote " + l.item() + " x" + l.count() + " compra=" + l.buy() + " vende=" + l.sell() + " justo=" + l.fair()));
+        });
+        page(PhonePage.MANAGE, 0);
+        shot("ec01_mercader_vender");
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -6));
+        shot("ec01b_mercader_lista");
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:raw_iron", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras vender 1 lote: hierro=" + itemCount("minecraft:raw_iron") + " saldo=" + snap().balance() + " room=" + snap().foreign().room());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:raw_iron", "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras vender todo: hierro=" + itemCount("minecraft:raw_iron") + " saldo=" + snap().balance());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:diamond", "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC diamantes=" + itemCount("minecraft:diamond") + " saldo=" + snap().balance() + " room=" + snap().foreign().room());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "minecraft:coal", "1"));
+        then(30, () -> logRecentNotices(1));
+        then(10, () -> act2(PhoneAction.FOREIGN_BUY, "minecraft:iron_ingot", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras comprar: lingotes=" + itemCount("minecraft:iron_ingot") + " saldo=" + snap().balance());
+        });
+        then(10, () -> phone().foreignMode = "buy");
+        shot("ec02_mercader_comprar");
+        // Banco XP
+        then(10, () -> cmd("xp set @s 50 levels"));
+        then(20, () -> log("EC xp nivel=" + Minecraft.getInstance().player.experienceLevel));
+        page(PhonePage.XPBANK, 0);
+        shot("ec03_banco_xp");
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras guardar 1: nivel=" + Minecraft.getInstance().player.experienceLevel + " banco=" + snap().xpBank().points());
+        });
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "10"));
+        then(30, () -> log("EC tras guardar 10: nivel=" + Minecraft.getInstance().player.experienceLevel + " banco=" + snap().xpBank().points()));
+        then(10, () -> act(PhoneAction.XP_DEPOSIT, "all"));
+        then(30, () -> log("EC tras guardar todo: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points() + " niveles=" + snap().xpBank().levels()));
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "to30"));
+        then(30, () -> log("EC tras sacar hasta 30: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points()));
+        shot("ec04_banco_xp_30");
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("EC tras sacar todo: nivel=" + Minecraft.getInstance().player.experienceLevel + " barra="
+                    + Minecraft.getInstance().player.experienceProgress + " banco=" + snap().xpBank().points());
+        });
+        then(10, () -> act(PhoneAction.XP_WITHDRAW, "1"));
+        then(30, () -> logRecentNotices(1));
+        page(PhonePage.HOME, 0);
+        shot("ec05_inicio");
+        then(20, () -> log("EC fin"));
+        then(20, () -> Minecraft.getInstance().stop());
     }
 
     private void scriptClub() {

@@ -176,7 +176,7 @@
       "tier": "nether",
       "item": "minecraft:diamond_sword",
       "count": 1,
-      "price": 1800,
+      "price": 1650,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 4,
@@ -190,7 +190,7 @@
       "tier": "nether",
       "item": "minecraft:diamond_axe",
       "count": 1,
-      "price": 1500,
+      "price": 1400,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 3,
@@ -204,7 +204,7 @@
       "tier": "nether",
       "item": "minecraft:diamond_pickaxe",
       "count": 1,
-      "price": 1800,
+      "price": 1650,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 4,
@@ -218,7 +218,7 @@
       "tier": "nether",
       "item": "minecraft:diamond_pickaxe",
       "count": 1,
-      "price": 1700,
+      "price": 1550,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 4,
@@ -355,7 +355,7 @@
       "tier": "end",
       "item": "minecraft:netherite_sword",
       "count": 1,
-      "price": 6500,
+      "price": 6000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 5,
@@ -372,7 +372,7 @@
       "tier": "end",
       "item": "minecraft:netherite_axe",
       "count": 1,
-      "price": 5500,
+      "price": 5000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:sharpness": 5,
@@ -387,7 +387,7 @@
       "tier": "end",
       "item": "minecraft:netherite_pickaxe",
       "count": 1,
-      "price": 6500,
+      "price": 5800,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -402,7 +402,7 @@
       "tier": "end",
       "item": "minecraft:netherite_pickaxe",
       "count": 1,
-      "price": 6000,
+      "price": 5500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -417,7 +417,7 @@
       "tier": "end",
       "item": "minecraft:netherite_shovel",
       "count": 1,
-      "price": 3000,
+      "price": 2700,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -431,7 +431,7 @@
       "tier": "end",
       "item": "minecraft:netherite_hoe",
       "count": 1,
-      "price": 2200,
+      "price": 2000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:efficiency": 5,
@@ -446,7 +446,7 @@
       "tier": "end",
       "item": "minecraft:netherite_helmet",
       "count": 1,
-      "price": 6000,
+      "price": 5600,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -462,7 +462,7 @@
       "tier": "end",
       "item": "minecraft:netherite_chestplate",
       "count": 1,
-      "price": 7000,
+      "price": 6500,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -476,7 +476,7 @@
       "tier": "end",
       "item": "minecraft:netherite_leggings",
       "count": 1,
-      "price": 6500,
+      "price": 6000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -491,7 +491,7 @@
       "tier": "end",
       "item": "minecraft:netherite_boots",
       "count": 1,
-      "price": 6000,
+      "price": 5600,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:protection": 4,
@@ -507,7 +507,7 @@
       "tier": "end",
       "item": "minecraft:bow",
       "count": 1,
-      "price": 3200,
+      "price": 2900,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:power": 5,
@@ -523,7 +523,7 @@
       "tier": "end",
       "item": "minecraft:crossbow",
       "count": 1,
-      "price": 2800,
+      "price": 2600,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:quick_charge": 3,
@@ -538,7 +538,7 @@
       "tier": "end",
       "item": "minecraft:trident",
       "count": 1,
-      "price": 5000,
+      "price": 4700,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:loyalty": 3,
@@ -553,7 +553,7 @@
       "tier": "end",
       "item": "minecraft:elytra",
       "count": 1,
-      "price": 9000,
+      "price": 16000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:unbreaking": 3,
@@ -566,7 +566,7 @@
       "tier": "end",
       "item": "minecraft:fishing_rod",
       "count": 1,
-      "price": 1500,
+      "price": 1300,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:luck_of_the_sea": 3,
@@ -581,7 +581,7 @@
       "tier": "end",
       "item": "minecraft:shield",
       "count": 1,
-      "price": 1200,
+      "price": 1000,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:unbreaking": 3,
@@ -594,7 +594,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 250,
+      "price": 200,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:protection": 2
@@ -606,7 +606,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 250,
+      "price": 200,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:sharpness": 2
@@ -618,7 +618,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 300,
+      "price": 240,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:efficiency": 3
@@ -630,7 +630,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 300,
+      "price": 220,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:unbreaking": 2
@@ -642,7 +642,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 200,
+      "price": 160,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:feather_falling": 2
@@ -654,7 +654,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 200,
+      "price": 160,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:power": 2
@@ -666,7 +666,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 200,
+      "price": 160,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:respiration": 2
@@ -678,7 +678,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 150,
+      "price": 120,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:aqua_affinity": 1
@@ -690,7 +690,7 @@
       "tier": "overworld",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 150,
+      "price": 120,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:lure": 2
@@ -702,7 +702,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 800,
+      "price": 550,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:protection": 4
@@ -714,7 +714,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 420,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:fire_protection": 4
@@ -726,7 +726,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 500,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:sharpness": 4
@@ -738,7 +738,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 500,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:efficiency": 4
@@ -750,7 +750,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 800,
+      "price": 450,
       "weeklyStock": 3,
       "enchantments": {
         "minecraft:unbreaking": 3
@@ -762,7 +762,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 900,
+      "price": 500,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:fortune": 2
@@ -774,7 +774,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 900,
+      "price": 500,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:looting": 2
@@ -786,7 +786,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1000,
+      "price": 600,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:silk_touch": 1
@@ -798,7 +798,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 450,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:feather_falling": 4
@@ -810,7 +810,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 480,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:depth_strider": 3
@@ -822,7 +822,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 500,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:power": 4
@@ -834,7 +834,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 500,
+      "price": 350,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:respiration": 3
@@ -846,7 +846,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 420,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:loyalty": 3
@@ -858,7 +858,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 420,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:thorns": 2
@@ -870,7 +870,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 700,
+      "price": 480,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:fire_aspect": 2
@@ -882,7 +882,7 @@
       "tier": "nether",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 600,
+      "price": 420,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:quick_charge": 3
@@ -894,7 +894,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 2500,
+      "price": 1200,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:mending": 1
@@ -906,7 +906,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 2000,
+      "price": 900,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:fortune": 3
@@ -918,7 +918,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 2000,
+      "price": 900,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:looting": 3
@@ -930,7 +930,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1500,
+      "price": 900,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:sharpness": 5
@@ -942,7 +942,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1500,
+      "price": 900,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:efficiency": 5
@@ -954,7 +954,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1400,
+      "price": 850,
       "weeklyStock": 2,
       "enchantments": {
         "minecraft:power": 5
@@ -966,7 +966,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1500,
+      "price": 900,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:infinity": 1
@@ -978,7 +978,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 2000,
+      "price": 1300,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:swift_sneak": 3
@@ -990,7 +990,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1300,
+      "price": 900,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:soul_speed": 3
@@ -1002,7 +1002,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1000,
+      "price": 700,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:frost_walker": 2
@@ -1014,7 +1014,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1200,
+      "price": 800,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:impaling": 5
@@ -1026,7 +1026,7 @@
       "tier": "end",
       "item": "minecraft:enchanted_book",
       "count": 1,
-      "price": 1000,
+      "price": 700,
       "weeklyStock": 1,
       "enchantments": {
         "minecraft:thorns": 3
@@ -1227,7 +1227,7 @@
       "tier": "end",
       "item": "minecraft:diamond",
       "count": 64,
-      "price": 6000,
+      "price": 7500,
       "weeklyStock": 1
     },
     {
@@ -1236,7 +1236,7 @@
       "tier": "end",
       "item": "minecraft:netherite_ingot",
       "count": 4,
-      "price": 7000,
+      "price": 9500,
       "weeklyStock": 1
     },
     {
@@ -1245,7 +1245,7 @@
       "tier": "end",
       "item": "minecraft:experience_bottle",
       "count": 64,
-      "price": 2000,
+      "price": 2600,
       "weeklyStock": 1
     },
     {
@@ -1254,7 +1254,7 @@
       "tier": "end",
       "item": "minecraft:firework_rocket",
       "count": 64,
-      "price": 600,
+      "price": 900,
       "weeklyStock": 3
     },
     {
@@ -1376,7 +1376,7 @@
       "tier": "nether",
       "item": "minecraft:golden_apple",
       "count": 16,
-      "price": 1600,
+      "price": 2000,
       "weeklyStock": 2
     },
     {

@@ -8,6 +8,8 @@ import com.chicoestudioso.caricraft.server.CaricraftServer;
 import com.chicoestudioso.caricraft.server.caritech.MechCombat;
 import com.chicoestudioso.caricraft.server.challenge.ChallengeBosses;
 import com.chicoestudioso.caricraft.server.challenge.ChallengeManager;
+import com.cobblemon.mod.common.api.moves.Move;
+import com.cobblemon.mod.common.api.moves.MoveTemplate;
 import com.cobblemon.mod.common.api.pokemon.experience.SidemodExperienceSource;
 import com.cobblemon.mod.common.api.pokemon.stats.Stats;
 import com.cobblemon.mod.common.api.types.ElementalType;
@@ -19,8 +21,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -54,6 +54,10 @@ public final class PokemonAssist {
 
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(PokemonAssist::onTick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            HITS.clear();
+            MoveEffects.clear(); // un datapack nuevo puede cambiar los efectos
+        });
         MechCombat.setPokemonScaler(PokemonAssist::damageTaken);
     }
 
@@ -77,7 +81,17 @@ public final class PokemonAssist {
         return (float) (loss * (double) mon.getMaxHealth() / Math.max(1, pokemon.getMaxHealth()));
     }
 
+    /** Golpe en camino: llega cuando lo marca el efecto del movimiento. */
+    private record Hit(long due, ServerLevel level, PokemonEntity mon, Mob target, double damage, MoveEffects.Effect effect, UUID player,
+                       double armorPierce, int xpPerKill, int mobLevel) {
+    }
+
+    private static final List<Hit> HITS = new ArrayList<>();
+
     private static void onTick(MinecraftServer server) {
+        if (!HITS.isEmpty()) {
+            land(server, server.overworld().getGameTime());
+        }
         if (++tick % EVERY != 0) {
             return;
         }
@@ -130,6 +144,10 @@ public final class PokemonAssist {
         }
     }
 
+    /**
+     * Ataca con uno de sus movimientos de verdad (el mejor contra ese mob, o uno parecido): su animación, sus partículas y su
+     * sonido, y el golpe llega cuando lo marca el movimiento. Los físicos se acercan; los especiales atacan desde donde están.
+     */
     private static void attack(CaricraftServer mod, CaricraftConfig.PokemonFightConfig cfg, PokemonCombat.Settings settings, ServerPlayer player,
                                PokemonEntity mon, Mob target, ChallengeTier tier, long now) {
         Pokemon pokemon = mon.getPokemon();
@@ -139,27 +157,64 @@ public final class PokemonAssist {
             types.add(type.getName());
         }
         String mobId = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
+        List<PokemonCombat.MoveOption> options = new ArrayList<>();
+        Map<String, Integer> hues = new HashMap<>();
+        for (Move move : pokemon.getMoveSet().getMoves()) {
+            MoveTemplate t = move.getTemplate();
+            options.add(new PokemonCombat.MoveOption(t.getName(), t.getElementalType().getName(),
+                    "physical".equals(t.getDamageCategory().getName()), "status".equals(t.getDamageCategory().getName()) ? 0 : t.getPower()));
+            hues.put(t.getName(), t.getElementalType().getHue());
+        }
+        PokemonCombat.MoveOption move = PokemonCombat.pickMove(options, mobId, types, mon.getRandom().nextDouble());
+        if (move == null) {
+            // Sin movimientos de daño: un golpe de su tipo, con su mejor ataque.
+            move = new PokemonCombat.MoveOption("", pokemon.getPrimaryType().getName(),
+                    pokemon.getStat(Stats.ATTACK) >= pokemon.getStat(Stats.SPECIAL_ATTACK), 50);
+            hues.put("", pokemon.getPrimaryType().getHue());
+        }
         int mobLevel = Math.max(1, ChallengeManager.levelOf(target));
         double health = mod.core().challenge().scaling(tier, mobLevel).healthFactor();
-        double damage = PokemonCombat.damage(pokemon.getLevel(), pokemon.getStat(Stats.ATTACK), pokemon.getStat(Stats.SPECIAL_ATTACK),
-                PokemonCombat.scale(health, cfg.scaleShare), PokemonCombat.effectiveness(mobId, types),
+        double damage = PokemonCombat.moveDamage(pokemon.getLevel(), pokemon.getStat(Stats.ATTACK), pokemon.getStat(Stats.SPECIAL_ATTACK), move,
+                types, PokemonCombat.scale(health, cfg.scaleShare), PokemonCombat.effectiveness(mobId, List.of(move.type())),
                 target.getTags().contains(ChallengeBosses.BOSS_TAG), settings);
         ServerLevel level = (ServerLevel) mon.level();
         mon.getLookControl().setLookAt(target);
-        if (mon.distanceToSqr(target) > 8 * 8) {
-            mon.getNavigation().moveTo(target, 1.1);
+        double reach = move.physical() ? 3 : 8;
+        if (mon.distanceToSqr(target) > reach * reach) {
+            mon.getNavigation().moveTo(target, move.physical() ? 1.3 : 1.1);
         }
-        beam(level, mon, target, pokemon.getPrimaryType().getHue());
-        level.playSound(null, mon.blockPosition(), SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 0.5F, 1.3F);
-        MechCombat.POKEMON_PIERCE.set(cfg.armorPierce);
-        try {
-            target.hurt(level.damageSources().mobAttack(mon), (float) damage);
-        } finally {
-            MechCombat.POKEMON_PIERCE.remove();
+        MoveEffects.Effect effect = MoveEffects.start(level, mon, target, move.name().isEmpty() ? "tackle" : move.name(), move.type(),
+                move.physical());
+        if (effect.actor().isEmpty() && !move.physical()) {
+            beam(level, mon, target, hues.getOrDefault(move.name(), pokemon.getPrimaryType().getHue())); // sin partículas propias
         }
+        HITS.add(new Hit(now + effect.hitDelayTicks(), level, mon, target, damage, effect, player.getUUID(), cfg.armorPierce, cfg.xpPerKill,
+                mobLevel));
         FOUGHT.computeIfAbsent(player.getUUID(), k -> new HashSet<>()).add(pokemon.getUuid());
-        if (target.isDeadOrDying() && cfg.xpPerKill > 0) {
-            pokemon.addExperienceWithPlayer(player, XP, cfg.xpPerKill + mobLevel);
+    }
+
+    /** Llegan los golpes que tocan: daño, partículas y sonido en el mob, y experiencia si cae. */
+    private static void land(MinecraftServer server, long now) {
+        for (java.util.Iterator<Hit> it = HITS.iterator(); it.hasNext(); ) {
+            Hit hit = it.next();
+            if (hit.due() > now) {
+                continue;
+            }
+            it.remove();
+            if (!hit.target().isAlive() || !hit.mon().isAlive() || hit.target().level() != hit.level()) {
+                continue;
+            }
+            MoveEffects.impact(hit.level(), hit.target(), hit.effect());
+            MechCombat.POKEMON_PIERCE.set(hit.armorPierce());
+            try {
+                hit.target().hurt(hit.level().damageSources().mobAttack(hit.mon()), (float) hit.damage());
+            } finally {
+                MechCombat.POKEMON_PIERCE.remove();
+            }
+            ServerPlayer player = server.getPlayerList().getPlayer(hit.player());
+            if (player != null && hit.target().isDeadOrDying() && hit.xpPerKill() > 0) {
+                hit.mon().getPokemon().addExperienceWithPlayer(player, XP, hit.xpPerKill() + hit.mobLevel());
+            }
         }
     }
 

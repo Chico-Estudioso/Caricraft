@@ -34,6 +34,8 @@ public final class CaricraftClient implements ClientModInitializer {
         openPhoneKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.caricraft.open_phone", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEY_CATEGORY));
 
+        com.chicoestudioso.caricraft.block.CommunalChestBlock.setClientOpener(pos ->
+                com.chicoestudioso.caricraft.client.company.CommunalChestScreen.open());
         ClientTrash.register();
         com.chicoestudioso.caricraft.client.phone.MechTooltip.register();
         ClientSort.register();

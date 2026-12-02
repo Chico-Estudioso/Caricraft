@@ -53,11 +53,19 @@ public final class ChallengeGear {
     public static void apply(Mob mob, ChallengeScaling scaling, RandomSource random) {
         int level = Math.max(1, scaling.level());
         int gear = Math.max(1, scaling.gearLevel());
+        // En la superficie, como mucho hierro encantado (sin diamante ni netherita y con encantamientos moderados) hasta que el
+        // dúo sube de categoría.
+        CaricraftServer modNow = CaricraftServer.get();
+        boolean ironCap = scaling.tier() == com.chicoestudioso.caricraft.core.challenge.ChallengeTier.OVERWORLD
+                && (modNow == null || modNow.core().config().challenge.overworldIronCap);
         mob.setCanPickUpLoot(false);
         modifier(mob, Attributes.MAX_HEALTH, "challenge_health", scaling.healthFactor() - 1);
         modifier(mob, Attributes.ATTACK_DAMAGE, "challenge_damage", scaling.damageFactor() - 1);
         modifier(mob, Attributes.FOLLOW_RANGE, "challenge_follow", Math.min(1.5, 0.5 + 0.05 * level));
-        modifier(mob, Attributes.MOVEMENT_SPEED, "challenge_speed", Math.min(0.25, 0.02 * level));
+        // Velocidad: ninguna extra. Un mob más rápido desequilibra mucho las noches (lo pidió el servidor).
+        if (speedBonus(level) > 0) {
+            modifier(mob, Attributes.MOVEMENT_SPEED, "challenge_speed", speedBonus(level));
+        }
         modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "challenge_knockback", Math.min(0.6, 0.03 * level));
 
         EntityType<?> type = mob.getType();
@@ -65,24 +73,24 @@ public final class ChallengeGear {
         boolean skeleton = type == EntityType.SKELETON || type == EntityType.STRAY;
         if (zombie) {
             modifier(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, "challenge_reinforcements", Math.min(0.5, 0.02 * level));
-            armor(mob, gear, random);
+            armor(mob, gear, random, ironCap);
             if (type == EntityType.DROWNED && random.nextFloat() < 0.25f) {
                 ItemStack trident = new ItemStack(Items.TRIDENT);
                 if (gear >= 6) {
-                    enchant(mob, trident, Enchantments.IMPALING, Math.min(5, (gear - 4) / 2));
+                    enchant(mob, trident, Enchantments.IMPALING, Math.min(ironCap ? 2 : 5, (gear - 4) / 2));
                 }
                 equip(mob, EquipmentSlot.MAINHAND, trident);
             } else {
-                equip(mob, EquipmentSlot.MAINHAND, meleeWeapon(mob, gear, random));
+                equip(mob, EquipmentSlot.MAINHAND, meleeWeapon(mob, gear, random, ironCap));
             }
         } else if (skeleton) {
-            armor(mob, gear, random);
-            equip(mob, EquipmentSlot.MAINHAND, bow(mob, gear));
+            armor(mob, gear, random, ironCap);
+            equip(mob, EquipmentSlot.MAINHAND, bow(mob, gear, ironCap));
         }
 
         // Efectos permanentes. Las arañas los reciben antes (no llevan equipo).
+        // Sin efecto de Velocidad: antes daba hasta +40 % (y antes aún a las arañas), demasiado peligroso.
         int effectLevel = scaling.effectLevel() + ((type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) ? 2 : 0);
-        effect(mob, MobEffects.MOVEMENT_SPEED, effectLevel, 6, 14);
         effect(mob, MobEffects.DAMAGE_BOOST, effectLevel, 8, 16);
         effect(mob, MobEffects.DAMAGE_RESISTANCE, effectLevel, 10, 20);
         effect(mob, MobEffects.FIRE_RESISTANCE, effectLevel, 12, Integer.MAX_VALUE);
@@ -94,6 +102,11 @@ public final class ChallengeGear {
             mob.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, MobEffectInstance.INFINITE_DURATION, scaling.absorption() - 1, false, false));
         }
         mob.setHealth(mob.getMaxHealth());
+    }
+
+    /** Extra de velocidad de un mob del desafío: ninguno, a cualquier nivel (los mobs van a su velocidad normal). */
+    public static double speedBonus(int level) {
+        return 0;
     }
 
     /** Marca visual de élite: nombre visible y brillo. */
@@ -111,7 +124,10 @@ public final class ChallengeGear {
         }
     }
 
-    private static Tier tier(int level, RandomSource random) {
+    private static Tier tier(int level, RandomSource random, boolean ironCap) {
+        if (ironCap) {
+            return level >= 3 ? Tier.IRON : Tier.CHAIN;
+        }
         if (level >= 20) {
             return Tier.NETHERITE;
         }
@@ -127,17 +143,17 @@ public final class ChallengeGear {
         return level >= 3 ? Tier.IRON : Tier.CHAIN;
     }
 
-    private static void armor(Mob mob, int level, RandomSource random) {
+    private static void armor(Mob mob, int level, RandomSource random, boolean ironCap) {
         float chance = Math.min(1.0f, 0.25f + 0.15f * level);
         for (EquipmentSlot slot : ARMOR) {
             if (random.nextFloat() >= chance) {
                 continue;
             }
-            ItemStack piece = new ItemStack(armorPiece(slot, tier(level, random)));
+            ItemStack piece = new ItemStack(armorPiece(slot, tier(level, random, ironCap)));
             if (level >= 4) {
-                enchant(mob, piece, Enchantments.PROTECTION, Math.min(4, (level - 2) / 2));
+                enchant(mob, piece, Enchantments.PROTECTION, Math.min(ironCap ? 2 : 4, (level - 2) / 2));
             }
-            if (level >= 12) {
+            if (level >= 12 && !ironCap) {
                 enchant(mob, piece, Enchantments.THORNS, Math.min(3, (level - 8) / 4));
             }
             equip(mob, slot, piece);
@@ -173,9 +189,11 @@ public final class ChallengeGear {
         };
     }
 
-    private static ItemStack meleeWeapon(Mob mob, int level, RandomSource random) {
+    private static ItemStack meleeWeapon(Mob mob, int level, RandomSource random, boolean ironCap) {
         Item item;
-        if (level >= 20) {
+        if (ironCap) {
+            item = level <= 1 ? Items.STONE_SWORD : level >= 8 && random.nextBoolean() ? Items.IRON_AXE : Items.IRON_SWORD;
+        } else if (level >= 20) {
             item = random.nextBoolean() ? Items.NETHERITE_SWORD : Items.NETHERITE_AXE;
         } else if (level >= 15) {
             item = random.nextBoolean() ? Items.NETHERITE_SWORD : Items.DIAMOND_AXE;
@@ -193,24 +211,24 @@ public final class ChallengeGear {
         }
         ItemStack weapon = new ItemStack(item);
         if (level >= 4) {
-            enchant(mob, weapon, Enchantments.SHARPNESS, Math.min(5, (level - 2) / 2));
+            enchant(mob, weapon, Enchantments.SHARPNESS, Math.min(ironCap ? 2 : 5, (level - 2) / 2));
         }
         if (level >= 8) {
-            enchant(mob, weapon, Enchantments.FIRE_ASPECT, Math.min(2, (level - 4) / 4));
+            enchant(mob, weapon, Enchantments.FIRE_ASPECT, Math.min(ironCap ? 1 : 2, (level - 4) / 4));
         }
-        if (level >= 12) {
+        if (level >= 12 && !ironCap) {
             enchant(mob, weapon, Enchantments.KNOCKBACK, 1);
         }
         return weapon;
     }
 
-    private static ItemStack bow(Mob mob, int level) {
+    private static ItemStack bow(Mob mob, int level, boolean ironCap) {
         ItemStack bow = new ItemStack(Items.BOW);
         if (level >= 2) {
-            enchant(mob, bow, Enchantments.POWER, Math.min(5, level - 1));
+            enchant(mob, bow, Enchantments.POWER, Math.min(ironCap ? 2 : 5, level - 1));
         }
         if (level >= 5) {
-            enchant(mob, bow, Enchantments.PUNCH, Math.min(2, (level - 2) / 3));
+            enchant(mob, bow, Enchantments.PUNCH, Math.min(ironCap ? 1 : 2, (level - 2) / 3));
         }
         if (level >= 9) {
             enchant(mob, bow, Enchantments.FLAME, 1);

@@ -211,7 +211,50 @@ public final class ChallengeService {
 
     /** Nivel con el que aparecen ahora los mobs: nivel del grupo más la oleada (con el tope de los días de gracia). */
     public int effectiveLevel(Party party, int wave) {
-        return Math.min(graceCap(party), level(party) + (config.challenge.waves ? Math.max(0, Math.min(2, wave)) : 0));
+        return Math.min(graceCap(party), difficultyLevel(party) + (config.challenge.waves ? Math.max(0, Math.min(2, wave)) : 0));
+    }
+
+    // ------------------------------------------------------------------ valoración de las noches
+
+    /** Ajuste de dificultad mínimo y máximo que dan las valoraciones. */
+    public static final int MIN_ADJUST = -8;
+    public static final int MAX_ADJUST = 4;
+    /** Valoraciones posibles y cuánto mueven el ajuste. */
+    public static final java.util.Map<String, Integer> RATINGS = java.util.Map.of(
+            "muy_facil", 2, "facil", 1, "normal", 0, "dificil", -1, "muy_dificil", -2);
+
+    /** Nivel con el que salen los mobs: el del dúo más el ajuste de las valoraciones (al menos 1). */
+    public int difficultyLevel(Party party) {
+        return Math.max(1, level(party) + party.challenge().adjust);
+    }
+
+    /**
+     * Parte de los mobs del desafío que no llegan a aparecer: con el ajuste en negativo (noches valoradas difíciles), un 8 %
+     * menos por punto, hasta la mitad. Con el ajuste en positivo no aparecen más (se hacen más fuertes).
+     */
+    public double spawnSkipChance(Party party) {
+        int adjust = party.challenge().adjust;
+        return adjust >= 0 ? 0 : Math.min(0.5, 0.08 * -adjust);
+    }
+
+    /**
+     * El dúo valora la última noche: muy fácil y fácil la endurecen (+2 / +1), difícil y muy difícil la suavizan (−1 / −2).
+     * Una valoración por noche (la da el primero que conteste).
+     */
+    public ActionResult rate(Party party, String rating, String playerName) {
+        ChallengeState s = party.challenge();
+        Integer delta = RATINGS.get(rating);
+        if (delta == null) {
+            return ActionResult.fail("invalid_request");
+        }
+        if (s.ratePendingDay == ChallengeState.NONE) {
+            return ActionResult.fail("challenge_rate_none");
+        }
+        s.adjust = Math.max(MIN_ADJUST, Math.min(MAX_ADJUST, s.adjust + delta));
+        s.ratePendingDay = ChallengeState.NONE;
+        s.lastRating = rating;
+        s.ratedBy = playerName == null ? "" : playerName;
+        return ActionResult.ok("challenge_rated", "caricraft.challenge.rating." + rating, s.adjust);
     }
 
     /** Probabilidad de que un mob sea élite a este nivel. */
@@ -404,6 +447,9 @@ public final class ChallengeService {
         s.lastChallengeDay = day;
         s.scheduledDay = ChallengeState.NONE;
         s.forced = false;
+        if (config.challenge.nightRatings) {
+            s.ratePendingDay = day; // al amanecer, el dúo dice qué tal ha ido
+        }
         long bonus = 0;
         if (survived) {
             s.nightsCompleted++;
@@ -499,7 +545,7 @@ public final class ChallengeService {
     public Power power(Party party, int groupLevel) {
         ChallengeTier tier = tier(party);
         boolean grace = graceDaysLeft(party) > 0;
-        int level = Math.min(graceCap(party), Math.max(1, groupLevel));
+        int level = Math.min(graceCap(party), Math.max(1, groupLevel + party.challenge().adjust));
         return new Power(level, scaling(tier, level), eliteChance(level, tier), hordeChance(level, tier, grace), squadsPerNight(level),
                 squadSize(level));
     }

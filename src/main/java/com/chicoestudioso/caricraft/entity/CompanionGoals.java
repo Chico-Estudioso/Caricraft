@@ -49,9 +49,9 @@ final class CompanionGoals {
         return used;
     }
 
-    /** Guarda lo que pueda; lo que no quepa cae al suelo junto al compañero. */
+    /** Guarda lo que pueda; lo que no quepa cae al suelo junto al compañero. Su parte va antes al cofre comunitario. */
     static void store(CompanionEntity mob, List<ItemStack> stacks) {
-        for (ItemStack stack : stacks) {
+        for (ItemStack stack : com.chicoestudioso.caricraft.server.company.CompanyManager.onProduce(mob, stacks, true)) {
             ItemStack rest = mob.inventory.addItem(stack);
             if (!rest.isEmpty()) {
                 mob.spawnAtLocation(rest);
@@ -201,8 +201,32 @@ final class CompanionGoals {
 
     // ------------------------------------------------------------------ trabajar
 
+    /**
+     * Búsquedas de trabajo (recorrer la zona del puesto) como mucho por tick entre todos los vecinos: con muchos trabajadores,
+     * los demás esperan unos ticks en vez de dar un tirón.
+     */
+    private static final int SCANS_PER_TICK = 4;
+    private static long scanTick = Long.MIN_VALUE;
+    private static int scansThisTick;
+
+    static boolean takeScan(CompanionEntity mob) {
+        long tick = mob.level().getGameTime();
+        if (tick != scanTick) {
+            scanTick = tick;
+            scansThisTick = 0;
+        }
+        return scansThisTick++ < SCANS_PER_TICK;
+    }
+
     static final class Work extends Goal {
         private static final int SCAN = 12;
+        /** Sitios que se guardan de cada búsqueda (se gastan antes de volver a buscar). */
+        private static final int QUEUE = 32;
+        /** Sitios de trabajo de la última búsqueda, del más cercano al puesto al más lejano. */
+        private final java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        private String queueKind = "";
+        /** La última búsqueda se aplazó por falta de turno (no es que no haya trabajo). */
+        private boolean deferred;
         private final CompanionEntity mob;
         private BlockPos target;
         private ItemEntity item;
@@ -237,18 +261,22 @@ final class CompanionGoals {
             }
             // Si acaba de trabajar, busca enseguida lo siguiente; si no encontró nada, espera un poco.
             cooldown = mob.tickCount - mob.lastWork < 60 ? 2 : 40;
+            deferred = false;
             target = null;
             item = null;
             trunk.clear();
             switch (mob.profession()) {
-                case FARMER -> target = findCrop();
+                case FARMER -> target = next("crop", this::matureCrop, -3, 3);
                 case LUMBERJACK -> target = findTree();
                 case GATHERER -> item = findItem();
-                case FISHER -> target = findWater();
-                case MINER, QUARRYMAN -> target = findStone();
-                case APRICORN -> target = findApricorn();
+                case FISHER -> target = next("water", this::openWater, -3, 2);
+                case MINER, QUARRYMAN -> target = next("stone", this::exposedStone, -3, 3);
+                case APRICORN -> target = next("apricorn", pos -> ripeApricorn(mob.level().getBlockState(pos)), -3, 6);
                 default -> {
                 }
+            }
+            if (target == null && item == null && !deferred) {
+                cooldown = 40; // no hay nada que hacer: vuelve a mirar dentro de un rato
             }
             return target != null || item != null;
         }
@@ -327,24 +355,43 @@ final class CompanionGoals {
 
         // ---------------------------------------------------------------- granjero
 
-        private BlockPos findCrop() {
-            BlockPos best = null;
-            double bestDistance = Double.MAX_VALUE;
-            BlockPos origin = mob.workCenter();
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 3, SCAN))) {
-                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
-                    continue;
-                }
-                BlockState state = mob.level().getBlockState(pos);
-                if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {
-                    double distance = pos.distSqr(origin);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos.immutable();
-                    }
+        /**
+         * Siguiente sitio de trabajo: de la lista de la última búsqueda (si sigue valiendo) o, si se acabó, de una búsqueda
+         * nueva por la zona de su puesto (si hay turno de búsqueda en este tick; si no, lo intenta enseguida).
+         */
+        private BlockPos next(String kind, java.util.function.Predicate<BlockPos> valid, int below, int above) {
+            deferred = false;
+            if (!kind.equals(queueKind)) {
+                queue.clear();
+                queueKind = kind;
+            }
+            while (!queue.isEmpty()) {
+                BlockPos pos = queue.poll();
+                if (mob.atWork(pos) && mob.level().isLoaded(pos) && valid.test(pos)) {
+                    return pos;
                 }
             }
-            return best;
+            if (!takeScan(mob)) {
+                cooldown = 3; // sin turno de búsqueda en este tick: lo intenta enseguida
+                deferred = true;
+                return null;
+            }
+            BlockPos origin = mob.workCenter();
+            int r = mob.workplace() != null ? mob.workRadius : scan();
+            List<BlockPos> hits = new ArrayList<>();
+            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, below, -r), origin.offset(r, above, r))) {
+                if (mob.atWork(pos) && mob.level().isLoaded(pos) && valid.test(pos)) {
+                    hits.add(pos.immutable());
+                }
+            }
+            hits.sort(java.util.Comparator.comparingDouble(pos -> pos.distSqr(origin)));
+            queue.addAll(hits.subList(0, Math.min(QUEUE, hits.size())));
+            return queue.poll();
+        }
+
+        private boolean matureCrop(BlockPos pos) {
+            BlockState state = mob.level().getBlockState(pos);
+            return state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state);
         }
 
         private void harvest() {
@@ -375,29 +422,21 @@ final class CompanionGoals {
 
         /** Base de un árbol de verdad: troncos sobre tierra con hojas naturales (no puestas por un jugador) arriba. */
         private BlockPos findTree() {
-            BlockPos origin = mob.workCenter();
-            BlockPos best = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -2, -SCAN), origin.offset(scan(), 4, SCAN))) {
-                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
-                    continue;
+            // Primero bases con tronco sobre tierra; el árbol entero (más caro) solo se mira para la que toca.
+            for (int tries = 0; tries < QUEUE; tries++) {
+                BlockPos base = next("tree", pos -> mob.level().getBlockState(pos).is(BlockTags.LOGS)
+                        && mob.level().getBlockState(pos.below()).is(BlockTags.DIRT), -2, 4);
+                if (base == null) {
+                    return null;
                 }
-                BlockState state = mob.level().getBlockState(pos);
-                if (!state.is(BlockTags.LOGS) || !mob.level().getBlockState(pos.below()).is(BlockTags.DIRT)) {
-                    continue;
-                }
-                List<BlockPos> logs = naturalTrunk(pos.immutable());
+                List<BlockPos> logs = naturalTrunk(base);
                 if (!logs.isEmpty()) {
-                    double distance = pos.distSqr(origin);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos.immutable();
-                        trunk.clear();
-                        trunk.addAll(logs);
-                    }
+                    trunk.clear();
+                    trunk.addAll(logs);
+                    return base;
                 }
             }
-            return best;
+            return null;
         }
 
         private List<BlockPos> naturalTrunk(BlockPos base) {
@@ -473,8 +512,11 @@ final class CompanionGoals {
 
         private void pickUp() {
             if (item != null && item.isAlive()) {
-                ItemStack rest = mob.inventory.addItem(item.getItem().copy());
-                mob.take(item, item.getItem().getCount() - rest.getCount());
+                // Lo que recoge también deja su parte en el cofre comunitario (pero no cuenta para su ritmo fuera de carga).
+                int before = item.getItem().getCount();
+                List<ItemStack> kept = com.chicoestudioso.caricraft.server.company.CompanyManager.onProduce(mob, List.of(item.getItem().copy()), false);
+                ItemStack rest = kept.isEmpty() ? ItemStack.EMPTY : mob.inventory.addItem(kept.get(0));
+                mob.take(item, before - rest.getCount());
                 if (rest.isEmpty()) {
                     item.discard();
                 } else {
@@ -487,23 +529,8 @@ final class CompanionGoals {
 
         // ---------------------------------------------------------------- pescador
 
-        private BlockPos findWater() {
-            BlockPos origin = mob.workCenter();
-            BlockPos best = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 2, SCAN))) {
-                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
-                    continue;
-                }
-                if (mob.level().getFluidState(pos).is(Fluids.WATER) && mob.level().getBlockState(pos.above()).isAir()) {
-                    double distance = pos.distSqr(origin);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos.immutable();
-                    }
-                }
-            }
-            return best;
+        private boolean openWater(BlockPos pos) {
+            return mob.level().getFluidState(pos).is(Fluids.WATER) && mob.level().getBlockState(pos.above()).isAir();
         }
 
         private void fish() {
@@ -526,24 +553,8 @@ final class CompanionGoals {
         // ---------------------------------------------------------------- minero
 
         /** Piedra al descubierto dentro de la aldea (una cantera o la pared de una cueva). No la rompe. */
-        private BlockPos findStone() {
-            BlockPos origin = mob.workCenter();
-            BlockPos best = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -SCAN), origin.offset(scan(), 3, SCAN))) {
-                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
-                    continue;
-                }
-                BlockState state = mob.level().getBlockState(pos);
-                if (state.is(BlockTags.BASE_STONE_OVERWORLD) && exposed(pos)) {
-                    double distance = pos.distSqr(origin);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos.immutable();
-                    }
-                }
-            }
-            return best;
+        private boolean exposedStone(BlockPos pos) {
+            return mob.level().getBlockState(pos).is(BlockTags.BASE_STONE_OVERWORLD) && exposed(pos);
         }
 
         private boolean exposed(BlockPos pos) {
@@ -606,26 +617,6 @@ final class CompanionGoals {
         // ---------------------------------------------------------------- recolector de bonguris (CobbleCari)
 
         /** Bonguri maduro (bloque {@code cobblemon:*_apricorn} con la edad al máximo) en su bonguriera. */
-        private BlockPos findApricorn() {
-            BlockPos origin = mob.workCenter();
-            BlockPos best = null;
-            double bestDistance = Double.MAX_VALUE;
-            for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-scan(), -3, -scan()), origin.offset(scan(), 6, scan()))) {
-                if (!mob.atWork(pos) || !mob.level().isLoaded(pos)) {
-                    continue;
-                }
-                BlockState state = mob.level().getBlockState(pos);
-                if (ripeApricorn(state)) {
-                    double distance = pos.distSqr(mob.blockPosition());
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = pos.immutable();
-                    }
-                }
-            }
-            return best;
-        }
-
         private static boolean ripeApricorn(BlockState state) {
             net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
             if (!"cobblemon".equals(id.getNamespace()) || !id.getPath().endsWith("_apricorn")) {

@@ -37,8 +37,12 @@ class EliteShopTest {
         }
     }
 
+    /** Tienda Élite de pago y con bloqueos por categoría (como antes de la v4 de la configuración). */
     private static TestFixture withShop() {
-        TestFixture f = TestFixture.withMissions(List.of());
+        TestFixture f = TestFixture.withMissions(List.of(), config -> {
+            config.elite.unlockedFromStart = false;
+            config.elite.tierGating = true;
+        });
         f.core.elite().setCatalog(defaultCatalog());
         return f;
     }
@@ -226,7 +230,7 @@ class EliteShopTest {
         List<EliteOffer> given = new ArrayList<>();
         long before = f.balance(f.alice);
         assertTrue(elite.buy(f.state, f.alice, "espada_netherita", given::add).success());
-        assertEquals(before - 6500, f.balance(f.alice));
+        assertEquals(before - 6000, f.balance(f.alice));
         assertEquals("espada_netherita", given.get(0).id());
         assertEquals("caricraft.result.elite_sold_out", elite.buy(f.state, f.alice, "espada_netherita", given::add).key());
 
@@ -266,6 +270,8 @@ class EliteShopTest {
     void priceMultiplierAndPersistence() {
         TestFixture f = new TestFixture();
         f.config.elite.priceMultiplier = 0.5;
+        f.config.elite.unlockedFromStart = false;
+        f.config.elite.tierGating = true;
         f.core = new CaricraftCore(f.state, f.config, TestFixture.defaultCatalog(true), f.clock);
         f.core.onPlayerJoin(f.alice, "Alice");
         f.core.elite().setCatalog(defaultCatalog());
@@ -280,5 +286,23 @@ class EliteShopTest {
         assertFalse(party.elitePurchases().isEmpty());
         assertTrue(party.ownedApps().contains(AppCatalog.ELITE));
         assertNotNull(party.elitePurchases().get(f.core.elite().week() + ":especial_totem"));
+    }
+
+    @Test
+    void byDefaultTheShopComesBuiltInWithEverythingForSale() {
+        TestFixture f = TestFixture.withMissions(List.of());
+        f.core.elite().setCatalog(defaultCatalog());
+        Party party = f.state.partyOf(f.alice);
+        // De serie: sin comprarla, sin las demás apps y sin categoría del desafío, todo a la venta.
+        assertTrue(f.core.shop().hasApp(party, AppCatalog.ELITE));
+        assertEquals(0, f.core.shop().catalog().get(AppCatalog.ELITE).orElseThrow().price());
+        f.give(f.alice, 100_000);
+        long before = party.wallet().balance();
+        assertTrue(f.core.elite().buy(f.state, f.alice, "libro_reparacion", offer -> { }).success());
+        assertEquals(before - 1200, party.wallet().balance());
+        assertTrue(f.core.elite().buy(f.state, f.alice, "elitros", offer -> { }).success());
+        assertEquals(before - 1200 - 16000, party.wallet().balance());
+        assertEquals(1, com.chicoestudioso.caricraft.core.quests.QuestStats.STATS.stream()
+                .filter(s -> s.key().equals("elite_owned")).findFirst().orElseThrow().source().applyAsLong(party));
     }
 }

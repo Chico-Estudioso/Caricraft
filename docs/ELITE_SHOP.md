@@ -6,7 +6,7 @@ App de pago del CariPhone para **gastar los Carins que sobran** en objetos de Mi
 
 ## Cómo funciona
 
-- Se desbloquea comprando la app **Tienda Élite** en la tienda del CariPhone por **2.000 Carins** (una vez para todo el dúo). Sale en el inicio, en «Día a día».
+- **Viene de serie** desde la configuración v4 (`elite.unlockedFromStart`): no hay que comprarla ni tener las demás apps. Sale en el inicio, en «Día a día». Con `unlockedFromStart: false` vuelve a ser una app de **2.000 Carins** que pide todas las demás.
 - Es **la última app**: la tienda solo la vende cuando el dúo ya tiene **todas las demás apps de pago** (hoy Crónicas, Exploración, Estadísticas, CariLens, TP Dúo, CariCamp, CariBox y Hucha). Mientras falte alguna, la ficha de la app y la tienda dicen cuáles faltan.
 - La lista no está escrita a mano: se calcula con el catálogo de apps. Si en el futuro se añade una app nueva, los dúos que aún no tengan la Élite también la necesitarán, pero **a quien ya la compró no se le vuelve a bloquear** (la propiedad se comprueba antes que los requisitos). Las apps desactivadas en la configuración, las gratuitas, las «próximamente» y las mejoras no cuentan.
 - Tiene un **catálogo fijo** de 135 artículos en cuatro pestañas: Equipo, Libros, Granel y Raros (especiales). A diferencia del Mercado, no rota cada día.
@@ -30,7 +30,13 @@ Cada artículo pertenece a un nivel que sigue la **categoría del Desafío Dúo*
 - Lo del nivel siguiente se ve en la tienda, apagado y con el botón «Bloqueado». La cabecera dice qué falta («se abre cuando alguien del dúo entre en el End»).
 - Comprarlo antes de tiempo lo rechaza el servidor sin cobrar nada («Eso se desbloquea en la categoría Fin del Desafío Dúo»).
 - Lo más potente cuesta más que antes (espada de netherita 6.500, peto 7.000, élitros 9.000, tótem 3.000, faro 11.000), y lo de la superficie es barato (de 100 a 900 Carins), para que la tienda ayude desde el principio sin regalar el final.
-- Con `elite.tierGating: false`, o con las categorías del desafío desactivadas (`challenge.tiers: false`), todo está a la venta desde el principio.
+- **Por defecto todo está a la venta desde el principio** (`elite.tierGating: false`, desde la configuración v4; los servidores que tenían `true` se migran a `false`). Con `true`, lo del Infierno y el Fin se desbloquea con la categoría del desafío.
+- **Precios v4**:
+  - bajan los libros, sobre todo los clave: Reparación 1.200, Fortuna III 900, Botín III 900, Irrompibilidad III 450, Protección IV 550, Afilado V 900, Eficiencia V 900;
+  - las herramientas y armaduras que los llevan, un poco (un 5-10 %);
+  - suben los de final de partida: élitros 16.000, 4 lingotes de netherita 9.500, 64 diamantes 7.500, 64 frascos de experiencia 2.600, 64 cohetes 900 y 16 manzanas doradas 2.000;
+  - en la tienda en ₽ del CobbleCentro suben los objetos de Cobblemon más fuertes: Master Ball 250.000, Parche de habilidad 75.000, Cápsula de habilidad 25.000, 5 caramelos raros 20.000 y 3 caramelos XL 22.000;
+  - en el Mercado: caramelo raro 350, cápsula de habilidad 1.200 y 2 caramelos M 120 Carins.
 
 ## Cambio de monedas
 
@@ -63,7 +69,8 @@ En `config/caricraft.json`:
 |---|---|---|
 | `elite.enabled` | `true` | Activa la app y la tienda. |
 | `elite.priceMultiplier` | `1.0` | Multiplica todos los precios de la tienda (de 0,1 a 10). |
-| `elite.tierGating` | `true` | Lo del Infierno y del Fin solo se vende al llegar a esa categoría del desafío. |
+| `elite.tierGating` | `false` | Si es `true`, lo del Infierno y del Fin solo se vende al llegar a esa categoría del desafío. |
+| `elite.unlockedFromStart` | `true` | La tienda viene de serie; con `false`, es una app de 2.000 Carins que pide las demás. |
 | `prices.elite` | `2000` | Precio de la app (igual que el resto de apps). |
 | `elite.exchange.enabled` | `true` | Activa el cambio de monedas. |
 | `elite.exchange.emeraldBuy` / `emeraldSell` | `15` / `8` | Carins por esmeralda al comprar y al vender. |
@@ -75,7 +82,7 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 
 ```json
 {"offers": [
-  {"id": "espada_netherita", "category": "equipo", "tier": "end", "item": "minecraft:netherite_sword", "count": 1, "price": 6500,
+  {"id": "espada_netherita", "category": "equipo", "tier": "end", "item": "minecraft:netherite_sword", "count": 1, "price": 6000,
     "weeklyStock": 1, "enchantments": {"minecraft:sharpness": 5, "minecraft:mending": 1}},
   {"id": "pocion_resistencia_fuego", "category": "especiales", "tier": "nether", "item": "minecraft:potion", "count": 3,
     "price": 600, "weeklyStock": 3, "potion": "minecraft:long_fire_resistance"}
@@ -110,10 +117,10 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 | Superficie | `cana` | `fishing_rod` | 1 | 250 | 1 | Suerte marina II, Atracción II, Irrompibilidad II |
 | Superficie | `espada_diamante_basica` | `diamond_sword` | 1 | 900 | 1 | Afilado II, Irrompibilidad II |
 | Superficie | `pico_diamante_basico` | `diamond_pickaxe` | 1 | 900 | 1 | Eficiencia III, Irrompibilidad II |
-| Infierno | `espada_diamante` | `diamond_sword` | 1 | 1.800 | 1 | Afilado IV, Botín II, Irrompibilidad III |
-| Infierno | `hacha_diamante` | `diamond_axe` | 1 | 1.500 | 1 | Afilado III, Eficiencia IV, Irrompibilidad III |
-| Infierno | `pico_diamante` | `diamond_pickaxe` | 1 | 1.800 | 1 | Eficiencia IV, Fortuna II, Irrompibilidad III |
-| Infierno | `pico_seda` | `diamond_pickaxe` | 1 | 1.700 | 1 | Eficiencia IV, Toque de seda, Irrompibilidad III |
+| Infierno | `espada_diamante` | `diamond_sword` | 1 | 1.650 | 1 | Afilado IV, Botín II, Irrompibilidad III |
+| Infierno | `hacha_diamante` | `diamond_axe` | 1 | 1.400 | 1 | Afilado III, Eficiencia IV, Irrompibilidad III |
+| Infierno | `pico_diamante` | `diamond_pickaxe` | 1 | 1.650 | 1 | Eficiencia IV, Fortuna II, Irrompibilidad III |
+| Infierno | `pico_seda` | `diamond_pickaxe` | 1 | 1.550 | 1 | Eficiencia IV, Toque de seda, Irrompibilidad III |
 | Infierno | `pala_diamante` | `diamond_shovel` | 1 | 900 | 1 | Eficiencia IV, Irrompibilidad III |
 | Infierno | `casco_diamante` | `diamond_helmet` | 1 | 1.400 | 1 | Protección III, Respiración II, Irrompibilidad II |
 | Infierno | `peto_diamante` | `diamond_chestplate` | 1 | 1.900 | 1 | Protección III, Irrompibilidad III |
@@ -123,64 +130,64 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 | Infierno | `arco_poder` | `bow` | 1 | 1.300 | 1 | Poder IV, Retroceso I, Fuego, Irrompibilidad III |
 | Infierno | `ballesta` | `crossbow` | 1 | 1.100 | 1 | Carga rápida II, Perforación III, Irrompibilidad III |
 | Infierno | `tridente` | `trident` | 1 | 2.600 | 1 | Lealtad III, Empalamiento III, Irrompibilidad III |
-| Fin | `espada_netherita` | `netherite_sword` | 1 | 6.500 | 1 | Afilado V, Botín III, Aspecto ígneo II, Filo arrasador III, Irrompibilidad III, Reparación |
-| Fin | `hacha_netherita` | `netherite_axe` | 1 | 5.500 | 1 | Afilado V, Eficiencia V, Irrompibilidad III, Reparación |
-| Fin | `pico_netherita` | `netherite_pickaxe` | 1 | 6.500 | 1 | Eficiencia V, Fortuna III, Irrompibilidad III, Reparación |
-| Fin | `pico_netherita_seda` | `netherite_pickaxe` | 1 | 6.000 | 1 | Eficiencia V, Toque de seda, Irrompibilidad III, Reparación |
-| Fin | `pala_netherita` | `netherite_shovel` | 1 | 3.000 | 1 | Eficiencia V, Irrompibilidad III, Reparación |
-| Fin | `azada_netherita` | `netherite_hoe` | 1 | 2.200 | 1 | Eficiencia V, Fortuna III, Irrompibilidad III, Reparación |
-| Fin | `casco_netherita` | `netherite_helmet` | 1 | 6.000 | 1 | Protección IV, Respiración III, Afinidad acuática, Irrompibilidad III, Reparación |
-| Fin | `peto_netherita` | `netherite_chestplate` | 1 | 7.000 | 1 | Protección IV, Irrompibilidad III, Reparación |
-| Fin | `grebas_netherita` | `netherite_leggings` | 1 | 6.500 | 1 | Protección IV, Sigilo rápido III, Irrompibilidad III, Reparación |
-| Fin | `botas_netherita` | `netherite_boots` | 1 | 6.000 | 1 | Protección IV, Caída de pluma IV, Agilidad acuática III, Irrompibilidad III, Reparación |
-| Fin | `arco_infinito` | `bow` | 1 | 3.200 | 1 | Poder V, Retroceso II, Fuego, Infinidad, Irrompibilidad III |
-| Fin | `ballesta_maestra` | `crossbow` | 1 | 2.800 | 1 | Carga rápida III, Multidisparo, Irrompibilidad III, Reparación |
-| Fin | `tridente_maestro` | `trident` | 1 | 5.000 | 1 | Lealtad III, Empalamiento V, Irrompibilidad III, Reparación |
-| Fin | `elitros` | `elytra` | 1 | 9.000 | 1 | Irrompibilidad III, Reparación |
-| Fin | `cana_maestra` | `fishing_rod` | 1 | 1.500 | 1 | Suerte marina III, Atracción III, Irrompibilidad III, Reparación |
-| Fin | `escudo_maestro` | `shield` | 1 | 1.200 | 1 | Irrompibilidad III, Reparación |
+| Fin | `espada_netherita` | `netherite_sword` | 1 | 6.000 | 1 | Afilado V, Botín III, Aspecto ígneo II, Filo arrasador III, Irrompibilidad III, Reparación |
+| Fin | `hacha_netherita` | `netherite_axe` | 1 | 5.000 | 1 | Afilado V, Eficiencia V, Irrompibilidad III, Reparación |
+| Fin | `pico_netherita` | `netherite_pickaxe` | 1 | 5.800 | 1 | Eficiencia V, Fortuna III, Irrompibilidad III, Reparación |
+| Fin | `pico_netherita_seda` | `netherite_pickaxe` | 1 | 5.500 | 1 | Eficiencia V, Toque de seda, Irrompibilidad III, Reparación |
+| Fin | `pala_netherita` | `netherite_shovel` | 1 | 2.700 | 1 | Eficiencia V, Irrompibilidad III, Reparación |
+| Fin | `azada_netherita` | `netherite_hoe` | 1 | 2.000 | 1 | Eficiencia V, Fortuna III, Irrompibilidad III, Reparación |
+| Fin | `casco_netherita` | `netherite_helmet` | 1 | 5.600 | 1 | Protección IV, Respiración III, Afinidad acuática, Irrompibilidad III, Reparación |
+| Fin | `peto_netherita` | `netherite_chestplate` | 1 | 6.500 | 1 | Protección IV, Irrompibilidad III, Reparación |
+| Fin | `grebas_netherita` | `netherite_leggings` | 1 | 6.000 | 1 | Protección IV, Sigilo rápido III, Irrompibilidad III, Reparación |
+| Fin | `botas_netherita` | `netherite_boots` | 1 | 5.600 | 1 | Protección IV, Caída de pluma IV, Agilidad acuática III, Irrompibilidad III, Reparación |
+| Fin | `arco_infinito` | `bow` | 1 | 2.900 | 1 | Poder V, Retroceso II, Fuego, Infinidad, Irrompibilidad III |
+| Fin | `ballesta_maestra` | `crossbow` | 1 | 2.600 | 1 | Carga rápida III, Multidisparo, Irrompibilidad III, Reparación |
+| Fin | `tridente_maestro` | `trident` | 1 | 4.700 | 1 | Lealtad III, Empalamiento V, Irrompibilidad III, Reparación |
+| Fin | `elitros` | `elytra` | 1 | 16.000 | 1 | Irrompibilidad III, Reparación |
+| Fin | `cana_maestra` | `fishing_rod` | 1 | 1.300 | 1 | Suerte marina III, Atracción III, Irrompibilidad III, Reparación |
+| Fin | `escudo_maestro` | `shield` | 1 | 1.000 | 1 | Irrompibilidad III, Reparación |
 
 ### Libros encantados
 
 | Nivel | Artículo | Objeto | Cantidad | Precio | Límite | Encantamientos |
 |---|---|---|---|---|---|---|
-| Superficie | `libro_proteccion_2` | `enchanted_book` | 1 | 250 | 3 | Protección II |
-| Superficie | `libro_afilado_2` | `enchanted_book` | 1 | 250 | 3 | Afilado II |
-| Superficie | `libro_eficiencia_3` | `enchanted_book` | 1 | 300 | 3 | Eficiencia III |
-| Superficie | `libro_irrompibilidad_2` | `enchanted_book` | 1 | 300 | 3 | Irrompibilidad II |
-| Superficie | `libro_caida_pluma_2` | `enchanted_book` | 1 | 200 | 3 | Caída de pluma II |
-| Superficie | `libro_poder_2` | `enchanted_book` | 1 | 200 | 3 | Poder II |
-| Superficie | `libro_respiracion_2` | `enchanted_book` | 1 | 200 | 2 | Respiración II |
-| Superficie | `libro_afinidad_acuatica` | `enchanted_book` | 1 | 150 | 2 | Afinidad acuática |
-| Superficie | `libro_atraccion_2` | `enchanted_book` | 1 | 150 | 2 | Atracción II |
-| Infierno | `libro_proteccion` | `enchanted_book` | 1 | 800 | 3 | Protección IV |
-| Infierno | `libro_proteccion_fuego` | `enchanted_book` | 1 | 600 | 3 | Protección contra el fuego IV |
-| Infierno | `libro_afilado` | `enchanted_book` | 1 | 700 | 3 | Afilado IV |
-| Infierno | `libro_eficiencia` | `enchanted_book` | 1 | 700 | 3 | Eficiencia IV |
-| Infierno | `libro_irrompibilidad` | `enchanted_book` | 1 | 800 | 3 | Irrompibilidad III |
-| Infierno | `libro_fortuna_2` | `enchanted_book` | 1 | 900 | 2 | Fortuna II |
-| Infierno | `libro_botin_2` | `enchanted_book` | 1 | 900 | 2 | Botín II |
-| Infierno | `libro_toque_seda` | `enchanted_book` | 1 | 1.000 | 2 | Toque de seda |
-| Infierno | `libro_caida_pluma` | `enchanted_book` | 1 | 700 | 2 | Caída de pluma IV |
-| Infierno | `libro_agilidad_acuatica` | `enchanted_book` | 1 | 700 | 2 | Agilidad acuática III |
-| Infierno | `libro_poder` | `enchanted_book` | 1 | 700 | 2 | Poder IV |
-| Infierno | `libro_respiracion` | `enchanted_book` | 1 | 500 | 2 | Respiración III |
-| Infierno | `libro_lealtad` | `enchanted_book` | 1 | 600 | 2 | Lealtad III |
-| Infierno | `libro_espinas_2` | `enchanted_book` | 1 | 600 | 2 | Espinas II |
-| Infierno | `libro_aspecto_igneo` | `enchanted_book` | 1 | 700 | 2 | Aspecto ígneo II |
-| Infierno | `libro_carga_rapida` | `enchanted_book` | 1 | 600 | 2 | Carga rápida III |
-| Fin | `libro_reparacion` | `enchanted_book` | 1 | 2.500 | 2 | Reparación |
-| Fin | `libro_fortuna` | `enchanted_book` | 1 | 2.000 | 2 | Fortuna III |
-| Fin | `libro_botin` | `enchanted_book` | 1 | 2.000 | 2 | Botín III |
-| Fin | `libro_afilado_5` | `enchanted_book` | 1 | 1.500 | 2 | Afilado V |
-| Fin | `libro_eficiencia_5` | `enchanted_book` | 1 | 1.500 | 2 | Eficiencia V |
-| Fin | `libro_poder_5` | `enchanted_book` | 1 | 1.400 | 2 | Poder V |
-| Fin | `libro_infinidad` | `enchanted_book` | 1 | 1.500 | 1 | Infinidad |
-| Fin | `libro_sigilo_rapido` | `enchanted_book` | 1 | 2.000 | 1 | Sigilo rápido III |
-| Fin | `libro_velocidad_almas` | `enchanted_book` | 1 | 1.300 | 1 | Velocidad de almas III |
-| Fin | `libro_paso_helado` | `enchanted_book` | 1 | 1.000 | 1 | Paso helado II |
-| Fin | `libro_empalamiento` | `enchanted_book` | 1 | 1.200 | 1 | Empalamiento V |
-| Fin | `libro_espinas` | `enchanted_book` | 1 | 1.000 | 1 | Espinas III |
+| Superficie | `libro_proteccion_2` | `enchanted_book` | 1 | 200 | 3 | Protección II |
+| Superficie | `libro_afilado_2` | `enchanted_book` | 1 | 200 | 3 | Afilado II |
+| Superficie | `libro_eficiencia_3` | `enchanted_book` | 1 | 240 | 3 | Eficiencia III |
+| Superficie | `libro_irrompibilidad_2` | `enchanted_book` | 1 | 220 | 3 | Irrompibilidad II |
+| Superficie | `libro_caida_pluma_2` | `enchanted_book` | 1 | 160 | 3 | Caída de pluma II |
+| Superficie | `libro_poder_2` | `enchanted_book` | 1 | 160 | 3 | Poder II |
+| Superficie | `libro_respiracion_2` | `enchanted_book` | 1 | 160 | 2 | Respiración II |
+| Superficie | `libro_afinidad_acuatica` | `enchanted_book` | 1 | 120 | 2 | Afinidad acuática |
+| Superficie | `libro_atraccion_2` | `enchanted_book` | 1 | 120 | 2 | Atracción II |
+| Infierno | `libro_proteccion` | `enchanted_book` | 1 | 550 | 3 | Protección IV |
+| Infierno | `libro_proteccion_fuego` | `enchanted_book` | 1 | 420 | 3 | Protección contra el fuego IV |
+| Infierno | `libro_afilado` | `enchanted_book` | 1 | 500 | 3 | Afilado IV |
+| Infierno | `libro_eficiencia` | `enchanted_book` | 1 | 500 | 3 | Eficiencia IV |
+| Infierno | `libro_irrompibilidad` | `enchanted_book` | 1 | 450 | 3 | Irrompibilidad III |
+| Infierno | `libro_fortuna_2` | `enchanted_book` | 1 | 500 | 2 | Fortuna II |
+| Infierno | `libro_botin_2` | `enchanted_book` | 1 | 500 | 2 | Botín II |
+| Infierno | `libro_toque_seda` | `enchanted_book` | 1 | 600 | 2 | Toque de seda |
+| Infierno | `libro_caida_pluma` | `enchanted_book` | 1 | 450 | 2 | Caída de pluma IV |
+| Infierno | `libro_agilidad_acuatica` | `enchanted_book` | 1 | 480 | 2 | Agilidad acuática III |
+| Infierno | `libro_poder` | `enchanted_book` | 1 | 500 | 2 | Poder IV |
+| Infierno | `libro_respiracion` | `enchanted_book` | 1 | 350 | 2 | Respiración III |
+| Infierno | `libro_lealtad` | `enchanted_book` | 1 | 420 | 2 | Lealtad III |
+| Infierno | `libro_espinas_2` | `enchanted_book` | 1 | 420 | 2 | Espinas II |
+| Infierno | `libro_aspecto_igneo` | `enchanted_book` | 1 | 480 | 2 | Aspecto ígneo II |
+| Infierno | `libro_carga_rapida` | `enchanted_book` | 1 | 420 | 2 | Carga rápida III |
+| Fin | `libro_reparacion` | `enchanted_book` | 1 | 1.200 | 2 | Reparación |
+| Fin | `libro_fortuna` | `enchanted_book` | 1 | 900 | 2 | Fortuna III |
+| Fin | `libro_botin` | `enchanted_book` | 1 | 900 | 2 | Botín III |
+| Fin | `libro_afilado_5` | `enchanted_book` | 1 | 900 | 2 | Afilado V |
+| Fin | `libro_eficiencia_5` | `enchanted_book` | 1 | 900 | 2 | Eficiencia V |
+| Fin | `libro_poder_5` | `enchanted_book` | 1 | 850 | 2 | Poder V |
+| Fin | `libro_infinidad` | `enchanted_book` | 1 | 900 | 1 | Infinidad |
+| Fin | `libro_sigilo_rapido` | `enchanted_book` | 1 | 1.300 | 1 | Sigilo rápido III |
+| Fin | `libro_velocidad_almas` | `enchanted_book` | 1 | 900 | 1 | Velocidad de almas III |
+| Fin | `libro_paso_helado` | `enchanted_book` | 1 | 700 | 1 | Paso helado II |
+| Fin | `libro_empalamiento` | `enchanted_book` | 1 | 800 | 1 | Empalamiento V |
+| Fin | `libro_espinas` | `enchanted_book` | 1 | 700 | 1 | Espinas III |
 
 ### Recursos a granel
 
@@ -207,10 +214,10 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 | Infierno | `granel_bolas_slime` | `slime_ball` | 32 | 300 | 3 |  |
 | Infierno | `granel_esmeraldas` | `emerald` | 32 | 1.400 | 2 |  |
 | Infierno | `granel_experiencia_32` | `experience_bottle` | 32 | 800 | 2 |  |
-| Fin | `granel_diamantes` | `diamond` | 64 | 6.000 | 1 |  |
-| Fin | `granel_netherita` | `netherite_ingot` | 4 | 7.000 | 1 |  |
-| Fin | `granel_experiencia` | `experience_bottle` | 64 | 2.000 | 1 |  |
-| Fin | `granel_cohetes` | `firework_rocket` | 64 | 600 | 3 |  |
+| Fin | `granel_diamantes` | `diamond` | 64 | 7.500 | 1 |  |
+| Fin | `granel_netherita` | `netherite_ingot` | 4 | 9.500 | 1 |  |
+| Fin | `granel_experiencia` | `experience_bottle` | 64 | 2.600 | 1 |  |
+| Fin | `granel_cohetes` | `firework_rocket` | 64 | 900 | 3 |  |
 
 ### Especiales
 
@@ -228,7 +235,7 @@ El catálogo se puede sustituir con `config/caricraft_elite.json`, con el mismo 
 | Infierno | `pocion_regeneracion` | `potion` | 3 | 600 | 3 | poción long_regeneration |
 | Infierno | `pocion_fuerza` | `potion` | 3 | 700 | 3 | poción long_strength |
 | Infierno | `pocion_vision_nocturna` | `potion` | 3 | 400 | 3 | poción long_night_vision |
-| Infierno | `especial_manzanas_doradas` | `golden_apple` | 16 | 1.600 | 2 |  |
+| Infierno | `especial_manzanas_doradas` | `golden_apple` | 16 | 2.000 | 2 |  |
 | Infierno | `especial_varas_blaze` | `blaze_rod` | 16 | 1.000 | 3 |  |
 | Infierno | `especial_lagrimas_ghast` | `ghast_tear` | 4 | 800 | 2 |  |
 | Infierno | `especial_esponjas` | `sponge` | 8 | 900 | 2 |  |

@@ -12,7 +12,7 @@ import com.chicoestudioso.caricraft.core.quests.QuestText;
  * y, por tanto, el progreso guardado de los jugadores).
  */
 public final class CaricraftQuestBook {
-    public static final int VERSION = 8;
+    public static final int VERSION = 9;
 
     private CaricraftQuestBook() {
     }
@@ -60,6 +60,9 @@ public final class CaricraftQuestBook {
         ExtraChapters.addBannersAndLeague(book, centro, anchors);
         CompanyChapters.add(book, company, anchors);
         CaritechChapters.add(book, caritech, anchors, oritech);
+        V9Chapters.addCaritech4(book, caritech, anchors);
+        V9Chapters.addCasino(book, company, anchors);
+        V9Chapters.addStore(book, company, anchors);
         AdventureChapters.add(book, adventure, anchors);
         WorldChapters.add(book, world, anchors);
         HomeChapters.add(book, home, anchors);

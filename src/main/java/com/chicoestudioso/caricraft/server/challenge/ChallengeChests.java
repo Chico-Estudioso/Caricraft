@@ -314,7 +314,7 @@ public final class ChallengeChests {
             CaricraftMod.LOGGER.debug("No se encontró sitio para un cofre del desafío cerca de {}", anchor.getGameProfile().getName());
             return false;
         }
-        int level = mod.core().challenge().level(party);
+        int level = mod.core().challenge().difficultyLevel(party);
         boolean cobblemon = CobblemonCompat.backend() != null;
         Kind chosen = kind != null ? kind
                 : cobblemon && random.nextDouble() < config(mod).chestGuardianChance ? Kind.GUARDIAN : Kind.AMBUSH;

@@ -23,6 +23,9 @@ public final class TownMarket {
     long blackUntil;
     boolean blackFlawless;
     final List<BlackOffer> black = new ArrayList<>();
+    /** Día de juego y Carins que el mercader extranjero ha pagado ese día (tiene tope diario). */
+    long foreignDay = Long.MIN_VALUE;
+    long foreignSold;
 
     /**
      * Rareza del mercado negro.
@@ -71,6 +74,20 @@ public final class TownMarket {
 
     public List<BlackOffer> black() {
         return black;
+    }
+
+    public long foreignDay() {
+        return foreignDay;
+    }
+
+    public long foreignSold() {
+        return foreignSold;
+    }
+
+    /** Solo para cargar desde disco. */
+    public void restoreForeign(long day, long sold) {
+        this.foreignDay = day;
+        this.foreignSold = Math.max(0, sold);
     }
 
     /** Solo para cargar desde disco. */

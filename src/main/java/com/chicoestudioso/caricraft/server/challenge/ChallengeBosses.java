@@ -203,7 +203,8 @@ public final class ChallengeBosses {
             if (mob instanceof net.minecraft.world.entity.monster.Zombie zombie) {
                 zombie.setBaby(false);
             }
-            int gearLevel = Math.min(mod.core().config().challenge.maxLevel, milestone + 5);
+            // Las valoraciones de las noches también suavizan (o endurecen) el equipo del jefe.
+            int gearLevel = Math.max(1, Math.min(mod.core().config().challenge.maxLevel, milestone + 5 + party.challenge().adjust()));
             ChallengeService service = mod.core().challenge();
             ChallengeGear.apply(mob, service.scaling(service.tier(party), gearLevel), random);
             if (mob.getType() == EntityType.DROWNED) {

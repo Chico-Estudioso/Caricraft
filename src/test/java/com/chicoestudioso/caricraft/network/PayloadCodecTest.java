@@ -78,7 +78,8 @@ class PayloadCodecTest {
                         new PhoneSnapshot.TierView(true, "nether", 0, 10, 0, 15, 3.15, 1.6, 1.5),
                         new PhoneSnapshot.PowerView(new PhoneSnapshot.PowerStep(4, 1.48, 1.32, 4, 4, 0, false, 0.08, 0.12, 1, 3),
                                 new PhoneSnapshot.PowerStep(5, 1.6, 1.4, 5, 5, 0, false, 0.09, 0.15, 1, 4), 1.34, 1.42, 1, 2, 2, 3, 90,
-                                false, 0)),
+                                false, 0),
+                        new PhoneSnapshot.RatingView(true, -2, -8, 4, "dificil", "Alice", 0.16)),
                 new PhoneSnapshot.MarketView(true, 1000L, List.of(new PhoneSnapshot.OfferView("iron", "minecraft:iron_ingot", 8, 30, 3, 3, "vanilla"))),
                 new PhoneSnapshot.CobbleverseView(true, 12_300, true, true, 86_400_000L, true,
                         List.of(new PhoneSnapshot.CvOfferView("eevee_extremespeed", "cobblemon:premier_ball", null, 1, List.of("eevee"), 15,
@@ -145,7 +146,8 @@ class PayloadCodecTest {
                         200, 8, 10, List.of(new PhoneSnapshot.CompanionView("00000000-0000-0000-0000-000000000042", "Lucía", true, 77L, "farmer",
                                 25, "acquaintance", false, true, false, 0, 30, 3, "funny", "Alex", true, false, 0, false, List.of(), 12, 7, 0)),
                         new PhoneSnapshot.TownView(true, "Alex", true, 1000L, 2, 4, 3, 5, 10, 15, 120, 4000, 0, 500, true, 8, 60, 3, 50, 0.1,
-                                List.of(new PhoneSnapshot.DayLogView(20000, 40, 4, 12, 0)), List.of(new PhoneSnapshot.JobView("farmer", 2, 18)), "Sam"),
+                                List.of(new PhoneSnapshot.DayLogView(20000, 40, 4, 12, 0)), List.of(new PhoneSnapshot.JobView("farmer", 2, 18)), "Sam",
+                                new PhoneSnapshot.StoreView(3, 520, 40, 20000, 48, 72, 10, true)),
                         new PhoneSnapshot.FamilyView("Lucía", true, "00000000-0000-0000-0000-000000000042", 1000L,
                                 List.of(new PhoneSnapshot.BabyView("00000000-0000-0000-0000-000000000043", "Leo", false, 5, "Alex & Lucía")),
                                 "", "", 0, 1),
@@ -183,7 +185,15 @@ class PayloadCodecTest {
                         new PhoneSnapshot.ClubReplayView(7L, "Lola", "Bruno", 3, List.of(new PhoneSnapshot.ClubMonView("cobblemon:squirtle", 22, 60,
                                 List.of("water"))), List.of(new PhoneSnapshot.ClubMonView("cobblemon:charmander", 21, 55, List.of("fire"))),
                                 List.of(new PhoneSnapshot.ClubEventView("MOVE", 0, 0, "water_gun", "water", 31, 24, 55, 1, false)), 0, "home", 100,
-                                180, true)), List.of());
+                                180, true)),
+                new PhoneSnapshot.CommunalView("ok", "Villa Cari", 2, 1000, 70, List.of(
+                        new PhoneSnapshot.CommunalItemView("minecraft:wheat", "minecraft:wheat", 64, ""),
+                        new PhoneSnapshot.CommunalItemView("minecraft:enchanted_book#1a2b", "minecraft:enchanted_book", 6,
+                                "{components:{\"minecraft:stored_enchantments\":{levels:{\"minecraft:mending\":1}}},count:1,id:\"minecraft:enchanted_book\"}"))),
+                new PhoneSnapshot.ForeignView(true, 10, false, 2500, 2500,
+                        List.of(new PhoneSnapshot.ForeignLotView("minecraft:iron_ingot", 8, 27, 21, 24))),
+                new PhoneSnapshot.XpBankView(true, 1395, 30, 12, 312, 2_000_000_000L, 1500, 105),
+                List.of());
         PhoneSnapshot decoded = PhoneSnapshot.fromJson(snapshot.toJson());
         assertEquals(snapshot, decoded);
 

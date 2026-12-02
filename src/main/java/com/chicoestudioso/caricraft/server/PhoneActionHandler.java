@@ -114,6 +114,19 @@ public final class PhoneActionHandler {
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.recommend(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CLUB_TRAIN -> payload.arg1().length() <= 36
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.train(mod, player, payload.arg1()) : invalid();
+                case XP_DEPOSIT -> payload.arg1().length() <= 8
+                        ? com.chicoestudioso.caricraft.server.xp.XpBankManager.deposit(mod, player, payload.arg1()) : invalid();
+                case XP_WITHDRAW -> payload.arg1().length() <= 8
+                        ? com.chicoestudioso.caricraft.server.xp.XpBankManager.withdraw(mod, player, payload.arg1()) : invalid();
+                case FOREIGN_SELL -> payload.arg1().length() <= 128 && payload.arg2().length() <= 4
+                        ? com.chicoestudioso.caricraft.server.company.ForeignTrade.sell(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case FOREIGN_BUY -> payload.arg1().length() <= 128 && payload.arg2().length() <= 4
+                        ? com.chicoestudioso.caricraft.server.company.ForeignTrade.buy(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case CHALLENGE_RATE -> payload.arg1().length() <= 16
+                        ? com.chicoestudioso.caricraft.server.challenge.ChallengeManager.rate(mod, player, payload.arg1()) : invalid();
+                case COMMUNAL_TAKE -> !payload.arg1().isEmpty() && (payload.arg2().equals("stack") || payload.arg2().equals("half")
+                        || payload.arg2().equals("all"))
+                        ? com.chicoestudioso.caricraft.server.company.CommunalChests.take(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CLUB_PLAY -> payload.arg1().length() <= 4 && payload.arg2().length() <= 24
                         ? com.chicoestudioso.caricraft.server.club.ClubManager.play(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case CV_BANNER_PULL -> payload.arg1().length() <= 2
@@ -266,7 +279,8 @@ public final class PhoneActionHandler {
         }
         boolean quiet = result != null && result.success()
                 && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND
-                || payload.action() == PhoneAction.GADGET_SET);
+                || payload.action() == PhoneAction.GADGET_SET || payload.action() == PhoneAction.COMMUNAL_TAKE
+                || payload.action() == PhoneAction.CHALLENGE_RATE);
         if (result != null) {
             mod.markDirty();
             com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);

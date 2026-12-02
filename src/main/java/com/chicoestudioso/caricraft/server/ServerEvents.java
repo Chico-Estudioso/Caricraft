@@ -74,6 +74,7 @@ public final class ServerEvents {
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);
                 mod.forgetPlayer(uuid);
+                com.chicoestudioso.caricraft.server.company.CommunalChests.forget(uuid);
             }
         });
 

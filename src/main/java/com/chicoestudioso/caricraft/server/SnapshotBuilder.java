@@ -135,6 +135,9 @@ public final class SnapshotBuilder {
                 part(focus, "mech", partial, () -> com.chicoestudioso.caricraft.server.caritech.MechInfuser.view(mod, player, party)),
                 part(focus, "caritech", partial, () -> com.chicoestudioso.caricraft.server.caritech.Minters.view(mod, player, party)),
                 part(focus, "club", partial, () -> com.chicoestudioso.caricraft.server.club.ClubManager.view(mod, player, party)),
+                part(focus, "communal", partial, () -> com.chicoestudioso.caricraft.server.company.CommunalChests.view(mod, player, party)),
+                part(focus, "foreign", partial, () -> com.chicoestudioso.caricraft.server.company.ForeignTrade.view(mod, party)),
+                com.chicoestudioso.caricraft.server.xp.XpBankManager.view(mod, player, party),
                 partial);
     }
 
@@ -142,16 +145,18 @@ public final class SnapshotBuilder {
      * Partes pesadas del snapshot y las apps (o pantallas) que las enseñan. Las demás partes son ligeras y van siempre. Con el
      * foco {@code all} (al entrar al servidor) va todo.
      */
-    static final Map<String, java.util.Set<String>> PARTS = Map.of(
-            "market", java.util.Set.of("market"),
-            "cobbleverse", java.util.Set.of("cobblecentro", "market", "settings"),
-            "lens", java.util.Set.of("carilens"),
-            "elite", java.util.Set.of("elite"),
-            "workshop", java.util.Set.of("workshop"),
-            "company", java.util.Set.of("company", "manage", "village", "carichat"),
-            "mech", java.util.Set.of("mech_infuser"),
-            "caritech", java.util.Set.of("minters"),
-            "club", java.util.Set.of("club"));
+    static final Map<String, java.util.Set<String>> PARTS = Map.ofEntries(
+            Map.entry("market", java.util.Set.of("market")),
+            Map.entry("cobbleverse", java.util.Set.of("cobblecentro", "market", "settings")),
+            Map.entry("lens", java.util.Set.of("carilens")),
+            Map.entry("elite", java.util.Set.of("elite")),
+            Map.entry("workshop", java.util.Set.of("workshop")),
+            Map.entry("company", java.util.Set.of("company", "manage", "village", "carichat")),
+            Map.entry("mech", java.util.Set.of("mech_infuser")),
+            Map.entry("caritech", java.util.Set.of("minters")),
+            Map.entry("club", java.util.Set.of("club")),
+            Map.entry("communal", java.util.Set.of("communal")),
+            Map.entry("foreign", java.util.Set.of("manage")));
 
     /** Si con ese foco hay que construir esa parte. */
     public static boolean wants(String focus, String part) {
@@ -294,7 +299,9 @@ public final class SnapshotBuilder {
                 service.xpForLevel(service.level(party)),
                 service.level(party) >= config.maxLevel ? -1 : service.xpForLevel(service.level(party) + 1),
                 com.chicoestudioso.caricraft.server.challenge.ChallengeChests.views(party), bossesView(mod, party),
-                tierView(mod, party), powerView(mod, party));
+                tierView(mod, party), powerView(mod, party),
+                new PhoneSnapshot.RatingView(state.ratePendingDay() != ChallengeState.NONE, state.adjust(), ChallengeService.MIN_ADJUST,
+                        ChallengeService.MAX_ADJUST, state.lastRating(), state.ratedBy(), service.spawnSkipChance(party)));
     }
 
     private static PhoneSnapshot.PowerStep step(ChallengeService.Power p) {

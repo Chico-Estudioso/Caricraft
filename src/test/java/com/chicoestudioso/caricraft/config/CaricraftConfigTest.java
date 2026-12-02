@@ -25,6 +25,27 @@ class CaricraftConfigTest {
     }
 
     @Test
+    void version4OpensTheEliteShopAndTheInfuserKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
+        // Un servidor con la v3: Élite con bloqueos, Infusor en el Infierno nivel 10, y un precio y una recompensa cambiados.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 3, \"elite\": {\"tierGating\": true, "
+                + "\"priceMultiplier\": 0.8}, \"workshop\": {\"infuserTier\": \"nether\", \"infuserLevel\": 10}, "
+                + "\"challenge\": {\"killReward\": 9}}");
+        CaricraftConfig config = CaricraftConfig.loadOrCreate(dir);
+        assertFalse(config.elite.tierGating);
+        assertTrue(config.elite.unlockedFromStart);
+        assertEquals(0.8, config.elite.priceMultiplier, 1e-9, "lo ajustado a mano se respeta");
+        assertEquals("overworld", config.workshop.infuserTier);
+        assertEquals(1, config.workshop.infuserLevel);
+        assertEquals(9, config.challenge.killReward);
+        assertTrue(config.challenge.nightRatings, "lo nuevo llega con su valor por defecto");
+        // Si el administrador había puesto otro requisito al Infusor, se queda.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 3, \"workshop\": {\"infuserTier\": \"end\", \"infuserLevel\": 5}}");
+        CaricraftConfig custom = CaricraftConfig.loadOrCreate(dir);
+        assertEquals("end", custom.workshop.infuserTier);
+        assertEquals(5, custom.workshop.infuserLevel);
+    }
+
+    @Test
     void cobblemonItemsOptionTurnsOnCobbleverseWhenMigrating(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME),
                 "{\"configVersion\": 2, \"market\": {\"includeCobblemonItems\": true}}");

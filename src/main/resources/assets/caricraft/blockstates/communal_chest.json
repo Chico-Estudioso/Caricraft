@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "caricraft:block/communal_chest" },
+    "facing=east": { "model": "caricraft:block/communal_chest", "y": 90 },
+    "facing=south": { "model": "caricraft:block/communal_chest", "y": 180 },
+    "facing=west": { "model": "caricraft:block/communal_chest", "y": 270 }
+  }
+}

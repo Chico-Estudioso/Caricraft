@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "caricraft:village_mill"
+    "caricraft:village_mill",
+    "caricraft:communal_chest"
   ]
 }
