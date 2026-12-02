@@ -161,6 +161,7 @@ public final class ClubService {
             club.card.clear();
             club.cardDay = day;
         }
+        sync(company, dex);
         Set<UUID> scheduled = new java.util.HashSet<>();
         club.card.forEach(m -> scheduled.add(m.trainer()));
         List<ClubTrainer> ready = new ArrayList<>(club.trainers.stream()
@@ -202,6 +203,34 @@ public final class ClubService {
         String name = RIVAL_NAMES.get(random.nextInt(RIVAL_NAMES.size()));
         return new ClubMatch(index, trainer.companion, trainer.team, trainer.level, name, random.nextInt(RIVAL_CLUBS), team, level,
                 random.nextLong(), odds[0], odds[1], -1, "", 0, 0);
+    }
+
+    /**
+     * Pone al día los combates sin jugar: si al entrenador se le ha recomendado otro Pokémon o ha subido de nivel, el combate
+     * usa su equipo de ahora y las cuotas se vuelven a calcular (el rival y la semilla no cambian). Si se ha quedado sin
+     * equipo, su combate sale de la cartelera.
+     */
+    public void sync(CompanyState company, Dex dex) {
+        ClubState club = company.club();
+        List<ClubMatch> out = new ArrayList<>();
+        for (ClubMatch m : club.card) {
+            ClubTrainer t = club.trainer(m.trainer());
+            if (m.played() || t == null) {
+                out.add(m.withHome(out.size(), m.homeTeam(), m.homeLevel(), new int[]{m.oddsHome(), m.oddsAway()}));
+                continue;
+            }
+            if (t.team.isEmpty()) {
+                continue;
+            }
+            if (t.team.equals(m.homeTeam()) && t.level == m.homeLevel()) {
+                out.add(m.withHome(out.size(), m.homeTeam(), m.homeLevel(), new int[]{m.oddsHome(), m.oddsAway()}));
+                continue;
+            }
+            int[] odds = odds(mons(t.team, t.level, dex), mons(m.rivalTeam(), m.rivalLevel(), dex), settings().houseEdge);
+            out.add(m.withHome(out.size(), t.team, t.level, odds));
+        }
+        club.card.clear();
+        club.card.addAll(out);
     }
 
     static List<ClubMon> mons(List<String> species, int level, Dex dex) {
@@ -253,11 +282,21 @@ public final class ClubService {
      * ({@code club_bet_refund}) y la ganancia aparte ({@code club_win}, que sí lleva el extra del banco).
      */
     public ActionResult play(Party party, int index, String side, long amount, long day, int casinoSize, Dex dex, long replayId) {
+        return play(party, index, side, amount, 0, day, casinoSize, dex, replayId);
+    }
+
+    /**
+     * Como {@link #play(Party, int, String, long, long, int, Dex, long)}, comprobando que la cuota es la que vio el jugador
+     * ({@code expectedOdds} ×100; 0 para no comprobarla): si ha cambiado (porque cambió el equipo), no se apuesta.
+     */
+    public ActionResult play(Party party, int index, String side, long amount, int expectedOdds, long day, int casinoSize, Dex dex,
+                             long replayId) {
         CompanyState company = party.company();
         ClubState club = company.club();
         if (club.cardDay != day) {
             return ActionResult.fail("club_card_old");
         }
+        sync(company, dex);
         ClubMatch match = index >= 0 && index < club.card.size() ? club.card.get(index) : null;
         if (match == null) {
             return ActionResult.fail("invalid_request");
@@ -272,12 +311,16 @@ public final class ClubService {
         if (betting && (amount < settings().minBet || amount > maxBet(casinoSize))) {
             return ActionResult.fail("club_bet_limits", settings().minBet, maxBet(casinoSize));
         }
+        int odds = side.equals("away") ? match.oddsAway() : match.oddsHome();
+        if (betting && expectedOdds > 0 && expectedOdds != odds) {
+            return ActionResult.fail("club_odds_changed", odds / 100 + "," + String.format(java.util.Locale.ROOT, "%02d", odds % 100));
+        }
         ClubTrainer trainer = club.trainer(match.trainer());
         Companion companion = company.get(match.trainer());
         if (trainer == null || companion == null) {
             return ActionResult.fail("club_not_member");
         }
-        // El equipo y el nivel de cuando se fijaron las cuotas (si no, se podría cambiar a uno fuerte tras ver una cuota alta).
+        // El equipo y el nivel con los que se calcularon las cuotas (están al día gracias a sync).
         List<ClubMon> home = mons(match.homeTeam(), match.homeLevel(), dex);
         List<ClubMon> away = mons(match.rivalTeam(), match.rivalLevel(), dex);
         if (home.isEmpty() || away.isEmpty()) {
@@ -293,7 +336,6 @@ public final class ClubService {
         boolean won = betting && (result.winner() == 0) == side.equals("home");
         long payout = 0;
         if (won) {
-            int odds = side.equals("home") ? match.oddsHome() : match.oddsAway();
             payout = amount * odds / 100;
             economy.credit(party.wallet(), amount, "club_bet_refund", match.rivalName(), null);
             if (payout > amount) {

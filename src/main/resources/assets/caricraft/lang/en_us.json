@@ -2534,15 +2534,15 @@
   "caricraft.club.closed.no_power": "Casino closed: the club terminal has no power. Connect it to a Caritech generator (32 E/t nonstop).",
   "caricraft.club.how": "The casino is a Pokémon trainers club: your villagers battle other clubs and you bet Carins. It needs a good village level, the casino building, a croupier and steady Caritech energy.",
   "caricraft.club.totals": "%s battles · bet %s · won %s Carins",
-  "caricraft.club.tab.card": "Card",
-  "caricraft.club.tab.trainers": "Trainers",
+  "caricraft.club.tab.card": "Today",
+  "caricraft.club.tab.trainers": "Teams",
   "caricraft.club.tab.join": "Enroll",
   "caricraft.club.card.no_trainers": "Nobody is in the club. Enroll a villager in «Enroll».",
   "caricraft.club.card.no_teams": "Your trainers have no Pokémon yet: recommend some in «Trainers». The card appears the next day or when opening the app.",
   "caricraft.club.card.help": "Today's battles. The house sets the odds looking only at each team's level and strength, not types: check the types and take advantage.",
   "caricraft.club.replay": "Watch the last battle again",
   "caricraft.club.level": " · lv %s",
-  "caricraft.club.vs": " vs ",
+  "caricraft.club.vs": "vs",
   "caricraft.club.odds": "odds ×%s / ×%s",
   "caricraft.club.result.watched": "%s won (no bet)",
   "caricraft.club.result.won": "%s won · you got %s",
@@ -2613,5 +2613,7 @@
   "caricraft.club.rival_club.8": "Breeze Club",
   "caricraft.club.rival_club.9": "Golden Dragon Club",
   "caricraft.club.rival_club.10": "Fairy Dust Club",
-  "caricraft.club.rival_club.11": "Steady Rock Club"
+  "caricraft.club.rival_club.11": "Steady Rock Club",
+  "caricraft.club.battle.fainted_short": "Fainted",
+  "caricraft.result.club_odds_changed": "The odds changed (the team changed): now ×%s. Check them again before betting."
 }

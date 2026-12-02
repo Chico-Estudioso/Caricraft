@@ -126,9 +126,10 @@ final class ClubPages {
         int cy = y + 4;
         cy += ui.wrapped(home, x + 4, cy, inner, t.text());
         cy += ui.wrapped(homeTeam, x + 4, cy, inner, t.textDim());
-        ui.text(Component.translatable("caricraft.club.vs").withStyle(ChatFormatting.BOLD), x + 4, cy + 2, GOLD);
-        ui.text(Component.translatable("caricraft.club.odds", ClubText.odds(m.oddsHome()), ClubText.odds(m.oddsAway())), x + 22, cy + 2,
-                t.textDim());
+        Component vs = Component.translatable("caricraft.club.vs").withStyle(ChatFormatting.BOLD);
+        ui.text(vs, x + 4, cy + 2, GOLD);
+        ui.text(Component.translatable("caricraft.club.odds", ClubText.odds(m.oddsHome()), ClubText.odds(m.oddsAway())),
+                x + 10 + ui.font.width(vs), cy + 2, t.textDim());
         cy += 12;
         cy += ui.wrapped(away, x + 4, cy, inner, t.text());
         cy += ui.wrapped(awayTeam, x + 4, cy, inner, t.textDim());
@@ -189,7 +190,7 @@ final class ClubPages {
                 () -> {
                     s.clubAwaitReplay = true;
                     s.clubBetMatch = -1;
-                    s.send(PhoneAction.CLUB_PLAY, String.valueOf(m.index()), s.clubBetSide + ":" + s.clubBetAmount);
+                    s.send(PhoneAction.CLUB_PLAY, String.valueOf(m.index()), s.clubBetSide + ":" + s.clubBetAmount + ":" + odds);
                 });
         ui.button(x + half + GAP, y, half, BUTTON_H, Component.translatable("gui.cancel"), PhoneUi.Style.SECONDARY, () -> s.clubBetMatch = -1);
     }

@@ -10,7 +10,7 @@
     - entrénalos una vez al día;
     - **apuesta Carins** en la cartelera diaria contra entrenadores de otros clubes, o mira el combate sin apostar.
   - **Combates simulados** con la fórmula de daño de los juegos, tabla de tipos completa, movimientos de verdad de Cobblemon, críticos y fallos. El resultado sale de una semilla que solo conoce el servidor.
-  - **Cuotas** de la casa (5 % de margen) calculadas sin mirar los tipos: estudiar al rival y recomendar bien da ventaja. El equipo y el nivel quedan fijados al crear la cartelera.
+  - **Cuotas** de la casa (5 % de margen) calculadas sin mirar los tipos: estudiar al rival y recomendar bien da ventaja. Si cambias el equipo antes de jugar, las cuotas se recalculan, y la apuesta se rechaza si la cuota que viste ya no vale.
   - **Visor del combate** con modelos 3D, barras de vida animadas, crónica de colores, sonidos, velocidad ×1/×2/×4 y resultado de la apuesta.
   - Protocolo de red 32.
 - **Caritech 4: Gigaconstructor, gadgets de construcción y portabaterías** (ver `docs/CARITECH.md`):

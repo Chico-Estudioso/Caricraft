@@ -335,27 +335,29 @@ public final class ClubManager {
         return id == null ? ActionResult.fail("invalid_request") : mod.core().club().train(party, id, mod.core().day());
     }
 
-    /** {@code value}: «lado:cantidad» ({@code home}, {@code away} o vacío para verlo sin apostar). */
+    /** {@code value}: «lado:cantidad:cuota» ({@code home}, {@code away} o vacío para verlo sin apostar; la cuota ×100 es la que vio el jugador). */
     public static ActionResult play(CaricraftServer mod, ServerPlayer player, String index, String value) {
         Party party = mod.core().partyOf(player.getUUID());
         ActionResult closed = closed(status(mod, party), mod);
         if (closed != null) {
             return closed;
         }
-        int sep = value.indexOf(':');
+        String[] parts = value.split(":", -1);
         int match;
         long amount;
+        int odds;
         try {
             match = Integer.parseInt(index);
-            amount = sep < 0 ? 0 : Long.parseLong(value.substring(sep + 1));
+            amount = parts.length > 1 && !parts[1].isEmpty() ? Long.parseLong(parts[1]) : 0;
+            odds = parts.length > 2 && !parts[2].isEmpty() ? Integer.parseInt(parts[2]) : 0;
         } catch (NumberFormatException e) {
             return ActionResult.fail("invalid_request");
         }
-        String side = sep < 0 ? "" : value.substring(0, sep);
+        String side = parts.length > 1 ? parts[0] : "";
         Building casino = casino(party);
         refreshCard(mod, party.company(), mod.core().day());
-        return mod.core().club().play(party, match, side, side.isEmpty() ? 0 : amount, mod.core().day(), casino == null ? 1 : casino.size(),
-                DEX, REPLAYS.incrementAndGet());
+        return mod.core().club().play(party, match, side, side.isEmpty() ? 0 : amount, odds, mod.core().day(),
+                casino == null ? 1 : casino.size(), DEX, REPLAYS.incrementAndGet());
     }
 
     /** Para el depurado y el QA: evento de combate en texto. */

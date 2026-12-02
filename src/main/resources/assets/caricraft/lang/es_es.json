@@ -2573,15 +2573,15 @@
   "caricraft.club.closed.no_power": "Casino cerrado: el terminal del club no tiene energía. Conéctalo a un generador de Caritech (32 E/t sin parar).",
   "caricraft.club.how": "El casino es un club de entrenadores Pokémon: tus vecinos combaten contra otros clubes y tú apuestas Carins. Pide la aldea a buen nivel, la construcción del casino, un crupier y energía constante de Caritech.",
   "caricraft.club.totals": "%s combates · apostado %s · cobrado %s Carins",
-  "caricraft.club.tab.card": "Cartelera",
-  "caricraft.club.tab.trainers": "Entrenadores",
+  "caricraft.club.tab.card": "Hoy",
+  "caricraft.club.tab.trainers": "Equipos",
   "caricraft.club.tab.join": "Apuntar",
   "caricraft.club.card.no_trainers": "No hay nadie en el club. Apunta a algún vecino en «Apuntar».",
   "caricraft.club.card.no_teams": "Tus entrenadores aún no tienen Pokémon: recomiéndales alguno en «Entrenadores». La cartelera sale al día siguiente o al abrir la app.",
   "caricraft.club.card.help": "Combates de hoy. Las cuotas las pone la casa mirando solo el nivel y la fuerza de cada equipo, no los tipos: fíjate en los tipos y aprovecha.",
   "caricraft.club.replay": "Volver a ver el último combate",
   "caricraft.club.level": " · nv %s",
-  "caricraft.club.vs": " contra ",
+  "caricraft.club.vs": "contra",
   "caricraft.club.odds": "cuotas ×%s / ×%s",
   "caricraft.club.result.watched": "Ganó %s (sin apuesta)",
   "caricraft.club.result.won": "Ganó %s · cobraste %s",
@@ -2652,5 +2652,7 @@
   "caricraft.club.rival_club.8": "Club Brisa",
   "caricraft.club.rival_club.9": "Club Dragón Dorado",
   "caricraft.club.rival_club.10": "Club Polvo de Hada",
-  "caricraft.club.rival_club.11": "Club Roca Firme"
+  "caricraft.club.rival_club.11": "Club Roca Firme",
+  "caricraft.club.battle.fainted_short": "Debilitado",
+  "caricraft.result.club_odds_changed": "Las cuotas han cambiado (el equipo cambió): ahora ×%s. Vuelve a mirarlas antes de apostar."
 }

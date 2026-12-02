@@ -180,10 +180,24 @@ class ClubServiceTest {
         club.refreshCard(party.company(), 10, DEX, new Random(7));
         assertEquals(3, party.company().club().card().size());
         assertEquals(c.id(), party.company().club().card().get(2).trainer());
-        // Cambiar el equipo después de ver las cuotas no cambia el combate: se juega con el equipo de entonces.
+        // Cambiar el equipo antes de jugar: el combate pasa a usar el equipo nuevo con cuotas nuevas, y con la cuota vieja no
+        // se puede apostar (así no se aprovecha una cuota alta calculada con un equipo flojo).
+        ClubMatch oldA = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
         club.recommend(party.company(), a.id(), 0, "pikachu", caught, DEX);
+        club.sync(party.company(), DEX);
         ClubMatch ofA = party.company().club().card().stream().filter(m -> m.trainer().equals(a.id())).findFirst().orElseThrow();
-        assertEquals(List.of("squirtle"), ofA.homeTeam());
+        assertEquals(List.of("pikachu"), ofA.homeTeam());
+        assertEquals(oldA.seed(), ofA.seed(), "mismo rival y misma semilla");
+        if (oldA.oddsHome() != ofA.oddsHome()) {
+            assertEquals("caricraft.result.club_odds_changed", club.play(party, ofA.index(), "home", 100, oldA.oddsHome(), 10, 1, DEX, 9).key());
+        }
+        // Sin equipo, su combate sale de la cartelera (y los demás se renumeran).
+        club.recommend(party.company(), c.id(), 0, "", caught, DEX);
+        club.sync(party.company(), DEX);
+        assertEquals(2, party.company().club().card().size());
+        for (int i = 0; i < party.company().club().card().size(); i++) {
+            assertEquals(i, party.company().club().card().get(i).index());
+        }
 
         long before = party.wallet().balance();
         assertEquals("caricraft.result.club_bet_limits", club.play(party, 0, "home", 5, 10, 1, DEX, 1).key(), "por debajo del mínimo");

@@ -4985,7 +4985,7 @@ public final class QaAutomation implements ClientModInitializer {
             // Sin energía, el casino cierra.
             cmd("setblock 5 -60 -6 minecraft:air");
         });
-        then(80, () -> {
+        then(160, () -> {
             act(PhoneAction.REQUEST_SNAPSHOT, "");
         });
         then(20, () -> {

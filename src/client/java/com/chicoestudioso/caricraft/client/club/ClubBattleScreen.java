@@ -27,7 +27,7 @@ public class ClubBattleScreen extends Screen {
     private static final int FIELD = 0xFF241B33;
     private static final int GOLD = 0xFFD4A017;
     private static final int STEP_TICKS = 22;
-    private static final int LOG_LINES = 7;
+    private static final int LOG_LINES = 5;
 
     private final Screen parent;
     private final PhoneSnapshot.ClubReplayView replay;
@@ -219,49 +219,49 @@ public class ClubBattleScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
-        int fieldTop = 34;
-        int fieldBottom = height - 34 - LOG_LINES * 11 - 10;
+        int fieldTop = 32;
+        int logTop = height - 34 - LOG_LINES * 10 - 4;
+        int fieldBottom = logTop - 6;
         g.fill(10, fieldTop, width - 10, fieldBottom, FIELD);
+        g.fill(width / 2, fieldTop + 6, width / 2 + 1, fieldBottom - 6, 0x40FFFFFF);
         g.fill(10, fieldBottom - 1, width - 10, fieldBottom, GOLD);
         // Título: nombres de los dos entrenadores
         Component title = Component.literal(replay.homeName()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-                .append(Component.translatable("caricraft.club.vs").withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(" ").append(Component.translatable("caricraft.club.vs")).append(" ").withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(replay.awayName()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
-        g.drawCenteredString(font, title, width / 2, 10, 0xFFFFFFFF);
+        g.drawCenteredString(font, title, width / 2, 8, 0xFFFFFFFF);
         g.drawCenteredString(font, Component.translatable("caricraft.club.rival_club." + replay.awayClub()).withStyle(ChatFormatting.GRAY),
-                width / 2, 21, 0xFFFFFFFF);
-
-        int fieldH = fieldBottom - fieldTop;
-        int size = Math.max(40, Math.min(110, fieldH - 40));
+                width / 2, 19, 0xFFFFFFFF);
         for (int side = 0; side < 2; side++) {
             int cx = side == 0 ? width / 4 : width * 3 / 4;
-            drawSide(g, side, cx, fieldTop, fieldH, size, partial);
+            drawSide(g, side, cx, fieldTop, fieldBottom, partial);
         }
-        // Crónica
-        int logTop = fieldBottom + 6;
-        int from = Math.max(0, log.size() - LOG_LINES);
+        // Crónica (las últimas líneas)
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        for (Component c : log) {
+            lines.addAll(font.split(c, width - 40));
+        }
+        int from = Math.max(0, lines.size() - LOG_LINES);
         int y = logTop;
-        for (int i = from; i < log.size(); i++) {
-            for (FormattedCharSequence line : font.split(log.get(i), width - 40)) {
-                if (y > height - 36) {
-                    break;
-                }
-                g.drawString(font, line, 20, y, 0xFFE8E8E8, true);
-                y += 10;
-            }
+        for (int i = from; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), 20, y, 0xFFE8E8E8, true);
+            y += 10;
         }
         if (finished) {
             Component banner = replay.bet() <= 0 ? Component.translatable("caricraft.club.battle.win", trainer(replay.winner()))
                     : replay.payout() > 0 ? Component.translatable("caricraft.club.battle.paid", PhoneText.number(replay.payout()))
                     : Component.translatable("caricraft.club.battle.lost", PhoneText.number(replay.bet()));
             int bw = font.width(banner) + 20;
-            int by = fieldTop + 6;
-            g.fill(width / 2 - bw / 2, by, width / 2 + bw / 2, by + 16, 0xC0000000);
+            int by = fieldTop + 4;
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 400);
+            g.fill(width / 2 - bw / 2, by, width / 2 + bw / 2, by + 16, 0xD0000000);
             g.drawCenteredString(font, banner, width / 2, by + 4, replay.payout() > 0 ? 0xFF7BE07B : replay.bet() > 0 ? 0xFFFF6B6B : GOLD);
+            g.pose().popPose();
         }
     }
 
-    private void drawSide(GuiGraphics g, int side, int cx, int fieldTop, int fieldH, int size, float partial) {
+    private void drawSide(GuiGraphics g, int side, int cx, int fieldTop, int fieldBottom, float partial) {
         int slot = active[side];
         PhoneSnapshot.ClubMonView mon = mon(side, slot);
         List<PhoneSnapshot.ClubMonView> team = side == 0 ? replay.home() : replay.away();
@@ -269,13 +269,15 @@ public class ClubBattleScreen extends Screen {
         int ballsX = cx - team.size() * 6;
         for (int i = 0; i < team.size(); i++) {
             int color = hp[side][i] > 0 ? (side == 0 ? 0xFF4FC3F7 : 0xFFE57373) : 0xFF555555;
-            g.fill(ballsX + i * 12, fieldTop + 6, ballsX + i * 12 + 8, fieldTop + 14, color);
+            g.fill(ballsX + i * 12, fieldTop + 5, ballsX + i * 12 + 8, fieldTop + 13, color);
         }
         if (mon == null) {
             return;
         }
-        int dx = shake[side] > 0 ? (shake[side] % 2 == 0 ? 2 : -2) : 0;
-        int modelTop = fieldTop + 18;
+        int infoTop = fieldBottom - 30;
+        int modelTop = fieldTop + 16;
+        int size = Math.max(30, infoTop - modelTop);
+        int dx = shake[side] > 0 ? (shake[side] % 2 == 0 ? 3 : -3) : 0;
         boolean fainted = hp[side][slot] <= 0;
         if (!fainted) {
             float yaw = side == 0 ? 35F : -35F;
@@ -283,32 +285,32 @@ public class ClubBattleScreen extends Screen {
                     partial)) {
                 g.drawCenteredString(font, ClubText.species(mon.species()), cx + dx, modelTop + size / 2, 0xFFFFFFFF);
             }
+        } else {
+            g.drawCenteredString(font, Component.translatable("caricraft.club.battle.fainted_short"), cx, modelTop + size / 2, 0xFF888888);
         }
-        // Nombre, nivel y vida
-        int barW = Math.min(120, width / 2 - 40);
-        int barY = modelTop + size + 4;
-        Component name = ClubText.species(mon.species()).copy().append(Component.translatable("caricraft.club.level", mon.level())
+        // Nombre, nivel y tipos; debajo, la vida
+        MutableComponent name = ClubText.species(mon.species()).copy().append(Component.translatable("caricraft.club.level", mon.level())
                 .withStyle(ChatFormatting.GRAY));
-        g.drawCenteredString(font, name, cx, barY, fainted ? 0xFF888888 : 0xFFFFFFFF);
+        for (String type : mon.types()) {
+            name.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY)).append(ClubText.type(type));
+        }
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.drawCenteredString(font, name, cx, infoTop + 2, fainted ? 0xFF888888 : 0xFFFFFFFF);
         float target = hp[side][slot];
         shownHp[side] += (target - shownHp[side]) * 0.15F;
         if (Math.abs(shownHp[side] - target) < 0.5F) {
             shownHp[side] = target;
         }
         float frac = mon.maxHp() <= 0 ? 0 : Math.max(0, Math.min(1, shownHp[side] / mon.maxHp()));
+        int barW = Math.min(110, width / 2 - 70);
         int bx = cx - barW / 2;
-        int by = barY + 11;
+        int by = infoTop + 14;
         g.fill(bx - 1, by - 1, bx + barW + 1, by + 6, 0xFF000000);
         g.fill(bx, by, bx + barW, by + 5, 0xFF3A3A3A);
         int color = frac > 0.5F ? 0xFF4CAF50 : frac > 0.2F ? 0xFFFFC107 : 0xFFF44336;
         g.fill(bx, by, bx + Math.round(barW * frac), by + 5, color);
-        g.drawCenteredString(font, Math.round(shownHp[side]) + " / " + mon.maxHp(), cx, by + 8, 0xFFCCCCCC);
-        // Tipos
-        int tx = cx - (mon.types().size() * 46) / 2;
-        for (String type : mon.types()) {
-            g.fill(tx, by + 19, tx + 44, by + 29, 0xFF000000 | ClubText.typeColor(type));
-            g.drawCenteredString(font, Component.translatable("caricraft.club.type." + type), tx + 22, by + 20, 0xFFFFFFFF);
-            tx += 46;
-        }
+        g.drawString(font, Math.round(shownHp[side]) + "/" + mon.maxHp(), bx + barW + 5, by - 1, 0xFFCCCCCC, true);
+        g.pose().popPose();
     }
 }

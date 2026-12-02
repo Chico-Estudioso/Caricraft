@@ -11,7 +11,7 @@ Todo lo decide el servidor: el combate se simula con una semilla que el cliente 
 2. **Aldea inaugurada y de nivel 3** («Villa»: 6 vecinos y 6 camas; `club.minTownLevel`).
 3. **La construcción «Casino»** declarada en Gestión. Pide, a 7 bloques: 1 **terminal del club**, 4 luces y 1 cartel.
 4. **Un crupier**: el oficio nuevo de la Compañía. Solo uno por aldea, y trabaja en el casino.
-5. **Energía constante**: el **terminal del club** (bloque de Caritech) gasta **32 E/t sin parar** (`club.terminalEnergy`). Si se queda sin energía, el casino cierra a los dos segundos y vuelve a abrir en cuanto la recupera. Basta un par de paneles solares con batería, un aerogenerador o un molino con molineros.
+5. **Energía constante**: el **terminal del club** (bloque de Caritech) gasta **32 E/t sin parar** (`club.terminalEnergy`) y apenas guarda reserva (unos 2 s). Si se queda sin energía, el casino cierra a los pocos segundos y vuelve a abrir en cuanto la recupera. Basta un par de paneles solares con batería, un aerogenerador o un molino con molineros.
 
 Receta del terminal: 2 circuitos, 4 lingotes de oro, 2 esmeraldas y una carcasa de máquina (`G C G / E M E / G C G`).
 
@@ -35,7 +35,7 @@ Gratis. Mientras el casino está cerrado, la app explica qué falta. Abierto tie
 - **El combate de verdad sí mira los tipos y los movimientos.** Quien recomienda bien y estudia al rival antes de apostar encuentra apuestas que le salen a cuenta. Eso es lo que convierte el club en una forma de sacar Carins con cabeza.
 - **Apostar**: al del club o al rival, de **10 a 500 Carins**. El máximo sube 250 con cada ampliación del casino (`minBet`, `maxBet`, `maxBetPerSize`). Si aciertas, cobras la apuesta por la cuota. En el historial sale aparte lo apostado que vuelve (`club_bet_refund`) y la ganancia (`club_win`): solo la ganancia lleva el +2 % del banco.
 - **Solo ver**: se puede ver el combate sin apostar (el entrenador gana experiencia igual).
-- Cada combate se juega una vez. El equipo y el nivel quedan **fijados al crear la cartelera**: cambiar el equipo o entrenar después no cambia ese combate, para que no se pueda aprovechar una cuota alta.
+- Cada combate se juega una vez. Si antes de jugarlo le recomiendas otro Pokémon o lo entrenas, el combate pasa a usar su equipo de ahora y **las cuotas se recalculan** (el rival no cambia). La apuesta lleva la cuota que estabas viendo: si ha cambiado, no se apuesta y se avisa. Así nadie aprovecha una cuota alta calculada con un equipo flojo. Un entrenador que se queda sin equipo sale de la cartelera de ese día.
 
 ## El visor del combate
 Al apostar (o al pulsar «Solo ver») se abre el visor:
