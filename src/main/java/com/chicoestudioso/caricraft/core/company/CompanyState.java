@@ -17,6 +17,12 @@ public final class CompanyState {
     /** Tablón «Buscan aldea»: gente a la que convencer (y los que ya vienen de camino). */
     final List<Candidate> candidates = new ArrayList<>();
     long boardDay = Long.MIN_VALUE;
+    /** Club de entrenadores del casino (CobbleCari + Compañía + Caritech). */
+    final com.chicoestudioso.caricraft.core.club.ClubState club = new com.chicoestudioso.caricraft.core.club.ClubState();
+
+    public com.chicoestudioso.caricraft.core.club.ClubState club() {
+        return club;
+    }
 
     public Village village() {
         return village;

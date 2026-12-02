@@ -94,6 +94,8 @@ public final class CaricraftConfig {
     public WorkshopConfig workshop = new WorkshopConfig();
     public CompanyConfig company = new CompanyConfig();
     public CaritechConfig caritech = new CaritechConfig();
+    /** Casino de la aldea con el club de entrenadores Pokémon (necesita CobbleCari, Compañía y Caritech). Ver docs/CLUB.md. */
+    public ClubConfig club = new ClubConfig();
 
     /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
     /** Caritech: energía (Team Reborn Energy), cables, baterías y generadores. Ver docs/CARITECH.md. */
@@ -1165,6 +1167,10 @@ public final class CaricraftConfig {
             caritech = new CaritechConfig();
         }
         caritech.validate();
+        if (club == null) {
+            club = new ClubConfig();
+        }
+        club.validate();
         if (camp == null) {
             camp = new CampConfig();
         }
@@ -1219,5 +1225,55 @@ public final class CaricraftConfig {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    /** Casino de la aldea: club de entrenadores Pokémon con combates simulados y apuestas en Carins. */
+    public static final class ClubConfig {
+        public boolean enabled = true;
+        /** Nivel de la aldea que hace falta para construir el casino (1 a 4; el 3 pide 6 vecinos y 6 camas). */
+        public int minTownLevel = 3;
+        /** E por tick que gasta el terminal del club; sin esa energía, el casino cierra. */
+        public long terminalEnergy = 32;
+        /** Vecinos que caben en el club. */
+        public int maxTrainers = 6;
+        /** Combates de la cartelera de cada día. */
+        public int matchesPerDay = 5;
+        /** Apuesta mínima y máxima (la máxima sube con cada ampliación del casino). */
+        public long minBet = 10;
+        public long maxBet = 500;
+        public long maxBetPerSize = 250;
+        /** Parte que se queda la casa en las cuotas (0,05 = 5 %). */
+        public double houseEdge = 0.05;
+        /** Nivel con el que empieza un entrenador y el máximo. */
+        public int startLevel = 10;
+        public int maxLevel = 100;
+        /** Entrenar: Carins fijos más Carins por nivel, niveles que sube y veces al día. */
+        public long trainBaseCost = 100;
+        public long trainCostPerLevel = 8;
+        public int trainLevels = 2;
+        /** Probabilidad de que un entrenador suba un nivel al ganar un combate. */
+        public double winLevelChance = 0.5;
+
+        ClubConfig validate() {
+            minTownLevel = clamp(minTownLevel, 1, 4);
+            terminalEnergy = Math.max(0, Math.min(100_000, terminalEnergy));
+            maxTrainers = clamp(maxTrainers, 1, 12);
+            matchesPerDay = clamp(matchesPerDay, 1, 12);
+            minBet = Math.max(1, Math.min(1_000_000, minBet));
+            maxBet = Math.max(minBet, Math.min(10_000_000, maxBet));
+            maxBetPerSize = Math.max(0, Math.min(10_000_000, maxBetPerSize));
+            if (!(houseEdge >= 0 && houseEdge <= 0.5)) {
+                houseEdge = 0.05;
+            }
+            startLevel = clamp(startLevel, 1, 100);
+            maxLevel = clamp(maxLevel, startLevel, 100);
+            trainBaseCost = Math.max(0, Math.min(1_000_000, trainBaseCost));
+            trainCostPerLevel = Math.max(0, Math.min(100_000, trainCostPerLevel));
+            trainLevels = clamp(trainLevels, 1, 10);
+            if (!(winLevelChance >= 0 && winLevelChance <= 1)) {
+                winLevelChance = 0.5;
+            }
+            return this;
+        }
     }
 }
