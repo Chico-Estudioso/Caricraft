@@ -28,6 +28,7 @@ public enum PhonePage {
     CARICHAT("carichat"),
     MECH_INFUSER("mech_infuser"),
     MINTERS("minters"),
+    GIGACONSTRUCTOR("gigaconstructor"),
     MANAGE("manage"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);

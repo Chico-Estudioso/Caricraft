@@ -61,6 +61,8 @@ public final class PlayerProfile {
     private final java.util.List<String> leaguePendingItems = new java.util.ArrayList<>();
     /** Paneles destacados de CobbleCari: tiradas desde el último destacado, por panel. */
     private final java.util.Map<String, Integer> bannerPity = new java.util.LinkedHashMap<>();
+    /** Energía guardada en el depósito del Gigaconstructor (Caritech). */
+    private long gigaEnergy;
     /** Acuñadoras que ha puesto («dimensión|x|y|z»): el dúo tiene un tope entre todos sus miembros. */
     private final java.util.Set<String> minters = new java.util.LinkedHashSet<>();
 
@@ -342,6 +344,14 @@ public final class PlayerProfile {
     /** Entrenadores de la liga ganados esta semana. */
     public java.util.Set<String> leagueBeaten() {
         return leagueBeaten;
+    }
+
+    public long gigaEnergy() {
+        return gigaEnergy;
+    }
+
+    public void setGigaEnergy(long value) {
+        this.gigaEnergy = Math.max(0, value);
     }
 
     public java.util.Map<String, Integer> bannerPity() {

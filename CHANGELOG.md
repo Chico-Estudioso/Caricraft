@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **Caritech 4: Gigaconstructor, gadgets de construcción y portabaterías** (ver `docs/CARITECH.md`):
+  - App **Gigaconstructor** (sección Caritech, 800 Carins): se abre con una mesa de crafteo a 4 bloques o menos. Fabrica los gadgets y el portabaterías con lo que llevas, y tiene un hueco para **descargar** y otro para **cargar** objetos con energía (de Caritech, Oritech o cualquier mod con Team Reborn Energy). La energía guardada es de cada jugador.
+  - Cuatro gadgets de **nivel único** con código propio:
+    - **Construcción**: hacia mí, columna vertical, fila horizontal, muro vertical, suelo, escalera, rejilla y superficie.
+    - **Intercambio**: superficie, columnas y rejilla; devuelve lo que quita.
+    - **Destrucción**: caja configurable sin soltar nada.
+    - **Copiar y pegar**: copia hasta 32 bloques de lado, **guarda la plantilla** en el gadget, la pega girada y enseña **qué materiales te faltan** en el inventario.
+  - Todos tienen **deshacer**, **vista previa** de lo que van a tocar y **alcance de 32 bloques**; gastan energía por bloque y sacan los bloques del inventario.
+  - Protecciones en el servidor: modo de juego, protección del spawn, evento de romper bloques de Fabric (mods de terreno), sin tocar bloques con datos ni irrompibles, topes de tamaño y obras repartidas en ticks.
+  - **Portabaterías**: hasta 4 baterías dentro; los gadgets gastan de él y, con la carga encendida, recarga los objetos con energía del inventario (también los de Oritech).
+  - Las **baterías conservan su energía** al romperlas o desmontarlas.
+  - Protocolo de red sin cambios (las acciones nuevas van al final de la lista).
 - **Banco de la aldea: +2 % en las ganancias** (ver `docs/COMPANY.md`). Con la construcción del banco en pie y un banquero trabajando, todas las ganancias de Carins del dúo llevan un +2 % (`company.bankerIncomeBonus`).
   - Quedan fuera la Hucha, los préstamos, el cambio de monedas y las devoluciones, para que no se pueda ganar dinero metiendo y sacando.
   - Sale aparte en el historial y la pestaña Comercio dice si el banco está abierto.

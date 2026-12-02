@@ -149,6 +149,16 @@ public final class CaricraftConfig {
         public int upgradeMax = 4;
         /** Lo que suma cada mejora de velocidad a la generación (0.5 = +50 %). */
         public double speedUpgradeBonus = 0.5;
+        /** Bloques a los que tiene que estar una mesa de crafteo para abrir el Gigaconstructor. */
+        public int gigaconstructorTableRange = 4;
+        /** Bloques que puede tocar un gadget en una sola acción (construir, intercambiar, destruir o pegar). */
+        public int gadgetMaxBlocks = 1024;
+        /** Bloques que hace un gadget por tick (el resto, en los ticks siguientes, para no dar lag). */
+        public int gadgetBlocksPerTick = 128;
+        /** Lado máximo (en bloques) de la zona que puede copiar el gadget de copiar y pegar. */
+        public int copyMaxSide = 32;
+        /** Bloques (sin contar el aire) que puede guardar una plantilla. */
+        public int copyMaxBlocks = 8192;
 
         CaritechConfig validate() {
             solarRate = Math.max(0, Math.min(100_000, solarRate));
@@ -181,6 +191,11 @@ public final class CaricraftConfig {
             if (!(speedUpgradeBonus >= 0) || speedUpgradeBonus > 10) {
                 speedUpgradeBonus = 0.5;
             }
+            gigaconstructorTableRange = clamp(gigaconstructorTableRange, 1, 16);
+            gadgetMaxBlocks = clamp(gadgetMaxBlocks, 1, 32_768);
+            gadgetBlocksPerTick = clamp(gadgetBlocksPerTick, 1, 4096);
+            copyMaxSide = clamp(copyMaxSide, 1, 64);
+            copyMaxBlocks = clamp(copyMaxBlocks, 1, 65_536);
             return this;
         }
     }

@@ -566,6 +566,7 @@ public final class StateCodec {
         CompoundTag pity = new CompoundTag();
         profile.bannerPity().forEach(pity::putInt);
         tag.put("bannerPity", pity);
+        tag.putLong("gigaEnergy", profile.gigaEnergy());
         CompoundTag league = new CompoundTag();
         league.putString("tier", profile.leagueTier());
         league.putLong("week", profile.leagueWeek());
@@ -631,6 +632,7 @@ public final class StateCodec {
             profile.setLeaguePendingDollars(league.getLong("pendingDollars"));
             profile.leaguePendingItems().addAll(readStrings(league.getList("pendingItems", Tag.TAG_STRING)));
         }
+        profile.setGigaEnergy(tag.getLong("gigaEnergy"));
         CompoundTag pity = tag.getCompound("bannerPity");
         for (String key : pity.getAllKeys()) {
             profile.bannerPity().put(key, pity.getInt(key));

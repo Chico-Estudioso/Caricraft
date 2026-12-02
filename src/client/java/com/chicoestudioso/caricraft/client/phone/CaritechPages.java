@@ -390,4 +390,42 @@ final class CaritechPages {
         }
         return y - top;
     }
+
+    /**
+     * App Gigaconstructor (Caritech 4): abre el Gigaconstructor si hay una mesa de crafteo cerca y explica los gadgets. Lo de
+     * dentro (fabricar y cargar) es un menú con huecos del servidor.
+     */
+    static int giga(PhoneScreen s, PhoneSnapshot snap, int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        int blue = 0xFF4CC9F0;
+        Component head = Component.translatable("caricraft.giga.head");
+        int hh = Math.max(26, ui.wrappedHeight(head, w - 30) + 8);
+        ui.round(x, y, x + w, y + hh, PhoneTheme.mix(blue, t.card(), 0.45f));
+        ui.item("caricraft:building_gadget", x + 4, y + 4);
+        ui.wrapped(head, x + 24, y + 4, w - 30, t.text());
+        y += hh + 4;
+        ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.giga.open"), PhoneUi.Style.PRIMARY,
+                () -> s.send(PhoneAction.GIGA_OPEN, ""));
+        y += BUTTON_H + 6;
+        y += ui.wrapped(Component.translatable("caricraft.giga.table"), x, y, w, t.textDim()) + 6;
+        String[][] gadgets = {{"building_gadget", "building"}, {"exchanging_gadget", "exchanging"},
+                {"destruction_gadget", "destruction"}, {"copy_paste_gadget", "copy_paste"}, {"battery_pack", "battery_pack"}};
+        for (String[] g : gadgets) {
+            Component name = Component.translatable("item.caricraft." + g[0]).withStyle(ChatFormatting.BOLD);
+            Component text = Component.translatable("caricraft.giga.about." + g[1]);
+            int h = Math.max(24, 4 + 10 + ui.wrappedHeight(text, w - 28) + 4);
+            ui.round(x, y, x + w, y + h, t.card());
+            ui.item("caricraft:" + g[0], x + 4, y + 4);
+            ui.text(name, x + 24, y + 4, t.text());
+            ui.wrapped(text, x + 24, y + 14, w - 28, t.textDim());
+            y += h + 3;
+        }
+        y += 3;
+        ui.text(Component.translatable("caricraft.giga.controls_title").withStyle(ChatFormatting.BOLD), x + 1, y, t.textDim());
+        y += 11;
+        y += ui.wrapped(Component.translatable("caricraft.giga.controls"), x, y, w, t.text()) + 4;
+        return y - top;
+    }
 }

@@ -50,6 +50,8 @@ public final class AppCatalog {
     public static final String MECH_INFUSER = "mech_infuser";
     /** Caritech: acuñadoras del dúo (gratis). */
     public static final String MINTERS = "minters";
+    /** Caritech 4: Gigaconstructor (fabrica gadgets y portabaterías y carga objetos; junto a una mesa de crafteo). */
+    public static final String GIGACONSTRUCTOR = "gigaconstructor";
 
     private final Map<String, ShopItem> items = new LinkedHashMap<>();
 
@@ -103,6 +105,7 @@ public final class AppCatalog {
         if (config.caritech.enabled) {
             catalog.register(builtin(MINTERS, "caricraft:minter", 0xFFD4A017));
             catalog.register(app(MECH_INFUSER, 800, "caricraft:mechanical_orb", 0xFF2EC4B6));
+            catalog.register(app(GIGACONSTRUCTOR, 800, "caricraft:building_gadget", 0xFF4CC9F0));
         }
         if (config.savings.enabled) {
             catalog.register(app(SAVINGS, 300, "minecraft:decorated_pot", 0xFFE76F51));

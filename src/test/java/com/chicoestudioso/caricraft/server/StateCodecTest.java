@@ -32,6 +32,7 @@ class StateCodecTest {
         f.core.shop().selectTheme(f.state, f.bob, "theme_sunset");
         f.state.profiles().get(f.bob).setPhoneSerial(4);
         f.state.profiles().get(f.bob).setTipsEnabled(false);
+        f.state.profiles().get(f.bob).setGigaEnergy(123_456);
         f.core.addNote(f.alice, "Nota de prueba");
         f.core.onBiomeSampled(f.alice, "minecraft:plains", true);
         f.core.missions().accept(f.state, f.alice, "duo_expedition");
@@ -74,6 +75,7 @@ class StateCodecTest {
         assertEquals("theme_sunset", loaded.profiles().get(f.bob).theme());
         assertEquals(4, loaded.profiles().get(f.bob).phoneSerial());
         assertFalse(loaded.profiles().get(f.bob).tipsEnabled());
+        assertEquals(123_456L, loaded.profiles().get(f.bob).gigaEnergy(), "energía del Gigaconstructor");
         assertTrue(loaded.profiles().get(f.alice).tipsEnabled(), "por defecto activados");
         assertTrue(loaded.profiles().get(f.bob).ownedCosmetics().contains("theme_sunset"));
         assertEquals(f.state.profiles().keySet(), loaded.profiles().keySet());

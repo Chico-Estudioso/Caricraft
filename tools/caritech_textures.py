@@ -418,4 +418,64 @@ os.makedirs(f"{OUT}/entity/villager/profession", exist_ok=True)
 os.makedirs(f"{OUT}/entity/zombie_villager/profession", exist_ok=True)
 tech.save(f"{OUT}/entity/villager/profession/caritech_technician.png")
 tech.save(f"{OUT}/entity/zombie_villager/profession/caritech_technician.png")
+# --------------------------------------------------------------- gadgets de Caritech 4 y portabaterías
+def gadget(accent, symbol):
+    """Gadget: cuerpo de metal con pantalla, cañón con emisor del color del gadget y empuñadura."""
+    glow = tuple(min(255, c + 80) for c in accent)
+    def draw(p):
+        body, light, dark, grip = (120, 126, 134), (176, 182, 190), (70, 74, 80), (52, 54, 60)
+        for y in range(4, 10):
+            for x in range(1, 11):
+                p[x, y] = rgba(body)
+        for x in range(1, 11):
+            p[x, 4] = rgba(light); p[x, 9] = rgba(dark)
+        for y in range(4, 10):
+            p[1, y] = rgba(light); p[10, y] = rgba(dark)
+        for y in range(5, 9):
+            for x in range(11, 14):
+                p[x, y] = rgba(dark if y == 8 else body)
+        for y in range(4, 10):
+            p[14, y] = rgba(accent)
+        p[15, 6] = rgba(glow); p[15, 7] = rgba(glow); p[15, 5] = rgba(accent, 150); p[15, 8] = rgba(accent, 150)
+        for y in range(5, 9):
+            for x in range(3, 9):
+                p[x, y] = rgba((24, 52, 56))
+        for (x, y) in symbol:
+            p[x, y] = rgba(glow)
+        for y in range(10, 15):
+            for x in range(3, 6):
+                p[x, y] = rgba(grip)
+        for y in range(10, 15):
+            p[3, y] = rgba((80, 84, 92))
+        p[6, 10] = rgba(dark); p[7, 10] = rgba(dark)
+        p[5, 11] = rgba(accent)
+    return draw
+item(gadget((46, 196, 182), [(4, 7), (5, 6), (6, 7), (7, 6), (5, 7), (6, 6)]), "building_gadget")
+item(gadget((250, 190, 60), [(4, 6), (5, 6), (6, 6), (7, 7), (6, 7), (5, 7)]), "exchanging_gadget")
+item(gadget((230, 70, 60), [(4, 5), (5, 6), (6, 7), (7, 8), (7, 5), (6, 6), (5, 7), (4, 8)]), "destruction_gadget")
+item(gadget((150, 110, 240), [(4, 5), (5, 5), (4, 6), (6, 7), (7, 7), (7, 8), (6, 8)]), "copy_paste_gadget")
+
+def battery_pack(p):
+    """Portabaterías: caja con correa y cuatro celdas de colores."""
+    strap, body, edge = (120, 84, 50), (64, 68, 76), (40, 42, 48)
+    for x in range(5, 11):
+        p[x, 1] = rgba(strap)
+    p[5, 2] = rgba(strap); p[10, 2] = rgba(strap)
+    for y in range(3, 15):
+        for x in range(1, 15):
+            p[x, y] = rgba(body)
+    for x in range(1, 15):
+        p[x, 3] = rgba((100, 104, 112)); p[x, 14] = rgba(edge)
+    for y in range(3, 15):
+        p[1, y] = rgba((100, 104, 112)); p[14, y] = rgba(edge)
+    cells = [(214, 124, 72), (216, 216, 216), (95, 226, 222), (46, 196, 182)]
+    for i, c in enumerate(cells):
+        x0 = 2 + i * 3
+        for y in range(6, 12):
+            for x in (x0, x0 + 1):
+                p[x, y] = rgba(c if y > 7 else (120, 255, 120))
+    for x in range(2, 14):
+        p[x, 12] = rgba((214, 180, 70))
+item(battery_pack, "battery_pack")
+
 print("ok")

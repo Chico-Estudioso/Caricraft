@@ -99,7 +99,10 @@ public final class ModBlocks {
 
     private static void reg(String id, Block block) {
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id(id), block);
-        Item item = new BlockItem(block, new Item.Properties());
+        // Las baterías se llevan con su energía (objeto con energía de la API común).
+        Item item = block instanceof BatteryBlock battery
+                ? new com.chicoestudioso.caricraft.item.BatteryBlockItem(battery, new Item.Properties())
+                : new BlockItem(block, new Item.Properties());
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id(id), item);
         ALL.add(block);
         CaritechItems.TAB_ORDER.add(item);

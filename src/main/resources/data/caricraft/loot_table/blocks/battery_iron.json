@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "caricraft:battery_iron"
+          "name": "caricraft:battery_iron",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "team_reborn_energy:energy"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

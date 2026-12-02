@@ -98,6 +98,10 @@ public final class PhoneActionHandler {
                 case CV_LEAGUE_CHALLENGE -> payload.arg1().length() <= 64
                         ? com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.challenge(mod, player, payload.arg1()) : invalid();
                 case CV_LEAGUE_CLAIM -> com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.claim(mod, player);
+                case GIGA_OPEN -> com.chicoestudioso.caricraft.server.gadget.Gigaconstructor.open(mod, player);
+                case GADGET_SET -> payload.arg1().length() <= 16 && payload.arg2().length() <= 16
+                        ? com.chicoestudioso.caricraft.server.gadget.GadgetService.set(player, payload.arg1(), payload.arg2()) : invalid();
+                case GADGET_UNDO -> com.chicoestudioso.caricraft.server.gadget.GadgetService.undo(player);
                 case CV_BANNER_PULL -> payload.arg1().length() <= 2
                         ? com.chicoestudioso.caricraft.server.cobbleverse.BannerManager.pull(mod, player, payload.arg1()) : invalid();
                 case CV_CRATE -> payload.arg1().length() <= 48
@@ -242,11 +246,13 @@ public final class PhoneActionHandler {
         }
 
         if ((payload.action() == PhoneAction.PHOTO_REQUEST || payload.action() == PhoneAction.CARIBOX_OPEN
-                || payload.action() == PhoneAction.PHOTO_PAGE || payload.action() == PhoneAction.SORT_INVENTORY) && result == null) {
+                || payload.action() == PhoneAction.PHOTO_PAGE || payload.action() == PhoneAction.SORT_INVENTORY
+                || payload.action() == PhoneAction.GIGA_OPEN) && result == null) {
             return; // la respuesta es la foto, el propio cofre o el inventario ya ordenado
         }
         boolean quiet = result != null && result.success()
-                && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND);
+                && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND
+                || payload.action() == PhoneAction.GADGET_SET);
         if (result != null) {
             mod.markDirty();
             com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);
