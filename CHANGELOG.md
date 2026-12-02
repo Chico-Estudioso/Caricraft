@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Infusor mecánico: armaduras** (ver `docs/CARITECH.md`):
+  - Cascos, petos, grebas y botas se mecanizan como las herramientas, una pieza de cada tipo por jugador.
+  - Tienen estadísticas propias que cuentan mientras se llevan puestas: armadura, dureza, vida máxima, resistencia al empuje, menos daño de los mobs del desafío, reflejo del daño cuerpo a cuerpo y, en las botas, velocidad al andar.
+  - La defensa contra el desafío y el reflejo tienen un tope para el conjunto (50 % y 40 %).
+  - La app ve también la armadura puesta.
 - **Libro de misiones v8** (ver `docs/QUESTS.md`): **77 capítulos y 1.493 misiones en 15 grupos** (78 y 1.508 con Oritech). Lo nuevo da sobre todo objetos útiles y pocos Carins.
   - Grupo nuevo **Caricraft · Compañía y aldea**:
     - Nuestra aldea: fundar, vecinos, inaugurar y construcciones.

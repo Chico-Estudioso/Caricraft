@@ -5,7 +5,7 @@ import java.util.Set;
 
 /**
  * Estadísticas que da el Infusor mecánico. Cada una tiene un valor por rareza (común, rara, épica y legendaria) y un tope
- * que no se puede pasar sumando elecciones. Las que tienen {@code attribute} van con atributos de Minecraft; el resto las
+ * por objeto que no se puede pasar sumando elecciones. Las de armadura cuentan mientras se lleva puesta. Las que tienen {@code attribute} van con atributos de Minecraft; el resto las
  * calcula el servidor al golpear, minar o disparar.
  */
 public enum MechStat {
@@ -36,7 +36,26 @@ public enum MechStat {
     /** Daño de las flechas y virotes. */
     ARROW_DAMAGE("arrow_damage", Group.RANGED, Unit.PERCENT, null, 1.0, 0.05, 0.08, 0.12, 0.18),
     /** Probabilidad de no gastar flecha. */
-    ARROW_SAVE("arrow_save", Group.RANGED, Unit.PERCENT, null, 0.75, 0.05, 0.10, 0.15, 0.25);
+    ARROW_SAVE("arrow_save", Group.RANGED, Unit.PERCENT, null, 0.75, 0.05, 0.10, 0.15, 0.25),
+    // Armaduras (cuentan mientras se llevan puestas; los topes son por pieza y las defensas del servidor tienen además
+    // un tope para el conjunto, ver SET_CAPS).
+    /** Puntos de armadura extra. */
+    ARMOR("armor", Group.ARMOR, Unit.FLAT, "armor", 3.0, 0.5, 0.75, 1.0, 1.5),
+    /** Dureza de armadura extra. */
+    TOUGHNESS("toughness", Group.ARMOR, Unit.FLAT, "armor_toughness", 2.0, 0.25, 0.5, 0.75, 1.0),
+    /** Vida máxima extra (puntos: 2 = un corazón). */
+    MAX_HEALTH("max_health", Group.ARMOR, Unit.FLAT, "max_health", 4.0, 0.5, 1.0, 1.5, 2.0),
+    /** Resistencia al empuje. */
+    KNOCKBACK_RESISTANCE("knockback_resistance", Group.ARMOR, Unit.PERCENT, "knockback_resistance", 0.25, 0.02, 0.04, 0.06, 0.08),
+    /** Menos daño de los mobs del Desafío Dúo. */
+    CHALLENGE_DEFENSE("challenge_defense", Group.ARMOR, Unit.PERCENT, null, 0.15, 0.01, 0.02, 0.03, 0.05),
+    /** Parte del daño cuerpo a cuerpo recibido que vuelve al atacante. */
+    REFLECT("reflect", Group.ARMOR, Unit.PERCENT, null, 0.15, 0.01, 0.02, 0.03, 0.05),
+    /** Velocidad al andar (solo botas). */
+    MOVE_SPEED("move_speed", Group.FEET, Unit.PERCENT, "movement_speed", 0.3, 0.02, 0.03, 0.05, 0.07);
+
+    /** Tope del conjunto de armadura para las defensas que calcula el servidor (las de atributo ya tienen el de Minecraft). */
+    public static final java.util.Map<MechStat, Double> SET_CAPS = java.util.Map.of(CHALLENGE_DEFENSE, 0.5, REFLECT, 0.4);
 
     /** A qué tipos de herramienta se puede ofrecer. */
     public enum Group {
@@ -48,6 +67,10 @@ public enum MechStat {
         RANGED,
         /** Cualquier cosa que golpee (cuerpo a cuerpo o a distancia). */
         HIT,
+        /** Piezas de armadura. */
+        ARMOR,
+        /** Solo botas. */
+        FEET,
         /** Todo. */
         ANY
     }

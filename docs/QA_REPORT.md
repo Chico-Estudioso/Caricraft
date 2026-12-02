@@ -417,6 +417,15 @@ Con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2.
 
 ![Energía](img/misiones_v8_energia.png)
 
+**Infusor mecánico: armaduras** (`tools/cobblemon_qa.py`, rol MA, 2026-12-02)
+
+| Paso | Resultado |
+|---|---|
+| Peto y botas de diamante puestos | La app los ve en los huecos 38 y 36 (tipos peto y botas). Sin mecanizar: armadura 11, vida 20, velocidad 0,1 |
+| 6 infusiones del peto y 4 de las botas | Opciones solo de armadura (armadura, dureza, vida, empuje, defensa contra el desafío, reflejo, durabilidad y, en las botas, velocidad) |
+| Atributos con todo puesto | Armadura 13,25 (+1 del peto, +1,25 de las botas), vida 22 (+1,5 y +0,5), velocidad 0,103 (+3 %): coincide con lo elegido |
+| Quitar el peto (a la barra) | Sus estadísticas desaparecen (armadura 4,25, vida 20,5); al ponérselo, vuelven |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.

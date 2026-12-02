@@ -160,7 +160,7 @@ Las tres reciben energía por cualquier lado (cables de Caritech o máquinas de 
 En el Infusor mecánico, un **tótem de inmortalidad** se mecaniza dos veces: **16 orbes** para el nivel I y **32** para el II (`totemOrbs1`, `totemOrbs2`). Sigue funcionando como tótem. El de nivel II es el que **revive a los aldeanos de la Compañía** desde su lápida (ver `docs/COMPANY.md`).
 
 ## Infusor mecánico (sección Caritech del CariPhone)
-El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `caritech.enabled` está activado (lo está por defecto). Su primera app es el **Infusor mecánico**: mecaniza herramientas con **orbes mecánicos**, al estilo de las mejoras de Brotato.
+El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `caritech.enabled` está activado (lo está por defecto). Su primera app es el **Infusor mecánico**: mecaniza herramientas y armaduras con **orbes mecánicos**, al estilo de las mejoras de Brotato.
 
 | Estreno con materiales | Las 3 opciones de una infusión | Herramienta mecanizada |
 |---|---|---|
@@ -175,7 +175,7 @@ El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `c
 - Solo existen con Caritech activado. Son un objeto normal: se pueden guardar, dar o tirar.
 
 ### Mecanizar
-- Valen **espadas, hachas, picos, palas, azadas, arcos, ballestas, tridentes y mazas** (también los de otros mods que se llamen `*_sword`, `*_pickaxe`…). **Sin armaduras**.
+- Valen **espadas, hachas, picos, palas, azadas, arcos, ballestas, tridentes y mazas**, y las **armaduras**: **cascos, petos, grebas y botas**. También valen los de otros mods que se llamen `*_sword`, `*_pickaxe`, `*_chestplate`, `*_boots`… La app ve el inventario, la armadura puesta y la mano izquierda.
 - Cada jugador puede tener **una herramienta mecanizada de cada tipo**: una espada, un pico, un arco… Si intentas mecanizar otra del mismo tipo, sale bloqueada hasta que desmontes la anterior (o liberes su hueco si la perdiste; eso no devuelve orbes).
 - **Infusión:** pagas los orbes del siguiente nivel y salen **3 estadísticas al azar** del tipo de la herramienta, cada una con su **rareza**. Eliges una y sube un nivel, **hasta el 20**. Lo pagado no se pierde si cierras la app: las opciones se quedan guardadas en la herramienta hasta que elijas.
 - **Volver a tirar** cuesta 1 orbe la primera vez y uno más cada vez dentro de la misma infusión.
@@ -204,10 +204,28 @@ El CariPhone tiene una sección nueva en el inicio, **Caritech**, que sale si `c
 | Alcance con bloques | +0,25 / 0,5 / 0,75 / 1 | +3 | herramientas |
 | Experiencia extra en menas | 5 / 8 / 12 / 18 % | 100 % | herramientas |
 | Suerte | +0,25 / 0,5 / 1 / 1,5 | +5 | herramientas |
-| No gastar durabilidad | 5 / 8 / 12 / 18 % | 75 % | todas |
+| No gastar durabilidad | 5 / 8 / 12 / 18 % | 75 % | todas (también armaduras) |
+
+**Armaduras** (cuentan mientras se llevan **puestas**; el tope es por pieza):
+
+| Estadística | Común / rara / épica / legendaria | Tope por pieza | Piezas |
+|---|---|---|---|
+| Armadura | +0,5 / +0,75 / +1 / +1,5 | +3 | todas |
+| Dureza | +0,25 / 0,5 / 0,75 / 1 | +2 | todas |
+| Vida máxima | +0,5 / 1 / 1,5 / 2 (2 = un corazón) | +4 | todas |
+| Resistencia al empuje | 2 / 4 / 6 / 8 % | 25 % | todas |
+| Menos daño de los mobs del desafío | 1 / 2 / 3 / 5 % | 15 % (**50 % el conjunto**) | todas |
+| Reflejo del daño cuerpo a cuerpo al atacante | 1 / 2 / 3 / 5 % | 15 % (**40 % el conjunto**) | todas |
+| Velocidad al andar | +2 / 3 / 5 / 7 % | +30 % | solo botas |
+
+- Cada jugador puede tener **una pieza mecanizada de cada tipo**: un casco, un peto, unas grebas y unas botas.
+- Las cuatro piezas suman. La defensa contra el desafío y el reflejo tienen además un **tope para el conjunto** (50 % y 40 %), para que no se pueda llegar a ser inmune.
+- El reflejo es como Espinas: solo contra golpes cuerpo a cuerpo y sin reflejar otro reflejo.
+
+![Peto de diamante mecanizado](img/infusor_mecanico_armadura.png)
 
 - Una estadística que ya está en su tope no vuelve a salir.
-- Daño, velocidad, alcance, velocidad de minado, alcance con bloques y suerte son **atributos de Minecraft**: se ponen al jugador mientras lleva la herramienta en la mano principal (se ven con `/attribute`). El resto lo calcula el servidor al golpear, al disparar, al gastar durabilidad y al romper menas.
+- Daño, velocidad, alcance, velocidad de minado, alcance con bloques y suerte son **atributos de Minecraft**: se ponen al jugador mientras lleva la herramienta en la mano principal (se ven con `/attribute`). Los de armadura (armadura, dureza, vida máxima, resistencia al empuje y velocidad) se ponen mientras la pieza está puesta; una armadura en la mano no cuenta. El resto lo calcula el servidor al golpear, al disparar, al gastar durabilidad y al romper menas.
 - La mecanización va guardada **en la propia herramienta** y se ve en su descripción (nivel y estadísticas con el color de su rareza). Pasar de diamante a netherita en la mesa de herrería **la conserva**.
 
 ### Desmontar

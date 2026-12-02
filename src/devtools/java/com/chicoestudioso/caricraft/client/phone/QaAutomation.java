@@ -106,6 +106,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptBanners();
         } else if ("LG".equals(role)) {
             scriptLeague();
+        } else if ("MA".equals(role)) {
+            scriptMechArmor();
         } else {
             scriptB();
         }
@@ -4422,6 +4424,96 @@ public final class QaAutomation implements ClientModInitializer {
         });
         shot("lg05_tabla");
         then(20, () -> log("LG fin"));
+    }
+
+
+    private static String armorAttrs() {
+        var p = Minecraft.getInstance().player;
+        return "armadura=" + p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)
+                + " dureza=" + p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS)
+                + " vidaMax=" + p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+                + " empuje=" + p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)
+                + " velocidad=" + String.format(java.util.Locale.ROOT, "%.4f",
+                p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+    }
+
+    /** Elige, de las opciones pendientes de la pieza del hueco {@code slot}, la que empiece por alguno de {@code wanted}. */
+    private static void chooseArmor(int slot, String... wanted) {
+        var item = snap().mech().items().stream().filter(i -> i.slot() == slot).findFirst().orElse(null);
+        if (item == null || item.pending().isEmpty()) {
+            log("MA sin opciones en " + slot);
+            return;
+        }
+        int pick = 0;
+        outer:
+        for (String w : wanted) {
+            for (int k = 0; k < item.pending().size(); k++) {
+                if (item.pending().get(k).startsWith(w + ":")) {
+                    pick = k;
+                    break outer;
+                }
+            }
+        }
+        log("MA hueco " + slot + " opciones=" + item.pending() + " elijo=" + item.pending().get(pick));
+        act2(PhoneAction.MECH_CHOOSE, String.valueOf(slot), String.valueOf(pick));
+    }
+
+    private void scriptMechArmor() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("clear @s");
+            cmd("carins give Dev1 9000");
+            cmd("item replace entity @s armor.chest with minecraft:diamond_chestplate");
+            cmd("item replace entity @s armor.feet with minecraft:diamond_boots");
+            cmd("give @s minecraft:diamond_block 3");
+            cmd("give @s minecraft:emerald_block 3");
+        });
+        then(30, () -> act(PhoneAction.BUY_ITEM, "mech_infuser"));
+        then(20, () -> act(PhoneAction.MECH_DELIVER, ""));
+        for (int i = 0; i < 8; i++) {
+            then(6, () -> act(PhoneAction.MECH_BUY_ORBS, "16"));
+        }
+        then(30, () -> {
+            logRecentNotices(1);
+            log("MA antes: " + armorAttrs());
+            snap().mech().items().forEach(i -> log("MA objeto hueco=" + i.slot() + " " + i.item() + " tipo=" + i.kind()));
+        });
+        // Peto (hueco 38): seis infusiones eligiendo vida máxima o armadura.
+        for (int i = 0; i < 6; i++) {
+            then(12, () -> act(PhoneAction.MECH_INFUSE, "38"));
+            then(12, () -> chooseArmor(38, "max_health", "armor", "toughness"));
+        }
+        // Botas (hueco 36): cuatro infusiones eligiendo velocidad.
+        for (int i = 0; i < 4; i++) {
+            then(12, () -> act(PhoneAction.MECH_INFUSE, "36"));
+            then(12, () -> chooseArmor(36, "move_speed", "armor", "max_health"));
+        }
+        then(40, () -> {
+            logRecentNotices(2);
+            log("MA después (puesta): " + armorAttrs());
+            snap().mech().items().stream().filter(i -> i.slot() == 38 || i.slot() == 36)
+                    .forEach(i -> log("MA pieza " + i.kind() + " nivel=" + i.level() + " estadísticas=" + i.picks()));
+            phone().navigate(PhonePage.MECH_INFUSER);
+            phone().mechSlot = 38;
+        });
+        shot("ma01_peto");
+        // Quitar el peto: sus atributos tienen que desaparecer.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("item replace entity @s hotbar.4 from entity @s armor.chest");
+            cmd("item replace entity @s armor.chest with minecraft:air");
+        });
+        then(40, () -> log("MA sin peto (en la barra): " + armorAttrs()));
+        then(10, () -> {
+            cmd("item replace entity @s armor.chest from entity @s hotbar.4");
+            cmd("item replace entity @s hotbar.4 with minecraft:air");
+        });
+        then(40, () -> log("MA peto puesto otra vez: " + armorAttrs()));
+        then(10, () -> log("MA fin"));
     }
 
 }
