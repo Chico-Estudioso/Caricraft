@@ -528,6 +528,16 @@ public final class CaricraftConfig {
         /** Nivel del Desafío Dúo que hace falta para usar el Infusor (1 = ninguno). Si el desafío está desactivado, no se exige. */
         public int infuserLevel = 1;
         /**
+         * Encantamientos especiales que también salen en el Infusor aunque la mesa no los dé (los de tesoro). De serie solo
+         * Reparación ({@code minecraft:mending}); se pueden añadir otros, como {@code minecraft:frost_walker}. Las maldiciones
+         * nunca salen. Vacío: el Infusor solo da los de la mesa. Ver docs/WORKSHOP.md.
+         */
+        public List<String> specialEnchantments = new ArrayList<>(List.of("minecraft:mending"));
+        /** Lo que multiplica la experiencia y el lapislázuli de un encantamiento especial (Reparación: 18 niveles y 4 lapislázuli). */
+        public double specialCostMultiplier = 4.0;
+        /** Estanterías que tiene que tener la mesa para infundir un encantamiento especial (15 = la mesa a nivel 30). */
+        public int specialShelves = 15;
+        /**
          * Encantamientos por encima del máximo con el yunque: dos iguales del mismo nivel (desde el máximo normal) suben uno.
          * Nunca salen del Infusor. Ver docs/WORKSHOP.md.
          */

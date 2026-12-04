@@ -16,12 +16,19 @@ App gratuita del CariPhone (sección Aventura) con dos herramientas que usan blo
 
   ![Infusor con candado](img/taller_infusor_bloqueado.png)
 - Lista lo que llevas encima que se puede encantar: herramientas, armas, armaduras, libros… (y la mano secundaria).
-- Al elegir un objeto salen los encantamientos que admite y que no chocan con los que ya tiene (Afilado y Castigo no van juntos, Protección y sus variantes tampoco…). Solo los de la mesa de Minecraft: **Reparación y los encantamientos de tesoro no salen** (se consiguen en cofres, comerciando o en la Tienda Élite).
+- Al elegir un objeto salen los encantamientos que admite y que no chocan con los que ya tiene (Afilado y Castigo no van juntos, Protección y sus variantes tampoco…). Los de la mesa de Minecraft y, además, los **especiales** (★): de serie, **Reparación** (ver abajo). Los demás de tesoro (Paso helado, Velocidad del alma…) no salen salvo que el servidor los añada, y las maldiciones nunca.
 - Cada nivel es un botón con lo que cuesta: «IV · 9 niv.». Sube un encantamiento que ya tiene (Afilado III → V) o añade uno nuevo.
 - Un **libro** normal se convierte en un libro encantado (de uno en uno).
 
 ### Estanterías
 Como en la mesa de Minecraft, las estanterías alrededor (a dos bloques, con aire entre medias) suben el nivel máximo. **El nivel máximo de cada encantamiento solo sale con las 15 estanterías** (la mesa a nivel 30). Con menos, la parte proporcional y nunca el máximo: con 14, hasta Afilado IV; con 8, hasta Afilado III; sin ninguna, solo nivel I. El botón de un nivel sin estanterías suficientes dice «· estanterías».
+
+### Especiales: Reparación
+- **Reparación** sale en el Infusor como encantamiento **especial** (★, en dorado y arriba de la lista), tanto en un objeto que la admita como en un **libro** (un libro normal se convierte en un libro de Reparación).
+- Pide la mesa con **las 15 estanterías** (`workshop.specialShelves`). Sin ellas, el botón dice «I · 15 estanterías».
+- Cuesta **4 veces lo normal** (`workshop.specialCostMultiplier`): en un objeto limpio, **18 niveles y 4 lapislázuli**; con un encantamiento ya puesto, 26; con tres o más, el tope de 30. El botón lo dice: «I · 18 niv. · 4 lapis».
+- No choca con nada salvo con Infinito (en los arcos), como en Minecraft.
+- El servidor puede añadir otros de tesoro a `workshop.specialEnchantments` (por ejemplo `"minecraft:frost_walker"` o `"minecraft:swift_sneak"`) o dejar la lista vacía para que el Infusor vuelva a dar solo los de la mesa. Las maldiciones no salen aunque se pongan.
 
 ### Coste
 | | Fórmula |
@@ -83,14 +90,17 @@ Todo lo comprueba el servidor: la categoría y el nivel del desafío, la distanc
 | `disenchant` | `true` | Activa el Desencantador |
 | `infuserTier` | `overworld` | Categoría del Desafío Dúo que abre el Infusor (`overworld`, `nether` o `end`) |
 | `infuserLevel` | 1 | Nivel del Desafío Dúo que abre el Infusor (1 = sin requisito) |
+| `specialEnchantments` | `["minecraft:mending"]` | Encantamientos especiales (de tesoro) que también salen en el Infusor; nunca maldiciones |
+| `specialCostMultiplier` | 4,0 | Multiplica la experiencia y el lapislázuli de los especiales |
+| `specialShelves` | 15 | Estanterías que pide la mesa para un especial (0 a 15) |
 | `overMaxEnchantments` | `true` | Deja subir encantamientos por encima del máximo con el yunque |
 | `overMaxBaseCost` | 30 | Niveles para pasar del máximo normal al siguiente |
 | `overMaxCostStep` | 5 | Niveles de más por cada nivel después |
 | `overMaxLevels` | Atracción 5, Carga rápida 4 | Tope por encantamiento (`"minecraft:lure": 5`) |
 
 ## Código
-- `core/enchanting/EnchantingRules`: costes y límite por estanterías, en Java puro con tests (`EnchantingRulesTest`).
-- `server/workshop/Workshop`: busca la mesa y el afilador, cuenta estanterías (`EnchantingTableBlock.BOOKSHELF_OFFSETS`), prepara la vista del móvil e infunde o desencanta.
+- `core/enchanting/EnchantingRules`: costes y límite por estanterías (también de los especiales: `specialCost`, `specialLapis`, `specialMaxLevelFor`), en Java puro con tests (`EnchantingRulesTest`).
+- `server/workshop/Workshop`: busca la mesa y el afilador, cuenta estanterías (`EnchantingTableBlock.BOOKSHELF_OFFSETS`), prepara la vista del móvil (los especiales de `specialEnchantments` que existen, no son de la mesa ni maldiciones, con `WorkshopOption.special`) e infunde o desencanta.
 - `server/workshop/WorkshopInteraction`: el clic derecho con el CariPhone (`UseBlockCallback`).
 - `core/enchanting/OverMaxRules` (tope, coste y fusión, con `OverMaxRulesTest`), `server/workshop/OverMaxAnvil` y los mixins `AnvilMenuOverMaxMixin` (servidor, resultado y coste) y `AnvilScreenOverMaxMixin` (cliente, quita «¡Demasiado caro!» cuando hay resultado).
 - `client/phone/WorkshopPages`: la app. Acciones `WORKSHOP_INFUSE` y `WORKSHOP_DISENCHANT`, `PhoneSnapshot.WorkshopView` (protocolo de red 20).

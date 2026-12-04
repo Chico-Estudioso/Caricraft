@@ -74,4 +74,29 @@ class EnchantingRulesTest {
         assertEquals(ChallengeTier.NETHER, InfuserGate.tierOf("lava"));
         assertEquals(ChallengeTier.END, InfuserGate.tierOf("END"));
     }
+
+    @Test
+    void mendingIsASpecialEnchantmentThatCostsMore() {
+        // Reparación: nivel 1, coste de yunque 4. Normal serían 5 niveles; como especial, por 4.
+        assertEquals(5, EnchantingRules.infuseCost(1, 4, 0, 1.0));
+        assertEquals(18, EnchantingRules.specialCost(1, 4, 0, 1.0, 4.0));
+        assertEquals(4, EnchantingRules.specialLapis(1, 4.0));
+        // Con otros encantamientos en el objeto sube, sin pasar del tope.
+        assertEquals(26, EnchantingRules.specialCost(1, 4, 1, 1.0, 4.0));
+        assertEquals(EnchantingRules.MAX_COST, EnchantingRules.specialCost(1, 4, 3, 1.0, 4.0));
+        // El multiplicador general también cuenta, y uno por debajo de 1 no lo abarata.
+        assertEquals(9, EnchantingRules.specialCost(1, 4, 0, 0.5, 4.0));
+        assertEquals(5, EnchantingRules.specialCost(1, 4, 0, 1.0, 0.2));
+        assertEquals(1, EnchantingRules.specialLapis(1, 0.5));
+    }
+
+    @Test
+    void specialEnchantmentsNeedTheShelvesOrNothing() {
+        assertEquals(1, EnchantingRules.specialMaxLevelFor(1, 15, 15));
+        assertEquals(0, EnchantingRules.specialMaxLevelFor(1, 14, 15));
+        assertEquals(0, EnchantingRules.specialMaxLevelFor(1, 0, 15));
+        assertEquals(1, EnchantingRules.specialMaxLevelFor(1, 0, 0));
+        // Más de 15 estanterías pedidas cuenta como 15; un especial de varios niveles se abre entero.
+        assertEquals(3, EnchantingRules.specialMaxLevelFor(3, 15, 40));
+    }
 }
