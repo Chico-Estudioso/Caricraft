@@ -1791,7 +1791,10 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> Minecraft.getInstance().stop());
     }
 
-    /** Taller (rol E): Infusor con estanterías, libros, límite por estanterías, clic derecho con el móvil y Desencantador. */
+    /**
+     * Taller (rol E): Infusor con estanterías, libros, Reparación como especial (libro y sin estanterías), límite por
+     * estanterías, clic derecho con el móvil y Desencantador.
+     */
     private void scriptWorkshop() {
         then(0, () -> {
             cmd("gamemode survival");
@@ -1800,10 +1803,10 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("gamerule doDaylightCycle false");
             cmd("tp @s 0 -60 0 -90 15");
             cmd("clear @s");
-            cmd("xp set @s 60 levels");
+            cmd("xp set @s 100 levels");
             cmd("give @s minecraft:diamond_sword");
             cmd("give @s minecraft:iron_pickaxe");
-            cmd("give @s minecraft:book 3");
+            cmd("give @s minecraft:book 4");
             cmd("give @s minecraft:lapis_lazuli 64");
             cmd("give @s minecraft:diamond_helmet[enchantments={levels:{\"minecraft:protection\":2,\"minecraft:unbreaking\":2}}]");
             cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:sharpness\":3,\"minecraft:mending\":1}}]");
@@ -1852,9 +1855,38 @@ public final class QaAutomation implements ClientModInitializer {
         then(30, () -> {
             logRecentNotices(1);
             log("TALLER libro: libros=" + itemCount("minecraft:book") + " encantados=" + enchants("minecraft:enchanted_book"));
-            // Sin estanterías, solo nivel I.
+            act(PhoneAction.REQUEST_SNAPSHOT, "");
+        });
+        // Reparación: especial, arriba de la lista del libro.
+        then(20, () -> {
+            for (var item : snap().workshop().items()) {
+                if (item.item().equals("minecraft:book") || item.item().equals("minecraft:iron_pickaxe")) {
+                    var first = item.options().isEmpty() ? null : item.options().get(0);
+                    log("TALLER " + item.item() + " primera opción: " + (first == null ? "ninguna" : first.id() + " especial=" + first.special()
+                            + " permitido=" + first.allowed()) + " especiales=" + item.options().stream().filter(o -> o.special()).count()
+                            + " multiplicador=" + snap().workshop().specialMultiplier() + " estanterías=" + snap().workshop().specialShelves());
+                }
+            }
+            phone().workshopSlot = slotOf("minecraft:book");
+        });
+        then(80, () -> phone().scrollTo(150));
+        shot("n02b_infusor_reparacion");
+        then(10, () -> {
+            log("TALLER antes de Reparación: xp=" + Minecraft.getInstance().player.experienceLevel + " lapis=" + itemCount("minecraft:lapis_lazuli"));
+            act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:book")), "minecraft:mending|1");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER libro de Reparación: libros=" + itemCount("minecraft:book") + " encantados=" + enchants("minecraft:enchanted_book")
+                    + " xp=" + Minecraft.getInstance().player.experienceLevel + " lapis=" + itemCount("minecraft:lapis_lazuli"));
+            // Sin estanterías, solo nivel I y nada de especiales.
             cmd("fill 1 -60 -2 5 -59 2 minecraft:air");
             cmd("setblock 3 -60 0 minecraft:enchanting_table");
+        });
+        then(20, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:mending|1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER pico tras Reparación sin estanterías: " + enchants("minecraft:iron_pickaxe"));
         });
         then(20, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:unbreaking|3"));
         then(30, () -> {

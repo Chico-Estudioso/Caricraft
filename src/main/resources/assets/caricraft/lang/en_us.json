@@ -2936,5 +2936,10 @@
   "caricraft.result.foreign_not_sold": "The merchant buys %s but doesn't sell it: from other mods it only sells ingots and gems.",
   "caricraft.foreign.extra_hint": "It also buys %s minerals from other mods (ingots, ores, dusts, nuggets, blocks…) at an estimated price: they show up here when you carry them.",
   "caricraft.foreign.pays_estimated": "Pays ≈%s C",
-  "caricraft.foreign.costs_estimated": "Costs ≈%s C"
+  "caricraft.foreign.costs_estimated": "Costs ≈%s C",
+  "caricraft.workshop.special_tag": " · special",
+  "caricraft.workshop.level_cost_lapis": "%s · %s lvl · %s lapis",
+  "caricraft.workshop.level_shelves_special": "%s · %s bookshelves",
+  "caricraft.result.workshop_need_shelves_special": "Special enchantments (like Mending) need %s bookshelves around the table.",
+  "caricraft.workshop.special_help": "★ Specials: treasure enchantments the table doesn't give, like Mending. They need the table with every bookshelf and cost more experience and lapis."
 }
