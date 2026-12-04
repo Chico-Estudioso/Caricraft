@@ -14,6 +14,13 @@
     "caricraft:ore_processor",
     "caricraft:potion_distiller",
     "caricraft:caritech_terminal",
-    "caricraft:tombstone"
+    "caricraft:tombstone",
+    "caricraft:caritech_furnace_copper",
+    "caricraft:caritech_furnace_iron",
+    "caricraft:caritech_furnace_gold",
+    "caricraft:caritech_furnace_diamond",
+    "caricraft:caritech_furnace_emerald",
+    "caricraft:caritech_furnace_obsidian",
+    "caricraft:caritech_furnace_netherite"
   ]
 }

@@ -1,6 +1,6 @@
 # Caritech
 
-Energía para Caricraft: cables, baterías y generadores renovables con aspecto de mod técnico clásico (carcasas de metal gris con franjas de color por nivel). Todo es propio: texturas, modelos y código.
+Energía para Caricraft: cables, baterías, generadores renovables, máquinas y hornos por niveles con aspecto de mod técnico clásico (carcasas de metal gris con franjas de color por nivel). Todo es propio: texturas, modelos y código.
 
 ![Caritech](img/caritech.png)
 
@@ -45,9 +45,9 @@ Todos guardan lo que generan (10.000 o 20.000 E) y lo empujan a los cables y má
 |---|---|---|
 | **Panel solar** | Hasta 16 E/t | De día y viendo el cielo: lo máximo a mediodía y nada de noche. Con lluvia un 30 % y con tormenta un 15 %. Es una losa de células azules |
 | **Panel solar avanzado** | Hasta 64 E/t | Igual, cuatro veces más (marco dorado) |
-| **Aerogenerador canalizado** | ~20 E/t a la altura 110 | Un rotor dentro de un tubo, «como una aspiradora al revés». Más cuanto **más alto** (×0,25 bajo tierra hasta ×2,5 a gran altura) y **más despejado** (aire alrededor). Con lluvia ×1,3 y con tormenta ×1,8. El rotor gira con una textura animada: no gasta FPS |
-| **Resonador de sculk** | 30 E por vibración y nivel | Capta las **vibraciones** de alrededor (8 bloques) como un sensor de sculk: pasos, minar, poner bloques, puertas, mobs, Pokémon… Cuanto más fuerte la vibración (frecuencia 1 a 15), más energía. Tope de 600 E por segundo |
-| **Generador de rancho** (CobbleCari) | 2 E/t por Pokémon | Cuenta los Pokémon de los **ranchos** (bloques redil de Cobblemon) a 8 bloques o menos; los de **tipo eléctrico, el triple**. Hasta 16 Pokémon: de 32 a 96 E/t. Es pasivo y modesto. Sin Cobblemon no genera |
+| **Aerogenerador canalizado** | ~20 E/t a la altura 110 | Un rotor dentro de un tubo, «como una aspiradora al revés». Más cuanto **más alto** (×0,25 hasta Y 65 y el **máximo, ×2,5, desde Y 200**; con módulos de eficiencia el máximo llega 25 bloques más abajo por módulo) y **más despejado** (aire alrededor). Con lluvia ×1,3 y con tormenta ×1,8. Su información y el HUD dicen la altura, el viento que le llega y desde qué Y capta el máximo. El rotor gira con una textura animada: no gasta FPS |
+| **Resonador de sculk** | 30 E por vibración y nivel | Capta las **vibraciones** de alrededor (8 bloques; hasta 16 con módulos de alcance) como un sensor de sculk: pasos, minar, poner bloques, puertas, mobs, Pokémon… Cuanto más fuerte la vibración (frecuencia 1 a 15), más energía. Tope de 600 E por segundo (+50 % por módulo de eficiencia) |
+| **Generador de rancho** (CobbleCari) | 2 E/t por Pokémon | Cuenta los Pokémon de los **ranchos** (bloques redil de Cobblemon) a 8 bloques o menos (hasta 16 con módulos de alcance); los de **tipo eléctrico, el triple**. Hasta 16 Pokémon (4 más por módulo de eficiencia): de 32 a 96 E/t. Es pasivo y modesto. Sin Cobblemon no genera |
 | **Molino de la aldea** (Compañía) | 16 E/t por molinero | Los compañeros con el oficio de **molinero** van al molino de la aldea y giran la manivela. Cuenta hasta 4 por molino (64 E/t). Con buen ánimo, hasta un 25 % más; con mal ánimo, menos |
 
 ### El resonador de sculk
@@ -56,17 +56,31 @@ La energía renovable nueva de Caritech, que no está en otros mods: sale de la 
 ### El molinero
 Oficio nuevo de **Caricraft & Compañía**: necesita 10 corazones y un **molino de la aldea** dentro de ella. Cobra como cualquier trabajador (una tarea por cada minuto de manivela) y paga impuestos. Ver `docs/COMPANY.md`.
 
-## Mejoras
-| Mejora | Qué hace | Máximo |
-|---|---|---|
-| **Velocidad** | Los generadores generan un **50 % más** cada una (hasta ×3) | 4 |
-| **Capacidad** | Guarda **una vez más su base** cada una (hasta ×5): vale para generadores y baterías | 4 |
+## Módulos
+Los módulos se ponen con **clic derecho** sobre la máquina (hasta 4 de cada tipo) y se recuperan con **Mayús + clic derecho con la llave inglesa** (se desmonta la máquina y vuelve al inventario con sus módulos) o, en los hornos, con el botón **Sacar módulos** de su pantalla. Si la máquina no usa ese módulo, lo dice y no lo gasta.
 
-Clic derecho con la mejora sobre la máquina. Con **Mayús + clic derecho con la llave inglesa** se desmonta la máquina y vuelven al inventario ella y sus mejoras.
+| Módulo | Generadores | Máquinas y hornos |
+|---|---|---|
+| **Velocidad** | Captan un **50 % más** cada uno (hasta ×3) | Trabajan un 50 % más rápido cada uno |
+| **Capacidad** | Guardan **una vez más su base** cada uno (hasta ×5); también las baterías | Igual |
+| **Eficiencia** (nuevo) | Aprovechan mejor lo que tienen (abajo, uno por uno) | Gastan un **15 % menos** de energía o combustible cada uno (60 % como mucho) |
+| **Alcance** (nuevo) | Resonador de sculk y generador de rancho: **2 bloques más** cada uno (16 como mucho) | — |
+
+Lo que hace la eficiencia en cada generador:
+
+| Generador | Con cada módulo de eficiencia |
+|---|---|
+| Panel solar | Recupera un 10 % de lo que se pierde al amanecer y al anochecer y un 20 % de lo que quita el mal tiempo. De noche sigue sin generar |
+| Aerogenerador | Llega al máximo **25 bloques más abajo** (Y 200 → 175 → 150 → 125 → 100) |
+| Resonador de sculk | +50 % de tope por segundo |
+| Generador de rancho | Cuentan 4 Pokémon más |
+| Molino de la aldea | +15 % |
+
+Quién admite qué: los generadores, velocidad, capacidad y eficiencia (y alcance el resonador y el rancho); las baterías, solo capacidad; el procesador de menas, el destilador y los hornos, velocidad, capacidad y eficiencia; el terminal del club, capacidad y eficiencia (gasta menos); la acuñadora, velocidad y capacidad (la eficiencia no, para no tocar la economía de Carins).
 
 ## Llave inglesa
 - **Clic derecho:** gira baterías (seis direcciones) y aerogeneradores, y muestra la información.
-- **Mayús + clic derecho:** desmonta la máquina o el cable sin perder nada.
+- **Mayús + clic derecho:** desmonta la máquina o el cable sin perder nada (vuelve con sus módulos; lo que haya dentro de un horno o un procesador cae al suelo).
 
 ## Recetas
 | Objeto | Receta |
@@ -84,8 +98,17 @@ Clic derecho con la mejora sobre la máquina. Con **Mayús + clic derecho con la
 | Resonador de sculk | Fragmentos de amatista, un sensor de sculk, sculk, un circuito y una carcasa |
 | Generador de rancho | Oro, un fardo de heno, bobinas, una carcasa y un circuito |
 | Molino de la aldea | Tablones, palos, una bobina y una carcasa |
-| Mejora de velocidad | Piedra roja y oro alrededor de un circuito |
-| Mejora de capacidad | Lapislázuli y hierro alrededor de un circuito |
+| Módulo de velocidad | Piedra roja y oro alrededor de un circuito |
+| Módulo de capacidad | Lapislázuli y hierro alrededor de un circuito |
+| Módulo de eficiencia | Piedra roja y lapislázuli alrededor de un circuito |
+| Módulo de alcance | Piedra roja y fragmentos de amatista alrededor de un circuito |
+| Módulo de fábrica | Hierro, un circuito, dos hornos, una carcasa y una bobina |
+| Módulo generador | Hierro, un bloque de piedra roja, dos bobinas, una carcasa y un circuito |
+| Kit de horno de cobre / hierro / oro | 8 lingotes del metal alrededor de un circuito |
+| Kit de horno de diamante / esmeralda | 4 diamantes o esmeraldas en cruz alrededor de una carcasa |
+| Kit de horno de obsidiana | 8 bloques de obsidiana alrededor de una carcasa |
+| Kit de horno de netherita | Un lingote de netherita entre dos circuitos, sobre una carcasa |
+| Horno Caritech de un nivel | El horno del nivel anterior (o uno normal, para el de cobre) y su kit, sin forma |
 | Kit de cable | Cuatro lingotes del nivel (o diamantes) y un circuito |
 
 ## En el Mercado
@@ -100,8 +123,8 @@ El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna
 | 4 bobinas | 50 |
 | Panel solar | 250 |
 | Batería de cobre | 220 |
-| Mejora de velocidad | 180 |
-| Mejora de capacidad | 140 |
+| Módulo de velocidad | 180 |
+| Módulo de capacidad | 140 |
 | 2 kits de cable de hierro | 90 |
 
 ## Máquinas que gastan energía
@@ -295,6 +318,41 @@ Desde Caritech 4, una batería rota con el pico o desmontada con la llave **cons
 
 ![Gigaconstructor](img/gigaconstructor.png)
 
+## Caritech 5: hornos por niveles
+Hornos al estilo de **Iron Furnaces** (la idea; el arte, los números y el código son propios): se mejoran **sin quitarlos** con kits hechos con una pieza de Caritech y el material del nivel, funden más rápido cada nivel y, con el **módulo de fábrica**, funden **muchas cosas a la vez con energía**.
+
+| Nivel | Ticks por objeto (normal: 200) | Líneas con fábrica | Kit |
+|---|---|---|---|
+| Cobre | 160 | 3 | 8 lingotes de cobre + circuito (sobre un **horno normal**) |
+| Hierro | 120 | 4 | 8 lingotes de hierro + circuito |
+| Oro | 80 | 5 | 8 lingotes de oro + circuito |
+| Diamante | 50 | 6 | 4 diamantes + carcasa |
+| Esmeralda | 35 | 7 | 4 esmeraldas + carcasa |
+| Obsidiana | 25 | 7 | 8 **bloques** de obsidiana + carcasa (aguanta explosiones) |
+| Netherita | 10 | 8 | lingote de netherita, 2 circuitos y una carcasa (no se quema en la lava) |
+
+### Mejorar un horno
+- **Clic derecho con el kit** sobre el horno del nivel anterior (el de cobre, sobre un horno normal de Minecraft). Se cambia en el sitio, mirando hacia el mismo lado y **con todo lo que tenga dentro**: objetos, módulos, energía, progreso y experiencia. Del horno normal se lleva la entrada, el combustible y lo fundido (y te da la experiencia que tenía guardada).
+- También en la **mesa de crafteo**: el horno del nivel anterior y su kit, sin forma.
+- Si el kit no va con ese horno, lo dice («este kit va sobre un horno de…») y no se gasta.
+
+### Los tres modos (módulo de función)
+Solo cabe **un** módulo de función; se pone con clic derecho y se saca con el botón **Sacar módulos** de la pantalla.
+
+| Modo | Cómo funde | Energía |
+|---|---|---|
+| **Con combustible** (sin módulo) | Un objeto cada vez, como un horno normal pero más rápido. El combustible se gasta al mismo ritmo: **un carbón sigue fundiendo 8 objetos** (20 con 4 módulos de eficiencia) | No usa |
+| **Fábrica** | En **varias líneas a la vez** (de 3 a 8 según el nivel). **Reparte sola** la entrada entre las líneas vacías. No usa combustible | **1.000 E por objeto** (5 E por tick de horno normal; 15 % menos por módulo de eficiencia). Le entra hasta 8.192 E/t por cualquier lado |
+| **Generador** | No funde: **quema el combustible y da energía** a los cables y máquinas de al lado | **4 E por tick de combustible**: un carbón da **6.400 E** (16.000 con 4 módulos de eficiencia). El nivel y la velocidad lo hacen ir más rápido (cobre 5 E/t … netherita 80 E/t, ×3 con 4 de velocidad) |
+
+Ejemplo: un horno de netherita con fábrica y 4 módulos de velocidad funde **8 objetos cada ~3 ticks** y gasta unos 2.400 E/t (un cable de diamante lleva 8.192).
+
+### Pantalla, tolvas y HUD
+- **Clic derecho** (con la mano vacía o con lo que vayas a fundir) abre su pantalla: combustible y llama a la izquierda, las líneas con su flecha de progreso, la energía a la derecha y debajo el modo, la velocidad o la energía y los módulos. Las líneas que no funden ahora se ven oscurecidas: se puede sacar lo que tengan, pero no meter.
+- **Tolvas y tuberías:** arriba entran los objetos a fundir; por los lados, el combustible (en modo fábrica, también objetos a fundir); por abajo sale lo fundido (y los cubos vacíos del combustible).
+- La **experiencia** se guarda dentro y te la da al sacar lo fundido desde la pantalla (o cae al romperlo).
+- El **HUD** dice su energía y su modo («fábrica: 5 de 8 líneas fundiendo», «generador: 20 E/t»). Se enciende (luz y llamas) mientras funde o genera.
+
 ## Configuración (`config/caricraft.json`, bloque `caritech`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
@@ -303,7 +361,10 @@ Desde Caritech 4, una batería rota con el pico o desmontada con la llave **cons
 | `vibrationPerFrequency` / `vibrationMaxPerSecond` | 30 / 600 | Resonador de sculk |
 | `ranchPerPokemon` / `ranchMaxPokemon` / `ranchRadius` | 2 / 16 / 8 | Generador de rancho |
 | `millPerWorker` | 16 | E/t por molinero |
-| `upgradeMax` / `speedUpgradeBonus` | 4 / 0,5 | Mejoras |
+| `upgradeMax` / `speedUpgradeBonus` | 4 / 0,5 | Módulos de cada tipo y lo que suma cada módulo de velocidad |
+| `efficiencyStep` | 0,15 | Lo que ahorra cada módulo de eficiencia en máquinas y hornos (60 % como mucho) |
+| `furnaceEnergyPerItem` | 1.000 | Hornos con fábrica: E por objeto (receta normal de 200 ticks) |
+| `furnaceGeneratorPerBurnTick` | 4 | Hornos con módulo generador: E por tick de combustible |
 | `enabled` | `true` | Sección Caritech del CariPhone (Infusor mecánico y orbes). Los bloques existen siempre |
 | `mechDiamondBlocks` / `mechEmeraldBlocks` | 3 / 3 | Bloques que se entregan para estrenar el Infusor mecánico |
 | `orbPrice` / `orbPackPrice` | 20 / 280 | Carins de 1 orbe y de 16 |
@@ -320,11 +381,12 @@ Desde Caritech 4, una batería rota con el pico o desmontada con la llave **cons
 Los precios de las apps salen en `prices` como el resto: `"mech_infuser": 800`, `"gigaconstructor": 800`.
 
 ## Código
-- `core/energy`: `EnergyTier` (niveles) y `EnergyRules` (generación, mejoras y reparto). Java puro con tests (`EnergyRulesTest`).
+- `core/energy`: `EnergyTier` (niveles), `UpgradeKind` (módulos) y `EnergyRules` (generación, módulos, altura del aerogenerador, alcance y reparto). Java puro con tests (`EnergyRulesTest`, `CaritechModulesTest`).
+- Caritech 5: `core/caritech` `FurnaceTier`, `FurnaceFunction` y `FurnaceRules` (velocidad, combustible, energía por objeto, generador y reparto entre líneas; tests en `CaritechModulesTest`). `block/CaritechFurnaceBlock`, `block/entity/CaritechFurnaceBlockEntity` (los tres modos, tolvas con `WorldlyContainer`, experiencia), `item/FurnaceKitItem` (mejorar en el sitio), `item/FurnaceModuleItem`, `menu/CaritechFurnaceMenu` y, en el cliente, `client/caritech/CaritechFurnaceScreen`.
 - `block`: `CableBlock`, `BatteryBlock`, `GeneratorBlock` y sus variantes (`SolarPanelBlock`, `WindTurbineBlock`, `SculkResonatorBlock`) y `ModBlocks`.
 - `block/entity`: `MachineEnergy` (energía con capacidad variable, con transacciones de Fabric), `MachineBlockEntity`, `GeneratorBlockEntity` y uno por generador, `BatteryBlockEntity` y `ModBlockEntities` (que registra su energía en `EnergyStorage.SIDED`).
 - `server/caritech/CableNetworks`: redes de cables (se calculan al usarlas y se rehacen si cambia una conexión), su depósito y el reparto cada tick.
-- `item`: `WrenchItem`, `UpgradeItem`, `CableKitItem` y `CaritechItems` (pestaña del creativo).
+- `item`: `WrenchItem`, `UpgradeItem` (un módulo de cualquier tipo), `CableKitItem` y `CaritechItems` (pestaña del creativo).
 - `integration/cobblemon/CobblemonRanch`: cuenta los Pokémon de los rediles para el generador de rancho.
 - `core/mech`: `MechKind` (tipos), `MechStat` (estadísticas, valores y topes), `MechRarity`, `MechRules` (costes, rarezas, tiradas, elegir y devolver), `MechData` (lo guardado en la herramienta) y `MechRunes`. Java puro con tests (`MechRulesTest`).
 - `server/caritech/MechInfuser` (la app: estreno, orbes, infusiones, runas y desmontar), `MechItems` (datos en la herramienta) y `MechCombat` (atributos y efectos en partida). Mixins: `LivingEntityMechMixin` (crítico, flechas, desafío y perforación), `EnchantmentHelperMechMixin` (durabilidad y flechas) e `ItemStackRuneMixin` (color del nombre).

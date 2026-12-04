@@ -130,6 +130,8 @@ public final class ServerEvents {
                 ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS);
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 PhoneGuard.onUseBlock(player, hand, level.getBlockState(hit.getBlockPos())));
+        // Caritech: kit de horno de cobre sobre un horno normal (antes de que el horno abra su pantalla).
+        UseBlockCallback.EVENT.register(com.chicoestudioso.caricraft.item.FurnaceKitItem::onUseBlock);
         // Cofres de botín del desafío: cerrados hasta derrotar al escuadrón.
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 com.chicoestudioso.caricraft.server.challenge.ChallengeSquads.blocksOpening(player, level, hit.getBlockPos())

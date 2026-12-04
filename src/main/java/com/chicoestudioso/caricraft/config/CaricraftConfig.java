@@ -157,6 +157,12 @@ public final class CaricraftConfig {
         public int upgradeMax = 4;
         /** Lo que suma cada mejora de velocidad a la generación (0.5 = +50 %). */
         public double speedUpgradeBonus = 0.5;
+        /** Lo que ahorra cada módulo de eficiencia en las máquinas y hornos (0.15 = 15 % menos energía o combustible; como mucho, 60 %). */
+        public double efficiencyStep = 0.15;
+        /** Hornos de Caritech con módulo de fábrica: E por objeto fundido (con una receta normal de 200 ticks). */
+        public long furnaceEnergyPerItem = 1000;
+        /** Hornos de Caritech con módulo generador: E por cada tick de combustible quemado (un carbón son 1.600 ticks). */
+        public long furnaceGeneratorPerBurnTick = 4;
         /** Bloques a los que tiene que estar una mesa de crafteo para abrir el Gigaconstructor. */
         public int gigaconstructorTableRange = 4;
         /** Bloques que puede tocar un gadget en una sola acción (construir, intercambiar, destruir o pegar). */
@@ -199,6 +205,11 @@ public final class CaricraftConfig {
             if (!(speedUpgradeBonus >= 0) || speedUpgradeBonus > 10) {
                 speedUpgradeBonus = 0.5;
             }
+            if (!(efficiencyStep >= 0) || efficiencyStep > 0.5) {
+                efficiencyStep = 0.15;
+            }
+            furnaceEnergyPerItem = Math.max(0, Math.min(1_000_000, furnaceEnergyPerItem));
+            furnaceGeneratorPerBurnTick = Math.max(0, Math.min(10_000, furnaceGeneratorPerBurnTick));
             gigaconstructorTableRange = clamp(gigaconstructorTableRange, 1, 16);
             gadgetMaxBlocks = clamp(gadgetMaxBlocks, 1, 32_768);
             gadgetBlocksPerTick = clamp(gadgetBlocksPerTick, 1, 4096);

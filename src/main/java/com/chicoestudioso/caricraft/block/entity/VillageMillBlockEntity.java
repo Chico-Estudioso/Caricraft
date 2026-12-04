@@ -41,7 +41,12 @@ public class VillageMillBlockEntity extends GeneratorBlockEntity {
         workers.entrySet().removeIf(e -> time - e.getValue()[0] > ACTIVE_TICKS);
         active = workers.size();
         double mood = workers.values().stream().mapToLong(v -> v[1]).average().orElse(0);
-        return rules().mill(active, mood);
+        return rules().mill(active, mood, efficiencyUpgrades);
+    }
+
+    @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY || super.accepts(kind);
     }
 
     @Override

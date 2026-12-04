@@ -55,7 +55,7 @@ public class PotionDistillerBlockEntity extends WorkerBlockEntity implements Wor
     }
 
     private long cost() {
-        return rules().config().distillerEnergy;
+        return rules().efficient(rules().config().distillerEnergy, efficiencyUpgrades);
     }
 
     private int freeOutput() {
@@ -65,6 +65,11 @@ public class PotionDistillerBlockEntity extends WorkerBlockEntity implements Wor
             }
         }
         return -1;
+    }
+
+    @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY || super.accepts(kind);
     }
 
     @Override

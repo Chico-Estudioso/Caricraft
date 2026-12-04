@@ -13,6 +13,7 @@ public final class CaritechClient {
     public static void register() {
         MenuScreens.register(ModMenus.GIGACONSTRUCTOR, GigaconstructorScreen::new);
         MenuScreens.register(ModMenus.BATTERY_PACK, BatteryPackScreen::new);
+        MenuScreens.register(ModMenus.CARITECH_FURNACE, CaritechFurnaceScreen::new);
         GadgetItem.openSettings = hand -> Minecraft.getInstance().setScreen(new GadgetScreen(hand));
         GadgetPreview.register();
     }

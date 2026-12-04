@@ -1,6 +1,8 @@
 package com.chicoestudioso.caricraft.block.entity;
 
 import com.chicoestudioso.caricraft.core.energy.EnergyRules;
+import com.chicoestudioso.caricraft.core.energy.UpgradeKind;
+import com.chicoestudioso.caricraft.item.CaritechItems;
 import com.chicoestudioso.caricraft.server.CaricraftServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +13,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,14 +21,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Máquina de Caritech: energía guardada (Team Reborn Energy) y mejoras de velocidad y capacidad. Generadores y baterías
- * empujan su energía a lo que tengan al lado (cables o máquinas de cualquier mod que use la misma API).
+ * Máquina de Caritech: energía guardada (Team Reborn Energy) y módulos de mejora (velocidad, capacidad, eficiencia y
+ * alcance, ver {@link UpgradeKind}). Generadores y baterías empujan su energía a lo que tengan al lado (cables o máquinas
+ * de cualquier mod que use la misma API).
  */
 public abstract class MachineBlockEntity extends BlockEntity {
     protected final MachineEnergy energy;
     protected int speedUpgrades;
     protected int capacityUpgrades;
+    protected int efficiencyUpgrades;
+    protected int rangeUpgrades;
     private final long baseCapacity;
 
     protected MachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, long baseCapacity, long maxInsert, long maxExtract) {
@@ -53,36 +62,91 @@ public abstract class MachineBlockEntity extends BlockEntity {
         return capacityUpgrades;
     }
 
+    public int efficiencyUpgrades() {
+        return efficiencyUpgrades;
+    }
+
+    public int rangeUpgrades() {
+        return rangeUpgrades;
+    }
+
+    /** Módulos que caben de cada tipo (configuración del servidor). */
+    public int upgradeMax() {
+        return rules().config().upgradeMax;
+    }
+
+    /** Módulos de ese tipo puestos. */
+    public int upgrades(UpgradeKind kind) {
+        return switch (kind) {
+            case SPEED -> speedUpgrades;
+            case CAPACITY -> capacityUpgrades;
+            case EFFICIENCY -> efficiencyUpgrades;
+            case RANGE -> rangeUpgrades;
+        };
+    }
+
+    private void setUpgrades(UpgradeKind kind, int value) {
+        switch (kind) {
+            case SPEED -> speedUpgrades = value;
+            case CAPACITY -> capacityUpgrades = value;
+            case EFFICIENCY -> efficiencyUpgrades = value;
+            case RANGE -> rangeUpgrades = value;
+        }
+    }
+
     /** Si esta máquina admite mejoras de velocidad (las baterías no generan, solo admiten capacidad). */
     public boolean acceptsSpeed() {
         return true;
     }
 
-    /** Pone una mejora. Devuelve si cabía. */
-    public boolean addUpgrade(boolean speed) {
-        int max = rules().config().upgradeMax;
-        if (speed) {
-            if (!acceptsSpeed() || speedUpgrades >= max) {
-                return false;
-            }
-            speedUpgrades++;
-        } else {
-            if (capacityUpgrades >= max) {
-                return false;
-            }
-            capacityUpgrades++;
-            energy.setCapacity(rules().capacity(baseCapacity, capacityUpgrades));
-        }
-        setChanged();
-        return true;
+    /** Si admite módulos de ese tipo: velocidad y capacidad casi todas; eficiencia y alcance, las que dicen. */
+    public boolean accepts(UpgradeKind kind) {
+        return switch (kind) {
+            case SPEED -> acceptsSpeed();
+            case CAPACITY -> true;
+            case EFFICIENCY, RANGE -> false;
+        };
     }
 
-    /** Quita todas las mejoras (al desmontar con la llave): {velocidad, capacidad}. */
-    public int[] takeUpgrades() {
-        int[] taken = {speedUpgrades, capacityUpgrades};
-        speedUpgrades = 0;
-        capacityUpgrades = 0;
+    /** Resultado de poner un módulo. */
+    public enum UpgradeResult {
+        ADDED, WRONG, FULL
+    }
+
+    /** Pone un módulo de ese tipo. */
+    public UpgradeResult addUpgrade(UpgradeKind kind) {
+        if (!accepts(kind)) {
+            return UpgradeResult.WRONG;
+        }
+        int current = upgrades(kind);
+        if (current >= rules().config().upgradeMax) {
+            return UpgradeResult.FULL;
+        }
+        setUpgrades(kind, current + 1);
+        if (kind == UpgradeKind.CAPACITY) {
+            energy.setCapacity(rules().capacity(baseCapacity, capacityUpgrades));
+        }
+        upgradesChanged();
+        setChanged();
+        return UpgradeResult.ADDED;
+    }
+
+    /** Después de poner o quitar módulos (el resonador cambia su alcance, por ejemplo). */
+    protected void upgradesChanged() {
+    }
+
+    /** Quita todos los módulos (al desmontar con la llave o desde la pantalla del horno) y los devuelve como objetos. */
+    public List<ItemStack> takeUpgrades() {
+        List<ItemStack> taken = new ArrayList<>();
+        for (UpgradeKind kind : UpgradeKind.values()) {
+            int n = upgrades(kind);
+            if (n > 0) {
+                taken.add(new ItemStack(CaritechItems.upgrade(kind), n));
+            }
+            setUpgrades(kind, 0);
+        }
         energy.setCapacity(baseCapacity);
+        upgradesChanged();
         setChanged();
         return taken;
     }
@@ -92,6 +156,11 @@ public abstract class MachineBlockEntity extends BlockEntity {
 
     /** Texto de información (clic derecho con la mano vacía o con la llave). */
     public abstract Component info();
+
+    /** Dato extra para el HUD (altura del aerogenerador, líneas del horno…), o {@code null}. */
+    public Component hudDetail() {
+        return null;
+    }
 
     /** Vecinos de energía por lado: la caché de Fabric guarda el bloque de al lado y solo vuelve a buscar si cambia. */
     @SuppressWarnings("unchecked")
@@ -125,15 +194,20 @@ public abstract class MachineBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putLong("Energy", energy.amount);
-        tag.putInt("SpeedUpgrades", speedUpgrades);
-        tag.putInt("CapacityUpgrades", capacityUpgrades);
+        for (UpgradeKind kind : UpgradeKind.values()) {
+            int n = upgrades(kind);
+            if (n > 0 || kind == UpgradeKind.SPEED || kind == UpgradeKind.CAPACITY) {
+                tag.putInt(kind.nbtKey(), n);
+            }
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        speedUpgrades = tag.getInt("SpeedUpgrades");
-        capacityUpgrades = tag.getInt("CapacityUpgrades");
+        for (UpgradeKind kind : UpgradeKind.values()) {
+            setUpgrades(kind, Math.max(0, tag.getInt(kind.nbtKey())));
+        }
         energy.setCapacity(baseCapacity * (1 + Math.max(0, capacityUpgrades)));
         energy.set(tag.getLong("Energy"));
     }

@@ -295,6 +295,20 @@ public final class BlockHud {
                 net(info, decimal, false, lines);
             }
         }
+        detail(info.detail(), lines);
+    }
+
+    /** Dato extra de la máquina (altura del aerogenerador, líneas del horno…), partido en líneas por « · ». */
+    private static void detail(HudInfoPayload.Detail detail, List<Line> lines) {
+        if (detail.isEmpty() || !detail.key().startsWith("caricraft.")) {
+            return;
+        }
+        String text = Component.translatable(detail.key(), detail.args().toArray()).getString();
+        for (String part : text.split(" · ")) {
+            if (!part.isBlank()) {
+                lines.add(Line.text(Component.literal(part.strip()), 0xFF8FD8E8));
+            }
+        }
     }
 
     /** Lo que entra o sale por tick (cuando ya se sabe). */

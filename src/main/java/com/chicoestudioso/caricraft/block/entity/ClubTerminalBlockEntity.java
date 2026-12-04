@@ -41,8 +41,13 @@ public class ClubTerminalBlockEntity extends WorkerBlockEntity {
     }
 
     @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY || super.accepts(kind);
+    }
+
+    @Override
     protected void work(ServerLevel level) {
-        long need = rate();
+        long need = rules().efficient(rate(), efficiencyUpgrades);
         boolean now = need <= 0 || energy.amount >= need;
         if (now && need > 0) {
             draw(need);

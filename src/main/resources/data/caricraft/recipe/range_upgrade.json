@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RAR",
+    "ACA",
+    "RAR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:range_upgrade",
+    "count": 1
+  }
+}

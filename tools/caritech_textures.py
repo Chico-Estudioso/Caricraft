@@ -499,4 +499,102 @@ for (x, y) in [(4, 4), (11, 4), (4, 11), (11, 11)]:
     tp2[x, y] = rgba((250, 210, 70))
 save(club_top, "block/club_terminal_top")
 
+# --------------------------------------------------------------- hornos de Caritech por niveles (Caritech 5)
+FURNACE_TIERS = {  # color claro y oscuro de cada nivel
+    "copper": ((214, 124, 72), (160, 82, 45)),
+    "iron": ((216, 216, 216), (150, 150, 150)),
+    "gold": ((250, 214, 70), (196, 150, 30)),
+    "diamond": ((95, 226, 222), (40, 160, 160)),
+    "emerald": ((70, 214, 120), (30, 150, 70)),
+    "obsidian": ((110, 78, 170), (44, 26, 76)),
+    "netherite": ((110, 98, 104), (58, 50, 54)),
+}
+
+def blend(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3))
+
+def furnace_casing(tier, seed):
+    c1, c2 = FURNACE_TIERS[tier]
+    base = blend((118, 122, 128), c2, 0.55)
+    img = casing(seed, base)
+    px = img.load()
+    # Franja del nivel arriba y abajo
+    for x in range(1, 15):
+        px[x, 1] = rgba(c1); px[x, 14] = rgba(c2)
+    return img
+
+for i, tier in enumerate(FURNACE_TIERS):
+    c1, c2 = FURNACE_TIERS[tier]
+    side = furnace_casing(tier, 200 + i)
+    sp = side.load()
+    # Rejillas de ventilación en los lados
+    for y in (5, 7, 9, 11):
+        for x in range(4, 12):
+            sp[x, y] = rgba((34, 36, 40))
+    save(side, f"block/caritech_furnace_{tier}_side")
+    top = furnace_casing(tier, 210 + i)
+    tp = top.load()
+    for y in range(5, 11):
+        for x in range(5, 11):
+            tp[x, y] = rgba((30, 30, 34) if (x + y) % 2 else (52, 54, 60))
+    for x in range(4, 12):
+        tp[x, 4] = rgba(c1); tp[x, 11] = rgba(c2)
+    save(top, f"block/caritech_furnace_{tier}_top")
+    for lit in (False, True):
+        front = furnace_casing(tier, 220 + i)
+        fp = front.load()
+        # Boca del horno con marco del color del nivel
+        for y in range(6, 14):
+            for x in range(3, 13):
+                fp[x, y] = rgba(c2 if y in (6, 13) or x in (3, 12) else (18, 18, 22))
+        for x in range(4, 12):
+            fp[x, 6] = rgba(c1)
+        if lit:
+            for y in range(7, 13):
+                t = (y - 7) / 5
+                for x in range(4, 12):
+                    flame = blend((236, 96, 28), (255, 214, 80), t)
+                    if (x + y) % 3 == 0 and y < 10:
+                        flame = blend(flame, (18, 18, 22), 0.6)
+                    fp[x, y] = rgba(flame)
+        else:
+            for x in range(4, 12, 2):
+                for y in range(8, 13):
+                    fp[x, y] = rgba((44, 44, 50))
+        # Piloto de Caritech: turquesa encendido, oscuro apagado
+        for x in (11, 12):
+            fp[x, 3] = rgba((46, 196, 182) if lit else (30, 60, 58))
+        fp[3, 3] = rgba(c1); fp[4, 3] = rgba(c1)
+        save(noise(front, 230 + i, 3), f"block/caritech_furnace_{tier}_front" + ("_on" if lit else ""))
+
+for tier in FURNACE_TIERS:
+    c1, c2 = FURNACE_TIERS[tier]
+    def furnace_kit(p, c1=c1, c2=c2):
+        """Kit de mejora: placa del color del nivel con una flecha hacia arriba y una llama."""
+        for y in range(2, 14):
+            for x in range(2, 14):
+                p[x, y] = rgba(c2 if y in (2, 13) or x in (2, 13) else c1)
+        for y in range(6, 12):
+            p[7, y] = rgba((255, 255, 255)); p[8, y] = rgba((255, 255, 255))
+        for x in range(5, 11):
+            p[x, 6] = rgba((255, 255, 255))
+        for x in range(6, 10):
+            p[x, 5] = rgba((255, 255, 255))
+        p[7, 4] = rgba((255, 255, 255)); p[8, 4] = rgba((255, 255, 255))
+        for (x, y) in [(11, 10), (10, 11), (11, 11), (12, 11), (11, 12), (10, 12), (12, 12)]:
+            p[x, y] = rgba((255, 150, 40) if y < 12 else (255, 214, 80))
+        for (x, y) in [(3, 3), (12, 3), (3, 12)]:
+            p[x, y] = rgba((210, 214, 220))
+    item(furnace_kit, f"furnace_kit_{tier}")
+
+letter_e = [(x, 4) for x in range(5, 11)] + [(x, 7) for x in range(5, 10)] + [(x, 10) for x in range(5, 11)] + [(5, y) for y in range(4, 11)]
+ring = [(6, 4), (7, 4), (8, 4), (9, 4), (5, 5), (10, 5), (4, 6), (11, 6), (4, 7), (11, 7), (4, 8), (11, 8), (5, 9), (10, 9),
+        (6, 10), (7, 10), (8, 10), (9, 10), (7, 7), (8, 7)]
+bars = [(x, y) for y in (5, 7, 9) for x in range(5, 11)] + [(7, 11), (8, 11)]
+flame = [(8, 4), (7, 5), (8, 5), (7, 6), (8, 6), (9, 6), (6, 7), (7, 7), (8, 7), (9, 7), (6, 8), (9, 8), (6, 9), (9, 9), (7, 10), (8, 10)]
+item(upgrade((50, 160, 80), letter_e), "efficiency_upgrade")
+item(upgrade((130, 80, 200), ring), "range_upgrade")
+item(upgrade((210, 110, 40), bars), "factory_module")
+item(upgrade((190, 50, 50), flame), "generator_module")
+
 print("ok")

@@ -1,7 +1,22 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 37**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 38**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Caritech 5: hornos por niveles** (ver `docs/CARITECH.md`)
+- Siete hornos al estilo de Iron Furnaces, con arte y números propios: **cobre, hierro, oro, diamante, esmeralda, obsidiana y netherita** (de 160 a 10 ticks por objeto; uno normal tarda 200).
+- **Kits de mejora** con una pieza de Caritech (circuito o carcasa) y el material del nivel (lingotes, gemas, bloques de obsidiana o un lingote de netherita):
+  - clic derecho sobre el horno del nivel anterior (el de cobre, sobre un horno normal) y se cambia en el sitio con todo lo que tenga dentro;
+  - o en la mesa de crafteo: horno anterior + kit.
+- **Módulo de fábrica**: con energía (1.000 E por objeto), funde en **varias líneas a la vez** (de 3 con el de cobre a 8 con el de netherita) y reparte sola la entrada.
+- **Módulo generador**: el horno quema el combustible y da energía a los cables y máquinas de al lado (un carbón, 6.400 E).
+- Pantalla propia con las líneas, la llama, la energía, el modo y el botón **Sacar módulos**; tolvas por arriba, los lados y abajo; guarda la experiencia.
+
+**Módulos de Caritech** (antes «mejoras»)
+- Nuevos: **eficiencia** (gasta un 15 % menos por módulo; en los generadores, aprovecha mejor lo que tienen) y **alcance** (resonador de sculk y generador de rancho: 2 bloques más por módulo, hasta 16).
+- Cada máquina dice qué módulos admite y cuántos lleva; si uno no le sirve, lo dice y no se gasta. La acuñadora no admite eficiencia, para no tocar la economía de Carins.
+- **Aerogenerador**: su información, el HUD y la descripción dicen **la altura a partir de la cual rinde al máximo** (Y 200; 25 bloques menos por módulo de eficiencia) y cómo va a su altura actual.
+- El **HUD** enseña además una línea de detalle de la máquina: viento y altura, vibraciones y radio, Pokémon del rancho, molineros o el modo del horno.
 
 **HUD de bloques** (ver `docs/HUD.md`)
 - Panel propio al estilo de Jade arriba en el centro: icono, nombre y mod del bloque que miras.

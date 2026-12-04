@@ -80,7 +80,12 @@ public class OreProcessorBlockEntity extends WorkerBlockEntity implements Worldl
     }
 
     private long cost() {
-        return rules().config().processorEnergy;
+        return rules().efficient(rules().config().processorEnergy, efficiencyUpgrades);
+    }
+
+    @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY || super.accepts(kind);
     }
 
     @Override

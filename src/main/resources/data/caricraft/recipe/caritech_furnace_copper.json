@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "minecraft:furnace"
+    },
+    {
+      "item": "caricraft:furnace_kit_copper"
+    }
+  ],
+  "result": {
+    "id": "caricraft:caritech_furnace_copper",
+    "count": 1
+  }
+}

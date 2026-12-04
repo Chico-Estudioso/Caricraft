@@ -68,9 +68,9 @@ public class WrenchItem extends Item {
     /** Desmonta: el bloque y sus mejoras van al inventario (o al suelo). */
     private static void dismantle(ServerLevel level, BlockPos pos, BlockState state, Player player) {
         if (level.getBlockEntity(pos) instanceof MachineBlockEntity be) {
-            int[] upgrades = be.takeUpgrades();
-            give(player, new ItemStack(CaritechItems.SPEED_UPGRADE, upgrades[0]));
-            give(player, new ItemStack(CaritechItems.CAPACITY_UPGRADE, upgrades[1]));
+            for (ItemStack module : be.takeUpgrades()) {
+                give(player, module);
+            }
         }
         ItemStack drop = new ItemStack(state.getBlock().asItem());
         if (level.getBlockEntity(pos) instanceof com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity battery

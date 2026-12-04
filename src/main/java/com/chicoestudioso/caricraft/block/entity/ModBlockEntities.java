@@ -32,6 +32,9 @@ public final class ModBlockEntities {
     public static final BlockEntityType<ClubTerminalBlockEntity> CLUB_TERMINAL = BlockEntityType.Builder.of(ClubTerminalBlockEntity::new,
             ModBlocks.CLUB_TERMINAL).build(null);
 
+    public static final BlockEntityType<CaritechFurnaceBlockEntity> CARITECH_FURNACE = BlockEntityType.Builder.of(CaritechFurnaceBlockEntity::new,
+            ModBlocks.FURNACES.values().toArray(new net.minecraft.world.level.block.Block[0])).build(null);
+
     public static final BlockEntityType<TombstoneBlockEntity> TOMBSTONE = BlockEntityType.Builder.of(TombstoneBlockEntity::new,
             ModBlocks.TOMBSTONE).build(null);
 
@@ -50,6 +53,7 @@ public final class ModBlockEntities {
         reg("potion_distiller", POTION_DISTILLER);
         reg("club_terminal", CLUB_TERMINAL);
         reg("tombstone", TOMBSTONE);
+        reg("caritech_furnace", CARITECH_FURNACE);
         // Energía para la API común: cualquier mod que la use (Oritech, Tech Reborn…) se conecta a Caritech.
         energy(BATTERY);
         energy(SOLAR_PANEL);
@@ -61,6 +65,7 @@ public final class ModBlockEntities {
         energy(ORE_PROCESSOR);
         energy(POTION_DISTILLER);
         energy(CLUB_TERMINAL);
+        energy(CARITECH_FURNACE);
     }
 
     private static <T extends MachineBlockEntity> void energy(BlockEntityType<T> type) {
