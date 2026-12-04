@@ -3,6 +3,12 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**GPS de biomas en CariCamp** (ver «GPS de biomas» en `docs/CARICAMP.md`)
+- CariCamp tiene ahora un **GPS de biomas**: eliges un bioma de la dimensión donde estás (también los de otros mods y los de cueva; ✓ = ya descubierto) y busca el más cercano hasta 4.000 bloques.
+- La búsqueda va en un hilo aparte, como `/locate biome` pero sin frenar el servidor. Al encontrarlo, la app muestra flecha y distancia.
+- **Mi brújula** convierte la brújula que llevas en la mano en una que apunta al bioma («Brújula: Jungla»).
+- Gratis por defecto; se configura en `camp.biomeGps`, `camp.biomeGpsRadius`, `camp.biomeGpsCooldownSeconds` y `camp.biomeGpsCost` (solo cobra si lo encuentra).
+
 **Minerales de otros mods en los mercaderes** (ver «Minerales de otros mods» en `docs/COMPANY.md`)
 - El mercader extranjero, el comerciante y el comprador de la aldea y el minero tratan ahora minerales de otros mods: el platino, el níquel o el uranio de Oritech y los de cualquier mod con las etiquetas comunes `c:` (lingotes, gemas, menas, en bruto, polvos, pepitas y bloques).
 - Precio estimado: una tabla de unos 70 materiales (platino 6 Carins el lingote, uranio 5, níquel 1,8…) por lo que vale cada forma. Los materiales desconocidos valen 2, más si son raros, y solo cuentan si se extraen (tienen mena o material en bruto).

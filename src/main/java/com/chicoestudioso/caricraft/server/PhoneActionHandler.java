@@ -212,6 +212,10 @@ public final class PhoneActionHandler {
                     yield deleted;
                 }
                 case CAMP_SET -> CampTravel.setCamp(mod, player);
+                case CAMP_GPS_FIND -> payload.arg1().length() <= 128
+                        ? com.chicoestudioso.caricraft.server.camp.BiomeGpsManager.find(mod, player, payload.arg1()) : invalid();
+                case CAMP_GPS_CLEAR -> com.chicoestudioso.caricraft.server.camp.BiomeGpsManager.clear(mod, player);
+                case CAMP_GPS_COMPASS -> com.chicoestudioso.caricraft.server.camp.BiomeGpsManager.pointCompass(mod, player);
                 case CAMP_TRAVEL -> "partner".equals(payload.arg1())
                         ? TravelManager.request(mod, player, TravelRequest.Kind.GO) : TravelManager.travelToCamp(mod, player);
                 case TRAVEL_REQUEST -> TravelManager.request(mod, player,

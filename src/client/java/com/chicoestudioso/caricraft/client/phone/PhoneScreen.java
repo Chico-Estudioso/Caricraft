@@ -45,6 +45,8 @@ public class PhoneScreen extends Screen {
     /** Taller: pestaña («infuser» o «disenchanter») y hueco del objeto elegido (-1 = ninguno). */
     String workshopTab = "infuser";
     int workshopSlot = -1;
+    /** CariCamp: lista de biomas del GPS abierta. */
+    boolean campBiomeList;
     /** Infusor mecánico: hueco de la herramienta abierta (-1 = lista) y botón pendiente de confirmar. */
     int mechSlot = -1;
     /** Cari &amp; Company: pestaña y vecino abierto. */

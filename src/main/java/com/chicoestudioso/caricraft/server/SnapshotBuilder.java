@@ -122,7 +122,7 @@ public final class SnapshotBuilder {
                 challengeView(mod, party),
                 part(focus, "market", partial, () -> marketView(core, party)),
                 part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),
-                campView(mod, party, player),
+                campView(mod, party, player, wants(focus, "gps")),
                 duoTravelView(mod, party, player),
                 part(focus, "lens", partial, () -> lensView(core, party, viewer)),
                 new PhoneSnapshot.BoxView(core.box().hasApp(party), core.box().rows(party),
@@ -151,6 +151,8 @@ public final class SnapshotBuilder {
     static final Map<String, java.util.Set<String>> PARTS = Map.ofEntries(
             Map.entry("market", java.util.Set.of("market")),
             Map.entry("cobbleverse", java.util.Set.of("cobblecentro", "market", "settings")),
+            // Lista de biomas del GPS de CariCamp: solo con la app abierta.
+            Map.entry("gps", java.util.Set.of("caricamp")),
             Map.entry("lens", java.util.Set.of("carilens")),
             Map.entry("elite", java.util.Set.of("elite")),
             Map.entry("workshop", java.util.Set.of("workshop")),
@@ -201,7 +203,7 @@ public final class SnapshotBuilder {
         return new PhoneSnapshot.LensView(true, core.lens().capacity(party), photos, total, page, pages);
     }
 
-    private static PhoneSnapshot.CampView campView(CaricraftServer mod, Party party, ServerPlayer viewer) {
+    private static PhoneSnapshot.CampView campView(CaricraftServer mod, Party party, ServerPlayer viewer, boolean gpsBiomes) {
         CaricraftCore core = mod.core();
         PhoneSnapshot.PositionView camp = null;
         if (party.camp() != null && core.camp().hasApp(party)) {
@@ -212,7 +214,8 @@ public final class SnapshotBuilder {
         boolean toCamp = TravelManager.warmupDestination(viewer.getUUID()) == CampService.Destination.CAMP;
         return new PhoneSnapshot.CampView(camp, core.camp().cooldownEndsAt(party, viewer.getUUID()),
                 config.campTravelCost, config.blockDuringChallenge && ChallengeManager.challengeTonight(viewer),
-                toCamp ? TravelManager.warmupSecondsLeft(viewer.getUUID()) : 0);
+                toCamp ? TravelManager.warmupSecondsLeft(viewer.getUUID()) : 0,
+                com.chicoestudioso.caricraft.server.camp.BiomeGpsManager.view(mod, viewer, gpsBiomes && core.camp().hasApp(party)));
     }
 
     private static PhoneSnapshot.DuoTravelView duoTravelView(CaricraftServer mod, Party party, ServerPlayer viewer) {

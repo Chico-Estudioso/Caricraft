@@ -1121,6 +1121,10 @@ final class PhonePages {
         y += BUTTON_H + 2 + 6;
         y += travelStatus(s, snap, camp.challengeBlocked(), cooldown, camp.camp() != null ? camp.cost() : 0, x, y, w);
 
+        // GPS de biomas
+        int gpsHeight = biomeGps(s, snap, camp.gps(), me, myDimension, x, y, w);
+        y += gpsHeight > 0 ? gpsHeight + 6 : 0;
+
         // Los viajes con el compañero están en TP Dúo
         Component hint = Component.translatable("caricraft.phone.camp.tpduo_hint");
         Component open = Component.translatable("caricraft.phone.camp.open_tpduo");
@@ -1136,6 +1140,88 @@ final class PhonePages {
 
         y += ui.wrapped(Component.translatable("caricraft.phone.camp.help"), x, y, w, t.textDim());
         return y - top;
+    }
+
+    private static final int GPS_TEAL = 0xFF2A9D8F;
+
+    /**
+     * GPS de biomas: el destino con su brújula (y botones para apuntar la brújula de la mano o quitarlo), la búsqueda en
+     * marcha o la espera, y la lista de biomas de la dimensión para elegir. Devuelve la altura.
+     */
+    private static int biomeGps(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.BiomeGpsView gps, net.minecraft.client.player.LocalPlayer me,
+                                String myDimension, int x, int y, int w) {
+        if (gps == null || !gps.enabled()) {
+            return 0;
+        }
+        PhoneUi ui = s.ui;
+        PhoneTheme t = ui.theme;
+        int top = y;
+        ui.text(Component.translatable("caricraft.phone.camp.gps").copy().withStyle(ChatFormatting.BOLD), x, y, t.text());
+        y += 12;
+        long cooldown = Math.max(0, gps.cooldownEndsAt() - snap.serverTime());
+        PhoneSnapshot.PositionView target = gps.target();
+        if (target != null) {
+            int cardHeight = 50;
+            ui.round(x, y, x + w, y + cardHeight, PhoneTheme.mix(GPS_TEAL, t.card(), 0.85f));
+            compass(s, me, myDimension, target, x + 22, y + 22, GPS_TEAL);
+            ui.textClipped(biomeName(target.biome()), x + 44, y + 6, w - 48, t.text());
+            locationText(s, me, myDimension, target, x + 44, y + 17, w - 48);
+            Component clear = Component.translatable("caricraft.phone.camp.gps_clear");
+            Component point = Component.translatable("caricraft.phone.camp.gps_compass");
+            int cw = ui.buttonWidth(clear);
+            int pw = ui.buttonWidth(point);
+            int by = y + cardHeight - BUTTON_H - 5;
+            ui.button(x + w - 5 - cw, by, cw, BUTTON_H, clear, Style.SECONDARY, () -> s.send(PhoneAction.CAMP_GPS_CLEAR, ""));
+            ui.button(x + w - 5 - cw - GAP - pw, by, pw, BUTTON_H, point, Style.PRIMARY, () -> s.send(PhoneAction.CAMP_GPS_COMPASS, ""));
+            y += cardHeight + 4;
+        } else {
+            y += ui.wrapped(Component.translatable("caricraft.phone.camp.gps_none"), x, y, w, t.textDim()) + 4;
+        }
+        if (gps.searching()) {
+            y += ui.wrapped(Component.translatable("caricraft.phone.camp.gps_searching"), x, y, w, t.warn()) + 4;
+        } else if (cooldown > 0) {
+            Component left = cooldown < 60_000 ? Component.translatable("caricraft.phone.camp.gps_seconds", Math.max(1, (cooldown + 999) / 1000))
+                    : PhoneText.remaining(cooldown);
+            y += ui.wrapped(Component.translatable("caricraft.phone.camp.gps_wait", left), x, y, w, t.textDim()) + 4;
+        }
+        Component toggle = Component.translatable(s.campBiomeList ? "caricraft.phone.camp.gps_hide" : "caricraft.phone.camp.gps_choose");
+        ui.button(x, y, w, BUTTON_H + 2, toggle, Style.SECONDARY, () -> s.campBiomeList = !s.campBiomeList);
+        y += BUTTON_H + 2 + 4;
+        if (!s.campBiomeList) {
+            return y - top;
+        }
+        Component help = gps.cost() > 0
+                ? Component.translatable("caricraft.phone.camp.gps_help_cost", PhoneText.number(gps.radius()), PhoneText.number(gps.cost()))
+                : Component.translatable("caricraft.phone.camp.gps_help", PhoneText.number(gps.radius()));
+        y += ui.wrapped(help, x, y, w, t.textDim()) + 4;
+        if (gps.biomes().isEmpty()) {
+            return y - top + ui.wrapped(Component.translatable("caricraft.phone.camp.gps_loading"), x, y, w, t.textDim());
+        }
+        java.util.Set<String> discovered = snap.exploration() == null ? java.util.Set.of() : new java.util.HashSet<>(snap.exploration().biomes());
+        boolean ready = !gps.searching() && cooldown == 0 && snap.balance() >= gps.cost();
+        List<String> sorted = new ArrayList<>(gps.biomes());
+        sorted.sort(Comparator.comparing((String id) -> biomeName(id).getString()));
+        for (String id : sorted) {
+            net.minecraft.network.chat.MutableComponent label = discovered.contains(id)
+                    ? Component.literal("✓ ").append(biomeName(id)) : biomeName(id);
+            String namespace = id.contains(":") ? id.substring(0, id.indexOf(':')) : "minecraft";
+            if (!"minecraft".equals(namespace)) {
+                label.append(Component.literal(" · " + namespace).withStyle(ChatFormatting.GRAY));
+            }
+            ui.button(x, y, w, BUTTON_H, label, ready ? Style.SECONDARY : Style.DISABLED, () -> {
+                s.send(PhoneAction.CAMP_GPS_FIND, id);
+                s.campBiomeList = false;
+            });
+            y += BUTTON_H + 2;
+        }
+        return y - top;
+    }
+
+    /** Nombre del bioma; si su mod no lo traduce, el id con mayúscula («Volcanic peaks»). */
+    static net.minecraft.network.chat.MutableComponent biomeName(String id) {
+        String path = id == null ? "" : id.substring(id.indexOf(':') + 1).replace('_', ' ').replace('/', ' ');
+        String fallback = path.isEmpty() ? "?" : Character.toUpperCase(path.charAt(0)) + path.substring(1);
+        return Component.translatableWithFallback(com.chicoestudioso.caricraft.core.camp.BiomeGps.nameKey(id), fallback);
     }
 
     /** Aviso de la noche de desafío, la espera entre viajes o la falta de Carins. Devuelve la altura. */
