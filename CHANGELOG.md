@@ -3,6 +3,12 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Mochila de Poké Balls** (ver `docs/POKE_BALL_BAG.md`)
+- Objeto nuevo que guarda **todas las Poké Balls que quieras, sin límite**, y solo Poké Balls. Se fabrica con 5 de cuero, una cuerda y una Poké Ball (receta solo con Cobblemon) y resiste el fuego.
+- **Guardar**: soltar las Poké Balls encima de la mochila en el inventario, o pasar la mochila por encima de los montones. Las que se recogen del suelo (también las que fallas al lanzar) entran solas (`ballBag.autoPickup`).
+- **Lanzar desde la mano**: clic derecho lanza una del tipo elegido, igual que con la bola en la mano. **Mayús + clic derecho** cambia de tipo; el nombre de la mochila dice cuál está elegida y cuántas quedan.
+- **Sacar**: clic derecho sobre la mochila saca un montón del tipo elegido. Si lanzas la última Poké Ball de la mano y no te quedan en el inventario, el relleno de la mano trae el siguiente montón de la mochila.
+
 **Relleno de la mano** (ver `docs/REFILL.md`)
 - Al poner el último bloque de la mano (o gastar la última semilla, antorcha, bola de nieve, cohete…), el siguiente montón igual del inventario pasa solo a esa mano. Sale primero de la mochila y después de la barra rápida, y solo de montones exactamente iguales.
 - Funciona con las dos manos. Lo hace el servidor y viene encendido: cada jugador puede apagarlo en **Ajustes → Relleno de la mano**, y el servidor para todos con `refill.enabled`.

@@ -20,6 +20,9 @@ public final class ModItems {
     public static final Item BABY_BOY = new BabyItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
     public static final Item BABY_GIRL = new BabyItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
 
+    /** Mochila de Poké Balls: guarda las que quieras, sin límite, y se lanzan desde ella. Resiste el fuego y la lava. */
+    public static final Item POKE_BALL_BAG = new BallBagItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
+
     private ModItems() {
     }
 
@@ -30,8 +33,12 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("wedding_ring"), WEDDING_RING);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_boy"), BABY_BOY);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_girl"), BABY_GIRL);
-        // El anillo se fabrica; sale en la pestaña de herramientas del modo creativo.
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("poke_ball_bag"), POKE_BALL_BAG);
+        // El anillo y la mochila de Poké Balls se fabrican; salen en la pestaña de herramientas del modo creativo.
         net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
-                .register(entries -> entries.accept(WEDDING_RING));
+                .register(entries -> {
+                    entries.accept(WEDDING_RING);
+                    entries.accept(POKE_BALL_BAG);
+                });
     }
 }

@@ -16,6 +16,8 @@ public final class CaricraftMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Componentes de datos antes que los objetos que los usan.
+        com.chicoestudioso.caricraft.item.BallBagData.register();
         ModItems.register();
         com.chicoestudioso.caricraft.entity.ModEntities.register();
         // Caritech: bloques, sus datos y energía (Team Reborn Energy), objetos y redes de cables.

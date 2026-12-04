@@ -95,6 +95,8 @@ public final class CaricraftConfig {
     public GravesConfig graves = new GravesConfig();
     /** Relleno de la mano: al gastar el último bloque de la mano, se trae el siguiente montón igual del inventario. */
     public RefillConfig refill = new RefillConfig();
+    /** Mochila de Poké Balls: si las Poké Balls que se recogen del suelo entran solas en ella. */
+    public BallBagConfig ballBag = new BallBagConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -663,6 +665,14 @@ public final class CaricraftConfig {
             searchRadius = Math.max(1, Math.min(16, searchRadius));
             return this;
         }
+    }
+
+    public static final class BallBagConfig {
+        /**
+         * Si las Poké Balls que se recogen del suelo (también las que fallan al lanzarlas) entran solas en la mochila de
+         * Poké Balls que lleve el jugador. Con {@code false}, van al inventario como siempre.
+         */
+        public boolean autoPickup = true;
     }
 
     public static final class RefillConfig {
@@ -1450,6 +1460,9 @@ public final class CaricraftConfig {
         hud.validate();
         if (refill == null) {
             refill = new RefillConfig();
+        }
+        if (ballBag == null) {
+            ballBag = new BallBagConfig();
         }
         if (graves == null) {
             graves = new GravesConfig();

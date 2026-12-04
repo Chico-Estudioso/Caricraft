@@ -13,6 +13,7 @@ Cuando gastas lo último que tenías en la mano, el mod te pone en esa mano el s
 ## De dónde sale
 - Solo de un montón **exactamente igual**: el mismo objeto con los mismos datos. Una piedra con nombre no se rellena con piedra normal, ni un libro encantado con otro distinto.
 - Primero de la **mochila** (los 27 huecos de arriba), para no deshacer la barra rápida. Si en la mochila no hay, de **otro hueco de la barra rápida**.
+- **Poké Balls**: si no quedan en el inventario, el montón sale de la **mochila de Poké Balls** (ver `POKE_BALL_BAG.md`).
 - El montón se mueve entero a la mano: no se crea ni se pierde nada.
 
 ## Encender y apagar

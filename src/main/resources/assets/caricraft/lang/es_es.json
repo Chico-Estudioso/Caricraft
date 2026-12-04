@@ -2951,5 +2951,20 @@
   "caricraft.phone.settings.refill_off": "Apagado",
   "caricraft.result.refill_on": "Relleno de la mano encendido.",
   "caricraft.result.refill_off": "Relleno de la mano apagado.",
-  "caricraft.result.refill_disabled": "El servidor tiene el relleno de la mano desactivado."
+  "caricraft.result.refill_disabled": "El servidor tiene el relleno de la mano desactivado.",
+  "item.caricraft.poke_ball_bag": "Mochila de Poké Balls",
+  "item.caricraft.poke_ball_bag.with": "%s · %s ×%s",
+  "caricraft.ball_bag.empty": "La mochila de Poké Balls está vacía",
+  "caricraft.ball_bag.unknown": "Ese tipo de bola (%s) no existe en esta partida",
+  "caricraft.ball_bag.thrown": "%s · quedan %s",
+  "caricraft.ball_bag.ran_out_next": "Se han acabado las %s. Ahora: %s (%s)",
+  "caricraft.ball_bag.ran_out": "Se han acabado las %s: la mochila está vacía",
+  "caricraft.ball_bag.selected": "Elegida: %s ×%s (%s de %s)",
+  "caricraft.ball_bag.tooltip.empty": "Vacía",
+  "caricraft.ball_bag.tooltip.total": "%s Poké Balls · tipos: %s",
+  "caricraft.ball_bag.tooltip.entry": "%s ×%s",
+  "caricraft.ball_bag.tooltip.more": "… y %s tipos más",
+  "caricraft.ball_bag.tooltip.store": "Suelta Poké Balls encima para guardarlas (sin límite)",
+  "caricraft.ball_bag.tooltip.take": "Clic derecho encima: saca un montón de la elegida",
+  "caricraft.ball_bag.tooltip.hand": "En la mano: clic derecho lanza · Mayús + clic derecho cambia"
 }
