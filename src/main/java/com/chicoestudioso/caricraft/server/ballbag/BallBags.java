@@ -1,105 +1,54 @@
 package com.chicoestudioso.caricraft.server.ballbag;
 
+import com.chicoestudioso.caricraft.core.ballbag.BallBagRules;
 import com.chicoestudioso.caricraft.core.ballbag.BallLedger;
 import com.chicoestudioso.caricraft.item.BallBagData;
 import com.chicoestudioso.caricraft.item.BallBagData.BallKey;
 import com.chicoestudioso.caricraft.item.BallBagItem;
+import com.chicoestudioso.caricraft.menu.BallBagMenu;
 import com.chicoestudioso.caricraft.server.CaricraftServer;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * Lo que hace el servidor con la mochila de Poké Balls fuera de los clics del inventario: lanzar una bola del tipo elegido,
- * cambiar de tipo, guardar las Poké Balls que se recogen del suelo y rellenar la mano cuando se acaban las que llevas en ella.
- * Nunca crea bolas: solo las mueve entre la mochila y el mundo.
+ * Lo que hace el servidor con la mochila de Poké Balls fuera de su ventana: abrirla, guardar las Poké Balls que se recogen
+ * del suelo y rellenar la mano cuando se acaban las que llevas en ella. Nunca crea bolas: solo las mueve entre la mochila y
+ * el inventario.
  */
 public final class BallBags {
     private BallBags() {
     }
 
-    /**
-     * Lanza una bola del tipo elegido como si estuviera en la mano: la pone un momento en la mano, la usa (así la lanza el
-     * propio mod de las bolas, con todas sus reglas) y descuenta de la mochila la que se haya gastado. En creativo no se gasta.
-     */
-    public static InteractionResultHolder<ItemStack> throwSelected(ServerLevel level, ServerPlayer player, InteractionHand hand, ItemStack bag) {
-        BallLedger<BallKey> ledger = BallBagData.get(bag);
-        Optional<BallLedger.Entry<BallKey>> chosen = ledger.selectedEntry();
-        if (chosen.isEmpty()) {
-            return InteractionResultHolder.fail(bag);
-        }
-        BallKey key = chosen.get().key();
-        ItemStack ball = key.stack(1);
-        if (ball.isEmpty() || !BallBagData.accepts(ball)) {
-            player.displayClientMessage(Component.translatable("caricraft.ball_bag.unknown", key.id().toString()).withStyle(ChatFormatting.RED), true);
-            return InteractionResultHolder.fail(bag);
-        }
-        InteractionResult result;
-        ItemStack after;
-        player.setItemInHand(hand, ball);
-        try {
-            result = ball.use(level, player, hand).getResult();
-        } finally {
-            after = player.getItemInHand(hand);
-            player.setItemInHand(hand, bag);
-        }
-        int used;
-        if (after.isEmpty()) {
-            used = 1;
-        } else if (ItemStack.isSameItemSameComponents(after, ball)) {
-            used = Math.max(0, 1 - after.getCount());
-        } else {
-            // El objeto se ha convertido en otra cosa al usarlo: la bola se ha gastado y lo otro se le da al jugador.
-            used = 1;
-            give(player, after);
-        }
-        if (used > 0) {
-            BallLedger<BallKey> now = BallBagData.get(bag);
-            BallLedger<BallKey> next = now.take(now.indexOf(key, BallBagData.SAME), used).ledger();
-            BallBagData.set(bag, next);
-            long left = next.count(key, BallBagData.SAME);
-            Optional<BallLedger.Entry<BallKey>> nowChosen = next.selectedEntry();
-            if (left > 0) {
-                player.displayClientMessage(Component.translatable("caricraft.ball_bag.thrown", BallBagItem.ballName(key), BallBagItem.number(left))
-                        .withStyle(ChatFormatting.GRAY), true);
-            } else if (nowChosen.isPresent()) {
-                player.displayClientMessage(Component.translatable("caricraft.ball_bag.ran_out_next", BallBagItem.ballName(key),
-                        BallBagItem.ballName(nowChosen.get().key()), BallBagItem.number(nowChosen.get().count())).withStyle(ChatFormatting.GOLD), true);
-            } else {
-                player.displayClientMessage(Component.translatable("caricraft.ball_bag.ran_out", BallBagItem.ballName(key)).withStyle(ChatFormatting.GOLD), true);
-            }
-        }
-        if (!result.consumesAction()) {
-            return result == InteractionResult.FAIL ? InteractionResultHolder.fail(bag) : InteractionResultHolder.pass(bag);
-        }
-        return InteractionResultHolder.success(bag);
-    }
-
-    /** Mayús + clic derecho: pasa a la bola siguiente y dice cuál es. */
-    public static void cycle(ServerPlayer player, ItemStack bag) {
-        BallLedger<BallKey> ledger = BallBagData.get(bag);
-        if (ledger.isEmpty()) {
-            player.displayClientMessage(Component.translatable("caricraft.ball_bag.empty").withStyle(ChatFormatting.GRAY), true);
+    /** Abre la ventana de la mochila que está en ese hueco del inventario (40 = mano izquierda). */
+    public static void open(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= player.getInventory().getContainerSize()) {
             return;
         }
-        BallLedger<BallKey> next = ledger.cycle(1);
-        BallBagData.set(bag, next);
-        BallLedger.Entry<BallKey> chosen = next.selectedEntry().orElseThrow();
-        player.displayClientMessage(Component.translatable("caricraft.ball_bag.selected", BallBagItem.ballName(chosen.key()),
-                BallBagItem.number(chosen.count()), next.selected() + 1, next.types()).withStyle(ChatFormatting.YELLOW), true);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.PLAYERS, 0.5F, 1.4F);
+        ItemStack bag = player.getInventory().getItem(slot);
+        if (!(bag.getItem() instanceof BallBagItem) || bag.getCount() != 1) {
+            return;
+        }
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new BallBagMenu(id, inventory, slot), bag.getHoverName()));
+    }
+
+    /**
+     * Abre la mochila al terminar el clic que la ha pedido (desde la ventana del inventario): abrir otra ventana en mitad de
+     * un clic dejaría ese clic a medias.
+     */
+    public static void openLater(ServerPlayer player, int slot) {
+        MinecraftServer server = player.server;
+        server.tell(new TickTask(server.getTickCount(), () -> {
+            if (!player.isRemoved() && player.containerMenu == player.inventoryMenu && player.containerMenu.getCarried().isEmpty()) {
+                open(player, slot);
+            }
+        }));
     }
 
     /**
@@ -142,7 +91,7 @@ public final class BallBags {
         if (one.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        int count = BallLedger.stackToTake(ledger.entries().get(index).count(), one.getMaxStackSize());
+        int count = BallBagRules.amount(BallBagRules.Take.STACK, ledger.entries().get(index).count(), one.getMaxStackSize());
         BallBagData.set(bag, ledger.take(index, count).ledger());
         return one.copyWithCount(count);
     }
@@ -165,11 +114,5 @@ public final class BallBags {
     private static boolean autoPickup() {
         CaricraftServer mod = CaricraftServer.get();
         return mod == null || mod.core().config().ballBag.autoPickup;
-    }
-
-    private static void give(Player player, ItemStack stack) {
-        if (!stack.isEmpty() && !player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
     }
 }

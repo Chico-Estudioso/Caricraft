@@ -925,6 +925,11 @@ public final class CaricraftConfig {
         public boolean mysteryGift = true;
         /** Tienda en CobbleDollars (Pokémon especiales y objetos raros). */
         public boolean shop = true;
+        /**
+         * Avisar en la consola y a los operadores al entrar si CobbleDollars arranca con su banco de serie (solo compra
+         * esmeraldas) en vez del del COBBLEVERSE: con él no se pueden vender las monedas reliquia a los mercaderes.
+         */
+        public boolean bankWarning = true;
         /** Vender Pokémon del equipo por CobbleDollars. */
         public boolean sellPokemon = true;
         /** Ventas de Pokémon por jugador y día. */

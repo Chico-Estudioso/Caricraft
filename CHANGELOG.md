@@ -4,10 +4,15 @@
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
 **Mochila de Poké Balls** (ver `docs/POKE_BALL_BAG.md`)
-- Objeto nuevo que guarda **todas las Poké Balls que quieras, sin límite**, y solo Poké Balls. Se fabrica con 5 de cuero, una cuerda y una Poké Ball (receta solo con Cobblemon) y resiste el fuego.
-- **Guardar**: soltar las Poké Balls encima de la mochila en el inventario, o pasar la mochila por encima de los montones. Las que se recogen del suelo (también las que fallas al lanzar) entran solas (`ballBag.autoPickup`).
-- **Lanzar desde la mano**: clic derecho lanza una del tipo elegido, igual que con la bola en la mano. **Mayús + clic derecho** cambia de tipo; el nombre de la mochila dice cuál está elegida y cuántas quedan.
-- **Sacar**: clic derecho sobre la mochila saca un montón del tipo elegido. Si lanzas la última Poké Ball de la mano y no te quedan en el inventario, el relleno de la mano trae el siguiente montón de la mochila.
+- Objeto nuevo: un **cofre portátil solo para Poké Balls**, que guarda **todas las que quieras, sin límite**. Se fabrica con 5 de cuero, una cuerda y una Poké Ball (receta solo con Cobblemon) y resiste el fuego.
+- **Clic derecho** (en la mano, o sobre ella en el inventario) abre una ventana de cofre grande con un hueco por tipo de bola y cuántas hay. Si hay más de 54 tipos, tiene páginas.
+- **Mayús + clic** en un tipo saca un montón de 64 (o lo que quede) al inventario; clic lo saca al ratón y clic derecho, medio. Las teclas numéricas lo dejan en la barra rápida.
+- **Guardar**: Mayús + clic en las Poké Balls del inventario, botón **Guardar todas**, o soltarlas encima de la mochila sin abrirla. Las que se recogen del suelo (también las que fallas al lanzar) entran solas (`ballBag.autoPickup`).
+- Si lanzas la última Poké Ball de la mano y no te quedan en el inventario, el relleno de la mano trae el siguiente montón de la mochila.
+
+**Aviso del banco de CobbleDollars** (ver `docs/COBBLEVERSE.md`)
+- Si CobbleDollars arranca con su banco de serie (solo compra esmeraldas) en vez del del COBBLEVERSE, los mercaderes no compran monedas reliquia y parece un fallo. Ahora Caricraft lo dice en la consola al arrancar y a los operadores al entrar, con el arreglo: copiar `config/cobbledollars/bank.json` del modpack y `/cobbledollars reload`.
+- No toca el archivo. Se apaga con `cobbleverse.bankWarning`.
 
 **Relleno de la mano** (ver `docs/REFILL.md`)
 - Al poner el último bloque de la mano (o gastar la última semilla, antorcha, bola de nieve, cohete…), el siguiente montón igual del inventario pasa solo a esa mano. Sale primero de la mochila y después de la barra rápida, y solo de montones exactamente iguales.

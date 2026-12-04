@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mochila de Poké Balls: meter, sacar, elegir tipo y que no tenga límite. */
+/** Mochila de Poké Balls: meter, sacar y que no tenga límite. */
 class BallLedgerTest {
     private static final BiPredicate<String, String> SAME = String::equals;
 
@@ -30,8 +30,6 @@ class BallLedgerTest {
         assertEquals(10, ledger.count("great", SAME));
         assertEquals("great", ledger.entries().get(1).key());
         assertEquals(110, ledger.total());
-        // La primera que entra queda elegida.
-        assertEquals("poke", ledger.selectedEntry().orElseThrow().key());
     }
 
     @Test
@@ -60,38 +58,14 @@ class BallLedgerTest {
     }
 
     @Test
-    void whenTheChosenTypeRunsOutTheNextOneIsChosen() {
-        BallLedger<String> ledger = bag("poke", 5, "great", 1, "ultra", 3).cycle(1);
-        assertEquals("great", ledger.selectedEntry().orElseThrow().key());
-        BallLedger<String> after = ledger.takeSelected(1).ledger();
-        assertEquals("ultra", after.selectedEntry().orElseThrow().key());
-
-        // Si era la última de la lista, pasa a la que queda antes.
-        BallLedger<String> last = bag("poke", 5, "ultra", 1).cycle(1).takeSelected(1).ledger();
-        assertEquals("poke", last.selectedEntry().orElseThrow().key());
-
-        // Quitar un tipo de antes de la elegida no cambia cuál está elegida.
-        BallLedger<String> before = bag("poke", 1, "great", 2, "ultra", 3).select("ultra", SAME).take(0, 1).ledger();
-        assertEquals("ultra", before.selectedEntry().orElseThrow().key());
-    }
-
-    @Test
     void emptyingTheBagLeavesItEmpty() {
-        BallLedger.Change<String> change = bag("poke", 3).takeSelected(64);
+        BallLedger.Change<String> change = bag("poke", 3).take(0, 64);
         assertEquals(3, change.moved());
         assertTrue(change.ledger().isEmpty());
-        assertTrue(change.ledger().selectedEntry().isEmpty());
-        assertEquals(0, change.ledger().takeSelected(1).moved());
-    }
-
-    @Test
-    void cyclingGoesRoundBothWays() {
-        BallLedger<String> ledger = bag("poke", 1, "great", 1, "ultra", 1);
-        assertEquals("great", ledger.cycle(1).selectedEntry().orElseThrow().key());
-        assertEquals("ultra", ledger.cycle(-1).selectedEntry().orElseThrow().key());
-        assertEquals("poke", ledger.cycle(3).selectedEntry().orElseThrow().key());
-        BallLedger<String> one = bag("poke", 1);
-        assertSame(one, one.cycle(1));
+        assertEquals(0, change.ledger().take(0, 1).moved());
+        // Al vaciarse un tipo, los de detrás avanzan un puesto.
+        BallLedger<String> after = bag("poke", 1, "great", 2, "ultra", 3).take(0, 1).ledger();
+        assertEquals(List.of("great", "ultra"), after.entries().stream().map(BallLedger.Entry::key).toList());
     }
 
     @Test
@@ -101,18 +75,10 @@ class BallLedgerTest {
         assertEquals(0, ledger.insert(null, 5, SAME).moved());
         assertEquals(0, ledger.take(3, 5).moved());
         assertEquals(0, ledger.take(0, -1).moved());
-        // Al cargar, los tipos sin bolas se quitan y la elegida se ajusta.
-        BallLedger<String> loaded = BallLedger.of(List.of(new BallLedger.Entry<>("poke", 0), new BallLedger.Entry<>("great", 4)), 7);
+        // Al cargar, los tipos sin bolas se quitan.
+        BallLedger<String> loaded = BallLedger.of(List.of(new BallLedger.Entry<>("poke", 0), new BallLedger.Entry<>("great", 4)));
         assertEquals(1, loaded.types());
-        assertEquals(0, loaded.selected());
-        assertTrue(BallLedger.<String>of(List.of(), 2).isEmpty());
-    }
-
-    @Test
-    void aStackIsAtMostTheItemsMaximum() {
-        assertEquals(64, BallLedger.stackToTake(1_000_000, 64));
-        assertEquals(12, BallLedger.stackToTake(12, 64));
-        assertEquals(0, BallLedger.stackToTake(0, 64));
-        assertEquals(16, BallLedger.stackToTake(Long.MAX_VALUE, 16));
+        assertTrue(BallLedger.<String>of(List.of()).isEmpty());
+        assertSame(BallLedger.empty(), BallLedger.<String>of(List.of()));
     }
 }

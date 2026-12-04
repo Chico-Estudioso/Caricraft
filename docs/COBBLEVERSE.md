@@ -397,11 +397,18 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 - Opción **`levelCapSpawns`** (desactivada): con RCT instalado, los salvajes que se pasan del level cap del jugador cercano con el cap más bajo bajan al cap si se pasan como mucho `levelCapMargin` (5) niveles; si se pasan más, esa aparición no ocurre (Cobblemon prueba otra). Los legendarios, singulares y ultraentes no aparecen hasta cap `legendaryMinLevelCap` (60). No afecta a guaridas, Monumentos Legendarios ni Pokémon con dueño.
 - El CobbleCentro muestra tu level cap de RCT en el equipo de Inicio.
 
+## Banco de CobbleDollars (aviso al operador)
+- Lo que los mercaderes de CobbleDollars compran a los jugadores sale de `config/cobbledollars/bank.json`. CobbleDollars trae de serie uno que **solo compra esmeraldas**; el del COBBLEVERSE compra también monedas reliquia, curas y muchos otros objetos.
+- Si el servidor arranca con el de serie (o el archivo falta, está vacío o no se entiende), Caricraft lo dice en la consola y a cada operador (nivel de permiso 2) al entrar. No toca el archivo: es configuración de CobbleDollars.
+- Arreglo: copiar el `bank.json` de la carpeta `config/cobbledollars` del modpack a la del servidor y usar `/cobbledollars reload` (o reiniciar).
+- Se apaga con `bankWarning: false`. Funciona aunque `enabled` esté desactivado (basta con que CobbleDollars esté instalado).
+
 ## Configuración (`config/caricraft.json`, bloque `cobbleverse`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
 | `enabled` | `false` | Activa la pestaña y los objetos de Cobblemon en el Mercado de Carins |
 | `mysteryGift` / `shop` / `sellPokemon` | `true` | Cada parte por separado |
+| `bankWarning` | `true` | Avisar si CobbleDollars usa su banco de serie (solo esmeraldas) |
 | `maxSalesPerDay` | 10 | Ventas por jugador y día |
 | `sellPriceMultiplier` | 1.0 | Multiplica lo que se paga |
 | `sellLegendaries` | `false` | Permite vender (e intercambiar) legendarios |
