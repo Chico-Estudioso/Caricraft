@@ -67,6 +67,8 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.company.RecruitService recruit;
     private final com.chicoestudioso.caricraft.core.company.CommerceService commerce;
     private final com.chicoestudioso.caricraft.core.company.ForeignMerchant foreign;
+    /** Minerales de otros mods que tratan los mercaderes (los encuentra el servidor en las etiquetas). */
+    private final com.chicoestudioso.caricraft.core.company.ModMaterials modMaterials = new com.chicoestudioso.caricraft.core.company.ModMaterials();
     private final com.chicoestudioso.caricraft.core.energy.EnergyRules energy;
 
     public CaricraftCore(CaricraftState state, CaricraftConfig config, MissionCatalog missionCatalog, Clock clock) {
@@ -126,12 +128,12 @@ public final class CaricraftCore {
         this.trash = new com.chicoestudioso.caricraft.core.trash.TrashService(config, economy);
         this.company = new com.chicoestudioso.caricraft.core.company.CompanyService(config, economy);
         this.family = new com.chicoestudioso.caricraft.core.company.FamilyService(config, state);
-        this.town = new com.chicoestudioso.caricraft.core.company.TownService(config, economy);
+        this.town = new com.chicoestudioso.caricraft.core.company.TownService(config, economy, modMaterials);
         this.club = new com.chicoestudioso.caricraft.core.club.ClubService(config, economy);
         this.chat = new com.chicoestudioso.caricraft.core.company.ChatService();
         this.recruit = new com.chicoestudioso.caricraft.core.company.RecruitService(config, economy);
-        this.commerce = new com.chicoestudioso.caricraft.core.company.CommerceService(config, economy);
-        this.foreign = new com.chicoestudioso.caricraft.core.company.ForeignMerchant(config, economy);
+        this.commerce = new com.chicoestudioso.caricraft.core.company.CommerceService(config, economy, modMaterials);
+        this.foreign = new com.chicoestudioso.caricraft.core.company.ForeignMerchant(config, economy, modMaterials);
         this.energy = new com.chicoestudioso.caricraft.core.energy.EnergyRules(config.caritech);
         // Ventajas del evento semanal
         missions.setRewardBonus(def -> weekly.missionMultiplier(def, week()));
@@ -170,6 +172,10 @@ public final class CaricraftCore {
 
     public com.chicoestudioso.caricraft.core.company.CommerceService commerce() {
         return commerce;
+    }
+
+    public com.chicoestudioso.caricraft.core.company.ModMaterials modMaterials() {
+        return modMaterials;
     }
 
     public com.chicoestudioso.caricraft.core.company.ForeignMerchant foreign() {

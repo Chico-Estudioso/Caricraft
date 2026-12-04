@@ -21,10 +21,16 @@ public final class TownService {
 
     private final CaricraftConfig config;
     private final EconomyService economy;
+    private final ModMaterials materials;
 
     public TownService(CaricraftConfig config, EconomyService economy) {
+        this(config, economy, new ModMaterials());
+    }
+
+    public TownService(CaricraftConfig config, EconomyService economy, ModMaterials materials) {
         this.config = config;
         this.economy = economy;
+        this.materials = materials;
     }
 
     private CaricraftConfig.CompanyConfig settings() {
@@ -325,9 +331,12 @@ public final class TownService {
 
     // ------------------------------------------------------------------ comerciante
 
-    /** Precio (en Carins, con decimales) de {@code count} unidades de un objeto, o 0 si el comerciante no lo compra. */
+    /**
+     * Precio (en Carins, con decimales) de {@code count} unidades de un objeto, o 0 si el comerciante no lo compra. Además de
+     * su tabla compra los minerales de otros mods ({@link ModMaterials}).
+     */
     public double price(String itemId, int count) {
-        Double per64 = settings().merchantPrices.get(itemId);
+        Double per64 = materials.villagePer64(itemId, settings());
         return per64 == null ? 0 : per64 * count / 64.0;
     }
 

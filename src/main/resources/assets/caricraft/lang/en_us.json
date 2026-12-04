@@ -2930,5 +2930,9 @@
   "caricraft.ball_bag.menu.store_all.tip": "Stores every Poké Ball in your inventory in the backpack",
   "caricraft.ball_bag.menu.stored": "Stored: %s",
   "caricraft.ball_bag.menu.hint_shift": "Shift + click: a stack of 64 to your inventory",
-  "caricraft.ball_bag.menu.hint_click": "Click: a stack to the cursor · Right-click: half"
+  "caricraft.ball_bag.menu.hint_click": "Click: a stack to the cursor · Right-click: half",
+  "caricraft.result.foreign_not_sold": "The merchant buys %s but doesn't sell it: from other mods it only sells ingots and gems.",
+  "caricraft.foreign.extra_hint": "It also buys %s minerals from other mods (ingots, ores, dusts, nuggets, blocks…) at an estimated price: they show up here when you carry them.",
+  "caricraft.foreign.pays_estimated": "Pays ≈%s C",
+  "caricraft.foreign.costs_estimated": "Costs ≈%s C"
 }

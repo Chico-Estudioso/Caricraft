@@ -405,8 +405,12 @@ public record PhoneSnapshot(
     public record ForeignView(boolean enabled, int penalty, int sellPenalty, boolean villageMerchant, long room, long cap, List<ForeignLotView> lots) {
     }
 
-    /** Un lote: unidades, lo que cuesta comprarlo, lo que paga por él y su precio justo. */
-    public record ForeignLotView(String item, int count, long buy, long sell, long fair) {
+    /**
+     * Un lote: unidades, lo que cuesta comprarlo (0 si no lo vende), lo que paga por él y su precio justo.
+     *
+     * @param extra es un mineral de otro mod (con precio estimado), no un lote de la configuración
+     */
+    public record ForeignLotView(String item, int count, long buy, long sell, long fair, boolean extra) {
     }
 
     public record CommunalView(String status, String village, int types, int maxTypes, long total, List<CommunalItemView> items) {

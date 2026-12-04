@@ -83,7 +83,7 @@ public final class VillageCommerce {
         boolean banker = TownService.hasBanker(state, now);
         List<PhoneSnapshot.StallView> stalls = new ArrayList<>();
         for (Companion c : state.companions()) {
-            List<CommerceService.Good> goods = CommerceService.stall(c, day);
+            List<CommerceService.Good> goods = commerce.goods(c, day);
             if (goods.isEmpty()) {
                 continue;
             }
@@ -99,6 +99,9 @@ public final class VillageCommerce {
         double bonus = bonus(state);
         List<String> prices = new ArrayList<>();
         mod.core().config().company.merchantPrices.forEach((item, per64) -> prices.add(item + "="
+                + Math.round(commerce.buyerPrice(item, 64, bonus) * 100) / 100.0));
+        // Y los minerales de otros mods (el teléfono solo enseña los que llevas encima).
+        commerce.moddedVillagePrices().forEach((item, per64) -> prices.add(item + "="
                 + Math.round(commerce.buyerPrice(item, 64, bonus) * 100) / 100.0));
         long gameTime = mod.server().overworld().getGameTime();
         boolean open = CommerceService.blackOpen(town, gameTime);
