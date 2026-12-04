@@ -185,12 +185,14 @@ public record PhoneSnapshot(
      *
      * @param table      hay una mesa de encantamientos a {@code range} bloques o menos
      * @param grindstone hay un afilador a {@code range} bloques o menos
+     * @param specialMultiplier lo que multiplica el coste de un encantamiento especial (Reparación)
+     * @param specialShelves    estanterías que hacen falta para un encantamiento especial
      */
     public record WorkshopView(boolean enabled, int range, boolean table, int shelves, boolean grindstone, int xpLevel, int lapis,
                                int books, double costMultiplier, boolean useLapis, boolean creative, List<WorkshopItem> items,
-                               InfuserLock infuserLock) {
+                               InfuserLock infuserLock, double specialMultiplier, int specialShelves) {
         public static WorkshopView closed() {
-            return new WorkshopView(false, 0, false, 0, false, 0, 0, 0, 1.0, true, false, List.of(), null);
+            return new WorkshopView(false, 0, false, 0, false, 0, 0, 0, 1.0, true, false, List.of(), null, 1.0, 0);
         }
     }
 
@@ -222,8 +224,9 @@ public record PhoneSnapshot(
      * @param allowed   nivel máximo que dejan elegir las estanterías
      * @param anvilCost rareza (1, 2, 4 u 8)
      * @param current   nivel que ya tiene el objeto (0 = ninguno)
+     * @param special   encantamiento especial (de tesoro, como Reparación): cuesta más y pide todas las estanterías
      */
-    public record WorkshopOption(String id, int max, int allowed, int anvilCost, int current) {
+    public record WorkshopOption(String id, int max, int allowed, int anvilCost, int current, boolean special) {
     }
 
     /**

@@ -2973,5 +2973,10 @@
   "caricraft.result.foreign_not_sold": "El mercader compra %s, pero no lo vende: de otros mods solo vende lingotes y gemas.",
   "caricraft.foreign.extra_hint": "También compra %s minerales de otros mods (lingotes, menas, polvos, pepitas, bloques…) a precio estimado: salen aquí cuando los llevas encima.",
   "caricraft.foreign.pays_estimated": "Paga ≈%s C",
-  "caricraft.foreign.costs_estimated": "Cuesta ≈%s C"
+  "caricraft.foreign.costs_estimated": "Cuesta ≈%s C",
+  "caricraft.workshop.special_tag": " · especial",
+  "caricraft.workshop.level_cost_lapis": "%s · %s niv. · %s lapis",
+  "caricraft.workshop.level_shelves_special": "%s · %s estanterías",
+  "caricraft.result.workshop_need_shelves_special": "Los encantamientos especiales (como Reparación) piden %s estanterías alrededor de la mesa.",
+  "caricraft.workshop.special_help": "★ Especiales: encantamientos de tesoro que la mesa no da, como Reparación. Piden la mesa con todas las estanterías y cuestan más experiencia y lapislázuli."
 }

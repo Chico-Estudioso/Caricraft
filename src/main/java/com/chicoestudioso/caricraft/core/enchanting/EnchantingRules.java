@@ -51,6 +51,25 @@ public final class EnchantingRules {
         return Math.max(1, level);
     }
 
+    /**
+     * Encantamientos especiales (los de tesoro que la mesa no da, como Reparación): lo mismo que {@link #infuseCost} por
+     * {@code specialMultiplier}, sin pasar de {@link #MAX_COST}. Con el multiplicador de serie (4), Reparación cuesta 18
+     * niveles en un objeto limpio.
+     */
+    public static int specialCost(int level, int anvilCost, int existingEnchantments, double multiplier, double specialMultiplier) {
+        return infuseCost(level, anvilCost, existingEnchantments, multiplier * Math.max(1, specialMultiplier));
+    }
+
+    /** Lapislázuli de un encantamiento especial: el normal por {@code specialMultiplier} (redondeando hacia arriba). */
+    public static int specialLapis(int level, double specialMultiplier) {
+        return (int) Math.ceil(lapisCost(level) * Math.max(1, specialMultiplier));
+    }
+
+    /** Nivel más alto que deja elegir la mesa para un encantamiento especial: todos con las estanterías pedidas, si no ninguno. */
+    public static int specialMaxLevelFor(int enchantmentMax, int shelves, int neededShelves) {
+        return shelves >= Math.max(0, Math.min(MAX_SHELVES, neededShelves)) ? Math.max(1, enchantmentMax) : 0;
+    }
+
     /** Niveles por pasar un encantamiento a un libro: la mitad de lo que costaría ponerlo en un objeto limpio. */
     public static int disenchantCost(int level, int anvilCost, double multiplier) {
         return Math.max(1, (int) Math.ceil(infuseCost(level, anvilCost, 0, multiplier) / 2.0));

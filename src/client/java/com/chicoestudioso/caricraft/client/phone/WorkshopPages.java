@@ -144,9 +144,16 @@ final class WorkshopPages {
         int top = y;
         y += ui.wrapped(Component.translatable(v.useLapis() ? "caricraft.workshop.cost_help" : "caricraft.workshop.cost_help_nolapis"),
                 x, y, w, t.textDim()) + 4;
+        if (item.options().stream().anyMatch(PhoneSnapshot.WorkshopOption::special)) {
+            y += ui.wrapped(Component.translatable("caricraft.workshop.special_help"), x, y, w, 0xFFFFC857) + 4;
+        }
         for (PhoneSnapshot.WorkshopOption option : item.options()) {
             int existing = item.enchantments().size() - (option.current() > 0 ? 1 : 0);
             MutableComponent title = Component.translatable("enchantment." + option.id().replace(':', '.')).copy();
+            if (option.special()) {
+                title = Component.literal("★ ").withStyle(ChatFormatting.GOLD).append(title)
+                        .append(Component.translatable("caricraft.workshop.special_tag").withStyle(ChatFormatting.GOLD));
+            }
             if (option.current() > 0) {
                 title.append(" ").append(Component.translatable("caricraft.workshop.has", Component.translatable("enchantment.level." + option.current())));
             }
@@ -160,13 +167,21 @@ final class WorkshopPages {
             int bw = (w - 8 - GAP * (perRow - 1)) / perRow;
             int by = y + 4 + titleH + 2;
             for (int level = option.current() + 1, i = 0; level <= option.max(); level++, i++) {
-                int cost = EnchantingRules.infuseCost(level, option.anvilCost(), existing, v.costMultiplier());
-                int lapis = v.useLapis() ? EnchantingRules.lapisCost(level) : 0;
+                int cost = option.special()
+                        ? EnchantingRules.specialCost(level, option.anvilCost(), existing, v.costMultiplier(), v.specialMultiplier())
+                        : EnchantingRules.infuseCost(level, option.anvilCost(), existing, v.costMultiplier());
+                int lapis = !v.useLapis() ? 0
+                        : option.special() ? EnchantingRules.specialLapis(level, v.specialMultiplier()) : EnchantingRules.lapisCost(level);
                 boolean shelves = level <= option.allowed();
                 boolean affordable = v.creative() || (v.xpLevel() >= cost && v.lapis() >= lapis);
+                Component levelName = Component.translatable("enchantment.level." + level);
                 Component label = shelves
-                        ? Component.translatable("caricraft.workshop.level_cost", Component.translatable("enchantment.level." + level), cost)
-                        : Component.translatable("caricraft.workshop.level_shelves", Component.translatable("enchantment.level." + level));
+                        ? option.special() && lapis > 1
+                                ? Component.translatable("caricraft.workshop.level_cost_lapis", levelName, cost, lapis)
+                                : Component.translatable("caricraft.workshop.level_cost", levelName, cost)
+                        : option.special()
+                                ? Component.translatable("caricraft.workshop.level_shelves_special", levelName, v.specialShelves())
+                                : Component.translatable("caricraft.workshop.level_shelves", levelName);
                 int finalLevel = level;
                 ui.button(x + 4 + (i % perRow) * (bw + GAP), by + (i / perRow) * (BUTTON_H + 3), bw, BUTTON_H, label,
                         shelves && affordable ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,

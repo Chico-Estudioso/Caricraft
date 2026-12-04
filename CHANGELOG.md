@@ -3,6 +3,11 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Reparación en el Infusor** (ver `docs/WORKSHOP.md`)
+- El Infusor de encantamientos da **Reparación** como encantamiento **especial** (★): en un objeto que la admita o en un libro, que pasa a ser un libro de Reparación.
+- Pide la mesa con las 15 estanterías y cuesta 4 veces lo normal: 18 niveles y 4 lapislázuli en un objeto limpio (hasta el tope de 30 si ya tiene encantamientos).
+- Configurable: `workshop.specialEnchantments` (se pueden añadir otros de tesoro o dejarla vacía), `workshop.specialCostMultiplier` y `workshop.specialShelves`. Las maldiciones nunca salen.
+
 **Minerales de otros mods en los mercaderes** (ver «Minerales de otros mods» en `docs/COMPANY.md`)
 - El mercader extranjero, el comerciante y el comprador de la aldea y el minero tratan ahora minerales de otros mods: el platino, el níquel o el uranio de Oritech y los de cualquier mod con las etiquetas comunes `c:` (lingotes, gemas, menas, en bruto, polvos, pepitas y bloques).
 - Precio estimado: una tabla de unos 70 materiales (platino 6 Carins el lingote, uranio 5, níquel 1,8…) por lo que vale cada forma. Los materiales desconocidos valen 2, más si son raros, y solo cuentan si se extraen (tienen mena o material en bruto).
