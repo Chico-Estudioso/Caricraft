@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "FMF",
+    "IOI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "caricraft:circuit"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "M": {
+      "item": "caricraft:machine_casing"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    }
+  },
+  "result": {
+    "id": "caricraft:factory_module",
+    "count": 1
+  }
+}

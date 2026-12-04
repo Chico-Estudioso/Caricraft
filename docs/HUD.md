@@ -16,9 +16,17 @@ Panel propio de Caricraft, al estilo de Jade o WAILA, que sale **arriba en el ce
 | Baterías | Energía guardada (barra turquesa), si **se están cargando o descargando** (E/t) y su entrada y salida máxima. |
 | Cables | **La energía que pasa por la red ahora** (media de los últimos ticks), sobre lo que aguanta el cable más flojo, y cuántos cables tiene la red. |
 | Máquinas de Caritech | Energía guardada (barra azul) y si se están cargando o gastando (E/t). |
+| Hornos de Caritech | Como las máquinas; en modo generador, como un generador. Debajo, una línea con lo que hacen (con combustible, fábrica con sus carriles o generador). |
 | Máquinas de otros mods con energía (Oritech, Tech Reborn…) | Energía guardada (barra roja) y si se cargan o gastan. |
 
 Lo que entra o sale por tick se calcula comparando dos lecturas, así que aparece **un momento después** de empezar a mirar el bloque.
+
+**Detalle de la máquina** (en azul claro, debajo de la energía): lo que el servidor sabe y ayuda a colocarla bien.
+- Aerogenerador: su altura, el rendimiento por altura, **la altura a partir de la cual ya no rinde más** (Y 200, menos con módulos de eficiencia) y lo despejado que está.
+- Resonador de sculk: vibraciones recogidas y su radio (más con módulos de alcance).
+- Rancho de CobbleCari: Pokémon cerca (y cuántos eléctricos), el radio y cuántos cuentan como mucho.
+- Molino de la Compañía: molineros trabajando.
+- Hornos de Caritech: modo y carriles en uso.
 
 ## Qué no enseña (a propósito)
 - **El contenido de cofres, barriles u otros inventarios**: solo su nombre.
@@ -54,7 +62,7 @@ Lo que entra o sale por tick se calcula comparando dos lecturas, así que aparec
 | `minProbeTicks` | `2` | Ticks mínimos (1-40) entre dos preguntas de un mismo jugador. |
 
 ## Red
-- Protocolo 37.
+- Protocolo 38.
 - C2S `caricraft:hud_probe`: posición y cara que se mira.
-- S2C `caricraft:hud_info`: tipo (generador, batería, máquina, cable u otro), energía guardada y capacidad, lo que genera o pasa por tick, el máximo, lo que entra o sale por tick y los cables de la red.
+- S2C `caricraft:hud_info`: tipo (generador, batería, máquina, cable u otro), energía guardada y capacidad, lo que genera o pasa por tick, el máximo, lo que entra o sale por tick, los cables de la red y el detalle de la máquina (una clave de traducción y hasta 8 valores, nunca objetos).
 - S2C `caricraft:hud_state`: si el HUD está encendido (al entrar y al cambiarlo).

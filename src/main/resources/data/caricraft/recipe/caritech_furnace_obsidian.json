@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "caricraft:caritech_furnace_emerald"
+    },
+    {
+      "item": "caricraft:furnace_kit_obsidian"
+    }
+  ],
+  "result": {
+    "id": "caricraft:caritech_furnace_obsidian",
+    "count": 1
+  }
+}

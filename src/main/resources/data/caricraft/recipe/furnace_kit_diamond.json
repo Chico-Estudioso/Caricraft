@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " M ",
+    "MPM",
+    " M "
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:diamond"
+    },
+    "P": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:furnace_kit_diamond",
+    "count": 1
+  }
+}

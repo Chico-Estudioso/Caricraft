@@ -72,7 +72,11 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
 
     @Override
     public Component info() {
-        return CaritechText.generator(nameKey(), rate, energy.amount, energy.capacity, speedUpgrades, capacityUpgrades,
-                rules().config().upgradeMax, detail());
+        return CaritechText.generator(this, nameKey(), rate, detail());
+    }
+
+    @Override
+    public Component hudDetail() {
+        return detail();
     }
 }

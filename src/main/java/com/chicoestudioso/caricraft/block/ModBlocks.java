@@ -5,6 +5,7 @@ import com.chicoestudioso.caricraft.block.entity.GeneratorBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.ModBlockEntities;
 import com.chicoestudioso.caricraft.block.entity.RanchGeneratorBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.VillageMillBlockEntity;
+import com.chicoestudioso.caricraft.core.caritech.FurnaceTier;
 import com.chicoestudioso.caricraft.core.energy.EnergyTier;
 import com.chicoestudioso.caricraft.item.CaritechItems;
 import net.minecraft.core.Registry;
@@ -18,9 +19,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
-/** Bloques de Caritech: cables, baterías y generadores. */
+/** Bloques de Caritech: cables, baterías, generadores, máquinas y hornos. */
 public final class ModBlocks {
     /** En el orden de la pestaña del modo creativo. */
     public static final List<Block> ALL = new ArrayList<>();
@@ -72,6 +75,19 @@ public final class ModBlocks {
     public static final WorkerBlock CLUB_TERMINAL = new WorkerBlock(metal().lightLevel(state -> 7), "caricraft.caritech.tooltip.club_terminal",
             com.chicoestudioso.caricraft.block.entity.ClubTerminalBlockEntity::new,
             () -> (BlockEntityType<? extends com.chicoestudioso.caricraft.block.entity.WorkerBlockEntity>) (BlockEntityType<?>) ModBlockEntities.CLUB_TERMINAL);
+    /** Hornos de Caritech por niveles (Caritech 5): uno por nivel, de cobre a netherita. */
+    public static final Map<FurnaceTier, CaritechFurnaceBlock> FURNACES = new EnumMap<>(FurnaceTier.class);
+
+    static {
+        for (FurnaceTier tier : FurnaceTier.values()) {
+            BlockBehaviour.Properties properties = metal();
+            if (tier == FurnaceTier.OBSIDIAN || tier == FurnaceTier.NETHERITE) {
+                properties = properties.strength(10.0F, 1200.0F);
+            }
+            FURNACES.put(tier, new CaritechFurnaceBlock(tier, properties));
+        }
+    }
+
     public static final CaritechTerminalBlock CARITECH_TERMINAL = new CaritechTerminalBlock(metal().lightLevel(state -> 3));
     /** Lápida de los aldeanos de la Compañía (no es de Caritech: no va en su pestaña). */
     public static final TombstoneBlock TOMBSTONE = new TombstoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
@@ -103,6 +119,7 @@ public final class ModBlocks {
         reg("potion_distiller", POTION_DISTILLER);
         reg("caritech_terminal", CARITECH_TERMINAL);
         reg("club_terminal", CLUB_TERMINAL);
+        FURNACES.forEach((tier, block) -> reg("caritech_furnace_" + tier.id(), block));
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("tombstone"), TOMBSTONE);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tombstone"), new BlockItem(TOMBSTONE, new Item.Properties().stacksTo(1)));
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("communal_chest"), COMMUNAL_CHEST);
@@ -117,6 +134,8 @@ public final class ModBlocks {
         // Las baterías se llevan con su energía (objeto con energía de la API común).
         Item item = block instanceof BatteryBlock battery
                 ? new com.chicoestudioso.caricraft.item.BatteryBlockItem(battery, new Item.Properties())
+                : block instanceof CaritechFurnaceBlock furnace && furnace.tier() == FurnaceTier.NETHERITE
+                ? new BlockItem(block, new Item.Properties().fireResistant())
                 : new BlockItem(block, new Item.Properties());
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id(id), item);
         ALL.add(block);

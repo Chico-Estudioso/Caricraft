@@ -126,6 +126,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptEconomyStart();
         } else if ("HU".equals(role)) {
             scriptBlockHud();
+        } else if ("HF".equals(role)) {
+            scriptFurnaces();
         } else {
             scriptB();
         }
@@ -5164,6 +5166,184 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> logRecentNotices(1));
         look("bateria con el HUD otra vez encendido", 3.5, 0.8, 3.5, -59.5, 3.5, "hu10_encendido");
         then(10, () -> log("HU fin"));
+    }
+
+    // ------------------------------------------------------------------ Caritech 5: hornos y módulos
+
+    /** Clic derecho con lo que haya en la mano sobre la cara {@code face} del bloque. */
+    private void useAt(int x, int y, int z, net.minecraft.core.Direction face) {
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
+            net.minecraft.world.phys.Vec3 hit = net.minecraft.world.phys.Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5,
+                    face.getStepZ() * 0.5);
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(hit, face, pos, false));
+        });
+    }
+
+    private void hold(String item) {
+        then(5, () -> cmd("item replace entity @s weapon.mainhand with " + item));
+    }
+
+    private static void logBlock(String label, int x, int y, int z) {
+        var state = Minecraft.getInstance().level.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
+        log("HF " + label + " bloque=" + state.getBlock().getDescriptionId() + " estado=" + state);
+    }
+
+    /** Lo que se ve en la pantalla del horno abierta. */
+    private static void logFurnaceMenu(String label) {
+        var screen = Minecraft.getInstance().screen;
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> container)
+                || !(container.getMenu() instanceof com.chicoestudioso.caricraft.menu.CaritechFurnaceMenu menu)) {
+            log("HF " + label + " pantalla=" + (screen == null ? "null" : screen.getClass().getSimpleName()));
+            return;
+        }
+        StringBuilder lanes = new StringBuilder();
+        for (int lane = 0; lane < menu.tierLanes(); lane++) {
+            var in = menu.slots.get(1 + lane).getItem();
+            var out = menu.slots.get(9 + lane).getItem();
+            lanes.append(" [").append(lane).append(": ").append(in.getCount()).append("x").append(in.isEmpty() ? "-" : in.getItem().toString())
+                    .append(" -> ").append(out.getCount()).append("x").append(out.isEmpty() ? "-" : out.getItem().toString())
+                    .append(" ").append(menu.progress(lane) / 10).append("%]");
+        }
+        var fuel = menu.slots.get(0).getItem();
+        log("HF " + label + " pantalla=" + screen.getClass().getSimpleName() + " nivel=" + menu.tier() + " modo=" + menu.function()
+                + " lineas=" + menu.activeLanes() + "/" + menu.tierLanes() + " energia=" + menu.energy() + "/" + menu.capacity()
+                + " ritmo=" + menu.rate() + " llama=" + menu.burn() + " combustible=" + fuel.getCount() + "x" + fuel.getItem()
+                + " vel=" + menu.speedUpgrades() + " efi=" + menu.efficiencyUpgrades() + " cap=" + menu.capacityUpgrades() + lanes);
+    }
+
+    private static void logHud(String label) {
+        var info = com.chicoestudioso.caricraft.client.hud.BlockHud.info();
+        log("HF " + label + " hud=" + (info == null ? "ninguna" : "kind=" + info.kind() + " amount=" + info.amount() + "/" + info.capacity()
+                + " rate=" + info.rate() + " detalle=" + info.detail().key() + " " + info.detail().args()));
+    }
+
+    private void scriptFurnaces() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("tp @s 0.5 -60 1.5 0 20");
+            // Horno normal con hierro en bruto y carbón: se mejora en el sitio a cobre y luego a hierro.
+            cmd("setblock 0 -60 4 minecraft:furnace[facing=north]{Items:[{Slot:0b,id:\"minecraft:raw_iron\",count:16},"
+                    + "{Slot:1b,id:\"minecraft:coal\",count:8}]}");
+        });
+        then(20, () -> logBlock("antes del kit", 0, -60, 4));
+        hold("caricraft:furnace_kit_iron");
+        useAt(0, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(10, () -> logBlock("kit de hierro sobre un horno normal (no vale)", 0, -60, 4));
+        hold("caricraft:furnace_kit_copper");
+        useAt(0, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(10, () -> logBlock("con el kit de cobre", 0, -60, 4));
+        hold("caricraft:furnace_kit_iron");
+        useAt(0, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(10, () -> logBlock("con el kit de hierro", 0, -60, 4));
+        hold("air");
+        then(120, () -> log("HF esperando que funda"));
+        useAt(0, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(20, () -> logFurnaceMenu("horno de hierro con combustible"));
+        shot("hf01_hierro_combustible");
+        closePhone();
+
+        // Horno de netherita con módulo de fábrica, 2 de velocidad y una batería llena al lado.
+        then(5, () -> {
+            cmd("tp @s 4.5 -60 1.5 0 20");
+            cmd("setblock 4 -60 4 caricraft:caritech_furnace_netherite[facing=north]");
+            cmd("setblock 5 -60 4 caricraft:battery_diamond[facing=west]{Energy:5000000L}");
+        });
+        hold("caricraft:factory_module");
+        useAt(4, -60, 4, net.minecraft.core.Direction.NORTH);
+        hold("caricraft:speed_upgrade 4");
+        useAt(4, -60, 4, net.minecraft.core.Direction.NORTH);
+        useAt(4, -60, 4, net.minecraft.core.Direction.NORTH);
+        hold("caricraft:efficiency_upgrade 4");
+        useAt(4, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(5, () -> {
+            cmd("item replace block 4 -60 4 container.1 with minecraft:raw_iron 64");
+            cmd("item replace block 4 -60 4 container.2 with minecraft:sand 64");
+        });
+        hold("air");
+        then(30, () -> log("HF fabrica en marcha"));
+        useAt(4, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(10, () -> logFurnaceMenu("netherita con fabrica (al poco)"));
+        shot("hf02_fabrica");
+        then(60, () -> logFurnaceMenu("netherita con fabrica (3 s despues)"));
+        shot("hf03_fabrica_despues");
+        closePhone();
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(4.5, -59.5, 4.0)));
+        then(40, () -> logHud("hud del horno con fabrica"));
+        shot("hf04_hud_fabrica");
+
+        // Horno de cobre con módulo generador y carbón: da energía.
+        then(5, () -> {
+            cmd("tp @s 8.5 -60 1.5 0 20");
+            cmd("setblock 8 -60 4 caricraft:caritech_furnace_copper[facing=north]");
+        });
+        hold("caricraft:generator_module");
+        useAt(8, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(5, () -> cmd("item replace block 8 -60 4 container.0 with minecraft:coal 16"));
+        hold("air");
+        then(60, () -> log("HF generador en marcha"));
+        useAt(8, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(10, () -> logFurnaceMenu("cobre con generador"));
+        shot("hf05_generador");
+        // Sacar los módulos desde la pantalla.
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.handleInventoryButtonClick(menuScreen().getMenu().containerId, com.chicoestudioso.caricraft.menu.CaritechFurnaceMenu.BUTTON_TAKE_MODULES);
+        });
+        then(20, () -> {
+            logFurnaceMenu("cobre tras sacar modulos");
+            log("HF modulos en el inventario: generador=" + itemCount("caricraft:generator_module"));
+        });
+        closePhone();
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(8.5, -59.5, 4.0)));
+        then(40, () -> logHud("hud del horno de cobre sin modulo"));
+
+        // Módulo de eficiencia en una batería: no vale. Alcance en el resonador: 8 -> 12.
+        then(5, () -> {
+            cmd("tp @s 12.5 -60 1.5 0 20");
+            cmd("setblock 12 -60 4 caricraft:sculk_resonator");
+            cmd("setblock 14 -60 4 caricraft:battery_copper[facing=north]");
+        });
+        hold("caricraft:range_upgrade 4");
+        useAt(12, -60, 4, net.minecraft.core.Direction.NORTH);
+        useAt(12, -60, 4, net.minecraft.core.Direction.NORTH);
+        hold("caricraft:efficiency_upgrade 4");
+        useAt(14, -60, 4, net.minecraft.core.Direction.NORTH);
+        then(5, () -> log("HF eficiencia en la bateria: quedan " + itemCount("caricraft:efficiency_upgrade") + " (no se gasta)"));
+        hold("air");
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(12.5, -59.5, 4.0)));
+        then(40, () -> logHud("resonador con 2 de alcance"));
+        shot("hf06_resonador");
+
+        // Aerogenerador alto: su altura y desde dónde capta el máximo.
+        then(5, () -> {
+            cmd("setblock 0 149 17 minecraft:glass");
+            cmd("setblock 0 150 20 caricraft:wind_turbine");
+            cmd("tp @s 0.5 150 17.5 0 10");
+        });
+        then(40, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(0.5, 150.5, 20.0)));
+        then(60, () -> logHud("aerogenerador en Y 150"));
+        shot("hf07_aerogenerador");
+        hold("caricraft:efficiency_upgrade 4");
+        useAt(0, 150, 20, net.minecraft.core.Direction.NORTH);
+        useAt(0, 150, 20, net.minecraft.core.Direction.NORTH);
+        hold("air");
+        then(60, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(0.5, 150.5, 20.0)));
+        then(40, () -> logHud("aerogenerador en Y 150 con 2 de eficiencia"));
+        shot("hf08_aerogenerador_eficiencia");
+        then(10, () -> log("HF fin"));
     }
 
     private void scriptEconomyStart() {

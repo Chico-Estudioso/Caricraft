@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "caricraft:block/caritech_furnace_copper_top",
+    "front": "caricraft:block/caritech_furnace_copper_front",
+    "side": "caricraft:block/caritech_furnace_copper_side"
+  }
+}

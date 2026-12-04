@@ -26,10 +26,16 @@ public class RanchGeneratorBlockEntity extends GeneratorBlockEntity {
             electric = 0;
             return 0;
         }
-        int[] count = probe.count(level, worldPosition, rules().config().ranchRadius);
+        int[] count = probe.count(level, worldPosition, rules().ranchRadius(rangeUpgrades));
         pokemon = count[0];
         electric = count[1];
-        return rules().ranch(pokemon, electric);
+        return rules().ranch(pokemon, electric, efficiencyUpgrades);
+    }
+
+    @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY
+                || kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.RANGE || super.accepts(kind);
     }
 
     @Override
@@ -40,6 +46,7 @@ public class RanchGeneratorBlockEntity extends GeneratorBlockEntity {
     @Override
     protected Component detail() {
         return RanchProbe.get() == null ? Component.translatable("caricraft.caritech.detail.no_cobblemon")
-                : Component.translatable("caricraft.caritech.detail.ranch", pokemon, electric);
+                : Component.translatable("caricraft.caritech.detail.ranch", pokemon, electric, rules().ranchRadius(rangeUpgrades),
+                rules().ranchMaxPokemon(efficiencyUpgrades));
     }
 }

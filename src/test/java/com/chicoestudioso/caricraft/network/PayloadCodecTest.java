@@ -66,6 +66,23 @@ class PayloadCodecTest {
         HudStatePayload.CODEC.encode(state, new HudStatePayload(true));
         assertEquals(true, HudStatePayload.CODEC.decode(state).enabled());
         assertEquals(HudInfoPayload.NONE, HudInfoPayload.none(net.minecraft.core.BlockPos.ZERO).kind());
+        assertEquals(HudInfoPayload.Detail.NONE, info.detail());
+    }
+
+    @Test
+    void hudDetailRoundTrip() {
+        ByteBuf buf = Unpooled.buffer();
+        HudInfoPayload.Detail detail = new HudInfoPayload.Detail("caricraft.caritech.detail.wind", List.of("120", "117", "200", "92"));
+        HudInfoPayload info = new HudInfoPayload(new net.minecraft.core.BlockPos(0, 120, 0), HudInfoPayload.GENERATOR,
+                5000, 20_000, 23, 0, 23, true, 0, detail);
+        HudInfoPayload.CODEC.encode(buf, info);
+        HudInfoPayload decoded = HudInfoPayload.CODEC.decode(buf);
+        assertEquals(info, decoded);
+        assertEquals(List.of("120", "117", "200", "92"), decoded.detail().args());
+        // Como mucho 8 argumentos; null es «sin dato».
+        List<String> many = java.util.Collections.nCopies(12, "x");
+        assertEquals(HudInfoPayload.Detail.MAX_ARGS, new HudInfoPayload.Detail("k", many).args().size());
+        assertEquals(HudInfoPayload.Detail.NONE, new HudInfoPayload(net.minecraft.core.BlockPos.ZERO, 0, 0, 0, 0, 0, 0, false, 0, null).detail());
     }
 
     @Test

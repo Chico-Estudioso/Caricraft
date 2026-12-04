@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
  * y las convierte en energía según su frecuencia. Una energía renovable que sale de la vida que hay cerca.
  */
 public class SculkResonatorBlockEntity extends GeneratorBlockEntity implements GameEventListener.Provider<SculkResonatorBlockEntity.Listener> {
-    /** Bloques a la redonda en los que capta vibraciones. */
-    public static final int RADIUS = 8;
+    /** Bloques a la redonda en los que capta vibraciones sin módulos de alcance. */
+    public static final int RADIUS = com.chicoestudioso.caricraft.core.energy.EnergyRules.VIBRATION_RADIUS;
     private final Listener listener;
     /** Lo captado en el segundo actual (con su tope) y lo captado el segundo anterior (para la información). */
     private long thisSecond;
@@ -63,11 +63,26 @@ public class SculkResonatorBlockEntity extends GeneratorBlockEntity implements G
     }
 
     @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY
+                || kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.RANGE || super.accepts(kind);
+    }
+
+    /** Bloques a la redonda en los que capta ahora (8, y 2 más por módulo de alcance; 16 como mucho). */
+    public int radius() {
+        return rules().vibrationRadius(rangeUpgrades);
+    }
+
+    @Override
+    protected Component detail() {
+        roll(level == null ? 0 : level.getGameTime());
+        return Component.translatable("caricraft.caritech.detail.vibrations", lastEvents, radius());
+    }
+
+    @Override
     public Component info() {
         roll(level == null ? 0 : level.getGameTime());
-        return com.chicoestudioso.caricraft.server.caritech.CaritechText.generator(nameKey(), lastSecond / 20, energy.amount, energy.capacity,
-                speedUpgrades, capacityUpgrades, rules().config().upgradeMax,
-                Component.translatable("caricraft.caritech.detail.vibrations", lastEvents));
+        return com.chicoestudioso.caricraft.server.caritech.CaritechText.generator(this, nameKey(), lastSecond / 20, detail());
     }
 
     /** Escucha las vibraciones como un sensor de sculk. */
@@ -85,7 +100,7 @@ public class SculkResonatorBlockEntity extends GeneratorBlockEntity implements G
 
         @Override
         public int getListenerRadius() {
-            return RADIUS;
+            return radius();
         }
 
         @Override
@@ -95,7 +110,7 @@ public class SculkResonatorBlockEntity extends GeneratorBlockEntity implements G
                 return false;
             }
             roll(level.getGameTime());
-            long room = Math.max(0, rules().vibrationCap() - thisSecond);
+            long room = Math.max(0, rules().vibrationCap(efficiencyUpgrades) - thisSecond);
             long gain = Math.min(room, rules().boosted(rules().vibration(frequency), speedUpgrades));
             if (gain <= 0) {
                 return false;

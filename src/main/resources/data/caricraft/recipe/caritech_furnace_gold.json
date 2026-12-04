@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "caricraft:caritech_furnace_iron"
+    },
+    {
+      "item": "caricraft:furnace_kit_gold"
+    }
+  ],
+  "result": {
+    "id": "caricraft:caritech_furnace_gold",
+    "count": 1
+  }
+}

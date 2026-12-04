@@ -7,6 +7,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
+import java.util.List;
+
 /**
  * S2C: la energía del bloque que mira el jugador para el HUD.
  *
@@ -19,9 +21,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  * @param net      lo que entra (positivo) o sale (negativo) por tick
  * @param hasNet   si {@code net} ya se sabe (hace falta mirar el bloque dos veces)
  * @param extra    cables: cuántos cables tiene la red
+ * @param detail   dato extra (altura del aerogenerador, líneas del horno…) como clave de traducción y sus argumentos
  */
 public record HudInfoPayload(BlockPos pos, int kind, long amount, long capacity, long rate, long max, long net, boolean hasNet,
-                             int extra) implements CustomPacketPayload {
+                             int extra, Detail detail) implements CustomPacketPayload {
     public static final int NONE = 0;
     public static final int GENERATOR = 1;
     public static final int BATTERY = 2;
@@ -47,13 +50,45 @@ public record HudInfoPayload(BlockPos pos, int kind, long amount, long capacity,
             }
         }
     };
+    /**
+     * Dato extra del bloque: una clave de traducción del mod y sus argumentos ya como texto (vacío si no hay). Va así y no
+     * como {@code Component} para que el paquete sea pequeño y no dependa de los registros.
+     */
+    public record Detail(String key, List<String> args) {
+        public static final Detail NONE = new Detail("", List.of());
+        public static final int MAX_ARGS = 8;
+        public static final StreamCodec<ByteBuf, Detail> CODEC = StreamCodec.composite(
+                ByteBufCodecs.stringUtf8(256), Detail::key,
+                ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(MAX_ARGS)), Detail::args,
+                Detail::new);
+
+        public Detail {
+            key = key == null ? "" : key;
+            args = args == null ? List.of() : List.copyOf(args.subList(0, Math.min(MAX_ARGS, args.size())));
+        }
+
+        public boolean isEmpty() {
+            return key.isEmpty();
+        }
+    }
+
     public static final StreamCodec<ByteBuf, HudInfoPayload> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, HudInfoPayload::pos,
             ByteBufCodecs.VAR_INT, HudInfoPayload::kind,
             NUMBERS, p -> new long[]{p.amount, p.capacity, p.rate, p.max, p.net},
             ByteBufCodecs.BOOL, HudInfoPayload::hasNet,
             ByteBufCodecs.VAR_INT, HudInfoPayload::extra,
-            (pos, kind, n, hasNet, extra) -> new HudInfoPayload(pos, kind, n[0], n[1], n[2], n[3], n[4], hasNet, extra));
+            Detail.CODEC, HudInfoPayload::detail,
+            (pos, kind, n, hasNet, extra, detail) -> new HudInfoPayload(pos, kind, n[0], n[1], n[2], n[3], n[4], hasNet, extra, detail));
+
+    public HudInfoPayload {
+        detail = detail == null ? Detail.NONE : detail;
+    }
+
+    /** Sin dato extra. */
+    public HudInfoPayload(BlockPos pos, int kind, long amount, long capacity, long rate, long max, long net, boolean hasNet, int extra) {
+        this(pos, kind, amount, capacity, rate, max, net, hasNet, extra, Detail.NONE);
+    }
 
     /** Sin energía (o el bloque no tiene nada que contar). */
     public static HudInfoPayload none(BlockPos pos) {

@@ -16,7 +16,12 @@ public class SolarPanelBlockEntity extends GeneratorBlockEntity {
     @Override
     protected long production(ServerLevel level) {
         boolean sky = level.canSeeSky(worldPosition.above()) && level.dimensionType().hasSkyLight() && !level.dimensionType().hasCeiling();
-        return rules().solar(sky, level.getDayTime(), level.isRaining(), level.isThundering(), advanced);
+        return rules().solar(sky, level.getDayTime(), level.isRaining(), level.isThundering(), advanced, efficiencyUpgrades);
+    }
+
+    @Override
+    public boolean accepts(com.chicoestudioso.caricraft.core.energy.UpgradeKind kind) {
+        return kind == com.chicoestudioso.caricraft.core.energy.UpgradeKind.EFFICIENCY || super.accepts(kind);
     }
 
     @Override

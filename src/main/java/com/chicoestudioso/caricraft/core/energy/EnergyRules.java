@@ -12,6 +12,16 @@ import java.util.Arrays;
 public final class EnergyRules {
     /** Ticks de un día de Minecraft. */
     public static final long DAY_TICKS = 24_000;
+    /** Lo menos que cuesta trabajar con módulos de eficiencia (un 60 % de ahorro como mucho). */
+    public static final double MIN_EFFICIENCY_COST = 0.4;
+    /** Bloques a la redonda del resonador de sculk sin módulos y como mucho (Minecraft no avisa de vibraciones más lejanas). */
+    public static final int VIBRATION_RADIUS = 8;
+    public static final int VIBRATION_MAX_RADIUS = 16;
+    /** Lo más lejos que busca ranchos el generador de rancho, con módulos de alcance. */
+    public static final int RANCH_MAX_RADIUS = 16;
+    /** Aerogenerador: lo que multiplica la altura como poco y como mucho. */
+    public static final double WIND_MIN_HEIGHT = 0.25;
+    public static final double WIND_MAX_HEIGHT = 2.5;
 
     private final CaricraftConfig.CaritechConfig config;
 
@@ -37,6 +47,23 @@ public final class EnergyRules {
         return base * (1 + n);
     }
 
+    /**
+     * Lo que cuesta trabajar con módulos de eficiencia, en partes de 1: cada uno ahorra {@code efficiencyStep} (15 %) de la
+     * energía o el combustible, hasta un 60 % como mucho.
+     */
+    public double efficiencyCost(int efficiencyUpgrades) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiencyUpgrades));
+        return Math.max(MIN_EFFICIENCY_COST, 1 - config.efficiencyStep * n);
+    }
+
+    /** Lo que cuesta un trabajo de {@code energy} E con esos módulos de eficiencia (al menos 1 si costaba algo). */
+    public long efficient(long energy, int efficiencyUpgrades) {
+        if (energy <= 0) {
+            return 0;
+        }
+        return Math.max(1, Math.round(energy * efficiencyCost(efficiencyUpgrades)));
+    }
+
     // ------------------------------------------------------------------ generadores
 
     /**
@@ -46,6 +73,14 @@ public final class EnergyRules {
      * @param advanced panel avanzado (cuatro veces más)
      */
     public long solar(boolean seesSky, long dayTime, boolean raining, boolean thundering, boolean advanced) {
+        return solar(seesSky, dayTime, raining, thundering, advanced, 0);
+    }
+
+    /**
+     * Panel solar con módulos de eficiencia: cada uno recupera un 10 % de lo que se pierde al amanecer y al anochecer y un
+     * 20 % de lo que quita el mal tiempo. De noche sigue sin generar.
+     */
+    public long solar(boolean seesSky, long dayTime, boolean raining, boolean thundering, boolean advanced, int efficiency) {
         if (!seesSky) {
             return 0;
         }
@@ -53,9 +88,12 @@ public final class EnergyRules {
         if (t >= 12_000) {
             return 0; // de noche
         }
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
         // Curva suave: 0 al amanecer y al anochecer, 1 a mediodía.
         double sun = Math.sin(Math.PI * t / 12_000.0);
+        sun = Math.min(1, sun + (1 - sun) * 0.1 * n);
         double weather = thundering ? 0.15 : raining ? 0.3 : 1.0;
+        weather = Math.min(1, weather + (1 - weather) * 0.2 * n);
         long peak = advanced ? config.solarRate * 4 : config.solarRate;
         return Math.round(peak * sun * weather);
     }
@@ -66,10 +104,36 @@ public final class EnergyRules {
      * @param openness parte de aire alrededor del rotor, de 0 a 1
      */
     public long wind(int y, double openness, boolean raining, boolean thundering) {
-        double height = Math.max(0.25, Math.min(2.5, (y - 50) / 60.0));
+        return wind(y, openness, raining, thundering, 0);
+    }
+
+    /** Aerogenerador con módulos de eficiencia (llega a su máximo más abajo: 25 bloques menos por módulo). */
+    public long wind(int y, double openness, boolean raining, boolean thundering, int efficiency) {
+        double height = windHeight(y, efficiency);
         double open = Math.max(0, Math.min(1, openness));
         double weather = thundering ? 1.8 : raining ? 1.3 : 1.0;
         return Math.round(config.windRate * height * open * weather);
+    }
+
+    /** Bloques de altura por cada ×1 de viento: 60 sin módulos, 10 menos por módulo de eficiencia (20 como poco). */
+    private int windSpan(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return Math.max(20, 60 - 10 * n);
+    }
+
+    /** Lo que multiplica la altura al viento: de ×0,25 (abajo) a ×2,5 (en {@link #windTopY} o más arriba). */
+    public double windHeight(int y, int efficiency) {
+        return Math.max(WIND_MIN_HEIGHT, Math.min(WIND_MAX_HEIGHT, (y - 50) / (double) windSpan(efficiency)));
+    }
+
+    /** Altura desde la que el aerogenerador ya capta el máximo de viento (Y 200 sin módulos; 25 menos por módulo de eficiencia). */
+    public int windTopY(int efficiency) {
+        return (int) Math.ceil(50 + WIND_MAX_HEIGHT * windSpan(efficiency));
+    }
+
+    /** Altura por debajo de la cual el aerogenerador ya solo capta el mínimo (Y 65 sin módulos). */
+    public int windBottomY(int efficiency) {
+        return (int) Math.floor(50 + WIND_MIN_HEIGHT * windSpan(efficiency));
     }
 
     /** Resonador de sculk: energía por una vibración de esa frecuencia (1 a 15, como en el sensor de sculk). */
@@ -79,21 +143,56 @@ public final class EnergyRules {
 
     /** Tope de lo que captan las vibraciones en un segundo (para que una granja de pistones no rompa el equilibrio). */
     public long vibrationCap() {
-        return config.vibrationMaxPerSecond;
+        return vibrationCap(0);
+    }
+
+    /** Tope por segundo con módulos de eficiencia: +50 % cada uno. */
+    public long vibrationCap(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return Math.round(config.vibrationMaxPerSecond * (1 + 0.5 * n));
+    }
+
+    /** Bloques a la redonda del resonador de sculk: 8, y 2 más por módulo de alcance (16 como mucho). */
+    public int vibrationRadius(int range) {
+        int n = Math.max(0, Math.min(config.upgradeMax, range));
+        return Math.min(VIBRATION_MAX_RADIUS, VIBRATION_RADIUS + 2 * n);
     }
 
     /** Generador de rancho (CobbleCari): por cada Pokémon en los ranchos de alrededor; los de tipo eléctrico, el triple. */
     public long ranch(int pokemon, int electric) {
-        int counted = Math.max(0, Math.min(config.ranchMaxPokemon, pokemon));
+        return ranch(pokemon, electric, 0);
+    }
+
+    /** Generador de rancho con módulos de eficiencia: cada uno deja contar 4 Pokémon más. */
+    public long ranch(int pokemon, int electric, int efficiency) {
+        int counted = Math.max(0, Math.min(ranchMaxPokemon(efficiency), pokemon));
         int sparks = Math.max(0, Math.min(counted, electric));
         return config.ranchPerPokemon * (counted - sparks) + config.ranchPerPokemon * 3 * sparks;
     }
 
     /** Molino de la aldea (Caricraft & Compañía): por cada molinero trabajando, hasta 4; con buen ánimo, algo más. */
+    /** Pokémon que cuentan como mucho para un generador de rancho con esos módulos de eficiencia. */
+    public int ranchMaxPokemon(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return config.ranchMaxPokemon + 4 * n;
+    }
+
+    /** Bloques a la redonda en los que el generador de rancho busca ranchos: 2 más por módulo de alcance (16 como mucho). */
+    public int ranchRadius(int range) {
+        int n = Math.max(0, Math.min(config.upgradeMax, range));
+        return Math.min(Math.max(RANCH_MAX_RADIUS, config.ranchRadius), config.ranchRadius + 2 * n);
+    }
+
     public long mill(int workers, double averageMood) {
+        return mill(workers, averageMood, 0);
+    }
+
+    /** Molino con módulos de eficiencia: +15 % cada uno. */
+    public long mill(int workers, double averageMood, int efficiency) {
         int n = Math.max(0, Math.min(4, workers));
+        int e = Math.max(0, Math.min(config.upgradeMax, efficiency));
         double mood = 1 + Math.max(-10, Math.min(10, averageMood)) * 0.025; // ±25 %
-        return Math.round(config.millPerWorker * n * mood);
+        return Math.round(config.millPerWorker * n * mood * (1 + 0.15 * e));
     }
 
     // ------------------------------------------------------------------ reparto

@@ -2,9 +2,11 @@ package com.chicoestudioso.caricraft.server.hud;
 
 import com.chicoestudioso.caricraft.block.CableBlock;
 import com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity;
+import com.chicoestudioso.caricraft.block.entity.CaritechFurnaceBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.GeneratorBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.MachineBlockEntity;
 import com.chicoestudioso.caricraft.config.CaricraftConfig;
+import com.chicoestudioso.caricraft.core.caritech.FurnaceFunction;
 import com.chicoestudioso.caricraft.core.hud.ProbeTracker;
 import com.chicoestudioso.caricraft.network.HudInfoPayload;
 import com.chicoestudioso.caricraft.network.HudProbePayload;
@@ -14,13 +16,17 @@ import com.chicoestudioso.caricraft.server.caritech.CableNetworks;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import team.reborn.energy.api.EnergyStorage;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -83,6 +89,18 @@ public final class BlockProbe {
         }
     }
 
+    /** El dato extra de una máquina como clave y argumentos (solo textos traducibles; si no, nada). */
+    static HudInfoPayload.Detail detail(Component component) {
+        if (component == null || !(component.getContents() instanceof TranslatableContents contents)) {
+            return HudInfoPayload.Detail.NONE;
+        }
+        List<String> args = new ArrayList<>();
+        for (Object arg : contents.getArgs()) {
+            args.add(arg instanceof Component text ? text.getString() : String.valueOf(arg));
+        }
+        return new HudInfoPayload.Detail(contents.getKey(), args);
+    }
+
     /** La energía del bloque en {@code pos}. */
     static HudInfoPayload read(ServerLevel level, BlockPos pos, Direction face, ProbeTracker tracker) {
         long now = level.getGameTime();
@@ -102,6 +120,9 @@ public final class BlockProbe {
             if (machine instanceof GeneratorBlockEntity generator) {
                 kind = HudInfoPayload.GENERATOR;
                 rate = generator.rate();
+            } else if (machine instanceof CaritechFurnaceBlockEntity furnace && furnace.function() == FurnaceFunction.GENERATOR) {
+                kind = HudInfoPayload.GENERATOR;
+                rate = furnace.lastRate();
             } else if (machine instanceof BatteryBlockEntity battery) {
                 kind = HudInfoPayload.BATTERY;
                 limit = BatteryBlockEntity.rate(battery.tier());
@@ -109,7 +130,7 @@ public final class BlockProbe {
                 kind = HudInfoPayload.MACHINE;
             }
             return new HudInfoPayload(pos, kind, amount, machine.energy().getCapacity(), rate, limit, net.orElse(0),
-                    net.isPresent(), 0);
+                    net.isPresent(), 0, detail(machine.hudDetail()));
         }
         if (be == null) {
             tracker.reset();
