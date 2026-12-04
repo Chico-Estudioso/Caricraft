@@ -124,6 +124,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCommunal();
         } else if ("EC".equals(role)) {
             scriptEconomyStart();
+        } else if ("MM".equals(role)) {
+            scriptModMinerals();
         } else if ("HU".equals(role)) {
             scriptBlockHud();
         } else if ("HF".equals(role)) {
@@ -5487,6 +5489,81 @@ public final class QaAutomation implements ClientModInitializer {
         then(40, () -> logHud("aerogenerador en Y 150 con 2 de eficiencia"));
         shot("hf08_aerogenerador_eficiencia");
         then(10, () -> log("HF fin"));
+    }
+
+    /**
+     * Minerales de otros mods en el mercader extranjero. El servidor de prueba no tiene mods con minerales, así que
+     * {@code cobblemon_qa.py} pone a unas piedras evolutivas de Cobblemon las etiquetas comunes (solo en el mundo de prueba):
+     * piedra alba = lingote de platino, piedra noche = platino en bruto, piedra hielo = polvo de uranio, piedra lunar = gema de
+     * un material desconocido con mena, piedra trueno = bloque de biomasa (no es mineral) y piedra fuego = polvo desconocido
+     * (no se extrae: no cuenta).
+     */
+    private void scriptModMinerals() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("effect give @s minecraft:resistance 99999 4 true");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("give @s cobblemon:dawn_stone 6");
+            cmd("give @s cobblemon:dusk_stone 20");
+            cmd("give @s cobblemon:ice_stone 9");
+            cmd("give @s cobblemon:moon_stone 3");
+            cmd("give @s cobblemon:thunder_stone 5");
+            cmd("give @s cobblemon:fire_stone 5");
+        });
+        then(40, () -> logModLots("MM al entrar"));
+        page(PhonePage.MANAGE, 0);
+        shot("mm01_mercader_vender");
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -8));
+        shot("mm02_mercader_vender_abajo");
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "cobblemon:dusk_stone", "all"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("MM tras vender platino en bruto: piedras noche=" + itemCount("cobblemon:dusk_stone") + " saldo=" + snap().balance()
+                    + " room=" + snap().foreign().room());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_SELL, "cobblemon:thunder_stone", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("MM biomasa sin vender: piedras trueno=" + itemCount("cobblemon:thunder_stone"));
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_BUY, "cobblemon:dusk_stone", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("MM comprar en bruto (no lo vende): piedras noche=" + itemCount("cobblemon:dusk_stone") + " saldo=" + snap().balance());
+        });
+        then(10, () -> act2(PhoneAction.FOREIGN_BUY, "cobblemon:dawn_stone", "1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("MM comprar lingotes: piedras alba=" + itemCount("cobblemon:dawn_stone") + " saldo=" + snap().balance());
+        });
+        then(10, () -> {
+            phone().foreignMode = "buy";
+            phone().mouseScrolled(640, 400, 0, 20);
+        });
+        shot("mm03_mercader_comprar");
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -30));
+        shot("mm04_mercader_comprar_abajo");
+        // /reload vuelve a buscar en las etiquetas (el registro del servidor lo dice).
+        then(10, () -> cmd("reload"));
+        then(80, () -> logModLots("MM tras /reload"));
+        then(10, () -> log("MM fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void logModLots(String when) {
+        var f = snap().foreign();
+        if (f == null) {
+            log(when + ": sin mercader");
+            return;
+        }
+        long extra = f.lots().stream().filter(PhoneSnapshot.ForeignLotView::extra).count();
+        log(when + ": lotes=" + f.lots().size() + " de otros mods=" + extra + " saldo=" + snap().balance());
+        f.lots().stream().filter(PhoneSnapshot.ForeignLotView::extra)
+                .forEach(l -> log("MM lote " + l.item() + " x" + l.count() + " compra=" + l.buy() + " vende=" + l.sell() + " justo=" + l.fair()));
     }
 
     private void scriptEconomyStart() {

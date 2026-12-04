@@ -14,21 +14,39 @@ import java.util.Map;
  * {@code sellPenalty} % menos (de serie, el precio justo). Cuando la aldea tiene su mercado declarado y un comerciante, la
  * desventaja desaparece. Como nunca paga más de lo justo ni cobra menos, no se gana comprando y revendiendo. Lo que paga va
  * directo al monedero del dúo, con un tope al día.
+ *
+ * <p>Además de los lotes de la configuración trata los minerales de otros mods ({@link ModMaterials}): se los compra todos
+ * (lingotes, menas, polvos, bloques…) y solo vende los lingotes y las gemas, para que no se gane comprando una forma y
+ * vendiendo otra.</p>
  */
 public final class ForeignMerchant {
-    /** Un lote: {@code count} unidades de {@code item} con su precio justo en Carins. */
-    public record Lot(String item, int count, long fair) {
+    /**
+     * Un lote: {@code count} unidades de {@code item} con su precio justo en Carins.
+     *
+     * @param buyable si también lo vende (si no, solo lo compra)
+     * @param extra   es un mineral de otro mod, no un lote de la configuración
+     */
+    public record Lot(String item, int count, long fair, boolean buyable, boolean extra) {
+        public Lot(String item, int count, long fair) {
+            this(item, count, fair, true, false);
+        }
     }
 
     private final CaricraftConfig config;
     private final EconomyService economy;
+    private final ModMaterials materials;
 
     public ForeignMerchant(CaricraftConfig config, EconomyService economy) {
-        this.config = config;
-        this.economy = economy;
+        this(config, economy, new ModMaterials());
     }
 
-    /** Lotes que trata (los de la configuración, en su orden). */
+    public ForeignMerchant(CaricraftConfig config, EconomyService economy, ModMaterials materials) {
+        this.config = config;
+        this.economy = economy;
+        this.materials = materials;
+    }
+
+    /** Lotes que trata: los de la configuración, en su orden, y después los minerales de otros mods. */
     public Map<String, Lot> lots() {
         Map<String, Lot> lots = new LinkedHashMap<>();
         config.company.foreign.lots.forEach((item, spec) -> {
@@ -36,6 +54,9 @@ public final class ForeignMerchant {
                 lots.put(item, new Lot(item, spec.count, spec.price));
             }
         });
+        for (ModMaterials.Valued v : materials.valued(config.company.modMaterials)) {
+            lots.putIfAbsent(v.item(), ModMaterials.lot(v));
+        }
         return lots;
     }
 

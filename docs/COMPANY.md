@@ -253,6 +253,47 @@ Ejemplos sin aldea:
 
 La tabla, el margen y el tope se cambian en `company.foreign` de `config/caricraft.json`.
 
+## Minerales de otros mods
+Los mercaderes no solo tratan lo de Minecraft: también **los minerales de otros mods** (el platino, el níquel o el uranio de Oritech, y los de cualquier mod que use las etiquetas comunes), con un **precio estimado**.
+
+**Cuáles.** Al arrancar el servidor (y con cada `/reload`) Caricraft mira las etiquetas comunes de objetos `c:` y apunta lo que sale en ellas con su forma y su material:
+
+| Etiqueta | Forma | Vale (respecto a un lingote) |
+|---|---|---|
+| `c:ingots/<material>` | Lingote | 1 |
+| `c:gems/<material>` | Gema | 1 |
+| `c:ores/<material>` | Mena | 1 |
+| `c:raw_materials/<material>` | En bruto | 0,75 |
+| `c:dusts/<material>` | Polvo | 0,7 |
+| `c:nuggets/<material>` | Pepita | 1/9 |
+| `c:storage_blocks/<material>` | Bloque | 9 (6,75 si es `raw_*`, en bruto; 6,3 si es `*_dust`, de polvo) |
+
+Los objetos de Minecraft y de Caricraft no cuentan (ya tienen sus precios).
+
+**Cuánto.** Un lingote o gema de cada material vale lo de una tabla (en Carins, con las mismas referencias que el mercader extranjero: hierro 3, oro 3,5, diamante 45):
+
+| Material | Lingote o gema |
+|---|---|
+| Sal, azufre, salitre, apatita, cuarzo negro, cinabrio | 0,3–1,5 |
+| Estaño, zinc, aluminio, bronce, latón, plomo, constantán, níquel | 1,2–1,8 |
+| Magnesio, fluorita, cuarzo certus, osmio, invar, litio, plata, ámbar, circón, fluix, electro | 2–3,2 |
+| Acero, jade, ónice, fragmento dimensional | 4 |
+| Cobalto, cromo, torio, **uranio**, peridoto, topacio, ópalo | 5 |
+| **Platino**, paladio, titanio, wolframio, rubí, zafiro, fluxita, señalio, lumio | 6 |
+| Energita, bioacero, mitril | 8 |
+| Adamant, enderio, obsidiana refinada | 10 |
+| Iridio, plutonio, duratio | 12 |
+| Prometeo | 15 |
+
+Un material que no está en la tabla vale **2 Carins** (`unknownValue`), el doble si el objeto es poco común, ×4 si es raro y ×8 si es épico. Pero **solo cuenta si se extrae de la tierra** (tiene mena o material en bruto): así el serrín, la harina, el plástico o la biomasa no pasan por minerales. Si un objeto tiene dos materiales (el bioacero de Oritech también es acero), vale el menor.
+
+**Quién los trata.**
+- **Mercader extranjero:** se los compra todos, en lotes redondos (1, 2, 4… 64 unidades) que valen unos 30 Carins: 4 lingotes de platino por 24, 8 de uranio en bruto por 30. **Solo vende lingotes y gemas**: menas, polvos, pepitas y bloques no, para que no se gane comprando una forma y vendiendo otra. Al venderle salen solo los minerales de otros mods que **llevas encima** (hay muchos), con «≈» delante del precio (estimado); al comprarle, los lingotes y gemas.
+- **Comerciante de la aldea** (vende el sobrante del cofre de la aldea) y **comprador de mercancías**: los compran como lo de su tabla, a lo que vale el material por cada 64 entre 9 (64 lingotes de platino: 42,7 al comerciante y el cuádruple, con su extra, al comprador). Si un objeto está en `merchantPrices`, manda la tabla.
+- **Minero:** además de lo suyo, cada día pone en su puesto **hasta 2 lingotes o gemas de otros mods** (`minerStall`), al doble de su precio justo antes del descuento. Ni con el descuento máximo es más barato que el mercader extranjero.
+
+Con muchos mods de minerales puede que algún precio no encaje: se cambia en `company.modMaterials.values` (por material: `"platinum": 8`) y lo que no se quiera tratar va a `exclude` (por id de objeto o por material).
+
 ## Reclutamiento: el tablón «Buscan aldea»
 Los aldeanos **no aparecen solos** en el mundo: hay que convencerlos.
 
@@ -294,7 +335,7 @@ En la app Aldea → **Comercio**:
 - **Tesorería:** el alcalde saca al monedero hasta **50 Carins por nivel de la aldea al día** (`withdrawPerLevel`), el doble con banquero.
 - **Comprador de mercancías:**
   - viene **día sí, día no** (los días pares);
-  - compra lo de la tabla del comerciante (cosechas, madera, pescado, piedra, minerales…) al **cuádruple** de lo que paga el comerciante (`buyerMultiplier`): 64 de trigo, 12 Carins; 64 troncos, 16; 64 de hierro en bruto, 64. Desde tu inventario o del cofre de la aldea, con un botón o cosa a cosa;
+  - compra lo de la tabla del comerciante (cosechas, madera, pescado, piedra, minerales…) y los **minerales de otros mods** (ver «Minerales de otros mods») al **cuádruple** de lo que paga el comerciante (`buyerMultiplier`): 64 de trigo, 12 Carins; 64 troncos, 16; 64 de hierro en bruto, 64. Desde tu inventario o del cofre de la aldea, con un botón o cosa a cosa;
   - paga en la **tesorería**: +10 % con el mercado declarado y +10 % si hay comerciante;
   - como mucho **150 Carins por nivel** en cada visita (`buyerCapPerLevel`), y sin pasar el tope de la tesorería.
 - **Puestos de los vecinos:** cada vecino con oficio vende de **2 a 4 cosas de lo suyo**, que cambian cada día:
@@ -346,7 +387,7 @@ Cada día a las **00:00** (la hora del servidor, `timeZone`) se cierra el día:
 Ejemplo: 8 trabajadores que cobran 20 y un 20 % de impuesto dejan 32 Carins al día, más lo que venda el comerciante.
 
 ### Comerciante
-Vende lo que sobra del cofre de la aldea de 64 en 64 y deja siempre 64 de cada cosa. Precios por 64 (`merchantPrices`): cosechas 3, troncos 4, pescado 6–8, piedra 1, carbón 8, cobre 6, hierro 16 y oro 24 (en bruto), huevos 2, cuero 6… Como mucho **30 Carins al día por nivel** (`merchantCapPerLevel`). Todo va a la tesorería.
+Vende lo que sobra del cofre de la aldea de 64 en 64 y deja siempre 64 de cada cosa. Precios por 64 (`merchantPrices`): cosechas 3, troncos 4, pescado 6–8, piedra 1, carbón 8, cobre 6, hierro 16 y oro 24 (en bruto), huevos 2, cuero 6… También vende los **minerales de otros mods** a precio estimado. Como mucho **30 Carins al día por nivel** (`merchantCapPerLevel`). Todo va a la tesorería.
 
 ### Banco
 **Extra del banco:** con la construcción del **banco** en pie (declarada y con sus bloques) y un **banquero** trabajando en ella, **todas las ganancias de Carins del dúo llevan un +2 %** (`bankerIncomeBonus`).
@@ -506,6 +547,11 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `foreign.villageMerchantRemovesPenalty` | `true` | Con mercado y comerciante en la aldea, precio justo |
 | `foreign.dailySellCap` | 2500 | Carins como mucho que paga al dúo por día de juego |
 | `foreign.lots` | tabla | Por objeto: `count` (unidades del lote) y `price` (precio justo del lote) |
+| `modMaterials.enabled` | `true` | Los mercaderes tratan minerales de otros mods |
+| `modMaterials.values` | vacío | Precio de un lingote o gema por material (`"platinum": 8`), por encima de la tabla del mod |
+| `modMaterials.exclude` | vacío | Ids de objeto (`oritech:raw_uranium`) o materiales (`uranium`) que no se tratan |
+| `modMaterials.unknownValue` | 2,0 | Lingote o gema de un material que no está en la tabla (×2 poco común, ×4 raro, ×8 épico) |
+| `modMaterials.minerStall` | `true` | El minero pone en su puesto hasta 2 lingotes o gemas de otros mods al día |
 
 ## Código
 - `core/company`:
@@ -516,7 +562,9 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
   - Datos: `CompanyState`, `Companion` (ánimo, recuerdos, pareja, familia, trabajo del día), `Town`, `Baby`, `ChatLog`, `Memory`, `Personality`, `Interaction`, `Profession`, `Look`, `Village`.
   - `RecruitService`, `Candidate` y `RecruitTopic`: el tablón «Buscan aldea», la persuasión por palabras clave y la llegada.
   - `CommerceService` y `TownMarket`: puestos con descuento, comprador de mercancías, retirada del alcalde y mercado negro.
+  - `ModMaterials`: minerales de otros mods (forma y material por etiqueta, tabla de valores, lotes del mercader extranjero, precio por 64 de la aldea y lo del minero). Tests en `ModMaterialsTest`, también de que no se gana cambiando de forma.
   - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`, `RecruitCommerceTest`).
+- `server/company/ModMaterialScan`: busca los minerales en las etiquetas `c:` al arrancar y con cada `/reload`.
 - `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
 - Defensa y construcciones: `core/company/DefenseRules`, `TownDefense`, `Building` (tamaño, capacidad y coste de ampliar) y `BuildingType` (requisitos, radio, capacidad y oficio de cada construcción), con `VillageDefenseTest`; `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
 - `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.

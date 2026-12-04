@@ -44,7 +44,9 @@ public final class ServerEvents {
             CaricraftServer.start(server);
             ChallengeManager.onServerStarted(CaricraftServer.get());
             com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBankCheck.onServerStarted(CaricraftServer.get());
+            com.chicoestudioso.caricraft.server.company.ModMaterialScan.scan(CaricraftServer.get());
         });
+        com.chicoestudioso.caricraft.server.company.ModMaterialScan.register();
         ServerLifecycleEvents.SERVER_STOPPING.register(SaveBackups::onStopping);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeSquads::clearAll);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeChests::clearAll);

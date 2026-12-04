@@ -151,6 +151,26 @@ def prepare(server_source, work, role=""):
                 for item in source.infolist():
                     if item.filename == "pack.mcmeta" or item.filename.startswith("data/bca/"):
                         target.writestr(item, source.read(item.filename))
+    if role == "MM":
+        # Minerales de otros mods de mentira: unas piedras evolutivas de Cobblemon con las etiquetas comunes de minerales.
+        # Solo en la copia local del mundo de prueba.
+        packs = os.path.join(server, "world", "datapacks")
+        os.makedirs(packs, exist_ok=True)
+        tags = {
+            "ingots/platinum": ["cobblemon:dawn_stone"],
+            "raw_materials/platinum": ["cobblemon:dusk_stone"],
+            "ores/platinum": ["cobblemon:dawn_stone_ore"],
+            "storage_blocks/platinum": ["cobblemon:dawn_stone_block"],
+            "dusts/uranium": ["cobblemon:ice_stone"],
+            "gems/qaorite": ["cobblemon:moon_stone"],
+            "ores/qaorite": ["cobblemon:deepslate_moon_stone_ore"],
+            "storage_blocks/biomass": ["cobblemon:thunder_stone"],
+            "dusts/qadust": ["cobblemon:fire_stone"],
+        }
+        with zipfile.ZipFile(os.path.join(packs, "qa-mod-minerals.zip"), "w") as pack:
+            pack.writestr("pack.mcmeta", json.dumps({"pack": {"pack_format": 48, "description": "QA minerales"}}))
+            for path, values in tags.items():
+                pack.writestr("data/c/tags/item/%s.json" % path, json.dumps({"replace": False, "values": values}))
     if role in ("CD", "DS"):
         # Banco y tienda de CobbleDollars tal como vienen en el servidor del modpack (solo en la copia local de prueba).
         source = os.path.join(server_source, "config", "cobbledollars")

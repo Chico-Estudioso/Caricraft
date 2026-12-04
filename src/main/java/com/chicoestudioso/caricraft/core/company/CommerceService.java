@@ -7,6 +7,7 @@ import com.chicoestudioso.caricraft.core.party.Party;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -63,17 +64,52 @@ public final class CommerceService {
                     new Good("cobblemon:green_apricorn", 4, 16), new Good("cobblemon:black_apricorn", 4, 20),
                     new Good("cobblemon:poke_ball", 4, 24))));
 
+    /** Lingotes o gemas de otros mods que puede añadir el minero a su puesto cada día. */
+    public static final int MODDED_MINER_GOODS = 2;
+
     private final CaricraftConfig config;
     private final EconomyService economy;
+    private final ModMaterials materials;
 
     public CommerceService(CaricraftConfig config, EconomyService economy) {
+        this(config, economy, new ModMaterials());
+    }
+
+    public CommerceService(CaricraftConfig config, EconomyService economy, ModMaterials materials) {
         this.config = config;
         this.economy = economy;
+        this.materials = materials;
     }
 
     // ------------------------------------------------------------------ mercancía
 
-    /** Lo que tiene hoy en su puesto un vecino (de 2 a 4 cosas de su oficio, siempre las mismas en el mismo día). */
+    /**
+     * Lo que tiene hoy en su puesto un vecino: lo de su oficio ({@link #stall(Companion, long)}) y, si es minero, hasta
+     * {@link #MODDED_MINER_GOODS} lingotes o gemas de otros mods (los mismos todo el día).
+     */
+    public List<Good> goods(Companion c, long day) {
+        List<Good> base = stall(c, day);
+        CaricraftConfig.ModMaterialsConfig modded = config.company.modMaterials;
+        if (base.isEmpty() || c.profession != Profession.MINER || !modded.minerStall) {
+            return base;
+        }
+        List<Good> extra = new ArrayList<>();
+        for (ModMaterials.Valued v : materials.valued(modded)) {
+            if (v.form().buyable()) {
+                extra.add(ModMaterials.minerGood(v));
+            }
+        }
+        if (extra.isEmpty()) {
+            return base;
+        }
+        Random random = new Random(c.id().getLeastSignificantBits() ^ (day * 0xC2B2AE3D27D4EB4FL) ^ 0x5DEECE66DL);
+        Collections.shuffle(extra, random);
+        List<Good> all = new ArrayList<>(base);
+        all.addAll(extra.subList(0, Math.min(MODDED_MINER_GOODS, extra.size())));
+        return List.copyOf(all);
+    }
+
+    /** Lo que tiene hoy en su puesto un vecino por su oficio (de 2 a 4 cosas, siempre las mismas en el mismo día). */
     public static List<Good> stall(Companion c, long day) {
         if (c.child || c.profession == Profession.NONE) {
             return List.of();
@@ -111,7 +147,7 @@ public final class CommerceService {
      * {@code bought[0]}. El dinero se gasta.
      */
     public ActionResult buyGood(Party party, Companion c, int index, int level, long day, Good[] bought) {
-        List<Good> stall = stall(c, day);
+        List<Good> stall = goods(c, day);
         if (index < 0 || index >= stall.size()) {
             return ActionResult.fail("invalid_request");
         }
@@ -166,16 +202,27 @@ public final class CommerceService {
     }
 
     /**
-     * Precio de {@code count} unidades para el comprador: la tabla del comerciante (por cada 64) por
-     * {@code buyerMultiplier} (×4: compra al por mayor) y su extra.
+     * Precio de {@code count} unidades para el comprador: la tabla del comerciante (por cada 64, con los minerales de otros
+     * mods) por {@code buyerMultiplier} (×4: compra al por mayor) y su extra.
      */
     public double buyerPrice(String item, int count, double bonus) {
-        Double per64 = config.company.merchantPrices.get(item);
+        Double per64 = materials.villagePer64(item, config.company);
         return per64 == null ? 0 : per64 * config.company.buyerMultiplier * count / 64.0 * bonus;
     }
 
     public boolean buys(String item) {
-        return config.company.merchantPrices.containsKey(item);
+        return materials.villagePer64(item, config.company) != null;
+    }
+
+    /** Los minerales de otros mods que compra, además de la tabla del comerciante: id y precio por cada 64. */
+    public Map<String, Double> moddedVillagePrices() {
+        Map<String, Double> out = new LinkedHashMap<>();
+        for (ModMaterials.Valued v : materials.valued(config.company.modMaterials)) {
+            if (!config.company.merchantPrices.containsKey(v.item())) {
+                out.put(v.item(), ModMaterials.villagePer64(v));
+            }
+        }
+        return out;
     }
 
     /** Apunta una venta al comprador: el dinero va a la tesorería (hasta su tope y el de la visita). Devuelve lo pagado. */
