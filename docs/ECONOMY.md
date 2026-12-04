@@ -13,7 +13,9 @@ Saldo compartido por grupo (dúo o jugador sin vincular). Ledger con los último
 - Intereses de la **Hucha del dúo** (ver abajo).
 - **Cambio de monedas** de la Tienda Élite: vender esmeraldas (8 Carins cada una) o CobbleDollars (8 Carins por ₽1.000), con un tope de 600 Carins por dúo y día para que las granjas no inflen la economía (`docs/ELITE_SHOP.md`).
 - **Papelera** (`docs/TRASH.md`): la basura típica tirada en la papelera del inventario, de 0,5 a 1 Carin por 64, cada vez menos cuanto más se tira de lo mismo y con un tope de 150 Carins por dúo hasta la siguiente noche de desafío. Se puede pagar en CobbleDollars o no pagar.
-- **Mercader extranjero** (app Cari & Company, `docs/COMPANY.md`): compra minerales y materiales por lotes desde el principio, pagando un 10 % menos de lo justo (precio justo con el mercado y el comerciante de la aldea). Tope de 2.500 Carins por dúo y día de juego. También vende esos lotes con un 10 % de más.
+- **Mercader extranjero** (app Cari & Company, `docs/COMPANY.md`): compra minerales y materiales por lotes desde el principio y **paga el precio justo** (`sellPenaltyPercent`, 0 % por defecto). Tope de 2.500 Carins por dúo y día de juego. También vende esos lotes con un 10 % de más hasta que la aldea tiene mercado y comerciante.
+- **Mini Liga** de CobbleCari (`docs/COBBLEVERSE.md`): premio de la primera victoria contra cada entrenador, una bolsa en **cada** combate (gane o pierda) y la **zona de entrenamiento** sin clasificación (hasta 25 combates pagados al día), además de los premios del top 4 semanal.
+- **Expediciones** de CobbleCari (`docs/COBBLEVERSE.md`): cada expedición trae siempre Carins al monedero del grupo (de 6 en el Paseo de 1 día de Minecraft a 70 en la Gran expedición de 7 días, ×1,25 con tipo afín), además de CobbleDollars y objetos.
 - **Impuestos de la aldea** (app Aldea, `docs/COMPANY.md`): el alcalde pone un impuesto (hasta el 10–30 % según el nivel) sobre los sueldos diarios de los compañeros que trabajan, y el comerciante vende lo que sobra en el cofre de la aldea (30 Carins al día por nivel). Todo va a la tesorería (300 Carins sin banco, 2.000 por nivel con banquero) y el alcalde la recauda al monedero. Una aldea grande deja unas decenas de Carins al día.
 - **Préstamos del banco** de la aldea (con banquero): hasta 250 Carins por nivel con un 10 % de comisión; la mitad de los impuestos de cada día los devuelve.
 - Comandos de administración (`/carins give|take|set`).
@@ -38,7 +40,8 @@ Apps del grupo, cosméticos personales, contratar compañeros de **Caricraft & C
 | Centro rápido (×2) | Mejora del CobbleCentro | 300 cada una |
 | Más expediciones (×2) | Mejora del CobbleCentro | 400 cada una |
 | Radar variocolor (×2) | Mejora del CobbleCentro | 250 cada una |
-| Entrenador personal | Uso (Cobbleverse) | 10 + nivel del Pokémon por cada nivel, 5 niveles al día |
+| Entrenador personal: EV | Uso (Cobbleverse) | 20 por sesión de +12 EV en una estadística, 12 sesiones al día (límites de Cobblemon: 252 por estadística y 510 en total) |
+| Entrenador personal: experiencia | Uso (Cobbleverse) | 10 + nivel del Pokémon por cada nivel, 5 niveles al día, nunca por encima del level cap de RCT |
 | Viajes | Uso | 30 (campamento, CariCamp) / 50 (compañero con TP Dúo, con aceptación estilo /tpa) |
 | Mercado | Objetos | 20–600 por oferta, stock diario |
 | Cambio de monedas (Tienda Élite) | Esmeraldas / CobbleDollars | 15 Carins por esmeralda, 12 Carins por ₽1.000 |

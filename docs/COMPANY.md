@@ -231,25 +231,25 @@ La app de gestión de la aldea (sección Dúo del CariPhone):
 Pestaña **Mercader** de la app Cari & Company. Está **desde el principio**, aunque aún no hayáis fundado la aldea (entonces es lo único que enseña la app). Sirve para sacar Carins con lo que se mina y se caza.
 
 - Compra y vende **por lotes** minerales y materiales: carbón, cobre, hierro y oro (en bruto y en lingote), redstone, lapislázuli, diamante, esmeralda, cuarzo, amatista, polvo de piedra luminosa, obsidiana, escombros ancestrales, fragmentos de netherita, perlas de ender, varas de blaze, bolas de slime, pólvora, cuerda, cuero, plumas, huesos y troncos (roble, abeto y abedul).
-- **Siempre con un 10 % en contra**: lo que le compras cuesta un 10 % más que su precio justo y lo que le vendes te lo paga un 10 % menos (redondeando a su favor).
-- **Con el mercado de la aldea declarado y un comerciante trabajando**, os trata a precio justo.
+- **Al venderle te paga el precio justo**; lo que le compras cuesta **un 10 % más** (redondeando a su favor).
+- **Con el mercado de la aldea declarado y un comerciante trabajando**, también os vende a precio justo.
 - Lo que paga va al **monedero del dúo**, con un **tope de 2.500 Carins por día de juego** (la barra de la tarjeta enseña lo que aún paga hoy).
 - Se le vende desde el **inventario** (no desde los cofres) y solo lo que no está encantado ni renombrado. Botones **×1** (un lote) y **Todo**; el número sobre cada icono es lo que llevas.
 - Se le compra de 1 en 1 o de 4 en 4 lotes. Lo que no cabe en el inventario cae a tus pies.
 - Lo que paga **no suma el extra del banquero** (+2 %): así no hay bucle de comprar y vender con ganancia.
 - Nunca deja ganar comprando y volviendo a vender: su precio de compra es siempre mayor o igual que el de venta.
 
-Ejemplos con el 10 % en contra:
+Ejemplos sin aldea:
 
 | Lote | Precio justo | Le compras por | Te paga |
 |---|---|---|---|
-| 16 carbón | 16 | 18 | 14 |
-| 8 hierro en bruto | 18 | 20 | 16 |
-| 8 lingotes de hierro | 24 | 27 | 21 |
-| 8 lingotes de oro | 28 | 31 | 25 |
-| 1 diamante | 45 | 50 | 40 |
-| 4 esmeraldas | 26 | 29 | 23 |
-| 1 fragmento de netherita | 220 | 242 | 198 |
+| 16 carbón | 16 | 18 | 16 |
+| 8 hierro en bruto | 18 | 20 | 18 |
+| 8 lingotes de hierro | 24 | 27 | 24 |
+| 8 lingotes de oro | 28 | 31 | 28 |
+| 1 diamante | 45 | 50 | 45 |
+| 4 esmeraldas | 26 | 29 | 26 |
+| 1 fragmento de netherita | 220 | 242 | 220 |
 
 La tabla, el margen y el tope se cambian en `company.foreign` de `config/caricraft.json`.
 
@@ -501,7 +501,8 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
 | `offlineMaxPerHour` | 1200 | Tope de objetos por hora y trabajador fuera de carga |
 | `pendingMarketMax` | 20000 | Objetos que pueden esperar a entrar en el cofre de la aldea |
 | `foreign.enabled` | `true` | Mercader extranjero en la app Cari & Company |
-| `foreign.penaltyPercent` | 10 | Lo que cobra de más y paga de menos, en % |
+| `foreign.penaltyPercent` | 10 | Lo que cobra de más cuando le compras, en % |
+| `foreign.sellPenaltyPercent` | 0 | Lo que paga de menos cuando le vendes, en % (antes era el mismo 10 %) |
 | `foreign.villageMerchantRemovesPenalty` | `true` | Con mercado y comerciante en la aldea, precio justo |
 | `foreign.dailySellCap` | 2500 | Carins como mucho que paga al dúo por día de juego |
 | `foreign.lots` | tabla | Por objeto: `count` (unidades del lote) y `price` (precio justo del lote) |

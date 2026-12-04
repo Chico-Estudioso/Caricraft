@@ -3,6 +3,7 @@ package com.chicoestudioso.caricraft.server.cobbleverse;
 import com.chicoestudioso.caricraft.CaricraftMod;
 import com.chicoestudioso.caricraft.core.ActionResult;
 import com.chicoestudioso.caricraft.core.cobbleverse.ExpeditionService;
+import com.chicoestudioso.caricraft.core.economy.EconomyService;
 import com.chicoestudioso.caricraft.core.party.Party;
 import com.chicoestudioso.caricraft.core.party.PlayerProfile;
 import com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBridge;
@@ -25,13 +26,12 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * Expediciones: un Pokémon del equipo se va unas horas reales a un destino y vuelve con algo de dinero y objetos.
- * Es un ingreso pasivo pequeño a propósito (menos de lo que se saca jugando una hora) y el Pokémon no se puede usar
- * mientras está fuera.
+ * Expediciones: un Pokémon del equipo se va unos días de Minecraft a un destino y vuelve con CobbleDollars, Carins
+ * (para el monedero del grupo) y objetos. El Pokémon no se puede usar mientras está fuera. Los días se miden con el
+ * reloj de {@link ExpeditionData}, que avanza aquí cada tick.
  */
 public final class ExpeditionManager {
     private static final Random RANDOM = new Random();
-    private static final long HOUR_MS = 3_600_000L;
     private static long ticks;
 
     private ExpeditionManager() {
@@ -41,18 +41,18 @@ public final class ExpeditionManager {
         return CobbleverseManager.active(mod) && mod.core().expeditions().enabled();
     }
 
-    /** {@code spec}: "destino:horas" (p. ej. {@code cave:4}). */
+    /** {@code spec}: "destino:nivel" (p. ej. {@code cave:1}; el nivel va de 0 a 3). */
     public static ActionResult start(CaricraftServer mod, ServerPlayer player, String spec, String pokemonId) {
         if (!enabled(mod)) {
             return ActionResult.fail("cv_disabled");
         }
         String destinationId;
-        int hours;
+        int tierIndex;
         UUID uuid;
         try {
             int sep = spec.lastIndexOf(':');
             destinationId = spec.substring(0, sep);
-            hours = Integer.parseInt(spec.substring(sep + 1));
+            tierIndex = Integer.parseInt(spec.substring(sep + 1));
             uuid = UUID.fromString(pokemonId);
         } catch (RuntimeException e) {
             return ActionResult.fail("invalid_request");
@@ -63,15 +63,15 @@ public final class ExpeditionManager {
         long day = mod.core().cobbleverse().day();
         Party party = mod.core().partyOf(player.getUUID());
         int upgrade = party == null ? 0 : party.upgradeLevel(com.chicoestudioso.caricraft.core.shop.AppCatalog.CC_EXPEDITION);
-        ActionResult check = service.canStart(profile, day, data.of(player.getUUID()).size(), upgrade, destinationId, hours);
-        if (!check.success()) {
-            return check;
-        }
         PokemonBackend backend = CobblemonCompat.backend();
         List<PokemonBackend.PartyMon> mons = backend.party(player);
         PokemonBackend.PartyMon mon = mons.stream().filter(m -> m.uuid().equals(uuid)).findFirst().orElse(null);
         if (mon == null) {
             return ActionResult.fail("cv_pokemon_gone");
+        }
+        ActionResult check = service.canStart(profile, day, data.of(player.getUUID()).size(), upgrade, destinationId, tierIndex, mon.level());
+        if (!check.success()) {
+            return check;
         }
         if (backend.inBattle(player)) {
             return ActionResult.fail("cv_exp_blocked_in_battle");
@@ -86,9 +86,10 @@ public final class ExpeditionManager {
         if (taken.isEmpty()) {
             return ActionResult.fail("cv_pokemon_gone");
         }
-        long now = System.currentTimeMillis();
+        long now = data.clock();
+        int days = service.days(tierIndex);
         try {
-            data.add(player.getUUID(), new ExpeditionData.Away(destinationId, hours, now, now + hours * HOUR_MS,
+            data.add(player.getUUID(), new ExpeditionData.Away(destinationId, tierIndex, days, now, now + service.durationTicks(tierIndex),
                     backend.save(taken.get(), mod.server().registryAccess()), mon.species(), mon.level(), mon.info().shiny(),
                     mon.aspects(), mon.types(), false));
             saveNow(mod.server());
@@ -101,7 +102,7 @@ public final class ExpeditionManager {
         service.recordStart(profile, day);
         player.playNotifySound(SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
         mod.markDirty();
-        return ActionResult.ok("cv_exp_started", mon.species(), "caricraft.phone.cv.exp." + destinationId, hours);
+        return ActionResult.ok("cv_exp_started", mon.species(), "caricraft.phone.cv.exp." + destinationId, days);
     }
 
     /** {@code slot}: cuál de sus expediciones (0, 1…); vacío = la primera. */
@@ -131,9 +132,10 @@ public final class ExpeditionManager {
             return ActionResult.fail("cv_exp_none");
         }
         ExpeditionData.Away away = mine.get(slot);
-        long now = System.currentTimeMillis();
+        long now = data.clock();
         if (!cancel && now < away.end) {
-            return ActionResult.fail("cv_exp_not_ready", Math.max(1, (away.end - now + 59_999) / 60_000));
+            // Horas de Minecraft que faltan (1.000 ticks cada una).
+            return ActionResult.fail("cv_exp_not_ready", Math.max(1, (away.end - now + 999) / 1000));
         }
         PokemonBackend backend = CobblemonCompat.backend();
         Object pokemon;
@@ -158,9 +160,9 @@ public final class ExpeditionManager {
             return ActionResult.ok("cv_exp_cancelled", away.species);
         }
         ExpeditionService.Destination destination = ExpeditionService.destination(away.destination);
-        ExpeditionService.Reward reward = destination == null ? new ExpeditionService.Reward(0, Map.of())
-                : mod.core().expeditions().roll(destination, away.hours, away.level,
-                ExpeditionService.typeMatch(destination, away.types), RANDOM);
+        ExpeditionService.Tier tier = ExpeditionService.tier(Math.max(0, Math.min(ExpeditionService.TIERS.size() - 1, away.tier)));
+        ExpeditionService.Reward reward = destination == null ? new ExpeditionService.Reward(0, 0, Map.of())
+                : mod.core().expeditions().roll(destination, tier, away.level, ExpeditionService.typeMatch(destination, away.types), RANDOM);
         long dollars = reward.dollars();
         if (dollars > 0 && !CobbleDollarsBridge.add(player, dollars)) {
             PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
@@ -177,20 +179,30 @@ public final class ExpeditionManager {
             }
         }
         Party party = mod.core().partyOf(player.getUUID());
+        long carins = 0;
         if (party != null) {
             party.incrementStat("expeditions", 1);
+            if (reward.carins() > 0 && mod.core().economy().credit(party.wallet(), reward.carins(), "expedition", away.destination, null)
+                    == EconomyService.Result.OK) {
+                carins = reward.carins();
+            }
         }
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.5f);
-        return ActionResult.ok("cv_exp_back", away.species, dollars, given);
+        return ActionResult.ok("cv_exp_back", away.species, dollars, carins, given);
     }
 
-    /** Cada 30 s avisa a quien tenga una expedición recién terminada. */
+    /** Avanza el reloj de expediciones cada tick y, cada 30 s, avisa a quien tenga una expedición recién terminada. */
     public static void tick(MinecraftServer server, CaricraftServer mod) {
-        if (++ticks % 600 != 0 || !enabled(mod)) {
+        if (!enabled(mod)) {
             return;
         }
         ExpeditionData data = ExpeditionData.get(server);
-        long now = System.currentTimeMillis();
+        data.advance(server.overworld().getDayTime());
+        if (++ticks % 600 != 0) {
+            return;
+        }
+        data.setDirty();
+        long now = data.clock();
         for (Map.Entry<UUID, List<ExpeditionData.Away>> entry : data.all().entrySet()) {
             ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
             if (player == null) {
@@ -214,11 +226,11 @@ public final class ExpeditionManager {
     /** Administración/QA: termina ya todas las expediciones. */
     public static int finishAll(MinecraftServer server) {
         ExpeditionData data = ExpeditionData.get(server);
-        long now = System.currentTimeMillis();
+        long now = data.clock();
         int n = 0;
         for (List<ExpeditionData.Away> list : data.all().values()) {
             for (int i = 0; i < list.size(); i++) {
-                list.set(i, list.get(i).withEnd(now - 1));
+                list.set(i, list.get(i).withEnd(now));
                 n++;
             }
         }
@@ -249,13 +261,22 @@ public final class ExpeditionManager {
             destinations.add(new PhoneSnapshot.DestinationView(d.id(), d.icon(), d.types(),
                     d.loot().stream().map(ExpeditionService.Loot::item).toList()));
         }
-        long now = System.currentTimeMillis();
-        List<PhoneSnapshot.AwayView> away = ExpeditionData.get(mod.server()).of(player.getUUID()).stream()
-                .map(a -> new PhoneSnapshot.AwayView(a.species, a.aspects, a.shiny, a.level, a.destination, a.hours, a.end, now >= a.end))
+        ExpeditionData data = ExpeditionData.get(mod.server());
+        long now = data.clock();
+        List<PhoneSnapshot.AwayView> away = data.of(player.getUUID()).stream()
+                .map(a -> new PhoneSnapshot.AwayView(a.species, a.aspects, a.shiny, a.level, a.destination, a.tier, a.days,
+                        Math.max(0, a.end - now), Math.max(1, a.end - a.start), now >= a.end))
                 .toList();
+        List<PhoneSnapshot.ExpTierView> tiers = new ArrayList<>();
+        for (int i = 0; i < ExpeditionService.TIERS.size(); i++) {
+            ExpeditionService.Tier tier = ExpeditionService.TIERS.get(i);
+            ExpeditionService.Reward base = service.guaranteed(tier, 1, false);
+            tiers.add(new PhoneSnapshot.ExpTierView(tier.id(), service.days(i), tier.minLevel(), base.dollars(), base.carins(), tier.rolls(),
+                    tier.rareRolls()));
+        }
         Party party = mod.core().partyOf(player.getUUID());
         int upgrade = party == null ? 0 : party.upgradeLevel(com.chicoestudioso.caricraft.core.shop.AppCatalog.CC_EXPEDITION);
-        return new PhoneSnapshot.ExpeditionView(destinations, ExpeditionService.HOURS, service.perDay(upgrade),
+        return new PhoneSnapshot.ExpeditionView(destinations, tiers, service.perDay(upgrade),
                 service.startedToday(profile, mod.core().cobbleverse().day()), away, ExpeditionService.slots(upgrade));
     }
 }

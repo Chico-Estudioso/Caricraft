@@ -561,6 +561,8 @@ public final class StateCodec {
         tag.putInt("phoneSerial", profile.phoneSerial());
         tag.putBoolean("tips", profile.tipsEnabled());
         tag.putBoolean("hud", profile.hudEnabled());
+        tag.putBoolean("graves", profile.gravesEnabled());
+        tag.putBoolean("refill", profile.refillEnabled());
         tag.putLong("giftDay", profile.giftDay());
         tag.putInt("giftsToday", profile.giftsToday());
         tag.putLong("cvDay", profile.cobbleverseDay());
@@ -616,6 +618,8 @@ public final class StateCodec {
         profile.setPhoneSerial(tag.getInt("phoneSerial"));
         profile.setTipsEnabled(!tag.contains("tips") || tag.getBoolean("tips"));
         profile.setHudEnabled(!tag.contains("hud") || tag.getBoolean("hud"));
+        profile.setGravesEnabled(!tag.contains("graves") || tag.getBoolean("graves"));
+        profile.setRefillEnabled(!tag.contains("refill") || tag.getBoolean("refill"));
         profile.setGiftDay(tag.contains("giftDay") ? tag.getLong("giftDay") : -1);
         profile.setGiftsToday(tag.getInt("giftsToday"));
         profile.setCobbleverseDay(tag.contains("cvDay") ? tag.getLong("cvDay") : -1);

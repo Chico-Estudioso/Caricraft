@@ -4,12 +4,15 @@
   "package": "com.chicoestudioso.caricraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AnvilMenuOverMaxMixin",
     "EnchantmentHelperMechMixin",
     "ItemStackCraftMixin",
     "ItemStackRuneMixin",
     "LivingEntityMechMixin",
     "PlayerPhoneDeathMixin",
     "ServerLevelChallengeMixin",
+    "ServerPlayerGraveMixin",
+    "ServerPlayerGameModeRefillMixin",
     "ServerPlayerPhoneMixin",
     "SlotPhoneMixin"
   ],

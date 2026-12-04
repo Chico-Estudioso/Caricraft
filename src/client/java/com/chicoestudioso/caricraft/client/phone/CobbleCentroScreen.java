@@ -744,7 +744,9 @@ public class CobbleCentroScreen extends Screen {
         if (!cv.wonderEnabled()) {
             return y - top + ui.wrapped(Component.translatable("caricraft.cc.wonder_closed"), x, y, w, t.textDim());
         }
-        y += ui.wrapped(Component.translatable("caricraft.cc.wonder_help", cv.wonderPool()), x, y, w, t.textDim()) + 8;
+        Component help = cv.wonderPool() < 0 ? Component.translatable("caricraft.cc.wonder_help_far")
+                : Component.translatable("caricraft.cc.wonder_help", cv.wonderPool());
+        y += ui.wrapped(help, x, y, w, t.textDim()) + 8;
         SellView picked = cv.party().stream().filter(m -> m.uuid().equals(wonderPick)).findFirst().orElse(null);
         if (picked != null && picked.blocked() != null) {
             picked = null;

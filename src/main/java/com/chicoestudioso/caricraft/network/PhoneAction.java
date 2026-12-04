@@ -225,7 +225,15 @@ public enum PhoneAction {
     /** Banco XP: sacar experiencia. arg1 = niveles (1, 10…), to30 o all. */
     XP_WITHDRAW,
     /** Ajustes: encender o apagar el HUD de bloques (personal). */
-    TOGGLE_HUD;
+    TOGGLE_HUD,
+    /** CobbleCentro, entrenador personal: una sesión de EV. arg1 = uuid del Pokémon, arg2 = índice de la estadística (0-5). */
+    CV_TRAIN_EV,
+    /** Mini Liga: combate de la zona de entrenamiento (sin clasificación). arg1 = id del entrenador. */
+    CV_LEAGUE_TRAIN,
+    /** App Lápidas: encender o apagar las lápidas de este jugador (personal). */
+    GRAVES_TOGGLE,
+    /** Ajustes: encender o apagar el relleno de la mano (personal). */
+    TOGGLE_REFILL;
 
     private static final PhoneAction[] VALUES = values();
 

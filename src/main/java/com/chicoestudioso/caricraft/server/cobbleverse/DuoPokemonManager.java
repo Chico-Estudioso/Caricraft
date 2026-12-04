@@ -1,6 +1,7 @@
 package com.chicoestudioso.caricraft.server.cobbleverse;
 
 import com.chicoestudioso.caricraft.CaricraftMod;
+import com.chicoestudioso.caricraft.config.CaricraftConfig;
 import com.chicoestudioso.caricraft.core.ActionResult;
 import com.chicoestudioso.caricraft.core.cobbleverse.CaptureInfo;
 import com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseService;
@@ -234,14 +235,75 @@ public final class DuoPokemonManager {
         return ActionResult.ok("cv_trained", mon.species(), level, price);
     }
 
+    /** Una sesión de EV: suma EV a una estadística del Pokémon por Carins (no cambia el nivel). */
+    public static ActionResult trainEv(CaricraftServer mod, ServerPlayer player, String pokemonId, String statArg) {
+        if (!CobbleverseManager.active(mod)) {
+            return ActionResult.fail("cv_disabled");
+        }
+        java.util.UUID uuid;
+        int stat;
+        try {
+            uuid = java.util.UUID.fromString(pokemonId);
+            stat = Integer.parseInt(statArg);
+        } catch (IllegalArgumentException e) {
+            return ActionResult.fail("invalid_request");
+        }
+        CobbleverseService service = mod.core().cobbleverse();
+        PokemonBackend backend = CobblemonCompat.backend();
+        PokemonBackend.PartyMon mon = backend.party(player).stream().filter(m -> m.uuid().equals(uuid)).findFirst().orElse(null);
+        if (mon == null) {
+            return ActionResult.fail("cv_pokemon_gone");
+        }
+        PlayerProfile profile = mod.core().onPlayerJoin(player.getUUID(), player.getGameProfile().getName());
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null) {
+            return ActionResult.fail("invalid_request");
+        }
+        long day = service.day();
+        ActionResult check = service.canTrainEv(profile, day, mon.evs(), stat, backend.inBattle(player), party.wallet().balance());
+        if (!check.success()) {
+            return check;
+        }
+        long price = mod.core().config().cobbleverse.trainerEvPrice;
+        if (mod.core().economy().debit(party.wallet(), price, "trainer_ev", mon.species()) != EconomyService.Result.OK) {
+            return ActionResult.fail("insufficient_funds", price - party.wallet().balance());
+        }
+        int added;
+        try {
+            added = backend.trainEv(player, uuid, stat, service.evGain(mon.evs(), stat));
+        } catch (RuntimeException e) {
+            added = -1;
+            CaricraftMod.LOGGER.error("No se pudieron entrenar los EV del Pokémon de {}", player.getGameProfile().getName(), e);
+        }
+        if (added <= 0) {
+            // No sumó nada (otro mod lo ha cancelado o ya estaba al tope): se devuelve el dinero.
+            mod.core().economy().credit(party.wallet(), price, "trainer_ev_refund", mon.species(), null);
+            return ActionResult.fail(added < 0 ? "internal_error" : "cv_train_ev_full");
+        }
+        service.recordEvTraining(profile, day);
+        party.incrementStat("pokemon_ev_trained", added);
+        player.playNotifySound(SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.6f, 1.3f);
+        mod.markDirty();
+        return ActionResult.ok("cv_trained_ev", mon.species(), added, "caricraft.ev." + CobbleverseService.EV_STATS.get(stat), price);
+    }
+
     static PhoneSnapshot.TrainerView trainerView(CaricraftServer mod, ServerPlayer player, PlayerProfile profile) {
         CobbleverseService service = mod.core().cobbleverse();
         if (!service.trainerEnabled()) {
             return null;
         }
+        CaricraftConfig.CobbleverseConfig config = mod.core().config().cobbleverse;
         int cap = com.chicoestudioso.caricraft.integration.rct.RctBridge.levelCap(player).orElse(0);
-        return new PhoneSnapshot.TrainerView(mod.core().config().cobbleverse.trainerBasePrice, service.trainerLevelsLeft(profile, service.day()),
-                mod.core().config().cobbleverse.trainerLevelsPerDay, cap);
+        List<PhoneSnapshot.TrainerEvView> evs = new java.util.ArrayList<>();
+        if (config.trainerEvs) {
+            for (PokemonBackend.PartyMon mon : CobblemonCompat.backend().party(player)) {
+                evs.add(new PhoneSnapshot.TrainerEvView(mon.uuid().toString(), mon.evs()));
+            }
+        }
+        long day = service.day();
+        return new PhoneSnapshot.TrainerView(config.trainerBasePrice, service.trainerLevelsLeft(profile, day), config.trainerLevelsPerDay, cap,
+                config.trainerEvs, config.trainerEvPrice, config.trainerEvPerSession, service.trainerEvSessionsLeft(profile, day),
+                config.trainerEvSessionsPerDay, List.copyOf(evs));
     }
 
     // ------------------------------------------------------------------ vistas

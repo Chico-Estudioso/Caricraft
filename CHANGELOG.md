@@ -1,7 +1,46 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 38**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Relleno de la mano** (ver `docs/REFILL.md`)
+- Al poner el último bloque de la mano (o gastar la última semilla, antorcha, bola de nieve, cohete…), el siguiente montón igual del inventario pasa solo a esa mano. Sale primero de la mochila y después de la barra rápida, y solo de montones exactamente iguales.
+- Funciona con las dos manos. Lo hace el servidor y viene encendido: cada jugador puede apagarlo en **Ajustes → Relleno de la mano**, y el servidor para todos con `refill.enabled`.
+
+**Baterías con entrada y salida configurables** (ver `docs/CARITECH.md`)
+- Arreglo: las baterías parecían solo de entrada. La salida era solo la cara que miraba hacia quien la puso, la llave inglesa la giraba sin decir hacia dónde, y una batería cuyo cable volvía a ella podía cargarse con su propia energía.
+- Ahora cada cara es **entrada** (marco azul), **salida** (marco naranja) o **nada**. Clic derecho con la llave inglesa en una cara la cambia, y la barra de acción dice cómo queda.
+- Varias salidas a la vez, que se reparten el máximo de la batería. El HUD dice qué es la cara que miras.
+- Las baterías ya puestas siguen saliendo por su frente de antes.
+
+**Lápidas del jugador** (ver `docs/GRAVES.md`)
+- Al morir, lo que se te cae se guarda en una **lápida** donde mueres, o en el hueco libre más cercano. Prefiere un sitio seco; si caes al vacío, sale en el último suelo que pisaste.
+- **Clic derecho** para recuperarlo todo: cada cosa vuelve a su hueco (armadura puesta, escudo en la otra mano…) y lo que no quepa sale a tus pies.
+- Solo la abren su dueño y su compañero de dúo (`graves.duoAccess`). No se rompe, ni la mueven pistones ni explosiones, y no es un contenedor.
+- **App Lápidas** (gratis, en Aventura): encenderlas o apagarlas para ti (vienen encendidas) y ver dónde están las que quedan por recoger, con coordenadas, hace cuánto, cuántos objetos y a cuántos bloques.
+- Convive con **Lenient Death**: lo que ese mod conserva se queda en el inventario, y a la lápida va solo lo que de verdad cae. Configuración `graves` en `caricraft.json`.
+
+**Encantamientos por encima del máximo con el yunque** (ver `docs/WORKSHOP.md`)
+- Hasta ahora no los había ni en el mod ni en el modpack. Ahora, al estilo de Apotheosis, al juntar en el yunque dos iguales del mismo nivel a partir del máximo, el nivel sube uno: Fortuna III + III → IV, IV + IV → V…
+- Topes: los de máximo III llegan a VII (Fortuna, Irrompibilidad), los de IV a VIII (Protección), los de V a X (Eficiencia, Afilado) y los de II a IV. Atracción se queda en V y Carga rápida en IV.
+- Coste fijo, sin «¡Demasiado caro!»: 30 niveles para pasar del máximo al siguiente nivel y 5 más por cada nivel después (35, 40, 45…).
+- El Infusor y la mesa siguen llegando solo al máximo normal. Lo que ya está por encima del máximo no baja al juntarlo con un libro menor.
+
+**CobbleCari** (ver `docs/COBBLEVERSE.md`)
+- **Entrenador personal: EV o experiencia.**
+  - EV: 12 por sesión, 20 Carins, hasta 12 sesiones al día, con los topes de Cobblemon. No suben de nivel, así que valen aunque el Pokémon esté en el level cap.
+  - Experiencia: nunca pasa del level cap de RCT y no se cobra en el cap.
+- **Intercambio prodigioso**: nueva opción `wonderFromPlayers`. De serie está en `false`, así que nunca te toca el Pokémon que envió otro jugador, sino uno de la pool grande.
+- **Expediciones en días de Minecraft**:
+  - cuatro niveles: Paseo 1 día, Excursión 2, Travesía 4 y Gran expedición 7, con nivel mínimo del Pokémon;
+  - todas traen ₽ para quien lo mandó y Carins para el monedero, con tiradas de botín mejores y objetos raros en las largas;
+  - dormir cuenta y el reloj nunca va hacia atrás;
+  - las expediciones en marcha se conservan.
+- **Mini Liga**:
+  - **cada combate paga una bolsa**, ganes o pierdas;
+  - **zona de entrenamiento**: combates sin clasificación contra los 8 entrenadores de tu categoría para practicar y farmear dinero. Pagan los 25 primeros del día y no gastan los 10 combates de liga.
+
+**Mercader extranjero**: ahora paga el precio justo al venderle (`sellPenaltyPercent: 0`). Antes pagaba un 10 % menos. Al comprarle sigue cobrando un 10 % más hasta tener el mercado de la aldea.
 
 **Caritech 5: hornos por niveles** (ver `docs/CARITECH.md`)
 - Siete hornos al estilo de Iron Furnaces, con arte y números propios: **cobre, hierro, oro, diamante, esmeralda, obsidiana y netherita** (de 160 a 10 ticks por objeto; uno normal tarda 200).

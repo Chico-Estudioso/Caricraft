@@ -1,5 +1,6 @@
 package com.chicoestudioso.caricraft.core;
 
+import com.chicoestudioso.caricraft.config.CaricraftConfig;
 import com.chicoestudioso.caricraft.core.cobbleverse.CaptureInfo;
 import com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseCatalog;
 import com.chicoestudioso.caricraft.core.cobbleverse.CobbleverseService;
@@ -163,23 +164,43 @@ class CobbleverseDuoTest {
     }
 
     @Test
-    void expeditionsArePassiveAndModest() {
+    void expeditionsLastMinecraftDaysAndAlwaysBringMoney() {
         TestFixture f = duo();
         ExpeditionService exp = f.core.expeditions();
         Random random = new Random(1);
+        // Niveles: más días, más nivel mínimo y más premio; las dos últimas traen objetos raros.
+        assertEquals(List.of(1, 2, 4, 7), List.of(exp.days(0), exp.days(1), exp.days(2), exp.days(3)));
+        assertEquals(24_000L, exp.durationTicks(0));
+        assertEquals(7 * 24_000L, exp.durationTicks(3));
+        for (int i = 1; i < ExpeditionService.TIERS.size(); i++) {
+            ExpeditionService.Tier low = ExpeditionService.TIERS.get(i - 1);
+            ExpeditionService.Tier high = ExpeditionService.TIERS.get(i);
+            assertTrue(high.minLevel() > low.minLevel() && high.rolls() > low.rolls() && high.dollars() > low.dollars()
+                    && high.carins() > low.carins(), high.id());
+        }
+        assertEquals(0, ExpeditionService.TIERS.get(1).rareRolls());
+        assertTrue(ExpeditionService.TIERS.get(2).rareRolls() > 0);
         for (ExpeditionService.Destination destination : ExpeditionService.DESTINATIONS) {
-            for (int hours : ExpeditionService.HOURS) {
-                long total = 0;
-                for (int i = 0; i < 2000; i++) {
-                    total += exp.roll(destination, hours, 100, true, random).dollars();
+            for (ExpeditionService.Tier tier : ExpeditionService.TIERS) {
+                ExpeditionService.Reward base = exp.guaranteed(tier, 1, false);
+                for (int i = 0; i < 300; i++) {
+                    ExpeditionService.Reward reward = exp.roll(destination, tier, 1, false, random);
+                    // Siempre trae dinero: al menos lo garantizado del nivel, y Carins.
+                    assertTrue(reward.dollars() >= base.dollars(), destination.id() + " " + tier.id());
+                    assertEquals(base.carins(), reward.carins());
+                    assertTrue(reward.carins() > 0);
+                    assertFalse(reward.items().isEmpty());
                 }
-                double perHour = total / 2000.0 / hours;
-                // Lo mejor posible (nivel 100 y tipo que encaja) sigue por debajo de ₽600 la hora.
-                assertTrue(perHour < 600, destination.id() + " " + hours + "h: " + perHour);
             }
         }
-        assertEquals(1, ExpeditionService.rolls(1));
-        assertEquals(5, ExpeditionService.rolls(8));
+        // Las de nivel alto rinden más por día que el paseo (compensa tener el Pokémon fuera tanto tiempo).
+        double strollPerDay = average(exp, ExpeditionService.TIERS.get(0), random) / exp.days(0);
+        double grandPerDay = average(exp, ExpeditionService.TIERS.get(3), random) / exp.days(3);
+        assertTrue(grandPerDay > strollPerDay * 0.9, strollPerDay + " vs " + grandPerDay);
+        // Tipo afín: más dinero y más Carins.
+        ExpeditionService.Tier trip = ExpeditionService.TIERS.get(1);
+        assertTrue(exp.guaranteed(trip, 50, true).dollars() > exp.guaranteed(trip, 50, false).dollars());
+        assertTrue(exp.guaranteed(trip, 50, true).carins() > exp.guaranteed(trip, 50, false).carins());
         assertTrue(ExpeditionService.factor(100, true) > ExpeditionService.factor(5, false));
         var forest = ExpeditionService.destination("forest");
         assertTrue(ExpeditionService.typeMatch(forest, List.of("bug")));
@@ -187,15 +208,44 @@ class CobbleverseDuoTest {
 
         PlayerProfile profile = f.state.profiles().get(f.alice);
         long day = 900;
-        assertEquals("caricraft.result.cv_exp_busy", exp.canStart(profile, day, true, "forest", 4).key());
-        assertEquals("caricraft.result.invalid_request", exp.canStart(profile, day, false, "luna", 4).key());
-        assertEquals("caricraft.result.invalid_request", exp.canStart(profile, day, false, "forest", 3).key());
+        assertEquals("caricraft.result.cv_exp_busy", exp.canStart(profile, day, 1, 0, "forest", 0, 30).key());
+        assertEquals("caricraft.result.invalid_request", exp.canStart(profile, day, 0, 0, "luna", 0, 30).key());
+        assertEquals("caricraft.result.invalid_request", exp.canStart(profile, day, 0, 0, "forest", 4, 30).key());
+        assertEquals("caricraft.result.cv_exp_low_level", exp.canStart(profile, day, 0, 0, "forest", 3, 30).key());
+        assertTrue(exp.canStart(profile, day, 0, 0, "forest", 3, 45).success());
         for (int i = 0; i < f.config.cobbleverse.expeditionsPerDay; i++) {
-            assertTrue(exp.canStart(profile, day, false, "cave", 1).success());
+            assertTrue(exp.canStart(profile, day, 0, 0, "cave", 0, 5).success());
             exp.recordStart(profile, day);
         }
-        assertEquals("caricraft.result.cv_exp_limit", exp.canStart(profile, day, false, "cave", 1).key());
-        assertTrue(exp.canStart(profile, day + 1, false, "cave", 1).success());
+        assertEquals("caricraft.result.cv_exp_limit", exp.canStart(profile, day, 0, 0, "cave", 0, 5).key());
+        assertTrue(exp.canStart(profile, day + 1, 0, 0, "cave", 0, 5).success());
+    }
+
+    private static double average(ExpeditionService exp, ExpeditionService.Tier tier, Random random) {
+        long total = 0;
+        for (int i = 0; i < 2000; i++) {
+            total += exp.roll(ExpeditionService.destination("cave"), tier, 50, false, random).dollars();
+        }
+        return total / 2000.0;
+    }
+
+    @Test
+    void theExpeditionClockFollowsTheWorldTimeButNeverStopsOrGoesBack() {
+        assertEquals(1, ExpeditionService.clockStep(1000, 1001), "un tick normal");
+        assertEquals(11_000, ExpeditionService.clockStep(13_000, 24_000), "dormir cuenta");
+        assertEquals(1, ExpeditionService.clockStep(5000, 5000), "con el ciclo de día parado sigue avanzando");
+        assertEquals(1, ExpeditionService.clockStep(18_000, 1000), "/time set hacia atrás no resta");
+        assertEquals(1, ExpeditionService.clockStep(0, 500_000), "un salto enorme no termina todas de golpe");
+    }
+
+    @Test
+    void expeditionDaysComeFromTheConfigAndAreValidated() {
+        CaricraftConfig config = new CaricraftConfig();
+        config.cobbleverse.expeditionDays = new java.util.ArrayList<>(java.util.Arrays.asList(0, 3, null));
+        config = config.validated();
+        assertEquals(List.of(1, 3, 4, 7), config.cobbleverse.expeditionDays);
+        config.cobbleverse.expeditionDays = null;
+        assertEquals(List.of(1, 2, 4, 7), config.validated().cobbleverse.expeditionDays);
     }
 
     @Test

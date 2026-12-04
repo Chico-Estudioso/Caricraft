@@ -97,6 +97,49 @@ class LeagueServiceTest {
     }
 
     @Test
+    void everyBattlePaysAPurseWinOrLose() {
+        for (Tier tier : Tier.values()) {
+            LeagueService.Reward win = LeagueService.battlePurse(tier, true);
+            LeagueService.Reward loss = LeagueService.battlePurse(tier, false);
+            assertTrue(loss.carins() > 0 && loss.dollars() > 0, "perder también paga en " + tier.id());
+            assertTrue(win.carins() > loss.carins() && win.dollars() > loss.dollars(), tier.id());
+            // La bolsa es menos que el premio de la primera victoria: lo importante sigue siendo ganar a cada uno.
+            assertTrue(win.dollars() < LeagueService.winReward(tier).dollars() && win.carins() < LeagueService.winReward(tier).carins());
+        }
+        assertEquals(new LeagueService.Reward(5, 500, List.of()), LeagueService.battlePurse(Tier.BRONZE, true));
+        assertEquals(new LeagueService.Reward(2, 200, List.of()), LeagueService.battlePurse(Tier.BRONZE, false));
+        LeagueService.Reward total = LeagueService.winReward(Tier.BRONZE).plus(LeagueService.battlePurse(Tier.BRONZE, true));
+        assertEquals(new LeagueService.Reward(30, 2_500, List.of()), total);
+        assertEquals(new LeagueService.Reward(10, 1_000, List.of()), LeagueService.battlePurse(Tier.BRONZE, true).times(2));
+        assertEquals(LeagueService.Reward.NONE, LeagueService.battlePurse(Tier.BRONZE, true).times(0).plus(LeagueService.Reward.NONE));
+    }
+
+    @Test
+    void trainingIsUnrankedForYourTierAndPaysUpToADailyCap() {
+        PlayerProfile p = new PlayerProfile(UUID.randomUUID(), "Alex");
+        List<LeagueService.Trainer> roster = roster();
+        List<LeagueService.Trainer> bronze = LeagueService.trainingRoster(roster, Tier.BRONZE);
+        assertEquals(8, bronze.size(), "todos los de la categoría, no solo los de la semana");
+        LeagueService.Trainer rival = bronze.get(0);
+        LeagueService.Trainer silver = roster.stream().filter(t -> t.tier() == Tier.SILVER).findFirst().orElseThrow();
+        assertTrue(LeagueService.canTrain(p, rival, 20, false).success());
+        assertEquals("caricraft.result.league_training_other_tier", LeagueService.canTrain(p, silver, 40, false).key());
+        assertEquals("caricraft.result.league_level_cap", LeagueService.canTrain(p, rival, 15, false).key());
+        assertEquals("caricraft.result.league_unknown", LeagueService.canTrain(p, null, 20, false).key());
+        long day = 40;
+        assertEquals(LeagueService.trainingPurse(Tier.BRONZE, true), LeagueService.recordTraining(p, rival, true, false, day, 3));
+        assertEquals(new LeagueService.Reward(0, 100, List.of()), LeagueService.recordTraining(p, rival, false, false, day, 3));
+        assertTrue(LeagueService.recordTraining(p, rival, true, true, day, 3).empty(), "cortado a la fuerza: ni paga ni gasta");
+        assertEquals(1, LeagueService.trainingPaidLeft(p, day, 3));
+        assertFalse(LeagueService.recordTraining(p, rival, true, false, day, 3).empty());
+        assertTrue(LeagueService.recordTraining(p, rival, true, false, day, 3).empty(), "agotados los pagados, es práctica");
+        // Nada de esto toca la clasificación ni los combates de liga del día.
+        assertEquals(0, p.leaguePoints());
+        assertEquals(0, LeagueService.battlesToday(p, day));
+        assertEquals(3, LeagueService.trainingPaidLeft(p, day + 1, 3), "al día siguiente vuelve a pagar");
+    }
+
+    @Test
     void challengeChecksWeekTierCapAndDailyLimit() {
         PlayerProfile p = new PlayerProfile(UUID.randomUUID(), "Alex");
         List<LeagueService.Trainer> roster = roster();

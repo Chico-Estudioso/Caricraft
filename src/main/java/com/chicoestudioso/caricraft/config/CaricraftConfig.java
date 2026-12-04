@@ -91,6 +91,10 @@ public final class CaricraftConfig {
     public XpBankConfig xpBank = new XpBankConfig();
     /** HUD de bloques: nombre, mod, cultivos y energía de lo que se mira (cada jugador lo apaga en Ajustes). */
     public HudConfig hud = new HudConfig();
+    /** Lápidas del jugador: al morir, lo que cae se guarda en una lápida (cada jugador las apaga en su app Lápidas). */
+    public GravesConfig graves = new GravesConfig();
+    /** Relleno de la mano: al gastar el último bloque de la mano, se trae el siguiente montón igual del inventario. */
+    public RefillConfig refill = new RefillConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -397,13 +401,15 @@ public final class CaricraftConfig {
     }
 
     /**
-     * Mercader extranjero (app Compañía). Siempre con desventaja: cobra un {@code penaltyPercent} % más de lo justo y paga un
-     * {@code penaltyPercent} % menos, hasta que la aldea tiene su mercado y un comerciante.
+     * Mercader extranjero (app Compañía). Cobra un {@code penaltyPercent} % más de lo justo y paga un {@code sellPenaltyPercent} %
+     * menos, hasta que la aldea tiene su mercado y un comerciante.
      */
     public static final class ForeignConfig {
         public boolean enabled = true;
-        /** Desventaja en % al comprar y al vender. */
+        /** Lo que cobra de más, en %, cuando le compras. */
         public int penaltyPercent = 10;
+        /** Lo que paga de menos, en %, cuando le vendes (0: paga el precio justo). */
+        public int sellPenaltyPercent = 0;
         /** Carins como mucho que paga al dúo cada día de juego. */
         public long dailySellCap = 2500;
         /** La desventaja desaparece con el mercado de la aldea construido y un comerciante trabajando. */
@@ -450,6 +456,7 @@ public final class CaricraftConfig {
 
         ForeignConfig validate() {
             penaltyPercent = clamp(penaltyPercent, 0, 90);
+            sellPenaltyPercent = clamp(sellPenaltyPercent, 0, 90);
             dailySellCap = Math.max(0, Math.min(10_000_000, dailySellCap));
             if (lots == null) {
                 lots = new LinkedHashMap<>(defaultLots());
@@ -479,8 +486,36 @@ public final class CaricraftConfig {
         public String infuserTier = "overworld";
         /** Nivel del Desafío Dúo que hace falta para usar el Infusor (1 = ninguno). Si el desafío está desactivado, no se exige. */
         public int infuserLevel = 1;
+        /**
+         * Encantamientos por encima del máximo con el yunque: dos iguales del mismo nivel (desde el máximo normal) suben uno.
+         * Nunca salen del Infusor. Ver docs/WORKSHOP.md.
+         */
+        public boolean overMaxEnchantments = true;
+        /** Niveles de experiencia para pasar del máximo normal al siguiente (p. ej. Fortuna III → IV). */
+        public int overMaxBaseCost = 30;
+        /** Niveles más por cada nivel después (Fortuna IV → V cuesta 35, V → VI 40…). */
+        public int overMaxCostStep = 5;
+        /**
+         * Tope por encantamiento (id → nivel). Los que no salen usan el de por defecto según su máximo normal: II → IV,
+         * III → VII, IV → VIII y V → X. Poner el máximo normal lo deja como en Minecraft. Atracción se queda en V (con más,
+         * los peces no pican) y Carga rápida en IV (con V la ballesta no carga).
+         */
+        public Map<String, Integer> overMaxLevels = defaultOverMaxLevels();
+
+        private static Map<String, Integer> defaultOverMaxLevels() {
+            Map<String, Integer> levels = new LinkedHashMap<>();
+            levels.put("minecraft:lure", 5);
+            levels.put("minecraft:quick_charge", 4);
+            return levels;
+        }
 
         WorkshopConfig validate() {
+            overMaxBaseCost = clamp(overMaxBaseCost, 1, 1000);
+            overMaxCostStep = clamp(overMaxCostStep, 0, 1000);
+            if (overMaxLevels == null) {
+                overMaxLevels = new LinkedHashMap<>();
+            }
+            overMaxLevels.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
             range = clamp(range, 2, 16);
             infuserTier = com.chicoestudioso.caricraft.core.enchanting.InfuserGate.tierOf(infuserTier).id();
             infuserLevel = clamp(infuserLevel, 1, 100);
@@ -614,6 +649,28 @@ public final class CaricraftConfig {
             maxPoints = Math.max(0, Math.min(1_000_000_000_000L, maxPoints));
             return this;
         }
+    }
+
+    public static final class GravesConfig {
+        /** Si el servidor pone lápidas (con {@code false} los objetos caen como siempre). */
+        public boolean enabled = true;
+        /** Si el compañero de dúo también puede abrir la lápida (y llevarse los objetos a su inventario). */
+        public boolean duoAccess = true;
+        /** Bloques alrededor del sitio de la muerte en los que se busca un hueco para la lápida. */
+        public int searchRadius = 6;
+
+        GravesConfig validate() {
+            searchRadius = Math.max(1, Math.min(16, searchRadius));
+            return this;
+        }
+    }
+
+    public static final class RefillConfig {
+        /**
+         * Si el servidor rellena la mano (con {@code false} no lo hace a nadie). Cada jugador puede apagarlo para sí en los
+         * Ajustes del CariPhone.
+         */
+        public boolean enabled = true;
     }
 
     public static final class HudConfig {
@@ -826,6 +883,25 @@ public final class CaricraftConfig {
         /** Campeón de cada una de esas regiones (vencerlo también cuenta), en el mismo orden. */
         public java.util.List<String> championTrainers = new java.util.ArrayList<>(java.util.List.of("kanto_champion_blue",
                 "johto_champion_lance", "hoenn_champion_rocco", "sinnoh_champion_camilla"));
+        /** Multiplica la bolsa que paga cada combate de la liga, gane o pierda (aparte del premio de la primera victoria). */
+        public double battlePurseMultiplier = 1.0;
+        /** Zona de entrenamiento: combates sin clasificación contra todos los entrenadores de tu categoría. */
+        public boolean training = true;
+        /** Combates de entrenamiento que pagan por jugador y día (después se puede seguir entrenando, sin cobrar). */
+        public int trainingPaidPerDay = 25;
+        /** Multiplica lo que paga la zona de entrenamiento. */
+        public double trainingRewardMultiplier = 1.0;
+
+        LeagueConfig validate() {
+            if (!(battlePurseMultiplier >= 0) || battlePurseMultiplier > 100) {
+                battlePurseMultiplier = 1.0;
+            }
+            if (!(trainingRewardMultiplier >= 0) || trainingRewardMultiplier > 100) {
+                trainingRewardMultiplier = 1.0;
+            }
+            trainingPaidPerDay = clamp(trainingPaidPerDay, 0, 500);
+            return this;
+        }
     }
 
     public static final class CobbleverseConfig {
@@ -851,6 +927,11 @@ public final class CaricraftConfig {
         public int giftsPerDay = 2;
         /** Intercambio prodigioso: un Pokémon del equipo por otro al azar (de otro jugador o generado). */
         public boolean wonderTrade = true;
+        /**
+         * Si el intercambio prodigioso puede dar Pokémon que han enviado otros jugadores. Con {@code false} siempre llega uno de la
+         * pool grande de especies (nunca el de otro entrenador del servidor) y lo que envías no se queda esperando.
+         */
+        public boolean wonderFromPlayers = false;
         /** Intercambios prodigiosos por jugador y día. */
         public int wonderTradesPerDay = 1;
         /** Probabilidad de que el Pokémon generado (si no hay ninguno de otro jugador) sea variocolor. */
@@ -858,8 +939,8 @@ public final class CaricraftConfig {
         /** Pokémon de otros jugadores que esperan en el intercambio prodigioso (los más antiguos se van). */
         public int wonderPoolSize = 100;
         /**
-         * Probabilidad de recibir el Pokémon que dejó otro jugador (si hay alguno). Si no, sale uno de la pool grande
-         * de especies de todos los tipos. En un servidor de dos conviene que sea baja.
+         * Probabilidad de recibir el Pokémon que dejó otro jugador (si hay alguno y {@code wonderFromPlayers} está activo). Si no,
+         * sale uno de la pool grande de especies de todos los tipos. En un servidor de dos conviene que sea baja.
          */
         public double wonderPlayerChance = 0.25;
         /** Cajas de premios en el CobbleCentro (contenido en {@code caricraft_cobbleverse.json}). */
@@ -888,16 +969,29 @@ public final class CaricraftConfig {
         public int huntWeeklyClears = 4;
         /** Multiplica los premios de la caza del día. */
         public double huntRewardMultiplier = 1.0;
-        /** Expediciones: mandar un Pokémon unas horas a buscar cosas (ingreso pasivo modesto). */
+        /** Expediciones: mandar un Pokémon unos días de Minecraft a buscar dinero y objetos. */
         public boolean expeditions = true;
         /** Expediciones que puede empezar cada jugador al día. */
         public int expeditionsPerDay = 3;
-        /** Multiplica el dinero de las expediciones. */
+        /** Multiplica el dinero (CobbleDollars y Carins) de las expediciones. */
         public double expeditionRewardMultiplier = 1.0;
+        /**
+         * Días de Minecraft que dura cada nivel de expedición (Paseo, Excursión, Travesía y Gran expedición). Un día son
+         * 24.000 ticks (20 minutos si nadie duerme; dormir también cuenta).
+         */
+        public List<Integer> expeditionDays = new ArrayList<>(List.of(1, 2, 4, 7));
         /** Pokédex del dúo: variocolores, capturas raras y metas compartidas. */
         public boolean duoDex = true;
-        /** Entrenador personal: Carins a cambio de subir un nivel a un Pokémon (sin pasar del level cap de RCT). */
+        /** Entrenador personal: Carins a cambio de entrenar los EV de un Pokémon o subirle un nivel (sin pasar del level cap de RCT). */
         public boolean trainer = true;
+        /** Entrenamiento de EV en el entrenador personal. */
+        public boolean trainerEvs = true;
+        /** Carins por sesión de EV. */
+        public long trainerEvPrice = 20;
+        /** EV que suma cada sesión en la estadística elegida (sin pasar de 252 por estadística ni de 510 en total). */
+        public int trainerEvPerSession = 12;
+        /** Sesiones de EV por jugador y día. */
+        public int trainerEvSessionsPerDay = 12;
         /** Precio por nivel: {@code trainerBasePrice + nivel actual} Carins. */
         public long trainerBasePrice = 10;
         /** Niveles que puede subir cada jugador al día con el entrenador. */
@@ -914,6 +1008,7 @@ public final class CaricraftConfig {
         public int legendaryMinLevelCap = 60;
 
         CobbleverseConfig validate() {
+            league = league == null ? new LeagueConfig() : league.validate();
             maxSalesPerDay = clamp(maxSalesPerDay, 0, 100);
             wonderTradesPerDay = clamp(wonderTradesPerDay, 0, 50);
             giftsPerDay = clamp(giftsPerDay, 0, 20);
@@ -921,6 +1016,9 @@ public final class CaricraftConfig {
             levelCapMargin = clamp(levelCapMargin, 0, 100);
             trainerBasePrice = Math.max(0, Math.min(100_000, trainerBasePrice));
             trainerLevelsPerDay = clamp(trainerLevelsPerDay, 0, 100);
+            trainerEvPrice = Math.max(0, Math.min(100_000, trainerEvPrice));
+            trainerEvPerSession = clamp(trainerEvPerSession, 1, 252);
+            trainerEvSessionsPerDay = clamp(trainerEvSessionsPerDay, 0, 200);
             legendaryMinLevelCap = clamp(legendaryMinLevelCap, 1, 100);
             pocketHealPrice = Math.max(0, Math.min(10_000_000, pocketHealPrice));
             pocketHealCooldownMinutes = clamp(pocketHealCooldownMinutes, 0, 24 * 60);
@@ -930,6 +1028,13 @@ public final class CaricraftConfig {
                 huntRewardMultiplier = 1.0;
             }
             expeditionsPerDay = clamp(expeditionsPerDay, 0, 24);
+            List<Integer> defaultDays = List.of(1, 2, 4, 7);
+            List<Integer> days = new ArrayList<>();
+            for (int i = 0; i < defaultDays.size(); i++) {
+                Integer value = expeditionDays != null && i < expeditionDays.size() ? expeditionDays.get(i) : null;
+                days.add(value == null ? defaultDays.get(i) : clamp(value, 1, 60));
+            }
+            expeditionDays = days;
             if (!(expeditionRewardMultiplier >= 0) || expeditionRewardMultiplier > 100) {
                 expeditionRewardMultiplier = 1.0;
             }
@@ -1343,6 +1448,13 @@ public final class CaricraftConfig {
             hud = new HudConfig();
         }
         hud.validate();
+        if (refill == null) {
+            refill = new RefillConfig();
+        }
+        if (graves == null) {
+            graves = new GravesConfig();
+        }
+        graves.validate();
         if (workshop == null) {
             workshop = new WorkshopConfig();
         }

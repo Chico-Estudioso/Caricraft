@@ -30,19 +30,20 @@ public final class ForeignTrade {
     public static PhoneSnapshot.ForeignView view(CaricraftServer mod, Party party) {
         CaricraftConfig.ForeignConfig config = mod.core().config().company.foreign;
         if (party == null || !config.enabled || !mod.core().config().company.enabled) {
-            return new PhoneSnapshot.ForeignView(false, 0, false, 0, 0, List.of());
+            return new PhoneSnapshot.ForeignView(false, 0, 0, false, 0, 0, List.of());
         }
         ForeignMerchant merchant = mod.core().foreign();
         boolean village = VillageCommerce.villageMerchant(party.company());
         int penalty = merchant.penalty(village);
+        int sellPenalty = merchant.sellPenalty(village);
         List<PhoneSnapshot.ForeignLotView> lots = new ArrayList<>();
         for (ForeignMerchant.Lot lot : merchant.lots().values()) {
             if (known(lot.item())) {
                 lots.add(new PhoneSnapshot.ForeignLotView(lot.item(), lot.count(), ForeignMerchant.buyPrice(lot.fair(), penalty),
-                        ForeignMerchant.sellPrice(lot.fair(), penalty), lot.fair()));
+                        ForeignMerchant.sellPrice(lot.fair(), sellPenalty), lot.fair()));
             }
         }
-        return new PhoneSnapshot.ForeignView(true, penalty, village, merchant.room(party, mod.core().day()), config.dailySellCap, lots);
+        return new PhoneSnapshot.ForeignView(true, penalty, sellPenalty, village, merchant.room(party, mod.core().day()), config.dailySellCap, lots);
     }
 
     private static boolean known(String item) {
@@ -122,7 +123,7 @@ public final class ForeignTrade {
         if (have <= 0) {
             return ActionResult.fail("foreign_not_enough", lot.count(), item);
         }
-        long price = ForeignMerchant.sellPrice(lot.fair(), merchant.penalty(VillageCommerce.villageMerchant(party.company())));
+        long price = ForeignMerchant.sellPrice(lot.fair(), merchant.sellPenalty(VillageCommerce.villageMerchant(party.company())));
         int lots = merchant.sellableLots(party, day, price, Math.min(want, have));
         if (lots <= 0) {
             return ActionResult.fail("foreign_cap_reached", merchant.soldToday(party, day));

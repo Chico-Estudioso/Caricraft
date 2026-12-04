@@ -1,0 +1,7 @@
+{
+  "parent": "caricraft:block/tombstone",
+  "textures": {
+    "stone": "caricraft:block/player_grave",
+    "particle": "caricraft:block/player_grave"
+  }
+}

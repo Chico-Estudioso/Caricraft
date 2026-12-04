@@ -25,8 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
- * Llave inglesa de Caritech: clic derecho gira baterías y aerogeneradores y dice la información; con Mayús desmonta la
- * máquina o el cable (se recoge con sus mejoras, sin perder nada).
+ * Llave inglesa de Caritech: clic derecho en una cara de una batería la cambia (entrada, salida o nada), gira los
+ * aerogeneradores y dice la información; con Mayús desmonta la máquina o el cable (se recoge con sus mejoras, sin perder
+ * nada).
  */
 public class WrenchItem extends Item {
     public WrenchItem(Properties properties) {
@@ -49,10 +50,17 @@ public class WrenchItem extends Item {
             dismantle(level, pos, state, player);
             return InteractionResult.SUCCESS;
         }
-        if (state.hasProperty(BatteryBlock.FACING)) {
-            Direction next = Direction.values()[(state.getValue(BatteryBlock.FACING).ordinal() + 1) % 6];
-            level.setBlock(pos, state.setValue(BatteryBlock.FACING, next), Block.UPDATE_ALL);
+        if (state.getBlock() instanceof BatteryBlock) {
+            // Batería: la cara que se toca pasa a entrada, salida o nada.
+            Direction face = context.getClickedFace();
+            BlockState next = BatteryBlock.cycle(state, face);
+            level.setBlock(pos, next, Block.UPDATE_ALL);
             CableNetworks.invalidate(level);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.5F, 1.6F);
+            player.displayClientMessage(Component.translatable("caricraft.caritech.port_set",
+                    Component.translatable("caricraft.caritech.face." + face.getSerializedName()),
+                    Component.translatable("caricraft.caritech.port." + BatteryBlock.mode(next, face).name().toLowerCase(java.util.Locale.ROOT))), true);
+            return InteractionResult.SUCCESS;
         } else if (state.hasProperty(WindTurbineBlock.FACING)) {
             level.setBlock(pos, state.setValue(WindTurbineBlock.FACING, state.getValue(WindTurbineBlock.FACING).getClockWise()), Block.UPDATE_ALL);
         }

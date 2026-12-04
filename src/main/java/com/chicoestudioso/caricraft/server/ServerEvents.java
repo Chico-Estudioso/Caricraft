@@ -52,6 +52,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.challenge.ChallengeBossBars.clear();
             com.chicoestudioso.caricraft.server.cobbleverse.ShinyAlerts.clear();
             com.chicoestudioso.caricraft.server.hud.BlockProbe.clear();
+            com.chicoestudioso.caricraft.server.graves.PlayerGraves.clear();
             CaricraftServer.stop();
         });
 
@@ -72,6 +73,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.quests.QuestReminder.onLeave(handler.getPlayer());
             com.chicoestudioso.caricraft.server.trash.TrashManager.forget(uuid);
             com.chicoestudioso.caricraft.server.hud.BlockProbe.forget(uuid);
+            com.chicoestudioso.caricraft.server.graves.PlayerGraves.forget(uuid);
             CaricraftServer mod = CaricraftServer.get();
             if (mod != null) {
                 mod.rateLimiter().forget(uuid);
@@ -94,6 +96,7 @@ public final class ServerEvents {
                 com.chicoestudioso.caricraft.server.cleaner.ItemCleaner.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.tick(server, mod);
                 com.chicoestudioso.caricraft.server.quests.QuestReminder.tick(server, mod);
+                com.chicoestudioso.caricraft.server.graves.PlayerGraves.tick(server);
                 SaveBackups.tick(server, mod);
                 mod.flushSnapshots();
             }

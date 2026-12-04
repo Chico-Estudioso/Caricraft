@@ -10,9 +10,10 @@ import java.util.Map;
 
 /**
  * Mercader extranjero de la app Compañía: compra y vende minerales y materiales por lotes, para tener Carins desde el principio
- * (sin aldea). Siempre con desventaja para el dúo: lo que le compras cuesta un {@code penalty} % más que su precio justo y lo
- * que le vendes te lo paga un {@code penalty} % menos. Cuando la aldea tiene su mercado declarado y un comerciante, la
- * desventaja desaparece. Lo que paga va directo al monedero del dúo, con un tope al día.
+ * (sin aldea). Lo que le compras cuesta un {@code penalty} % más que su precio justo y lo que le vendes te lo paga un
+ * {@code sellPenalty} % menos (de serie, el precio justo). Cuando la aldea tiene su mercado declarado y un comerciante, la
+ * desventaja desaparece. Como nunca paga más de lo justo ni cobra menos, no se gana comprando y revendiendo. Lo que paga va
+ * directo al monedero del dúo, con un tope al día.
  */
 public final class ForeignMerchant {
     /** Un lote: {@code count} unidades de {@code item} con su precio justo en Carins. */
@@ -38,10 +39,16 @@ public final class ForeignMerchant {
         return lots;
     }
 
-    /** Desventaja en % ahora mismo: 0 con mercado y comerciante en la aldea. */
+    /** Lo que cobra de más al comprarle, en %: 0 con mercado y comerciante en la aldea. */
     public int penalty(boolean villageMerchant) {
         CaricraftConfig.ForeignConfig foreign = config.company.foreign;
         return villageMerchant && foreign.villageMerchantRemovesPenalty ? 0 : Math.max(0, Math.min(90, foreign.penaltyPercent));
+    }
+
+    /** Lo que paga de menos al venderle, en %: 0 con mercado y comerciante en la aldea. */
+    public int sellPenalty(boolean villageMerchant) {
+        CaricraftConfig.ForeignConfig foreign = config.company.foreign;
+        return villageMerchant && foreign.villageMerchantRemovesPenalty ? 0 : Math.max(0, Math.min(90, foreign.sellPenaltyPercent));
     }
 
     /** Lo que cuesta comprarle un lote (redondeando hacia arriba). */

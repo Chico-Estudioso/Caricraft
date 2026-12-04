@@ -30,6 +30,7 @@ public record PhoneSnapshot(
         boolean cobblemonLoaded,
         boolean tipsEnabled,
         Boolean hudEnabled,
+        Boolean refillEnabled,
         ChallengeView challenge,
         MarketView market,
         CobbleverseView cobbleverse,
@@ -49,6 +50,7 @@ public record PhoneSnapshot(
         CommunalView communal,
         ForeignView foreign,
         XpBankView xpBank,
+        GravesView graves,
         List<String> partial) {
 
     /**
@@ -382,13 +384,25 @@ public record PhoneSnapshot(
     }
 
     /**
+     * App Lápidas: si el servidor las pone, si este jugador las tiene encendidas y sus lápidas (y las de su compañero de dúo si
+     * puede abrirlas), de la más nueva a la más vieja.
+     */
+    public record GravesView(boolean enabled, boolean on, boolean duoAccess, List<GraveEntryView> graves) {
+    }
+
+    /** Una lápida: de quién ({@code mine} si es del que mira), dónde, cuándo (epoch ms) y cuántos objetos guarda. */
+    public record GraveEntryView(String owner, boolean mine, String dimension, int x, int y, int z, long time, int items) {
+    }
+
+    /**
      * Mercader extranjero de la app Compañía.
      *
-     * @param penalty        desventaja en % ahora mismo (0 con el mercado y el comerciante de la aldea)
+     * @param penalty        lo que cobra de más al comprarle, en % (0 con el mercado y el comerciante de la aldea)
+     * @param sellPenalty    lo que paga de menos al venderle, en % (de serie 0: el precio justo)
      * @param villageMerchant la aldea tiene su mercado y un comerciante
      * @param room           Carins que aún paga hoy
      */
-    public record ForeignView(boolean enabled, int penalty, boolean villageMerchant, long room, long cap, List<ForeignLotView> lots) {
+    public record ForeignView(boolean enabled, int penalty, int sellPenalty, boolean villageMerchant, long room, long cap, List<ForeignLotView> lots) {
     }
 
     /** Un lote: unidades, lo que cuesta comprarlo, lo que paga por él y su precio justo. */
@@ -722,10 +736,17 @@ public record PhoneSnapshot(
      * @param position  su puesto esta semana (0 si aún no ha puntuado)
      * @param table     tabla de recompensas de todas las categorías
      */
+    /**
+     * Mini Liga. {@code winPurse}/{@code lossPurse}: bolsa de cada combate de la semana al ganar o perder. {@code training}: si
+     * hay zona de entrenamiento; {@code trainingTrainers}: todos los de la categoría; {@code trainingPaidLeft} de
+     * {@code trainingPaidPerDay}: combates de entrenamiento que aún pagan hoy, con {@code trainingWin}/{@code trainingLoss}.
+     */
     public record LeagueView(String tier, int maxLevel, String lock, List<String> lockArgs, int levelCap, boolean champions,
                              List<LeagueTrainerView> trainers, List<LeagueStandingView> standings, int position, int points,
                              int battlesLeft, int minTeam, List<LeagueMonView> team, LeagueRewardView pending, int lastRank,
-                             int totalWins, List<LeagueTierView> table) {
+                             int totalWins, List<LeagueTierView> table, LeagueRewardView winPurse, LeagueRewardView lossPurse,
+                             boolean training, List<LeagueTrainerView> trainingTrainers, int trainingPaidLeft, int trainingPaidPerDay,
+                             LeagueRewardView trainingWin, LeagueRewardView trainingLoss) {
     }
 
     public record LeagueTrainerView(String id, String character, String name, List<String> team, boolean beaten) {
@@ -770,11 +791,17 @@ public record PhoneSnapshot(
     }
 
     /**
-     * Entrenador personal: cada nivel cuesta {@code basePrice + nivel} Carins.
+     * Entrenador personal: cada nivel cuesta {@code basePrice + nivel} Carins; cada sesión de EV, {@code evPrice}.
      *
-     * @param cap level cap de RCT (0 si no hay)
+     * @param cap   level cap de RCT (0 si no hay)
+     * @param evs   EV de cada Pokémon del equipo (vacío si el entrenamiento de EV está apagado)
      */
-    public record TrainerView(long basePrice, int levelsLeft, int levelsPerDay, int cap) {
+    public record TrainerView(long basePrice, int levelsLeft, int levelsPerDay, int cap, boolean evEnabled, long evPrice, int evPerSession,
+                              int evSessionsLeft, int evSessionsPerDay, List<TrainerEvView> evs) {
+    }
+
+    /** EV de un Pokémon del equipo, en el orden vida, ataque, defensa, ataque especial, defensa especial y velocidad. */
+    public record TrainerEvView(String uuid, List<Integer> evs) {
     }
 
     /** Centro Pokémon de bolsillo ({@code null} si está desactivado). {@code readyAt}: hora del servidor. */
@@ -795,17 +822,24 @@ public record PhoneSnapshot(
     public record HuntTargetView(String kind, String value, int count, int progress, boolean done, long dollars, long carins) {
     }
 
-    /** Expediciones ({@code null} si están desactivadas). {@code away}: la que está en marcha, o {@code null}. */
-    public record ExpeditionView(List<DestinationView> destinations, List<Integer> hours, int perDay, int startedToday, List<AwayView> away,
+    /** Expediciones ({@code null} si están desactivadas). {@code away}: las que están en marcha. */
+    public record ExpeditionView(List<DestinationView> destinations, List<ExpTierView> tiers, int perDay, int startedToday, List<AwayView> away,
                                  int slots) {
     }
 
     public record DestinationView(String id, String icon, List<String> types, List<String> loot) {
     }
 
-    /** {@code endsAt}: hora del servidor a la que vuelve. */
-    public record AwayView(String species, List<String> aspects, boolean shiny, int level, String destination, int hours, long endsAt,
-                           boolean ready) {
+    /**
+     * Nivel de expedición: días de Minecraft, nivel mínimo del Pokémon, dinero que trae seguro (con un Pokémon de nivel
+     * 1 sin tipo afín) y tiradas de botín normales y raras.
+     */
+    public record ExpTierView(String id, int days, int minLevel, long dollars, long carins, int rolls, int rareRolls) {
+    }
+
+    /** {@code ticksLeft}: ticks de juego que le faltan al enviar el snapshot; {@code totalTicks}: lo que dura. */
+    public record AwayView(String species, List<String> aspects, boolean shiny, int level, String destination, int tier, int days,
+                           long ticksLeft, long totalTicks, boolean ready) {
     }
 
     /** Pokédex del dúo ({@code null} si está desactivada). */

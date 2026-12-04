@@ -54,6 +54,8 @@ public final class AppCatalog {
     public static final String MINTERS = "minters";
     /** Caritech 4: Gigaconstructor (fabrica gadgets y portabaterías y carga objetos; junto a una mesa de crafteo). */
     public static final String GIGACONSTRUCTOR = "gigaconstructor";
+    /** Lápidas del jugador: encenderlas o apagarlas y ver dónde están (gratis). */
+    public static final String GRAVES = "graves";
     /** Club de entrenadores del casino de la aldea (gratis; necesita CobbleCari, Compañía y Caritech). */
     public static final String CLUB = "club";
 
@@ -116,6 +118,9 @@ public final class AppCatalog {
         }
         if (config.savings.enabled) {
             catalog.register(app(SAVINGS, 300, "minecraft:decorated_pot", 0xFFE76F51));
+        }
+        if (config.graves.enabled) {
+            catalog.register(builtin(GRAVES, "caricraft:tombstone", 0xFF6B7280));
         }
         if (config.xpBank.enabled) {
             catalog.register(builtin(XP_BANK, "minecraft:experience_bottle", 0xFF7CB518));

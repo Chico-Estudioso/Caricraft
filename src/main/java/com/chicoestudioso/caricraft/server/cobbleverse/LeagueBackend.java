@@ -21,8 +21,8 @@ public interface LeagueBackend {
     record LeagueMon(String species, int level, int battleLevel, int stageMinLevel, boolean eligible) {
     }
 
-    /** Resultado de un combate de la liga. */
-    record Result(UUID player, String trainerId, boolean won, int survivors) {
+    /** Resultado de un combate de la liga. {@code forced}: se cortó a la fuerza (comando, error), no se jugó hasta el final. */
+    record Result(UUID player, String trainerId, boolean won, int survivors, boolean forced) {
     }
 
     /**
