@@ -115,6 +115,7 @@ public final class Workshop {
             Registry<Enchantment> registry = player.server.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
             List<Holder<Enchantment>> tableEnchantments = new ArrayList<>();
             registry.getTagOrEmpty(EnchantmentTags.IN_ENCHANTING_TABLE).forEach(tableEnchantments::add);
+            List<Holder<Enchantment>> specialEnchantments = specialEnchantments(registry, cfg);
             Inventory inventory = player.getInventory();
             for (int slot : slots()) {
                 ItemStack stack = inventory.getItem(slot);
@@ -124,6 +125,16 @@ public final class Workshop {
                 ItemEnchantments current = EnchantmentHelper.getEnchantmentsForCrafting(stack);
                 List<PhoneSnapshot.WorkshopOption> options = new ArrayList<>();
                 if (table != null) {
+                    // Primero los especiales (Reparación), que son los que más se buscan.
+                    for (Holder<Enchantment> holder : specialEnchantments) {
+                        Enchantment enchantment = holder.value();
+                        if (!canInfuse(stack, holder, current)) {
+                            continue;
+                        }
+                        options.add(new PhoneSnapshot.WorkshopOption(holder.getRegisteredName(), enchantment.getMaxLevel(),
+                                EnchantingRules.specialMaxLevelFor(enchantment.getMaxLevel(), shelves, cfg.specialShelves),
+                                enchantment.getAnvilCost(), current.getLevel(holder), true));
+                    }
                     for (Holder<Enchantment> holder : tableEnchantments) {
                         Enchantment enchantment = holder.value();
                         if (!canInfuse(stack, holder, current)) {
@@ -131,7 +142,7 @@ public final class Workshop {
                         }
                         options.add(new PhoneSnapshot.WorkshopOption(holder.getRegisteredName(), enchantment.getMaxLevel(),
                                 EnchantingRules.maxLevelFor(enchantment.getMaxLevel(), shelves), enchantment.getAnvilCost(),
-                                current.getLevel(holder)));
+                                current.getLevel(holder), false));
                     }
                 }
                 List<String> enchantments = new ArrayList<>();
@@ -152,7 +163,38 @@ public final class Workshop {
         }
         return new PhoneSnapshot.WorkshopView(true, cfg.range, table != null, shelves, grindstone != null, player.experienceLevel,
                 player.getInventory().countItem(Items.LAPIS_LAZULI), player.getInventory().countItem(Items.BOOK), cfg.costMultiplier,
-                cfg.lapis, player.isCreative(), items, lock);
+                cfg.lapis, player.isCreative(), items, lock, Math.max(1, cfg.specialCostMultiplier), specialShelves(cfg));
+    }
+
+    /**
+     * Encantamientos especiales de la configuración que existen y la mesa no da (los de la mesa ya salen como siempre). Nunca
+     * maldiciones.
+     */
+    static List<Holder<Enchantment>> specialEnchantments(Registry<Enchantment> registry, CaricraftConfig.WorkshopConfig cfg) {
+        List<Holder<Enchantment>> out = new ArrayList<>();
+        if (cfg.specialEnchantments == null) {
+            return out;
+        }
+        for (String id : cfg.specialEnchantments) {
+            ResourceLocation location = id == null ? null : ResourceLocation.tryParse(id.trim());
+            if (location == null) {
+                continue;
+            }
+            registry.getHolder(location).ifPresent(holder -> {
+                if (isSpecial(holder) && !out.contains(holder)) {
+                    out.add(holder);
+                }
+            });
+        }
+        return out;
+    }
+
+    private static boolean isSpecial(Holder<Enchantment> holder) {
+        return !holder.is(EnchantmentTags.IN_ENCHANTING_TABLE) && !holder.is(EnchantmentTags.CURSE);
+    }
+
+    private static int specialShelves(CaricraftConfig.WorkshopConfig cfg) {
+        return Math.max(0, Math.min(EnchantingRules.MAX_SHELVES, cfg.specialShelves));
     }
 
     private static int[] slots() {
@@ -216,22 +258,31 @@ public final class Workshop {
         }
         Optional<Holder.Reference<Enchantment>> found = enchantment(player, parts[0]);
         ItemStack stack = player.getInventory().getItem(slot);
-        if (found.isEmpty() || stack.isEmpty() || isPhone(stack) || !found.get().is(EnchantmentTags.IN_ENCHANTING_TABLE)) {
+        if (found.isEmpty() || stack.isEmpty() || isPhone(stack)) {
             return ActionResult.fail("workshop_stale");
         }
         Holder<Enchantment> holder = found.get();
+        boolean special = !holder.is(EnchantmentTags.IN_ENCHANTING_TABLE);
+        if (special && !specialEnchantments(player.server.registryAccess().registryOrThrow(Registries.ENCHANTMENT), cfg).contains(holder)) {
+            return ActionResult.fail("workshop_stale");
+        }
         Enchantment enchantment = holder.value();
         ItemEnchantments current = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         if (!canInfuse(stack, holder, current) || level <= current.getLevel(holder) || level > enchantment.getMaxLevel()) {
             return ActionResult.fail("workshop_cannot");
         }
         int shelves = shelves(player.level(), table);
-        if (level > EnchantingRules.maxLevelFor(enchantment.getMaxLevel(), shelves)) {
+        if (special && level > EnchantingRules.specialMaxLevelFor(enchantment.getMaxLevel(), shelves, specialShelves(cfg))) {
+            return ActionResult.fail("workshop_need_shelves_special", specialShelves(cfg));
+        }
+        if (!special && level > EnchantingRules.maxLevelFor(enchantment.getMaxLevel(), shelves)) {
             return ActionResult.fail("workshop_need_shelves", EnchantingRules.MAX_SHELVES);
         }
         int existing = (int) current.keySet().stream().filter(other -> !other.equals(holder)).count();
-        int cost = EnchantingRules.infuseCost(level, enchantment.getAnvilCost(), existing, cfg.costMultiplier);
-        int lapis = cfg.lapis ? EnchantingRules.lapisCost(level) : 0;
+        int cost = special
+                ? EnchantingRules.specialCost(level, enchantment.getAnvilCost(), existing, cfg.costMultiplier, cfg.specialCostMultiplier)
+                : EnchantingRules.infuseCost(level, enchantment.getAnvilCost(), existing, cfg.costMultiplier);
+        int lapis = !cfg.lapis ? 0 : special ? EnchantingRules.specialLapis(level, cfg.specialCostMultiplier) : EnchantingRules.lapisCost(level);
         boolean creative = player.isCreative();
         if (!creative && player.experienceLevel < cost) {
             return ActionResult.fail("workshop_need_xp", cost);

@@ -18,6 +18,14 @@
     },
     {
       "when": {
+        "north": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_side_both"
+      }
+    },
+    {
+      "when": {
         "north": "none"
       },
       "apply": {
@@ -39,6 +47,15 @@
       },
       "apply": {
         "model": "caricraft:block/battery_diamond_side_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_side_both",
         "y": 90
       }
     },
@@ -71,6 +88,15 @@
     },
     {
       "when": {
+        "south": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_side_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
         "south": "none"
       },
       "apply": {
@@ -93,6 +119,15 @@
       },
       "apply": {
         "model": "caricraft:block/battery_diamond_side_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_side_both",
         "y": 270
       }
     },
@@ -125,6 +160,15 @@
     },
     {
       "when": {
+        "up": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_top_both",
+        "x": 270
+      }
+    },
+    {
+      "when": {
         "up": "none"
       },
       "apply": {
@@ -147,6 +191,15 @@
       },
       "apply": {
         "model": "caricraft:block/battery_diamond_top_output",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_diamond_top_both",
         "x": 90
       }
     },

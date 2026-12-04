@@ -1760,7 +1760,7 @@
   "item.caricraft.cable_kit_gold": "Gold Cable Kit",
   "item.caricraft.cable_kit_diamond": "Diamond Cable Kit",
   "caricraft.caritech.tooltip.cable": "Carries up to %s E/t. Connects to other cables and to any machine with energy (other mods too).",
-  "caricraft.caritech.tooltip.battery": "Stores energy. Each face is an input (blue frame), an output (orange frame) or nothing: right-click a face with the wrench to change it. When placed, it outputs on the face looking at you and takes energy on the rest. It can have several outputs.",
+  "caricraft.caritech.tooltip.battery": "Stores energy. Each face is an input (blue frame), an output (orange frame), an input and output (green frame) or nothing: right-click a face with the wrench to change it. When placed, it outputs on the face looking at you and takes energy on the rest. With a green face on a cable network it stores what the generators have left over and gives what the machines are missing.",
   "caricraft.caritech.tooltip.solar_panel": "Generates by day if it sees the sky, most at noon and less in the rain.",
   "caricraft.caritech.tooltip.solar_panel_advanced": "Like the solar panel, but four times more.",
   "caricraft.caritech.tooltip.wind_turbine": "Rotor inside a duct: higher and more open means more energy (25 % up to Y 65; the maximum, 250 %, from Y 200). Even more in rain or storms.",
@@ -2931,6 +2931,8 @@
   "caricraft.ball_bag.menu.stored": "Stored: %s",
   "caricraft.ball_bag.menu.hint_shift": "Shift + click: a stack of 64 to your inventory",
   "caricraft.ball_bag.menu.hint_click": "Click: a stack to the cursor · Right-click: half",
+  "caricraft.blockhud.battery_face.both": "This face: input and output · %s outputs and %s inputs",
+  "caricraft.caritech.port.both": "input and output (green): on a cable network it stores the surplus and gives what is missing",
   "caricraft.result.foreign_not_sold": "The merchant buys %s but doesn't sell it: from other mods it only sells ingots and gems.",
   "caricraft.foreign.extra_hint": "It also buys %s minerals from other mods (ingots, ores, dusts, nuggets, blocks…) at an estimated price: they show up here when you carry them.",
   "caricraft.foreign.pays_estimated": "Pays ≈%s C",
@@ -2959,5 +2961,10 @@
   "caricraft.result.gps_no_compass": "Hold a compass so it can point to the biome.",
   "caricraft.result.gps_compass": "Your compass points to %s.",
   "caricraft.ledger.biome_gps": "Biome GPS",
-  "caricraft.phone.camp.gps_seconds": "%s s"
+  "caricraft.phone.camp.gps_seconds": "%s s",
+  "caricraft.workshop.special_tag": " · special",
+  "caricraft.workshop.level_cost_lapis": "%s · %s lvl · %s lapis",
+  "caricraft.workshop.level_shelves_special": "%s · %s bookshelves",
+  "caricraft.result.workshop_need_shelves_special": "Special enchantments (like Mending) need %s bookshelves around the table.",
+  "caricraft.workshop.special_help": "★ Specials: treasure enchantments the table doesn't give, like Mending. They need the table with every bookshelf and cost more experience and lapis."
 }

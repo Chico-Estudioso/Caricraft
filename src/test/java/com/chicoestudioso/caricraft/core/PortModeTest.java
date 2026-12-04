@@ -5,14 +5,29 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Caras de las baterías: el orden de la llave inglesa y cómo quedan las de antes. */
+/** Caras de las baterías: el orden de la llave inglesa, qué deja pasar cada una y cómo quedan las de antes. */
 class PortModeTest {
     @Test
-    void theWrenchCyclesInputOutputAndNothing() {
+    void theWrenchCyclesInputOutputBothAndNothing() {
         assertEquals(PortMode.OUTPUT, PortMode.INPUT.next());
-        assertEquals(PortMode.NONE, PortMode.OUTPUT.next());
+        assertEquals(PortMode.BOTH, PortMode.OUTPUT.next());
+        assertEquals(PortMode.NONE, PortMode.BOTH.next());
         assertEquals(PortMode.INPUT, PortMode.NONE.next());
+    }
+
+    @Test
+    void bothFacesTakeAndGiveEnergy() {
+        assertTrue(PortMode.BOTH.accepts());
+        assertTrue(PortMode.BOTH.gives());
+        assertTrue(PortMode.INPUT.accepts());
+        assertFalse(PortMode.INPUT.gives());
+        assertFalse(PortMode.OUTPUT.accepts());
+        assertTrue(PortMode.OUTPUT.gives());
+        assertFalse(PortMode.NONE.accepts());
+        assertFalse(PortMode.NONE.gives());
     }
 
     @Test

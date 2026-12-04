@@ -1798,7 +1798,7 @@
   "item.caricraft.cable_kit_gold": "Kit de cable de oro",
   "item.caricraft.cable_kit_diamond": "Kit de cable de diamante",
   "caricraft.caritech.tooltip.cable": "Lleva hasta %s E/t. Se conecta a otros cables y a cualquier máquina con energía (también de otros mods).",
-  "caricraft.caritech.tooltip.battery": "Guarda energía. Cada cara es de entrada (marco azul), de salida (marco naranja) o de nada: clic derecho con la llave inglesa en una cara la cambia. Al ponerla, sale por la cara que te mira y entra por las demás. Puede tener varias salidas.",
+  "caricraft.caritech.tooltip.battery": "Guarda energía. Cada cara es de entrada (marco azul), de salida (marco naranja), de entrada y salida (marco verde) o de nada: clic derecho con la llave inglesa en una cara la cambia. Al ponerla, sale por la cara que te mira y entra por las demás. Con una cara verde en una red de cables guarda lo que sobra de los generadores y da lo que falta a las máquinas.",
   "caricraft.caritech.tooltip.solar_panel": "Genera de día si ve el cielo, más a mediodía y menos con lluvia.",
   "caricraft.caritech.tooltip.solar_panel_advanced": "Como el panel solar, pero cuatro veces más.",
   "caricraft.caritech.tooltip.wind_turbine": "Rotor dentro de un tubo: más alto y más despejado, más energía (25 % hasta Y 65; el máximo, 250 %, desde Y 200). Con lluvia o tormenta, más aún.",
@@ -2970,6 +2970,8 @@
   "caricraft.ball_bag.menu.stored": "Guardadas: %s",
   "caricraft.ball_bag.menu.hint_shift": "Mayús + clic: un montón de 64 al inventario",
   "caricraft.ball_bag.menu.hint_click": "Clic: un montón al ratón · Clic derecho: medio",
+  "caricraft.blockhud.battery_face.both": "Esta cara: entrada y salida · %s salidas y %s entradas",
+  "caricraft.caritech.port.both": "entrada y salida (verde): en una red de cables guarda lo que sobra y da lo que falta",
   "caricraft.result.foreign_not_sold": "El mercader compra %s, pero no lo vende: de otros mods solo vende lingotes y gemas.",
   "caricraft.foreign.extra_hint": "También compra %s minerales de otros mods (lingotes, menas, polvos, pepitas, bloques…) a precio estimado: salen aquí cuando los llevas encima.",
   "caricraft.foreign.pays_estimated": "Paga ≈%s C",
@@ -2998,5 +3000,10 @@
   "caricraft.result.gps_no_compass": "Lleva una brújula en la mano para que apunte al bioma.",
   "caricraft.result.gps_compass": "Tu brújula apunta a %s.",
   "caricraft.ledger.biome_gps": "GPS de biomas",
-  "caricraft.phone.camp.gps_seconds": "%s s"
+  "caricraft.phone.camp.gps_seconds": "%s s",
+  "caricraft.workshop.special_tag": " · especial",
+  "caricraft.workshop.level_cost_lapis": "%s · %s niv. · %s lapis",
+  "caricraft.workshop.level_shelves_special": "%s · %s estanterías",
+  "caricraft.result.workshop_need_shelves_special": "Los encantamientos especiales (como Reparación) piden %s estanterías alrededor de la mesa.",
+  "caricraft.workshop.special_help": "★ Especiales: encantamientos de tesoro que la mesa no da, como Reparación. Piden la mesa con todas las estanterías y cuestan más experiencia y lapislázuli."
 }

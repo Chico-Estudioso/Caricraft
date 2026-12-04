@@ -9,6 +9,11 @@
 - **Mi brújula** convierte la brújula que llevas en la mano en una que apunta al bioma («Brújula: Jungla»).
 - Gratis por defecto; se configura en `camp.biomeGps`, `camp.biomeGpsRadius`, `camp.biomeGpsCooldownSeconds` y `camp.biomeGpsCost` (solo cobra si lo encuentra).
 
+**Reparación en el Infusor** (ver `docs/WORKSHOP.md`)
+- El Infusor de encantamientos da **Reparación** como encantamiento **especial** (★): en un objeto que la admita o en un libro, que pasa a ser un libro de Reparación.
+- Pide la mesa con las 15 estanterías y cuesta 4 veces lo normal: 18 niveles y 4 lapislázuli en un objeto limpio (hasta el tope de 30 si ya tiene encantamientos).
+- Configurable: `workshop.specialEnchantments` (se pueden añadir otros de tesoro o dejarla vacía), `workshop.specialCostMultiplier` y `workshop.specialShelves`. Las maldiciones nunca salen.
+
 **Minerales de otros mods en los mercaderes** (ver «Minerales de otros mods» en `docs/COMPANY.md`)
 - El mercader extranjero, el comerciante y el comprador de la aldea y el minero tratan ahora minerales de otros mods: el platino, el níquel o el uranio de Oritech y los de cualquier mod con las etiquetas comunes `c:` (lingotes, gemas, menas, en bruto, polvos, pepitas y bloques).
 - Precio estimado: una tabla de unos 70 materiales (platino 6 Carins el lingote, uranio 5, níquel 1,8…) por lo que vale cada forma. Los materiales desconocidos valen 2, más si son raros, y solo cuentan si se extraen (tienen mena o material en bruto).
@@ -30,6 +35,12 @@
 **Relleno de la mano** (ver `docs/REFILL.md`)
 - Al poner el último bloque de la mano (o gastar la última semilla, antorcha, bola de nieve, cohete…), el siguiente montón igual del inventario pasa solo a esa mano. Sale primero de la mochila y después de la barra rápida, y solo de montones exactamente iguales.
 - Funciona con las dos manos. Lo hace el servidor y viene encendido: cada jugador puede apagarlo en **Ajustes → Relleno de la mano**, y el servidor para todos con `refill.enabled`.
+
+**Baterías: entrada y salida en la misma red** (ver `docs/CARITECH.md`)
+- Arreglo: una batería con una entrada y una salida en la misma red de cables no se cargaba nunca (para no devolverse su propia energía, la red no la cargaba), así que parecía que la salida se llevaba lo mismo que recogía la entrada.
+- Modo de cara nuevo, **entrada y salida** (marco verde). La llave inglesa va entrada → salida → entrada y salida → nada.
+- En una red de cables, la red reparte según el papel de cada batería: lo de los generadores va primero a las máquinas y a las baterías que se cargan, lo que falta sale de las baterías que dan y lo que sobra lo guardan las baterías con entrada y salida en la red. Una batería así solo se carga con lo que sobra de los generadores, nunca con energía de otra batería.
+- Las baterías ya no empujan a los cables de Caritech (la red les pide lo que falta). Con cables y máquinas de otros mods siguen empujando por sus salidas.
 
 **Baterías con entrada y salida configurables** (ver `docs/CARITECH.md`)
 - Arreglo: las baterías parecían solo de entrada. La salida era solo la cara que miraba hacia quien la puso, la llave inglesa la giraba sin decir hacia dónde, y una batería cuyo cable volvía a ella podía cargarse con su propia energía.

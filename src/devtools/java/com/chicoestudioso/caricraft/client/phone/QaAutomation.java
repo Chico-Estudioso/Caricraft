@@ -1793,7 +1793,10 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> Minecraft.getInstance().stop());
     }
 
-    /** Taller (rol E): Infusor con estanterías, libros, límite por estanterías, clic derecho con el móvil y Desencantador. */
+    /**
+     * Taller (rol E): Infusor con estanterías, libros, Reparación como especial (libro y sin estanterías), límite por
+     * estanterías, clic derecho con el móvil y Desencantador.
+     */
     private void scriptWorkshop() {
         then(0, () -> {
             cmd("gamemode survival");
@@ -1802,10 +1805,10 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("gamerule doDaylightCycle false");
             cmd("tp @s 0 -60 0 -90 15");
             cmd("clear @s");
-            cmd("xp set @s 60 levels");
+            cmd("xp set @s 100 levels");
             cmd("give @s minecraft:diamond_sword");
             cmd("give @s minecraft:iron_pickaxe");
-            cmd("give @s minecraft:book 3");
+            cmd("give @s minecraft:book 4");
             cmd("give @s minecraft:lapis_lazuli 64");
             cmd("give @s minecraft:diamond_helmet[enchantments={levels:{\"minecraft:protection\":2,\"minecraft:unbreaking\":2}}]");
             cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:sharpness\":3,\"minecraft:mending\":1}}]");
@@ -1854,9 +1857,38 @@ public final class QaAutomation implements ClientModInitializer {
         then(30, () -> {
             logRecentNotices(1);
             log("TALLER libro: libros=" + itemCount("minecraft:book") + " encantados=" + enchants("minecraft:enchanted_book"));
-            // Sin estanterías, solo nivel I.
+            act(PhoneAction.REQUEST_SNAPSHOT, "");
+        });
+        // Reparación: especial, arriba de la lista del libro.
+        then(20, () -> {
+            for (var item : snap().workshop().items()) {
+                if (item.item().equals("minecraft:book") || item.item().equals("minecraft:iron_pickaxe")) {
+                    var first = item.options().isEmpty() ? null : item.options().get(0);
+                    log("TALLER " + item.item() + " primera opción: " + (first == null ? "ninguna" : first.id() + " especial=" + first.special()
+                            + " permitido=" + first.allowed()) + " especiales=" + item.options().stream().filter(o -> o.special()).count()
+                            + " multiplicador=" + snap().workshop().specialMultiplier() + " estanterías=" + snap().workshop().specialShelves());
+                }
+            }
+            phone().workshopSlot = slotOf("minecraft:book");
+        });
+        then(80, () -> phone().scrollTo(150));
+        shot("n02b_infusor_reparacion");
+        then(10, () -> {
+            log("TALLER antes de Reparación: xp=" + Minecraft.getInstance().player.experienceLevel + " lapis=" + itemCount("minecraft:lapis_lazuli"));
+            act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:book")), "minecraft:mending|1");
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER libro de Reparación: libros=" + itemCount("minecraft:book") + " encantados=" + enchants("minecraft:enchanted_book")
+                    + " xp=" + Minecraft.getInstance().player.experienceLevel + " lapis=" + itemCount("minecraft:lapis_lazuli"));
+            // Sin estanterías, solo nivel I y nada de especiales.
             cmd("fill 1 -60 -2 5 -59 2 minecraft:air");
             cmd("setblock 3 -60 0 minecraft:enchanting_table");
+        });
+        then(20, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:mending|1"));
+        then(30, () -> {
+            logRecentNotices(1);
+            log("TALLER pico tras Reparación sin estanterías: " + enchants("minecraft:iron_pickaxe"));
         });
         then(20, () -> act2(PhoneAction.WORKSHOP_INFUSE, String.valueOf(slotOf("minecraft:iron_pickaxe")), "minecraft:unbreaking|3"));
         then(30, () -> {
@@ -5793,8 +5825,9 @@ public final class QaAutomation implements ClientModInitializer {
 
     /**
      * Baterías (rol BT): una batería llena da energía por su salida a otra por un cable, la llave inglesa pone una segunda
-     * salida (dos baterías a la vez), cambia las caras en orden (entrada, salida, nada), las baterías de antes salen por su
-     * frente, y una batería cuyo cable vuelve a una de sus entradas no se alimenta a sí misma.
+     * salida (dos baterías a la vez), cambia las caras en orden (entrada, salida, entrada y salida, nada), las baterías de
+     * antes salen por su frente, una batería cuyo cable vuelve a una de sus entradas no se alimenta a sí misma, y una batería
+     * con entrada y salida en la misma red que unos paneles solares y una máquina guarda lo que sobra y da lo que falta.
      */
     private void scriptBatteries() {
         then(0, () -> {
@@ -5850,9 +5883,9 @@ public final class QaAutomation implements ClientModInitializer {
         energy("B (sigue subiendo)", 24, -60, 20);
         energy("C (ahora sube)", 20, -60, 24);
 
-        // La llave da la vuelta: entrada, salida, nada, entrada (cara de arriba de B).
+        // La llave da la vuelta: entrada, salida, entrada y salida, nada, entrada (cara de arriba de B).
         then(5, () -> cmd("tp @s 24.5 -60 17.5 0 30"));
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             final int n = i + 1;
             useAt(24, -60, 20, net.minecraft.core.Direction.UP);
             then(5, () -> logBattery("B tras " + n + " clic(s) arriba", 24, -60, 20));
@@ -5864,6 +5897,75 @@ public final class QaAutomation implements ClientModInitializer {
         then(60, () -> log("BT tras 3 s del bucle"));
         energy("E (baja: no se recarga sola)", 40, -60, 20);
         energy("F (sube)", 42, -60, 21);
+
+        // Red 1 (la de antes, como la pone el jugador): paneles, un procesador y una batería sin tocar cuya salida (norte)
+        // y una entrada (oeste) dan a la misma red. Red 2: dos baterías con una cara verde (entrada y salida), J2 ya cargada.
+        then(5, () -> {
+            cmd("tp @s 63.5 -58 46.5 0 30");
+            cmd("fill 60 -60 40 62 -60 40 caricraft:solar_panel_advanced");
+            cmd("fill 60 -60 41 65 -60 41 caricraft:cable_copper");
+            cmd("setblock 65 -60 40 caricraft:cable_copper");
+            cmd("setblock 66 -60 40 caricraft:cable_copper");
+            cmd("setblock 63 -60 42 caricraft:ore_processor");
+            cmd("setblock 66 -60 41 caricraft:battery_copper");
+            cmd("fill 60 -60 50 62 -60 50 caricraft:solar_panel_advanced");
+            cmd("fill 60 -60 51 65 -60 51 caricraft:cable_copper");
+            cmd("setblock 63 -60 52 caricraft:ore_processor");
+            cmd("setblock 66 -60 51 caricraft:battery_copper[west=both,north=none,south=none,east=none,up=none,down=none]{Ports:1b}");
+            cmd("setblock 64 -60 52 caricraft:battery_copper[north=both,west=none,south=none,east=none,up=none,down=none]{Energy:50000L,Ports:1b}");
+        });
+        then(10, () -> {
+            logBattery("H (sin tocar)", 66, -60, 41);
+            logBattery("J (verde al oeste)", 66, -60, 51);
+            logBattery("J2 (verde al norte)", 64, -60, 52);
+        });
+        then(400, () -> log("BT tras 20 s de sol: las maquinas primero y lo que sobra a las baterias"));
+        energy("procesador 1 (lleno, 20000)", 63, -60, 42);
+        energy("H (sube: guarda lo que sobra)", 66, -60, 41);
+        energy("procesador 2 (lleno, 20000)", 63, -60, 52);
+        energy("J (sube)", 66, -60, 51);
+        energy("J2 (sube desde 50000)", 64, -60, 52);
+        // Sin generadores (fuera los paneles, que guardan energía) y con las máquinas llenas: nada se mueve.
+        then(5, () -> {
+            cmd("time set 18000");
+            cmd("fill 60 -60 40 62 -60 40 minecraft:air");
+            cmd("fill 60 -60 50 62 -60 50 minecraft:air");
+        });
+        then(40, () -> log("BT de noche sin paneles"));
+        energy("H noche A", 66, -60, 41);
+        energy("J noche A", 66, -60, 51);
+        energy("J2 noche A", 64, -60, 52);
+        then(100, () -> log("BT 5 s despues: igual (no se devuelven su energia ni se la pasan)"));
+        energy("H noche B", 66, -60, 41);
+        energy("J noche B", 66, -60, 51);
+        energy("J2 noche B", 64, -60, 52);
+        // Procesadores vacíos: las baterías dan lo que falta.
+        then(5, () -> {
+            cmd("setblock 63 -60 42 minecraft:air");
+            cmd("setblock 63 -60 52 minecraft:air");
+        });
+        then(5, () -> {
+            cmd("setblock 63 -60 42 caricraft:ore_processor");
+            cmd("setblock 63 -60 52 caricraft:ore_processor");
+        });
+        then(100, () -> log("BT 5 s con los procesadores vacios"));
+        energy("procesador 1 (sube)", 63, -60, 42);
+        energy("H (baja lo mismo)", 66, -60, 41);
+        energy("procesador 2 (sube)", 63, -60, 52);
+        energy("J (baja)", 66, -60, 51);
+        energy("J2 (baja)", 64, -60, 52);
+        then(5, () -> {
+            cmd("time set 6000");
+            cmd("tp @s 68.5 -58 55.5 135 30");
+        });
+        then(30, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(65.0, -60, 51.5)));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("bt03_verdes");
+        then(5, () -> cmd("tp @s 64.5 -60 53.8 180 20"));
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(64.5, -59.5, 52.0)));
+        then(40, () -> logHud("J2 mirando su cara sur (nada)"));
 
         // HUD al mirar las caras de A.
         hold("air");
