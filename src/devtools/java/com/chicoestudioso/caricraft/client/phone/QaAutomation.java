@@ -5929,87 +5929,134 @@ public final class QaAutomation implements ClientModInitializer {
             mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
             logBag("al empezar");
         });
-        // 1. Coger las 64 Poké Balls y soltarlas encima de la mochila (clic izquierdo).
+        // 1. Coger las 64 Poké Balls y soltarlas encima de la mochila.
         then(10, () -> click(9, 0));
         then(5, () -> click(36, 0));
-        then(15, () -> logBag("tras soltar 64 Poke Ball encima (clic izquierdo)"));
-        // 2. Las Great Ball con clic derecho.
+        then(15, () -> logBag("tras soltar 64 Poke Ball encima"));
+        // 2. Clic derecho sobre la mochila con el ratón vacío: se abre su ventana de cofre.
+        then(5, () -> click(36, 1));
+        then(15, () -> logBag("tras clic derecho sobre la mochila en el inventario (se abre)"));
+        // En la ventana de la mochila: tipos 0-53; inventario N (9-35) = 45 + N; barra rápida K = 81 + K.
+        // 3. Mayús + clic en las Great Ball del inventario (inventario 10): se guardan.
+        then(5, () -> clickType(55, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE));
+        then(10, () -> logBag("tras Mayus + clic en las 10 Great Ball del inventario"));
+        // 4. «Guardar todas»: las 36 Poké Balls y las 3 Ultra Ball; la piedra se queda.
+        then(5, () -> button(0));
+        then(10, () -> logBag("tras Guardar todas"));
+        shot("pb01_abierta");
+        // 5. Mayús + clic en las Poké Balls (100): salen 64 al inventario; otra vez, las 36 que quedan y el tipo desaparece.
+        then(5, () -> clickType(0, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE));
+        then(10, () -> logBag("tras Mayus + clic en las Poke Ball (salen 64)"));
+        then(5, () -> clickType(0, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE));
+        then(10, () -> logBag("tras otro Mayus + clic (salen las 36 que quedaban)"));
+        // 6. Clic izquierdo en las Great Ball (ahora el primer tipo): al ratón; se devuelven con clic en un hueco vacío de arriba.
+        then(5, () -> click(0, 0));
+        then(10, () -> logBag("tras clic izquierdo en las Great Ball (al raton)"));
         then(5, () -> click(10, 0));
-        then(5, () -> click(36, 1));
-        then(15, () -> logBag("tras soltar 10 Great Ball encima (clic derecho)"));
-        // 3. La mochila en el ratón, por encima de las Ultra Ball y de las otras 36 Poké Balls; luego la piedra (no entra) y de vuelta a su sitio.
-        then(5, () -> click(36, 0));
-        then(5, () -> click(11, 0));
-        then(5, () -> click(13, 1));
-        then(15, () -> logBag("con la mochila en el raton por encima de Ultra Ball y Poke Ball"));
-        then(5, () -> click(14, 1));
-        then(10, () -> logBag("con la mochila en el raton sobre la piedra (no entra: se cambian)"));
-        then(5, () -> click(14, 0));
-        then(5, () -> click(36, 0));
-        then(15, () -> logBag("de vuelta en su sitio"));
-        // 4. Clic derecho sobre la mochila con el ratón vacío: sale un montón de la elegida; se deja en el hueco 12.
-        then(5, () -> click(36, 1));
-        then(10, () -> logBag("tras sacar un monton (en el raton)"));
-        then(5, () -> click(12, 0));
-        then(15, () -> logBag("montón dejado en el hueco 12"));
+        then(10, () -> logBag("tras devolverlas con clic en un hueco vacio de arriba"));
+        // 7. Clic derecho en las Ultra Ball (3, el primer tipo): medio montón (2) al ratón; se dejan en el inventario 20.
+        then(5, () -> click(0, 1));
+        then(10, () -> logBag("tras clic derecho en las Ultra Ball (medio monton)"));
+        then(5, () -> click(65, 0));
+        then(10, () -> logBag("Ultra Ball dejadas en el inventario 20"));
+        // 8. La mochila no se mueve: clic en su hueco (barra rápida 0) y tecla 1 sobre otro hueco.
+        then(5, () -> click(81, 0));
+        then(10, () -> logBag("tras clic en el hueco de la propia mochila (no se coge)"));
+        then(5, () -> clickType(60, 0, net.minecraft.world.inventory.ClickType.SWAP));
+        then(10, () -> logBag("tras tecla 1 sobre el inventario 15 (la mochila no se mueve)"));
+        // 9. Tecla 3 sobre las Great Ball (segundo tipo): un montón a la barra rápida 2 (la 1 es el CariPhone: ahí no se deja nada).
+        then(5, () -> clickType(1, 1, net.minecraft.world.inventory.ClickType.SWAP));
+        then(10, () -> logBag("tras tecla 2 sobre las Great Ball (el CariPhone no se toca)"));
+        then(5, () -> clickType(1, 2, net.minecraft.world.inventory.ClickType.SWAP));
+        then(10, () -> logBag("tras tecla 3 sobre las Great Ball (a la barra rapida 2)"));
         then(5, () -> {
             var a = (com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) menuScreen();
             double scale = Minecraft.getInstance().getWindow().getGuiScale();
-            moveMouse((a.caricraft$leftPos() + 8 + 8) * scale, (a.caricraft$topPos() + 142 + 8) * scale);
+            moveMouse((a.caricraft$leftPos() + 8 + 8) * scale, (a.caricraft$topPos() + 18 + 8) * scale);
         });
-        shot("pb01_mochila");
-        then(5, () -> cmd("data get entity @s Inventory[{Slot:0b}].components"));
-        then(10, () -> Minecraft.getInstance().setScreen(null));
+        shot("pb02_descripcion");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
 
-        // 5. Lanzar desde la mano, mirando al frente para que caiga lejos (si cae al lado, se recoge sola al momento).
-        then(10, () -> cmd("tp @s 0.5 -60 0.5 0 -5"));
+        // 10. Clic derecho con la mochila en la mano: se abre.
         then(10, () -> {
             Minecraft mc = Minecraft.getInstance();
+            mc.player.getInventory().selected = 0;
             mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
         });
-        then(2, () -> cmd("execute if entity @e[type=cobblemon:empty_pokeball] run say PB hay una bola lanzada en el aire"));
-        then(3, () -> logBag("justo tras lanzar una desde la mano"));
-        shot("pb02_lanzada");
-        // La bola cae y se queda en el suelo; al ir a por ella, vuelve a la mochila.
-        then(60, () -> cmd("execute if entity @e[type=minecraft:item] run say PB la bola fallada esta en el suelo"));
-        then(5, () -> cmd("tp @s @e[type=minecraft:item,limit=1,sort=nearest]"));
-        then(30, () -> logBag("tras recoger la bola fallada"));
+        then(15, () -> logBag("tras clic derecho con la mochila en la mano"));
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
 
-        // 6. Mayús + clic derecho cambia de tipo (dos veces).
-        then(5, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.options.keyShift.setDown(true);
-        });
-        then(10, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
-        });
-        then(10, () -> logBag("tras Mayus + clic derecho"));
-        shot("pb03_cambio");
-        then(5, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
-        });
-        then(10, () -> logBag("tras otro Mayus + clic derecho"));
-        then(5, () -> Minecraft.getInstance().options.keyShift.setDown(false));
-
-        // 7. Recoger del suelo: 5 Great Ball a los pies.
-        then(15, () -> cmd("summon minecraft:item ~ ~ ~ {Item:{id:\"cobblemon:great_ball\",count:5},PickupDelay:0}"));
+        // 11. Recoger del suelo: 5 Great Ball a los pies entran solas.
+        then(10, () -> cmd("summon minecraft:item ~ ~ ~ {Item:{id:\"cobblemon:great_ball\",count:5},PickupDelay:0}"));
         then(20, () -> logBag("tras recoger 5 Great Ball del suelo"));
 
-        // 8. Relleno de la mano: la última Poké Ball de la mano se lanza y sale un montón de la mochila.
+        // 12. Relleno de la mano: la última Poké Ball de la mano se lanza y sale un montón de la mochila.
         then(5, () -> {
-            cmd("item replace entity @s inventory.3 with minecraft:air");
-            cmd("item replace entity @s hotbar.1 with cobblemon:poke_ball 1");
-            Minecraft.getInstance().player.getInventory().selected = 1;
+            cmd("clear @s cobblemon:poke_ball");
+            cmd("give @s cobblemon:poke_ball 20");
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        });
+        then(10, () -> click(36, 1));
+        then(15, () -> button(0));
+        then(10, () -> {
+            logBag("20 Poke Ball guardadas de nuevo");
+            Minecraft.getInstance().player.closeContainer();
+        });
+        then(5, () -> {
+            cmd("tp @s 0.5 -60 0.5 0 -5");
+            cmd("item replace entity @s hotbar.2 with cobblemon:poke_ball 1");
+            Minecraft.getInstance().player.getInventory().selected = 2;
         });
         then(10, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
         });
         then(15, () -> logBag("tras lanzar la ultima Poke Ball de la mano (se rellena desde la mochila)"));
+
+        // 13. Más de 54 tipos: páginas. Poké Balls con nombres distintos cuentan como tipos distintos.
+        then(10, () -> {
+            cmd("kill @e[type=minecraft:item]");
+            cmd("kill @e[type=cobblemon:empty_pokeball]");
+            for (int i = 0; i < 30; i++) {
+                cmd("give @s cobblemon:poke_ball[minecraft:custom_name='\"T" + i + "\"'] 2");
+            }
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.getInventory().selected = 0;
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(15, () -> button(0));
+        then(10, () -> {
+            for (int i = 30; i < 60; i++) {
+                cmd("give @s cobblemon:poke_ball[minecraft:custom_name='\"T" + i + "\"'] 2");
+            }
+        });
+        then(15, () -> button(0));
+        then(15, () -> logBag("con mas de 54 tipos (pagina 1)"));
+        then(5, () -> button(2));
+        then(10, () -> logBag("tras pasar a la pagina 2"));
+        then(5, () -> moveMouse(0, 0));
+        shot("pb03_paginas");
+        then(5, () -> button(1));
+        then(10, () -> logBag("tras volver a la pagina 1"));
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        then(5, () -> cmd("data get entity @s Inventory[{Slot:0b}].components"));
         then(10, () -> log("PB fin"));
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void clickType(int menuSlot, int button, net.minecraft.world.inventory.ClickType type) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, menuSlot, button, type, mc.player);
+    }
+
+    private static void button(int id) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId, id);
     }
 
     private static void click(int menuSlot, int button) {
@@ -6027,19 +6074,33 @@ public final class QaAutomation implements ClientModInitializer {
             if (stack.getItem() instanceof com.chicoestudioso.caricraft.item.BallBagItem) {
                 var ledger = com.chicoestudioso.caricraft.item.BallBagData.get(stack);
                 text.append(" mochila[hueco ").append(slot).append("]=");
-                for (int i = 0; i < ledger.entries().size(); i++) {
+                for (int i = 0; i < ledger.entries().size() && i < 6; i++) {
                     var e = ledger.entries().get(i);
-                    text.append(i == ledger.selected() ? "*" : "").append(e.key().id().getPath()).append('x').append(e.count()).append(' ');
+                    text.append(e.key().id().getPath()).append('x').append(e.count()).append(' ');
+                }
+                if (ledger.types() > 6) {
+                    text.append("(+").append(ledger.types() - 6).append(" tipos) ");
                 }
             }
         }
-        for (int slot : new int[]{1, 9, 10, 11, 12, 13, 14}) {
+        for (int slot : new int[]{7, 8, 9, 10, 11, 12, 13, 14, 15, 20}) {
             var stack = inv.items.get(slot);
             text.append(" | ").append(slot).append('=').append(stack.isEmpty() ? "-" : stack.getCount() + " " + new ItemStackLike(stack).id());
         }
         var carried = mc.player.containerMenu.getCarried();
         text.append(" | raton=").append(carried.isEmpty() ? "-" : carried.getCount() + " " + new ItemStackLike(carried).id());
         text.append(" | mano=").append(inv.selected);
+        text.append(" | hotbar1=").append(inv.items.get(1).isEmpty() ? "-" : inv.items.get(1).getCount() + " " + new ItemStackLike(inv.items.get(1)).id());
+        text.append(" | hotbar2=").append(inv.items.get(2).isEmpty() ? "-" : inv.items.get(2).getCount() + " " + new ItemStackLike(inv.items.get(2)).id());
+        text.append(" | ventana=").append(mc.screen == null ? "-" : mc.screen.getClass().getSimpleName());
+        if (mc.player.containerMenu instanceof com.chicoestudioso.caricraft.menu.BallBagMenu menu) {
+            text.append(" | hueco_mochila=").append(menu.bagSlot()).append(" pagina=").append(menu.page() + 1).append('/').append(menu.pages())
+                    .append(" arriba=");
+            for (int i = 0; i < 4; i++) {
+                var shown = menu.getSlot(i).getItem();
+                text.append(shown.isEmpty() ? "-" : new ItemStackLike(shown).id() + "x" + menu.stored(shown)).append(' ');
+            }
+        }
         log(text.toString());
     }
 

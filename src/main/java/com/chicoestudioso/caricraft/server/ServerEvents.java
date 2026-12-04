@@ -43,6 +43,7 @@ public final class ServerEvents {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CaricraftServer.start(server);
             ChallengeManager.onServerStarted(CaricraftServer.get());
+            com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBankCheck.onServerStarted(CaricraftServer.get());
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(SaveBackups::onStopping);
         ServerLifecycleEvents.SERVER_STOPPING.register(com.chicoestudioso.caricraft.server.challenge.ChallengeSquads::clearAll);
@@ -53,6 +54,7 @@ public final class ServerEvents {
             com.chicoestudioso.caricraft.server.cobbleverse.ShinyAlerts.clear();
             com.chicoestudioso.caricraft.server.hud.BlockProbe.clear();
             com.chicoestudioso.caricraft.server.graves.PlayerGraves.clear();
+            com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBankCheck.clear();
             CaricraftServer.stop();
         });
 
@@ -217,6 +219,7 @@ public final class ServerEvents {
         com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.onJoin(mod, player);
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.sync(player, mod);
         com.chicoestudioso.caricraft.server.quests.QuestReminder.onJoin(player);
+        com.chicoestudioso.caricraft.integration.cobbledollars.CobbleDollarsBankCheck.onJoin(player);
         com.chicoestudioso.caricraft.server.hud.BlockProbe.sendState(mod, player);
         // Por si entra directamente en el Nether o en el End.
         com.chicoestudioso.caricraft.server.challenge.ChallengeTiers.check(mod, player);

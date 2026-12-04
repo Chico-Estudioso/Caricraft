@@ -4,7 +4,6 @@ import com.chicoestudioso.caricraft.CaricraftConstants;
 import com.chicoestudioso.caricraft.core.ballbag.BallLedger;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponentType;
@@ -74,9 +73,9 @@ public final class BallBagData {
             Codec.LONG.fieldOf("count").forGetter(Stored::count)
     ).apply(i, Stored::new));
 
+    /** Las mochilas de antes guardaban también {@code selected} (la bola elegida para lanzar): al leerlas se ignora. */
     public static final Codec<BallLedger<BallKey>> CODEC = RecordCodecBuilder.create(i -> i.group(
-            STORED_CODEC.listOf().optionalFieldOf("balls", List.of()).forGetter(BallBagData::toStored),
-            Codec.INT.optionalFieldOf("selected", 0).forGetter(BallLedger::selected)
+            STORED_CODEC.listOf().optionalFieldOf("balls", List.of()).forGetter(BallBagData::toStored)
     ).apply(i, BallBagData::fromStored));
 
     private static final StreamCodec<RegistryFriendlyByteBuf, Stored> STORED_STREAM_CODEC = StreamCodec.composite(
@@ -86,7 +85,6 @@ public final class BallBagData {
 
     public static final StreamCodec<RegistryFriendlyByteBuf, BallLedger<BallKey>> STREAM_CODEC = StreamCodec.composite(
             STORED_STREAM_CODEC.apply(ByteBufCodecs.list()), BallBagData::toStored,
-            ByteBufCodecs.VAR_INT.<ByteBuf>cast(), BallLedger::selected,
             BallBagData::fromStored);
 
     /** El componente: lo que hay en la mochila. */
@@ -127,7 +125,7 @@ public final class BallBagData {
         return ledger.entries().stream().map(e -> new Stored(e.key(), e.count())).toList();
     }
 
-    private static BallLedger<BallKey> fromStored(List<Stored> stored, int selected) {
-        return BallLedger.of(stored.stream().map(s -> new BallLedger.Entry<>(s.ball(), s.count())).toList(), selected);
+    private static BallLedger<BallKey> fromStored(List<Stored> stored) {
+        return BallLedger.of(stored.stream().map(s -> new BallLedger.Entry<>(s.ball(), s.count())).toList());
     }
 }
