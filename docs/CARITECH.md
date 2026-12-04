@@ -34,9 +34,20 @@ Todo está en la pestaña **Caritech** del modo creativo, se fabrica en la mesa 
 | Hierro | 1.000.000 E | 1.024 |
 | Diamante | 10.000.000 E | 16.384 |
 
-- Entra por cualquier lado **menos el frontal**, la cara con la **luz roja**, que es la salida y empuja a lo que tenga delante.
-- Al ponerla, la salida mira hacia ti. La **llave inglesa** la gira.
-- Una batería cuya salida da a una red no se carga desde esa misma red, para que no se pasen la energía en bucle.
+Cada una de sus **seis caras** se configura por separado, y se ve en el bloque por el marco de la cara:
+
+| Cara | Marco | Qué hace |
+|---|---|---|
+| **Entrada** | Azul | Recibe energía de cables, generadores, máquinas y otros mods |
+| **Salida** | Naranja | Empuja su energía a lo que tenga al lado: un cable, una máquina, otra batería o un bloque de otro mod |
+| **Nada** | Sin marco | Ni entra ni sale |
+
+- Al ponerla, la cara que mira hacia ti es la salida y las otras cinco son entradas.
+- **Clic derecho con la llave inglesa en una cara** la cambia: entrada → salida → nada → entrada. La barra de acción dice cómo ha quedado.
+- Puede tener **varias salidas** a la vez: reparten entre todas el máximo de la tabla (por ejemplo, la de diamante da 16.384 E/t en total, no por cara).
+- El **HUD de bloques** dice qué es la cara que miras y cuántas salidas y entradas tiene.
+- Una batería con alguna salida dando a una red no se carga desde esa misma red, aunque otra de sus caras también la toque: así no se pasa la energía a sí misma en bucle.
+- Las baterías que ya estaban puestas antes de esta versión salen por la cara que antes era su frente y entran por las demás; no hay que hacer nada.
 
 ## Generadores
 Todos guardan lo que generan (10.000 o 20.000 E) y lo empujan a los cables y máquinas de alrededor (hasta 4.096 E/t por lado). Clic derecho con la mano vacía dice cuánto generan ahora, lo guardado y las mejoras.
@@ -79,7 +90,7 @@ Lo que hace la eficiencia en cada generador:
 Quién admite qué: los generadores, velocidad, capacidad y eficiencia (y alcance el resonador y el rancho); las baterías, solo capacidad; el procesador de menas, el destilador y los hornos, velocidad, capacidad y eficiencia; el terminal del club, capacidad y eficiencia (gasta menos); la acuñadora, velocidad y capacidad (la eficiencia no, para no tocar la economía de Carins).
 
 ## Llave inglesa
-- **Clic derecho:** gira baterías (seis direcciones) y aerogeneradores, y muestra la información.
+- **Clic derecho:** en una batería cambia la cara que tocas (entrada, salida o nada); en un aerogenerador lo gira; en lo demás muestra la información.
 - **Mayús + clic derecho:** desmonta la máquina o el cable sin perder nada (vuelve con sus módulos; lo que haya dentro de un horno o un procesador cae al suelo).
 
 ## Recetas
@@ -383,6 +394,7 @@ Los precios de las apps salen en `prices` como el resto: `"mech_infuser": 800`, 
 ## Código
 - `core/energy`: `EnergyTier` (niveles), `UpgradeKind` (módulos) y `EnergyRules` (generación, módulos, altura del aerogenerador, alcance y reparto). Java puro con tests (`EnergyRulesTest`, `CaritechModulesTest`).
 - Caritech 5: `core/caritech` `FurnaceTier`, `FurnaceFunction` y `FurnaceRules` (velocidad, combustible, energía por objeto, generador y reparto entre líneas; tests en `CaritechModulesTest`). `block/CaritechFurnaceBlock`, `block/entity/CaritechFurnaceBlockEntity` (los tres modos, tolvas con `WorldlyContainer`, experiencia), `item/FurnaceKitItem` (mejorar en el sitio), `item/FurnaceModuleItem`, `menu/CaritechFurnaceMenu` y, en el cliente, `client/caritech/CaritechFurnaceScreen`.
+- Caras de las baterías: `core/energy/PortMode` (entrada, salida o nada; Java puro con tests en `PortModeTest`), `block/BatteryPort` (una propiedad del bloque por cara, que pinta el marco con un `multipart`) y `BatteryBlockEntity` (empuja por cada salida con el máximo repartido y pasa las baterías de antes a las caras nuevas, marca `Ports` en sus datos).
 - `block`: `CableBlock`, `BatteryBlock`, `GeneratorBlock` y sus variantes (`SolarPanelBlock`, `WindTurbineBlock`, `SculkResonatorBlock`) y `ModBlocks`.
 - `block/entity`: `MachineEnergy` (energía con capacidad variable, con transacciones de Fabric), `MachineBlockEntity`, `GeneratorBlockEntity` y uno por generador, `BatteryBlockEntity` y `ModBlockEntities` (que registra su energía en `EnergyStorage.SIDED`).
 - `server/caritech/CableNetworks`: redes de cables (se calculan al usarlas y se rehacen si cambia una conexión), su depósito y el reparto cada tick.

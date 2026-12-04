@@ -33,6 +33,8 @@ class StateCodecTest {
         f.state.profiles().get(f.bob).setPhoneSerial(4);
         f.state.profiles().get(f.bob).setTipsEnabled(false);
         f.state.profiles().get(f.bob).setHudEnabled(false);
+        f.state.profiles().get(f.bob).setGravesEnabled(false);
+        f.state.profiles().get(f.bob).setRefillEnabled(false);
         f.state.profiles().get(f.bob).setGigaEnergy(123_456);
         java.util.UUID lola = java.util.UUID.randomUUID();
         duo.company().club().restore(new java.util.ArrayList<>(java.util.List.of(
@@ -84,6 +86,8 @@ class StateCodecTest {
         assertEquals(4, loaded.profiles().get(f.bob).phoneSerial());
         assertFalse(loaded.profiles().get(f.bob).tipsEnabled());
         assertFalse(loaded.profiles().get(f.bob).hudEnabled());
+        assertFalse(loaded.profiles().get(f.bob).gravesEnabled(), "lápidas apagadas en su app");
+        assertFalse(loaded.profiles().get(f.bob).refillEnabled(), "relleno de la mano apagado en Ajustes");
         assertEquals(123_456L, loaded.profiles().get(f.bob).gigaEnergy(), "energía del Gigaconstructor");
         var club = loadedDuo.company().club();
         assertEquals(1, club.trainers().size());
@@ -96,6 +100,8 @@ class StateCodecTest {
         assertEquals(7, club.battles());
         assertTrue(loaded.profiles().get(f.alice).tipsEnabled(), "por defecto activados");
         assertTrue(loaded.profiles().get(f.alice).hudEnabled(), "el HUD viene encendido");
+        assertTrue(loaded.profiles().get(f.alice).gravesEnabled(), "las lápidas vienen encendidas");
+        assertTrue(loaded.profiles().get(f.alice).refillEnabled(), "el relleno de la mano viene encendido");
         assertTrue(loaded.profiles().get(f.bob).ownedCosmetics().contains("theme_sunset"));
         assertEquals(f.state.profiles().keySet(), loaded.profiles().keySet());
         assertEquals(f.state.parties().keySet(), loaded.parties().keySet());

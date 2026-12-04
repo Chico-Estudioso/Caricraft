@@ -102,6 +102,9 @@ public final class PhoneActionHandler {
                 case CV_LEAGUE_CHALLENGE -> payload.arg1().length() <= 64
                         ? com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.challenge(mod, player, payload.arg1()) : invalid();
                 case CV_LEAGUE_CLAIM -> com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.claim(mod, player);
+                case CV_LEAGUE_TRAIN -> payload.arg1().length() <= 64
+                        ? com.chicoestudioso.caricraft.server.cobbleverse.LeagueManager.train(mod, player, payload.arg1()) : invalid();
+                case GRAVES_TOGGLE -> com.chicoestudioso.caricraft.server.graves.PlayerGraves.toggle(mod, player);
                 case GIGA_OPEN -> com.chicoestudioso.caricraft.server.gadget.Gigaconstructor.open(mod, player);
                 case GADGET_SET -> payload.arg1().length() <= 16 && payload.arg2().length() <= 16
                         ? com.chicoestudioso.caricraft.server.gadget.GadgetService.set(player, payload.arg1(), payload.arg2()) : invalid();
@@ -149,6 +152,8 @@ public final class PhoneActionHandler {
                 case SAVINGS_DEPOSIT -> com.chicoestudioso.caricraft.server.savings.SavingsManager.deposit(mod, player, payload.arg1());
                 case SAVINGS_WITHDRAW -> com.chicoestudioso.caricraft.server.savings.SavingsManager.withdraw(mod, player, payload.arg1());
                 case CV_TRAIN -> com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.train(mod, player, payload.arg1());
+                case CV_TRAIN_EV -> com.chicoestudioso.caricraft.server.cobbleverse.DuoPokemonManager.trainEv(mod, player, payload.arg1(),
+                        payload.arg2());
                 case TOGGLE_SHINY_COMPASS -> {
                     var profile = core.onPlayerJoin(uuid, player.getGameProfile().getName());
                     profile.setShinyCompass(!profile.shinyCompass());
@@ -169,6 +174,15 @@ public final class PhoneActionHandler {
                     mod.markDirty();
                     com.chicoestudioso.caricraft.server.hud.BlockProbe.sendState(mod, player);
                     yield com.chicoestudioso.caricraft.core.ActionResult.ok(profile.hudEnabled() ? "hud_on" : "hud_off");
+                }
+                case TOGGLE_REFILL -> {
+                    if (!core.config().refill.enabled) {
+                        yield com.chicoestudioso.caricraft.core.ActionResult.fail("refill_disabled");
+                    }
+                    var profile = core.onPlayerJoin(uuid, player.getGameProfile().getName());
+                    profile.setRefillEnabled(!profile.refillEnabled());
+                    mod.markDirty();
+                    yield com.chicoestudioso.caricraft.core.ActionResult.ok(profile.refillEnabled() ? "refill_on" : "refill_off");
                 }
                 case MARKET_BUY -> validId(payload.arg1())
                         ? core.market().buy(state, uuid, payload.arg1(), (item, count) -> giveItem(player, item, count)) : invalid();

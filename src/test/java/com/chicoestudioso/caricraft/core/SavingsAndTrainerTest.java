@@ -107,6 +107,38 @@ class SavingsAndTrainerTest {
     }
 
     @Test
+    void evTrainingRespectsCobblemonLimitsDailySessionsAndPrice() {
+        TestFixture f = TestFixture.withMissions(List.of());
+        f.config.cobbleverse.enabled = true;
+        CobbleverseService cv = f.core.cobbleverse();
+        PlayerProfile profile = f.state.profiles().get(f.alice);
+        long day = cv.day();
+        List<Integer> fresh = List.of(0, 0, 0, 0, 0, 0);
+        assertEquals(12, cv.evGain(fresh, 1), "una sesión suma 12 EV");
+        assertEquals(252, CobbleverseService.evRoom(fresh, 5));
+        // Tope por estadística (252) y total (510).
+        assertEquals(4, cv.evGain(List.of(0, 248, 0, 0, 0, 0), 1));
+        assertEquals(0, cv.evGain(List.of(0, 252, 0, 0, 0, 0), 1));
+        assertEquals(6, cv.evGain(List.of(252, 252, 0, 0, 0, 0), 2), "510 - 504");
+        assertEquals(0, CobbleverseService.evRoom(List.of(1, 2), 0), "datos rotos: nada");
+        assertTrue(cv.canTrainEv(profile, day, fresh, 0, false, 20).success());
+        // Los EV no miran el level cap: un Pokémon en el cap sigue pudiendo entrenarlos.
+        assertEquals("caricraft.result.cv_train_ev_full", cv.canTrainEv(profile, day, List.of(0, 252, 0, 0, 0, 0), 1, false, 100).key());
+        assertEquals("caricraft.result.invalid_request", cv.canTrainEv(profile, day, fresh, 6, false, 100).key());
+        assertEquals("caricraft.result.insufficient_funds", cv.canTrainEv(profile, day, fresh, 0, false, 19).key());
+        assertEquals("caricraft.result.cv_train_battle", cv.canTrainEv(profile, day, fresh, 0, true, 100).key());
+        for (int i = 0; i < 12; i++) {
+            cv.recordEvTraining(profile, day);
+        }
+        assertEquals(0, cv.trainerEvSessionsLeft(profile, day));
+        assertEquals(5, cv.trainerLevelsLeft(profile, day), "las sesiones de EV no gastan niveles");
+        assertEquals("caricraft.result.cv_train_ev_limit", cv.canTrainEv(profile, day, fresh, 0, false, 100).key());
+        assertEquals(12, cv.trainerEvSessionsLeft(profile, day + 1), "al día siguiente vuelve a haber sesiones");
+        f.config.cobbleverse.trainerEvs = false;
+        assertEquals("caricraft.result.cv_disabled", cv.canTrainEv(profile, day + 1, fresh, 0, false, 100).key());
+    }
+
+    @Test
     void cobbleCentroUpgradesChangeHealExpeditionsAndAreBought() {
         TestFixture f = TestFixture.withMissions(List.of());
         f.config.cobbleverse.enabled = true;
@@ -129,8 +161,8 @@ class SavingsAndTrainerTest {
         assertEquals(3, ExpeditionService.slots(2));
         PlayerProfile profile = g.state.profiles().get(g.alice);
         long day = cv.day();
-        assertEquals("caricraft.result.cv_exp_busy", g.core.expeditions().canStart(profile, day, 1, 0, "cave", 1).key());
-        assertTrue(g.core.expeditions().canStart(profile, day, 1, 1, "cave", 1).success(), "con la mejora caben dos a la vez");
+        assertEquals("caricraft.result.cv_exp_busy", g.core.expeditions().canStart(profile, day, 1, 0, "cave", 0, 10).key());
+        assertTrue(g.core.expeditions().canStart(profile, day, 1, 1, "cave", 0, 10).success(), "con la mejora caben dos a la vez");
         assertEquals(4, g.core.expeditions().perDay(1));
     }
 }

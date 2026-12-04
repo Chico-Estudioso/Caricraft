@@ -85,7 +85,7 @@ public final class CobbleverseManager {
                 config.mysteryGift, service.giftAvailable(profile, day), service.nextDayAt(),
                 config.shop, offers, config.sellPokemon, party, service.salesToday(profile, day), service.maxSalesPerDay(),
                 config.wonderTrade, service.wondersLeft(profile, day), config.wonderTradesPerDay,
-                WonderTradeData.get(mod.server()).entries().size(), LAST_WONDER.get(player.getUUID()),
+                config.wonderFromPlayers ? WonderTradeData.get(mod.server()).entries().size() : -1, LAST_WONDER.get(player.getUUID()),
                 LuckManager.view(mod, player, profile, day), service.giftsLeft(profile, day), service.giftsPerDay(),
                 safe("heal", () -> DuoPokemonManager.healView(mod, player, profile)),
                 safe("hunt", () -> DuoPokemonManager.huntView(mod, partyOf)),
@@ -275,9 +275,11 @@ public final class CobbleverseManager {
         }
         Object received;
         WonderTradeData.Entry fromPool = null;
+        boolean fromPlayers = mod.core().config().cobbleverse.wonderFromPlayers;
         try {
-            int index = CobbleverseService.pickFromPool(pool.owners(), player.getUUID(),
-                    mod.core().config().cobbleverse.wonderPlayerChance, RANDOM);
+            // Sin Pokémon de otros jugadores, siempre sale uno de la pool grande y el enviado no se queda esperando.
+            int index = fromPlayers ? CobbleverseService.pickFromPool(pool.owners(), player.getUUID(),
+                    mod.core().config().cobbleverse.wonderPlayerChance, RANDOM) : -1;
             if (index >= 0) {
                 fromPool = pool.take(index);
                 received = backend.load(fromPool.pokemon(), registries);
@@ -288,8 +290,10 @@ public final class CobbleverseManager {
                         .orElseGet(() -> backend.randomSpecies(RANDOM));
                 received = backend.create(species, level, RANDOM.nextDouble() < service.wonderShinyChance(), 2, List.of());
             }
-            pool.add(new WonderTradeData.Entry(player.getUUID(), player.getGameProfile().getName(), System.currentTimeMillis(),
-                    backend.save(taken.get(), registries)), mod.core().config().cobbleverse.wonderPoolSize);
+            if (fromPlayers) {
+                pool.add(new WonderTradeData.Entry(player.getUUID(), player.getGameProfile().getName(), System.currentTimeMillis(),
+                        backend.save(taken.get(), registries)), mod.core().config().cobbleverse.wonderPoolSize);
+            }
             backend.restore(player, received);
         } catch (RuntimeException e) {
             backend.restore(player, taken.get());

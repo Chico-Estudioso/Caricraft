@@ -6,6 +6,7 @@ import com.chicoestudioso.caricraft.block.ModBlocks;
 import com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.MachineEnergy;
 import com.chicoestudioso.caricraft.core.energy.EnergyRules;
+import com.chicoestudioso.caricraft.core.energy.PortMode;
 import com.chicoestudioso.caricraft.core.hud.FlowAverage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -76,6 +77,10 @@ public final class CableNetworks {
     record Endpoint(BlockApiCache<EnergyStorage, Direction> cache, Direction side) {
     }
 
+    /** Algo que no es cable al lado de la red, y la cara por la que la toca. */
+    private record Touch(BlockPos pos, Direction side) {
+    }
+
     public static void register() {
         EnergyStorage.SIDED.registerForBlocks((world, pos, state, be, side) -> world instanceof ServerLevel level ? network(level, pos).buffer : null,
                 ModBlocks.CABLE_COPPER, ModBlocks.CABLE_IRON, ModBlocks.CABLE_GOLD, ModBlocks.CABLE_DIAMOND);
@@ -116,6 +121,7 @@ public final class CableNetworks {
 
     private static Network build(ServerLevel level, BlockPos start) {
         Network network = new Network();
+        List<Touch> touching = new ArrayList<>();
         Deque<BlockPos> queue = new ArrayDeque<>();
         queue.add(start);
         network.cables.add(start);
@@ -135,9 +141,15 @@ public final class CableNetworks {
                     if (network.cables.add(next)) {
                         queue.add(next);
                     }
-                } else if (!skip(level, next, network)) {
-                    network.endpoints.add(new Endpoint(BlockApiCache.create(EnergyStorage.SIDED, level, next), side.getOpposite()));
+                } else {
+                    touching.add(new Touch(next, side.getOpposite()));
                 }
+            }
+        }
+        // Las máquinas que toca la red, una vez se conocen todos sus cables (para saber si una batería la alimenta).
+        for (Touch touch : touching) {
+            if (!skip(level, touch.pos(), network)) {
+                network.endpoints.add(new Endpoint(BlockApiCache.create(EnergyStorage.SIDED, level, touch.pos()), touch.side()));
             }
         }
         if (network.rate == Long.MAX_VALUE) {
@@ -149,11 +161,18 @@ public final class CableNetworks {
         return network;
     }
 
-    /** Una batería cuya salida da a esta red no se carga desde ella (si no, se pasarían la energía una a otra). */
+    /**
+     * Una batería con alguna salida a esta red no se carga desde ella: si no, se devolvería su propia energía en vez de dársela
+     * a las máquinas.
+     */
     private static boolean skip(ServerLevel level, BlockPos pos, Network network) {
         if (level.getBlockEntity(pos) instanceof BatteryBlockEntity) {
             BlockState state = level.getBlockState(pos);
-            return state.hasProperty(BatteryBlock.FACING) && network.cables.contains(pos.relative(state.getValue(BatteryBlock.FACING)));
+            for (Direction side : Direction.values()) {
+                if (BatteryBlock.mode(state, side) == PortMode.OUTPUT && network.cables.contains(pos.relative(side))) {
+                    return true;
+                }
+            }
         }
         return false;
     }

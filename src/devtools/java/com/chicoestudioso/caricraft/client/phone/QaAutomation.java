@@ -128,6 +128,16 @@ public final class QaAutomation implements ClientModInitializer {
             scriptBlockHud();
         } else if ("HF".equals(role)) {
             scriptFurnaces();
+        } else if ("AV".equals(role)) {
+            scriptAnvil();
+        } else if ("GR".equals(role)) {
+            scriptGraves();
+        } else if ("BT".equals(role)) {
+            scriptBatteries();
+        } else if ("RF".equals(role)) {
+            scriptRefill();
+        } else if ("CD".equals(role)) {
+            scriptCobbleBank();
         } else {
             scriptB();
         }
@@ -1176,8 +1186,8 @@ public final class QaAutomation implements ClientModInitializer {
         shot("d08_expedicion_elegir");
         then(5, () -> {
             var geodude = snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("geodude")).findFirst().orElseThrow();
-            log("EXP mando " + geodude.species() + " nv." + geodude.level() + " a la cueva 4 h; ₽" + snap().cobbleverse().cobbleDollars());
-            cc().send(PhoneAction.CV_EXP_START, "cave:4", geodude.uuid());
+            log("EXP mando " + geodude.species() + " nv." + geodude.level() + " a la cueva (paseo, 1 día); ₽" + snap().cobbleverse().cobbleDollars());
+            cc().send(PhoneAction.CV_EXP_START, "cave:0", geodude.uuid());
         });
         then(45, () -> {
             logRecentNotices(1);
@@ -1196,7 +1206,7 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(45, () -> {
             logRecentNotices(1);
-            log("EXP recogida: ₽" + snap().cobbleverse().cobbleDollars() + " equipo=" + snap().cobbleverse().party().size()
+            log("EXP recogida: ₽" + snap().cobbleverse().cobbleDollars() + " monedero=" + snap().balance() + " equipo=" + snap().cobbleverse().party().size()
                     + " hoy=" + snap().cobbleverse().expedition().startedToday());
         });
         shot("d11_expedicion_recogida");
@@ -1499,12 +1509,12 @@ public final class QaAutomation implements ClientModInitializer {
         then(5, () -> {
             cc().select(CobbleCentroScreen.Tab.EXPEDITION);
             var geodude = snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("geodude")).findFirst().orElseThrow();
-            cc().send(PhoneAction.CV_EXP_START, "cave:1", geodude.uuid());
+            cc().send(PhoneAction.CV_EXP_START, "cave:0", geodude.uuid());
         });
         then(30, () -> {
             logRecentNotices(1);
             var magikarp = snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("magikarp")).findFirst().orElseThrow();
-            cc().send(PhoneAction.CV_EXP_START, "coast:1", magikarp.uuid());
+            cc().send(PhoneAction.CV_EXP_START, "coast:0", magikarp.uuid());
         });
         then(40, () -> {
             logRecentNotices(1);
@@ -3382,7 +3392,7 @@ public final class QaAutomation implements ClientModInitializer {
         // Llave inglesa: girar la batería.
         then(10, () -> holdHotbar("caricraft:wrench"));
         then(10, () -> useOn(3, -60, 3, net.minecraft.core.Direction.UP));
-        then(20, () -> cmd("execute unless block 3 -60 3 caricraft:battery_copper[facing=east] run say batería girada"));
+        then(20, () -> cmd("execute if block 3 -60 3 caricraft:battery_copper[up=output] run say cara de arriba de la batería: salida"));
         // Kit de cable de hierro sobre la línea de cobre.
         then(10, () -> holdHotbar("caricraft:cable_kit_iron"));
         then(10, () -> useOn(-2, -60, 3, net.minecraft.core.Direction.UP));
@@ -5220,6 +5230,135 @@ public final class QaAutomation implements ClientModInitializer {
                 + " rate=" + info.rate() + " detalle=" + info.detail().key() + " " + info.detail().args()));
     }
 
+    /**
+     * Yunque (rol AV): encantamientos por encima del máximo. Fortuna III + III → IV por 30, IV + IV → V por 35, Eficiencia
+     * IX + IX → X por 50 (sin «¡Demasiado caro!»), un pico con Fortuna V no baja con un libro de Fortuna III, y por debajo
+     * del máximo manda Minecraft (Fortuna II + II → III).
+     */
+    private void scriptAnvil() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule fallDamage false");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("tp @s 0 -60 0 -90 15");
+            cmd("clear @s");
+            cmd("xp set @s 200 levels");
+            cmd("setblock 2 -60 0 minecraft:anvil");
+            for (int i = 0; i < 2; i++) {
+                cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:fortune\":3}}]");
+            }
+        });
+        anvilStep("III+III", "av01_fortuna_3_3", "fortune", 3);
+        then(5, () -> {
+            for (int i = 0; i < 2; i++) {
+                cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:fortune\":4}}]");
+            }
+        });
+        anvilStep("IV+IV", "av02_fortuna_4_4", "fortune", 4);
+        then(5, () -> {
+            for (int i = 0; i < 2; i++) {
+                cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:efficiency\":9}}]");
+            }
+        });
+        anvilStep("Eficiencia IX+IX", "av03_eficiencia_9_9", "efficiency", 9);
+        then(5, () -> {
+            cmd("give @s minecraft:diamond_pickaxe[enchantments={levels:{\"minecraft:fortune\":5}}]");
+            cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:fortune\":3,\"minecraft:unbreaking\":3}}]");
+        });
+        then(20, this::openAnvil);
+        then(20, () -> {
+            anvilInput("minecraft:diamond_pickaxe", 0, null);
+            anvilInput("minecraft:enchanted_book", 3, "unbreaking");
+        });
+        then(30, () -> logAnvil("pico Fortuna V + libro Fortuna III e Irrompibilidad III"));
+        shot("av04_pico_fortuna_5");
+        then(10, this::takeAnvilResult);
+        then(20, () -> {
+            Minecraft.getInstance().setScreen(null);
+            log("YUNQUE pico: " + enchants("minecraft:diamond_pickaxe"));
+            for (int i = 0; i < 2; i++) {
+                cmd("give @s minecraft:enchanted_book[stored_enchantments={levels:{\"minecraft:fortune\":2}}]");
+            }
+        });
+        anvilStep("II+II (Minecraft)", "av05_fortuna_2_2", "fortune", 2);
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Junta en el yunque los dos libros con {@code enchantment} a {@code level}, apunta coste y resultado, y lo recoge. */
+    private void anvilStep(String label, String shotName, String enchantment, int level) {
+        then(20, this::openAnvil);
+        then(20, () -> {
+            anvilInput("minecraft:enchanted_book", level, enchantment);
+            anvilInput("minecraft:enchanted_book", level, enchantment);
+        });
+        then(30, () -> logAnvil(label));
+        shot(shotName);
+        then(10, this::takeAnvilResult);
+        then(20, () -> {
+            Minecraft.getInstance().setScreen(null);
+            log("YUNQUE tras " + label + ": libros=" + enchants("minecraft:enchanted_book") + " xp=" + Minecraft.getInstance().player.experienceLevel);
+        });
+    }
+
+    private void openAnvil() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.setScreen(null);
+        mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(2.5, -59.5, 0.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(2, -60, 0), false));
+    }
+
+    /** Mueve con mayúsculas al yunque el primer objeto del inventario con ese id (y ese encantamiento a ese nivel, si se da). */
+    private void anvilInput(String itemId, int level, String enchantment) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu menu)) {
+            log("YUNQUE no está abierto: " + mc.player.containerMenu.getClass().getSimpleName());
+            return;
+        }
+        for (net.minecraft.world.inventory.Slot slot : menu.slots) {
+            if (!(slot.container instanceof net.minecraft.world.entity.player.Inventory) || !slot.hasItem()) {
+                continue;
+            }
+            var stack = slot.getItem();
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(itemId)) {
+                continue;
+            }
+            if (enchantment != null) {
+                var e = net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(stack);
+                boolean match = e.entrySet().stream().anyMatch(en -> en.getKey().getRegisteredName().equals("minecraft:" + enchantment)
+                        && en.getIntValue() == level);
+                if (!match) {
+                    continue;
+                }
+            }
+            mc.gameMode.handleInventoryMouseClick(menu.containerId, slot.index, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+            return;
+        }
+        log("YUNQUE no encuentro " + itemId + (enchantment == null ? "" : " " + enchantment + "=" + level));
+    }
+
+    private void logAnvil(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!(mc.player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu menu)) {
+            log("YUNQUE " + label + ": no está abierto");
+            return;
+        }
+        var result = menu.getSlot(2).getItem();
+        StringBuilder sb = new StringBuilder();
+        for (var entry : net.minecraft.world.item.enchantment.EnchantmentHelper.getEnchantmentsForCrafting(result).entrySet()) {
+            sb.append(entry.getKey().getRegisteredName().replace("minecraft:", "")).append("=").append(entry.getIntValue()).append(" ");
+        }
+        log("YUNQUE " + label + ": coste=" + menu.getCost() + " resultado=" + (result.isEmpty() ? "(vacío)" : "[" + sb.toString().trim() + "]")
+                + " xp=" + mc.player.experienceLevel);
+    }
+
+    private void takeAnvilResult() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player.containerMenu instanceof net.minecraft.world.inventory.AnvilMenu menu && menu.getSlot(2).hasItem()) {
+            mc.gameMode.handleInventoryMouseClick(menu.containerId, 2, 0, net.minecraft.world.inventory.ClickType.QUICK_MOVE, mc.player);
+        }
+    }
+
     private void scriptFurnaces() {
         then(0, () -> {
             cmd("gamemode creative");
@@ -5565,5 +5704,408 @@ public final class QaAutomation implements ClientModInitializer {
         shot("cb05_cerrado");
         then(10, () -> log("CB fin"));
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ baterías con caras configurables
+
+    /**
+     * Baterías (rol BT): una batería llena da energía por su salida a otra por un cable, la llave inglesa pone una segunda
+     * salida (dos baterías a la vez), cambia las caras en orden (entrada, salida, nada), las baterías de antes salen por su
+     * frente, y una batería cuyo cable vuelve a una de sus entradas no se alimenta a sí misma.
+     */
+    private void scriptBatteries() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("tp @s 30.5 -60 14.5 0 30");
+            cmd("clear @s");
+            // A: llena, sale por el este hacia B por un cable.
+            cmd("setblock 20 -60 20 caricraft:battery_diamond[north=input,east=output]{Energy:5000000L,Ports:1b}");
+            cmd("fill 21 -60 20 23 -60 20 caricraft:cable_iron");
+            cmd("setblock 24 -60 20 caricraft:battery_copper");
+            // Cable al sur de A hacia C (de momento la cara sur de A es entrada).
+            cmd("fill 20 -60 21 20 -60 23 caricraft:cable_iron");
+            cmd("setblock 20 -60 24 caricraft:battery_copper[north=input,south=output]");
+            // Baterías de antes: con energía y sin la marca de caras, y sin nada.
+            cmd("setblock 28 -60 20 caricraft:battery_iron[facing=east]{Energy:1000000L}");
+            cmd("setblock 30 -60 20 caricraft:battery_iron[facing=west]");
+            // E: su cable sale por el este y vuelve a su cara sur (entrada); F se alimenta de ese cable.
+            cmd("setblock 40 -60 20 caricraft:battery_iron[north=input,east=output]{Energy:1000000L,Ports:1b}");
+            cmd("setblock 41 -60 20 caricraft:cable_iron");
+            cmd("setblock 41 -60 21 caricraft:cable_iron");
+            cmd("setblock 40 -60 21 caricraft:cable_iron");
+            cmd("setblock 42 -60 21 caricraft:battery_copper");
+        });
+        then(20, () -> {
+            logBattery("A", 20, -60, 20);
+            logBattery("B", 24, -60, 20);
+            logBattery("C", 20, -60, 24);
+            logBattery("antigua con energia (miraba al este)", 28, -60, 20);
+            logBattery("antigua sin nada (miraba al oeste)", 30, -60, 20);
+            logBattery("E", 40, -60, 20);
+        });
+        energy("A al empezar", 20, -60, 20);
+        energy("B al empezar", 24, -60, 20);
+        energy("C al empezar", 20, -60, 24);
+        then(100, () -> log("BT tras 5 s con una salida"));
+        energy("A", 20, -60, 20);
+        energy("B (debe subir)", 24, -60, 20);
+        energy("C (sigue a 0: la cara sur de A es entrada)", 20, -60, 24);
+
+        // Segunda salida con la llave: cara sur de A, de entrada a salida.
+        then(5, () -> cmd("tp @s 20.5 -60 17.5 0 30"));
+        hold("caricraft:wrench");
+        useAt(20, -60, 20, net.minecraft.core.Direction.SOUTH);
+        then(10, () -> {
+            logBattery("A tras la llave en la cara sur", 20, -60, 20);
+            log("BT barra de accion: " + overlay());
+        });
+        then(100, () -> log("BT tras 5 s con dos salidas"));
+        energy("A", 20, -60, 20);
+        energy("B (sigue subiendo)", 24, -60, 20);
+        energy("C (ahora sube)", 20, -60, 24);
+
+        // La llave da la vuelta: entrada, salida, nada, entrada (cara de arriba de B).
+        then(5, () -> cmd("tp @s 24.5 -60 17.5 0 30"));
+        for (int i = 0; i < 3; i++) {
+            final int n = i + 1;
+            useAt(24, -60, 20, net.minecraft.core.Direction.UP);
+            then(5, () -> logBattery("B tras " + n + " clic(s) arriba", 24, -60, 20));
+        }
+
+        // Batería que no se alimenta a sí misma; F sí recibe.
+        energy("E al empezar el bucle", 40, -60, 20);
+        energy("F al empezar el bucle", 42, -60, 21);
+        then(60, () -> log("BT tras 3 s del bucle"));
+        energy("E (baja: no se recarga sola)", 40, -60, 20);
+        energy("F (sube)", 42, -60, 21);
+
+        // HUD al mirar las caras de A.
+        hold("air");
+        then(5, () -> cmd("tp @s 20.5 -60 16.5 0 20"));
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(20.5, -59.5, 20.0)));
+        then(40, () -> logHud("A mirando su cara norte (entrada)"));
+        then(5, () -> cmd("tp @s 22.5 -60 17.5 0 20"));
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(21.0, -59.2, 20.1)));
+        then(40, () -> logHud("A mirando su cara este (salida)"));
+
+        // Fotos: las caras con su marco (azul entrada, naranja salida).
+        then(5, () -> cmd("tp @s 25.5 -58 16.5 135 30"));
+        then(30, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(21.5, -60, 21.5)));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("bt01_caras");
+        then(5, () -> cmd("tp @s 33.5 -58 24.5 180 30"));
+        then(30, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(29.5, -60, 20.5)));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("bt02_antiguas");
+        then(10, () -> log("BT fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void logBattery(String label, int x, int y, int z) {
+        var state = Minecraft.getInstance().level.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
+        StringBuilder faces = new StringBuilder();
+        if (state.getBlock() instanceof com.chicoestudioso.caricraft.block.BatteryBlock) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                faces.append(d.getSerializedName()).append('=').append(com.chicoestudioso.caricraft.block.BatteryBlock.mode(state, d)).append(' ');
+            }
+        }
+        log("BT " + label + " " + state.getBlock().getDescriptionId() + " caras: " + faces);
+    }
+
+    // ------------------------------------------------------------------ relleno de la mano
+
+    /**
+     * Relleno de la mano (rol RF): al poner la última piedra de la mano llega el montón de la mochila (antes que el de la
+     * barra rápida); una piedra con nombre no se rellena con piedra normal; apagado en Ajustes no rellena; la mano secundaria
+     * con antorchas y una bola de nieve lanzada también se rellenan.
+     */
+    private void scriptRefill() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("tp @s 0.5 -60 0.5 0 40");
+            cmd("clear @s");
+        });
+        then(10, () -> {
+            cmd("item replace entity @s hotbar.0 with minecraft:stone 2");
+            cmd("item replace entity @s hotbar.4 with minecraft:stone 64");
+            cmd("item replace entity @s inventory.11 with minecraft:stone 64");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        then(20, () -> logRefill("al empezar"));
+        then(5, () -> useOn(0, -61, 2, net.minecraft.core.Direction.UP));
+        then(20, () -> logRefill("tras poner 1 piedra (queda 1 en la mano)"));
+        then(5, () -> useOn(1, -61, 2, net.minecraft.core.Direction.UP));
+        then(20, () -> logRefill("tras poner la ultima: la mano trae las 64 del hueco 20 y el 4 sigue igual"));
+
+        // Piedra con nombre: no se mezcla con la normal.
+        then(5, () -> cmd("item replace entity @s hotbar.0 with minecraft:stone[custom_name='\"Piedra rara\"'] 1"));
+        then(10, () -> useOn(2, -61, 2, net.minecraft.core.Direction.UP));
+        then(20, () -> logRefill("tras poner la piedra con nombre: la mano se queda vacia"));
+
+        // Apagado en Ajustes.
+        then(5, () -> act(PhoneAction.TOGGLE_REFILL, ""));
+        then(20, () -> logRecentNotices(1));
+        then(5, () -> cmd("item replace entity @s hotbar.0 with minecraft:stone 1"));
+        then(10, () -> useOn(3, -61, 2, net.minecraft.core.Direction.UP));
+        then(20, () -> logRefill("apagado: la mano se queda vacia y el hueco 4 sigue con 64"));
+        then(5, () -> act(PhoneAction.TOGGLE_REFILL, ""));
+        then(20, () -> logRecentNotices(1));
+
+        // Mano secundaria: antorchas.
+        then(5, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 1;
+            cmd("item replace entity @s weapon.offhand with minecraft:torch 1");
+            cmd("item replace entity @s inventory.0 with minecraft:torch 16");
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    new net.minecraft.world.phys.Vec3(0.5, -60, 3.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(0, -61, 3), false));
+        });
+        then(20, () -> logRefill("tras poner la ultima antorcha con la mano secundaria"));
+
+        // Bola de nieve lanzada (usar en el aire).
+        then(5, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 2;
+            cmd("item replace entity @s hotbar.2 with minecraft:snowball 1");
+            cmd("item replace entity @s inventory.1 with minecraft:snowball 16");
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(20, () -> logRefill("tras lanzar la ultima bola de nieve"));
+
+        // Ajustes del CariPhone.
+        page(PhonePage.SETTINGS, 0);
+        then(5, () -> phone().mouseScrolled(640, 400, 0, -8));
+        shot("rf01_ajustes");
+        closePhone();
+        then(10, () -> log("RF fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void logRefill(String label) {
+        var inv = Minecraft.getInstance().player.getInventory();
+        StringBuilder text = new StringBuilder("RF " + label + ": mano=" + inv.selected);
+        for (int slot : new int[]{0, 2, 4, 9, 10, 20}) {
+            var stack = inv.items.get(slot);
+            text.append(" | ").append(slot).append('=').append(stack.isEmpty() ? "-" : stack.getCount() + " " + stack.getHoverName().getString());
+        }
+        var off = inv.offhand.get(0);
+        text.append(" | secundaria=").append(off.isEmpty() ? "-" : off.getCount() + " " + off.getHoverName().getString());
+        log(text.toString());
+    }
+
+    // ------------------------------------------------------------------ banco de CobbleDollars (diagnóstico)
+
+    /** Vender monedas reliquia a un mercader de CobbleDollars: qué cuenta su banco y si las acepta. */
+    private void scriptCobbleBank() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("tp @s 0.5 -60 0.5 0 10");
+            cmd("clear @s");
+            cmd("kill @e[type=minecraft:villager]");
+            cmd("summon minecraft:villager 0.5 -60 2.5 {NoAI:1b,Invulnerable:1b,VillagerData:{profession:\"cobbledollars:cobble_merchant\",level:2,type:\"minecraft:plains\"}}");
+        });
+        then(20, () -> {
+            cmd("give @s cobblemon:relic_coin 2");
+            cmd("give @s minecraft:emerald 1");
+            cmd("give @s cobblemon:potion 1");
+        });
+        then(20, () -> logCobbleBank("antes de abrir"));
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.keyShift.setDown(true);
+            mc.player.setShiftKeyDown(true);
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            var villager = mc.level.getEntitiesOfClass(net.minecraft.world.entity.npc.Villager.class, mc.player.getBoundingBox().inflate(6)).stream().findFirst();
+            log("CD aldeano=" + villager.map(v -> v.getVillagerData().getProfession().toString()).orElse("ninguno"));
+            villager.ifPresent(v -> mc.gameMode.interact(mc.player, v, net.minecraft.world.InteractionHand.MAIN_HAND));
+        });
+        then(20, () -> {
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            var screen = Minecraft.getInstance().screen;
+            log("CD pantalla=" + (screen == null ? "ninguna" : screen.getClass().getName()));
+        });
+        then(5, () -> quickMove("cobblemon:relic_coin"));
+        then(20, () -> logCobbleBank("con 2 monedas reliquia en el banco"));
+        shot("cd01_monedas");
+        then(5, () -> quickMove("minecraft:emerald"));
+        then(5, () -> quickMove("cobblemon:potion"));
+        then(20, () -> logCobbleBank("con monedas, esmeralda y poción"));
+        shot("cd02_todo");
+        then(10, () -> log("CD fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void logCobbleBank(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        StringBuilder text = new StringBuilder("CD " + label + ":");
+        try {
+            Class<?> config = Class.forName("fr.harmex.cobbledollars.common.client.config.ClientShopConfig");
+            Object instance = config.getField("INSTANCE").get(null);
+            Object bank = config.getMethod("getBank").invoke(instance);
+            if (bank == null) {
+                text.append(" banco del cliente=null");
+            } else {
+                java.util.List<?> offers = (java.util.List<?>) bank;
+                text.append(" banco del cliente=").append(offers.size()).append(" ofertas");
+                for (Object offer : offers) {
+                    var item = (net.minecraft.world.item.ItemStack) offer.getClass().getMethod("getItem").invoke(offer);
+                    String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
+                    if (id.contains("relic_coin") || id.equals("minecraft:emerald") || id.equals("cobblemon:potion")) {
+                        text.append(" | oferta ").append(id).append(" precio=").append(offer.getClass().getMethod("getPrice").invoke(offer))
+                                .append(" parche=").append(item.getComponentsPatch());
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            text.append(" sin acceso al banco: ").append(e);
+        }
+        for (var slot : mc.player.containerMenu.slots) {
+            var stack = slot.getItem();
+            if (!stack.isEmpty() && (stack.getItem().toString().contains("relic_coin") || stack.is(net.minecraft.world.item.Items.EMERALD))) {
+                text.append(" | hueco ").append(slot.index).append(slot.container == mc.player.getInventory() ? " (jugador) " : " (banco) ")
+                        .append(stack.getCount()).append(' ').append(stack.getItem()).append(" parche=").append(stack.getComponentsPatch());
+            }
+        }
+        log(text.toString());
+    }
+
+    // ------------------------------------------------------------------ lápidas del jugador
+
+    /** Lápidas: morir con cosas, ver la lápida y la app, recogerla (cada cosa a su hueco), apagarlas y morir otra vez. */
+    private void scriptGraves() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("gamerule doImmediateRespawn true");
+            cmd("gamerule keepInventory false");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("kill @e[type=minecraft:item]");
+            cmd("tp @s 10 -60 10 0 30");
+        });
+        then(20, () -> {
+            cmd("clear @s");
+            cmd("item replace entity @s hotbar.3 with minecraft:diamond_sword[enchantments={levels:{\"minecraft:sharpness\":5}}]");
+            cmd("item replace entity @s armor.chest with minecraft:iron_chestplate");
+            cmd("item replace entity @s weapon.offhand with minecraft:shield");
+            cmd("item replace entity @s inventory.5 with minecraft:cobblestone 64");
+            cmd("item replace entity @s hotbar.7 with minecraft:golden_apple 5");
+        });
+        then(40, () -> logGraveInventory("antes de morir"));
+        then(10, () -> cmd("kill @s"));
+        then(80, () -> {
+            logGraveInventory("tras morir");
+            logGraveBlock("tras morir", 10, -60, 10);
+            logGroundItems("suelo tras morir");
+        });
+        page(PhonePage.GRAVES, 0);
+        then(20, () -> logGravesView("app"));
+        shot("gr01_app");
+        closePhone();
+        then(10, () -> cmd("tp @s 10.5 -60 7.5 0 25"));
+        shot("gr02_lapida");
+        then(10, () -> cmd("tp @s 10.5 -60 8.5 0 40"));
+        useAt(10, -60, 10, net.minecraft.core.Direction.NORTH);
+        then(40, () -> {
+            logGraveInventory("tras recoger");
+            logGraveBlock("tras recoger", 10, -60, 10);
+            logGravesView("app tras recoger");
+        });
+        // Apagadas: al morir, todo al suelo.
+        then(10, () -> act(PhoneAction.GRAVES_TOGGLE, ""));
+        then(40, () -> logGravesView("tras apagar"));
+        then(10, () -> cmd("tp @s 20 -60 10 0 30"));
+        then(20, () -> cmd("kill @s"));
+        then(80, () -> {
+            logGraveBlock("apagadas", 20, -60, 10);
+            logGroundItems("suelo con lápidas apagadas");
+        });
+        then(10, () -> cmd("kill @e[type=minecraft:item]"));
+        then(10, () -> act(PhoneAction.GRAVES_TOGGLE, ""));
+        // Muerte dentro de un bloque (asfixia): la lápida va al hueco libre más cercano.
+        then(30, () -> {
+            cmd("item replace entity @s hotbar.0 with minecraft:iron_pickaxe");
+            cmd("fill 29 -60 9 31 -59 11 minecraft:stone");
+            cmd("tp @s 30.5 -60 10.5");
+        });
+        then(10, () -> cmd("kill @s"));
+        then(80, () -> {
+            logGraveBlock("asfixia (dentro de piedra)", 30, -60, 10);
+            logGravesView("tras morir en piedra");
+        });
+        page(PhonePage.GRAVES, 0);
+        shot("gr03_app_dos");
+        closePhone();
+        then(10, () -> log("LAPIDA fin"));
+    }
+
+    private static void logGraveInventory(String label) {
+        var inventory = Minecraft.getInstance().player.getInventory();
+        StringBuilder sb = new StringBuilder("LAPIDA inventario ").append(label).append(":");
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            var stack = inventory.getItem(i);
+            if (!stack.isEmpty()) {
+                sb.append(" [").append(i).append("] ").append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath())
+                        .append("×").append(stack.getCount());
+            }
+        }
+        log(sb.toString());
+    }
+
+    private static void logGraveBlock(String label, int x, int y, int z) {
+        var level = Minecraft.getInstance().level;
+        StringBuilder sb = new StringBuilder("LAPIDA bloque ").append(label).append(":");
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dy = -1; dy <= 2; dy++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    var pos = new net.minecraft.core.BlockPos(x + dx, y + dy, z + dz);
+                    if (level.getBlockState(pos).is(com.chicoestudioso.caricraft.block.ModBlocks.PLAYER_GRAVE)) {
+                        sb.append(" lápida en ").append(pos.toShortString());
+                    }
+                }
+            }
+        }
+        log(sb.toString());
+    }
+
+    private static void logGroundItems(String label) {
+        var mc = Minecraft.getInstance();
+        var items = mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mc.player.getBoundingBox().inflate(40));
+        StringBuilder sb = new StringBuilder("LAPIDA ").append(label).append(": ").append(items.size()).append(" objetos");
+        items.forEach(e -> sb.append(" ").append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath())
+                .append("×").append(e.getItem().getCount()));
+        log(sb.toString());
+    }
+
+    private static void logGravesView(String label) {
+        PhoneSnapshot.GravesView v = snap() == null ? null : snap().graves();
+        if (v == null) {
+            log("LAPIDA app " + label + ": sin datos");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("LAPIDA app ").append(label).append(": servidor=").append(v.enabled()).append(" encendidas=")
+                .append(v.on()).append(" dúo=").append(v.duoAccess()).append(" lápidas=").append(v.graves().size());
+        v.graves().forEach(g -> sb.append(" {").append(g.owner()).append(" ").append(g.x()).append(",").append(g.y()).append(",").append(g.z())
+                .append(" ").append(g.dimension()).append(" objetos=").append(g.items()).append("}"));
+        log(sb.toString());
     }
 }

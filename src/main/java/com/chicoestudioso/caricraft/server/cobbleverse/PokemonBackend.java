@@ -12,9 +12,12 @@ import java.util.UUID;
  * {@code integration.cobblemon} y solo se carga si el mod está instalado).
  */
 public interface PokemonBackend {
-    /** Un Pokémon del equipo. {@code species} es el id ({@code cobblemon:pikachu}); {@code nickname} puede ir vacío. */
+    /**
+     * Un Pokémon del equipo. {@code species} es el id ({@code cobblemon:pikachu}); {@code nickname} puede ir vacío. {@code evs} en el
+     * orden de {@code CobbleverseService.EV_STATS} (vida, ataque, defensa, ataque especial, defensa especial y velocidad).
+     */
     record PartyMon(int slot, UUID uuid, String species, String nickname, int level, boolean fainted,
-                    PokemonPricing.PokemonInfo info, List<String> aspects, List<String> types) {
+                    PokemonPricing.PokemonInfo info, List<String> aspects, List<String> types, List<Integer> evs) {
     }
 
     List<PartyMon> party(ServerPlayer player);
@@ -121,6 +124,14 @@ public interface PokemonBackend {
      * @return nivel tras entrenar, o -1 si el Pokémon ya no está
      */
     int trainLevel(ServerPlayer player, UUID pokemon);
+
+    /**
+     * Suma EV a una estadística (en el orden de {@code CobbleverseService.EV_STATS}). Cobblemon aplica sus topes (252 y 510) y avisa
+     * a los mods.
+     *
+     * @return EV sumados de verdad, o -1 si el Pokémon ya no está
+     */
+    int trainEv(ServerPlayer player, UUID pokemon, int stat, int amount);
 
     /** Administración/QA: deja a todo el equipo a media vida. */
     void hurtParty(ServerPlayer player);

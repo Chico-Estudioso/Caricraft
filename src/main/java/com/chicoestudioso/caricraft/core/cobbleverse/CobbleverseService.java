@@ -242,6 +242,68 @@ public final class CobbleverseService {
         count(profile, TRAIN_KEY, day);
     }
 
+    // ------------------------------------------------------------------ entrenador personal: EV
+
+    private static final String EV_KEY = "train:evs";
+    /** Estadísticas que se entrenan, en el orden de los EV que manda el servidor. */
+    public static final List<String> EV_STATS = List.of("hp", "attack", "defence", "special_attack", "special_defence", "speed");
+    /** Límites de Cobblemon (verificados en {@code EVs.MAX_STAT_VALUE} y {@code EVs.MAX_TOTAL_VALUE}). */
+    public static final int EV_MAX_STAT = 252;
+    public static final int EV_MAX_TOTAL = 510;
+
+    public int trainerEvSessionsLeft(PlayerProfile profile, long day) {
+        return Math.max(0, config.cobbleverse.trainerEvSessionsPerDay - counter(profile, EV_KEY, day));
+    }
+
+    /** EV que aún caben en esa estadística (por su tope y por el total). */
+    public static int evRoom(List<Integer> evs, int stat) {
+        if (evs == null || evs.size() != EV_STATS.size() || stat < 0 || stat >= EV_STATS.size()) {
+            return 0;
+        }
+        int total = 0;
+        for (Integer ev : evs) {
+            total += ev == null ? 0 : Math.max(0, ev);
+        }
+        int current = evs.get(stat) == null ? 0 : evs.get(stat);
+        return Math.max(0, Math.min(EV_MAX_STAT - current, EV_MAX_TOTAL - total));
+    }
+
+    /** EV que sumará una sesión en esa estadística (lo de la configuración, sin pasarse de los topes). */
+    public int evGain(List<Integer> evs, int stat) {
+        return Math.min(config.cobbleverse.trainerEvPerSession, evRoom(evs, stat));
+    }
+
+    /**
+     * Una sesión de EV: suma {@code trainerEvPerSession} EV a una estadística por {@code trainerEvPrice} Carins. Los EV no cambian
+     * el nivel, así que no tocan el level cap ni la progresión de los entrenadores.
+     */
+    public ActionResult canTrainEv(PlayerProfile profile, long day, List<Integer> evs, int stat, boolean inBattle, long carins) {
+        if (!trainerEnabled() || !config.cobbleverse.trainerEvs) {
+            return ActionResult.fail("cv_disabled");
+        }
+        if (inBattle) {
+            return ActionResult.fail("cv_train_battle");
+        }
+        if (stat < 0 || stat >= EV_STATS.size()) {
+            return ActionResult.fail("invalid_request");
+        }
+        if (evGain(evs, stat) <= 0) {
+            return ActionResult.fail("cv_train_ev_full");
+        }
+        if (trainerEvSessionsLeft(profile, day) <= 0) {
+            return ActionResult.fail("cv_train_ev_limit", config.cobbleverse.trainerEvSessionsPerDay);
+        }
+        long price = config.cobbleverse.trainerEvPrice;
+        if (carins < price) {
+            return ActionResult.fail("insufficient_funds", price - carins);
+        }
+        return ActionResult.ok("ok");
+    }
+
+    public void recordEvTraining(PlayerProfile profile, long day) {
+        count(profile, EV_KEY, day);
+    }
+
     public void recordHeal(PlayerProfile profile) {
         profile.setLastHealAt(clock.now());
     }

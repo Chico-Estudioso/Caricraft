@@ -38,6 +38,9 @@ public final class ModBlockEntities {
     public static final BlockEntityType<TombstoneBlockEntity> TOMBSTONE = BlockEntityType.Builder.of(TombstoneBlockEntity::new,
             ModBlocks.TOMBSTONE).build(null);
 
+    public static final BlockEntityType<PlayerGraveBlockEntity> PLAYER_GRAVE = BlockEntityType.Builder.of(PlayerGraveBlockEntity::new,
+            ModBlocks.PLAYER_GRAVE).build(null);
+
     private ModBlockEntities() {
     }
 
@@ -53,6 +56,7 @@ public final class ModBlockEntities {
         reg("potion_distiller", POTION_DISTILLER);
         reg("club_terminal", CLUB_TERMINAL);
         reg("tombstone", TOMBSTONE);
+        reg("player_grave", PLAYER_GRAVE);
         reg("caritech_furnace", CARITECH_FURNACE);
         // Energía para la API común: cualquier mod que la use (Oritech, Tech Reborn…) se conecta a Caritech.
         energy(BATTERY);

@@ -80,6 +80,7 @@ final class PhonePages {
             case SHOWCASE -> RoutinePages.showcase(s, snap, x, y, w);
             case SAVINGS -> hasApp(snap, "savings") ? RoutinePages.savings(s, snap, x, y, w) : locked(s, snap, x, y, w, "savings");
             case XPBANK -> XpBankPages.xpBank(s, snap, x, y, w);
+            case GRAVES -> GravesPages.graves(s, snap, x, y, w);
             case ELITE -> hasApp(snap, "elite") ? ElitePages.elite(s, snap, x, y, w) : locked(s, snap, x, y, w, "elite");
             case WORKSHOP -> WorkshopPages.workshop(s, snap, x, y, w);
             case MECH_INFUSER -> CaritechPages.infuser(s, snap, x, y, w);
@@ -104,7 +105,7 @@ final class PhonePages {
     private static final List<HomeSection> HOME_SECTIONS = List.of(
             new HomeSection("daily", List.of("missions", "wallet", "savings", "xpbank", "market", "elite", "shop", "cobblecentro")),
             new HomeSection("duo", List.of("duo", "tpduo", "caribox", "company", "manage", "village", "club", "carichat", "chronicles", "showcase")),
-            new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop")),
+            new HomeSection("adventure", List.of("challenge", "explorer", "caricamp", "carilens", "workshop", "graves")),
             new HomeSection("caritech", List.of("minters", "mech_infuser", "gigaconstructor")),
             new HomeSection("system", List.of("stats", "settings")));
     private static final int HOME_COLUMNS = 4;
@@ -801,6 +802,21 @@ final class PhonePages {
             ui.button(x + w - 5 - hw, y + hh - BUTTON_H - 5, hw, BUTTON_H, hudState, hud ? Style.GOOD : Style.SECONDARY,
                     () -> s.send(PhoneAction.TOGGLE_HUD, ""));
             y += hh + 8;
+        }
+        if (snap.refillEnabled() != null) {
+            // Relleno de la mano (personal)
+            boolean refill = snap.refillEnabled();
+            ui.text(Component.translatable("caricraft.phone.settings.refill").copy().withStyle(ChatFormatting.BOLD), x, y, t.text());
+            y += 12;
+            Component refillState = Component.translatable(refill ? "caricraft.phone.settings.refill_on" : "caricraft.phone.settings.refill_off");
+            int rw = ui.buttonWidth(refillState);
+            Component refillHelp = Component.translatable("caricraft.phone.settings.refill_help");
+            int rh = 4 + ui.wrappedHeight(refillHelp, w - 10) + 4 + BUTTON_H + 5;
+            ui.round(x, y, x + w, y + rh, t.card());
+            ui.wrapped(refillHelp, x + 5, y + 4, w - 10, t.textDim());
+            ui.button(x + w - 5 - rw, y + rh - BUTTON_H - 5, rw, BUTTON_H, refillState, refill ? Style.GOOD : Style.SECONDARY,
+                    () -> s.send(PhoneAction.TOGGLE_REFILL, ""));
+            y += rh + 8;
         }
         if (snap.cobbleverse() != null) {
             // Brújula del aviso de variocolor (personal)

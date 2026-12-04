@@ -32,6 +32,7 @@ public enum PhonePage {
     GIGACONSTRUCTOR("gigaconstructor"),
     CLUB("club"),
     MANAGE("manage"),
+    GRAVES("graves"),
     /** App que aún no se tiene o que llegará más adelante. */
     LOCKED(null);
 

@@ -118,6 +118,7 @@ public final class SnapshotBuilder {
                 core.parties().leavePending(state, viewer), FabricLoader.getInstance().isModLoaded("cobblemon"),
                 profile.tipsEnabled(),
                 core.config().hud.enabled ? profile.hudEnabled() : null,
+                core.config().refill.enabled ? profile.refillEnabled() : null,
                 challengeView(mod, party),
                 part(focus, "market", partial, () -> marketView(core, party)),
                 part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),
@@ -139,6 +140,7 @@ public final class SnapshotBuilder {
                 part(focus, "communal", partial, () -> com.chicoestudioso.caricraft.server.company.CommunalChests.view(mod, player, party)),
                 part(focus, "foreign", partial, () -> com.chicoestudioso.caricraft.server.company.ForeignTrade.view(mod, party)),
                 com.chicoestudioso.caricraft.server.xp.XpBankManager.view(mod, player, party),
+                com.chicoestudioso.caricraft.server.graves.PlayerGraves.view(mod, player, party),
                 partial);
     }
 

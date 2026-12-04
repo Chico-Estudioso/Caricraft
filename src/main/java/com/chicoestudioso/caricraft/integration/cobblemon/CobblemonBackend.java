@@ -51,9 +51,13 @@ final class CobblemonBackend implements PokemonBackend {
         boolean legendary = pokemon.isLegendary() || pokemon.isMythical() || pokemon.isUltraBeast();
         String species = pokemon.getSpecies().getResourceIdentifier().toString();
         String nickname = pokemon.getNickname() == null ? "" : pokemon.getNickname().getString();
+        List<Integer> evs = new ArrayList<>();
+        for (Stats stat : IV_STATS) {
+            evs.add(pokemon.getEvs().getOrDefault(stat));
+        }
         return new PartyMon(slot, pokemon.getUuid(), species, nickname, pokemon.getLevel(), pokemon.isFainted(),
                 new PokemonPricing.PokemonInfo(species, pokemon.getLevel(), pokemon.getSpecies().getCatchRate(), ivTotal,
-                        pokemon.getShiny(), legendary), List.copyOf(pokemon.getAspects()), types(pokemon));
+                        pokemon.getShiny(), legendary), List.copyOf(pokemon.getAspects()), types(pokemon), List.copyOf(evs));
     }
 
     /** Tipos en minúsculas ({@code fire}, {@code water}…). */
@@ -97,6 +101,16 @@ final class CobblemonBackend implements PokemonBackend {
                     new com.cobblemon.mod.common.api.pokemon.experience.SidemodExperienceSource(com.chicoestudioso.caricraft.CaricraftConstants.MOD_ID), xp);
         }
         return pokemon.getLevel();
+    }
+
+    @Override
+    public int trainEv(ServerPlayer player, UUID uuid, int stat, int amount) {
+        Pokemon pokemon = find(player, uuid);
+        if (pokemon == null || stat < 0 || stat >= IV_STATS.size()) {
+            return -1;
+        }
+        return pokemon.getEvs().add(IV_STATS.get(stat), amount,
+                new com.cobblemon.mod.common.api.pokemon.stats.SidemodEvSource(com.chicoestudioso.caricraft.CaricraftConstants.MOD_ID, pokemon));
     }
 
     @Override

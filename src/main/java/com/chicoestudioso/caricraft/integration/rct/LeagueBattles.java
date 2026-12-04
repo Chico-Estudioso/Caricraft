@@ -393,7 +393,7 @@ final class LeagueBattles implements LeagueBackend {
         }
         api.getTrainerRegistry().unregisterById(p.trainerKey());
         server.execute(() -> removeRival(p.rival()));
-        Result result = new Result(p.player(), p.trainerId(), won && !state.isEndForced(), won ? survivors : 0);
+        Result result = new Result(p.player(), p.trainerId(), won && !state.isEndForced(), won ? survivors : 0, state.isEndForced());
         server.execute(() -> listeners.forEach(l -> l.accept(result)));
     }
 

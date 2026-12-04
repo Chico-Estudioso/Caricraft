@@ -25,12 +25,12 @@ La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) 
 
 - **Uno al día por jugador** (`wonderTradesPerDay`). Eliges un Pokémon de tu equipo y se va para siempre.
 - A cambio recibes uno de estos dos sitios:
-  - **De otro jugador** (nunca uno tuyo), con un **25 %** de probabilidad (`wonderPlayerChance`) si alguien dejó alguno en la bolsa de intercambios. Llega tal cual lo envió su dueño: especie, nivel, IV, movimientos, mote y variocolor.
-  - **De «un entrenador lejano»**, el resto de las veces o si la bolsa no tiene ninguno de otro jugador. Sale de la **pool grande**: todas las especies implementadas en Cobblemon (sin legendarios, singulares, ultraentes ni paradoja), con un nivel parecido al del Pokémon que envías (±3), 2 IV perfectos y un 2 % de ser variocolor (`wonderShinyChance`).
+  - **De otro jugador** (nunca uno tuyo), **solo si `wonderFromPlayers` está activo** (de serie **no**), con un **25 %** de probabilidad (`wonderPlayerChance`) si alguien dejó alguno en la bolsa de intercambios. Llega tal cual lo envió su dueño: especie, nivel, IV, movimientos, mote y variocolor.
+  - **De «un entrenador lejano»**, siempre con `wonderFromPlayers` desactivado, y si no el resto de las veces o cuando la bolsa no tiene ninguno de otro jugador. Sale de la **pool grande**: todas las especies implementadas en Cobblemon (sin legendarios, singulares, ultraentes ni paradoja), con un nivel parecido al del Pokémon que envías (±3), 2 IV perfectos y un 2 % de ser variocolor (`wonderShinyChance`).
 - La pool grande reparte por **tipos**: primero se elige uno de los 18 tipos al azar y luego una especie de ese tipo, así que salen de todos los tipos por igual. Las formas básicas salen más que las evoluciones (6:3:1). A nivel bajo no salen evoluciones: hasta el nivel 15 solo formas básicas y hasta el 31 como mucho la primera evolución.
-- Antes, en un servidor de dos, en cuanto tu pareja intercambiaba una vez te tocaba siempre su descarte. Por eso ahora el Pokémon de otro jugador solo sale una de cada cuatro veces.
+- En un servidor de dos, en cuanto tu pareja intercambiaba una vez te tocaba muchas veces su descarte. Por eso, de serie, **nunca sale el Pokémon de otro jugador** (`wonderFromPlayers: false`). Si lo activas, sale una de cada cuatro veces.
 - `/caricraft cobbleverse prueba` dice cuántas especies y tipos tiene la pool y pone dos ejemplos.
-- Tu Pokémon entra en la bolsa para otro jugador. Cuando alguien lo recibe, te llega un aviso: «Tu Pikachu (Nv. 24) del intercambio prodigioso le ha llegado a Dev2».
+- Con `wonderFromPlayers` activo, tu Pokémon entra en la bolsa para otro jugador (si no, se va con el entrenador lejano). Cuando alguien lo recibe, te llega un aviso: «Tu Pikachu (Nv. 24) del intercambio prodigioso le ha llegado a Dev2».
 - La bolsa guarda como mucho `wonderPoolSize` (100) Pokémon; si se llena, sale el más antiguo. Se guarda en `data/caricraft_wonder.dat` del mundo.
 - Animación: la Poké Ball se agita mientras se busca entrenador, destello y aparece el Pokémon recibido girando, con estrellas si es variocolor.
 - No se puede intercambiar un legendario (salvo con `sellLegendaries`), el último Pokémon del equipo ni nada en mitad de un combate. El servidor lo vuelve a comprobar todo.
@@ -128,6 +128,35 @@ Todos empiezan en Bronce.
 - La primera victoria de la semana contra cada entrenador da **3 puntos + 1 por cada Pokémon que acabe en pie**, más
   el premio de victoria.
 - Las revanchas no puntúan.
+
+**Bolsa de cada combate.** Además del premio de la primera victoria, **cada combate paga**, ganes o pierdas (no paga si
+el combate se corta a la fuerza). Al ganar, una quinta parte de los Carins y una cuarta de los ₽ de la victoria de tu
+categoría; al perder, la décima parte de cada cosa:
+
+| Categoría | Bolsa al ganar | Bolsa al perder |
+| --- | --- | --- |
+| Bronce | 5 C + ₽500 | 2 C + ₽200 |
+| Plata | 8 C + ₽1.000 | 4 C + ₽400 |
+| Oro | 12 C + ₽1.625 | 6 C + ₽650 |
+| Platino | 17 C + ₽2.250 | 8 C + ₽900 |
+| Maestro | 24 C + ₽3.000 | 12 C + ₽1.200 |
+| Campeones | 36 C + ₽4.500 | 18 C + ₽1.800 |
+
+Los Carins van al monedero del grupo y los ₽ al jugador (o quedan por cobrar en la liga si no se pueden dar en ese
+momento). Se ajusta con `league.battlePurseMultiplier`.
+
+### Zona de entrenamiento
+Debajo de los entrenadores de la semana, en la misma pestaña. Es un sitio donde **siempre hay combates contra la gente de
+tu categoría**, para practicar y sacar dinero:
+
+- Salen **los 8 entrenadores** de tu categoría (no solo los 5 de la semana) y puedes combatir contra cualquiera cuando
+  quieras. **No da puntos** ni cuenta para la clasificación, y **no gasta** los 10 combates de liga del día.
+- Las mismas reglas de combate: copias de tu equipo bajadas al nivel máximo, mínimo 3 Pokémon válidos y el mismo acceso
+  por level cap (y campeones en la última categoría).
+- **Paga cada combate**: al ganar, la décima parte de los Carins y la quinta de los ₽ de la victoria de tu categoría
+  (Bronce: 2 C + ₽400; Campeones: 18 C + ₽3.600); al perder, unos pocos ₽ (Bronce: ₽100; Campeones: ₽900).
+- Pagan los **25 primeros combates del día** (`league.trainingPaidPerDay`); después puedes seguir entrenando sin cobrar.
+  Si el combate se corta a la fuerza, ni paga ni gasta.
 
 **Semana.**
 - La **clasificación se reinicia cada semana; la categoría no.**
@@ -322,8 +351,19 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 ### Expediciones
 ![Expediciones](img/cobblecentro_expediciones.png)
 
-- Un Pokémon del equipo se va **1, 4 u 8 horas reales** al Bosque, la Cueva o la Costa y vuelve con algo de ₽ y objetos del destino (bayas, Poké Balls, caramelos de experiencia, carbón, hierro, piedras evolutivas, alguna vez un diamante…).
-- Es un ingreso **pasivo y pequeño** a propósito: menos de ₽600 por hora en el mejor caso, y las largas rinden menos por hora (1 h → 1 tirada, 4 h → 3, 8 h → 5). Más nivel (hasta ×1,5) y un tipo afín al destino (×1,25) dan un poco más.
+- Un Pokémon del equipo se va **unos días de Minecraft** al Bosque, la Cueva o la Costa y vuelve **siempre con dinero**: CobbleDollars para quien lo mandó y **Carins para el monedero del grupo**, además de objetos del destino (bayas, Poké Balls, caramelos de experiencia, carbón, hierro, piedras evolutivas, algún diamante…).
+- Hay **cuatro niveles**. Cuanto más alto, más días fuera, más nivel mínimo para el Pokémon y más premio:
+
+| Nivel | Días de Minecraft | Pokémon desde | Dinero seguro (nivel 1, sin tipo afín) | Tiradas de botín | Objetos raros |
+|---|---|---|---|---|---|
+| 1 · Paseo | 1 | nivel 1 | ₽500 + 6 C | 3 | — |
+| 2 · Excursión | 2 | nivel 15 | ₽1.400 + 15 C | 5 | — |
+| 3 · Travesía | 4 | nivel 30 | ₽3.200 + 35 C | 8 | 1 |
+| 4 · Gran expedición | 7 | nivel 45 | ₽6.500 + 70 C | 12 | 3 |
+
+- A lo seguro se suma lo de cada tirada (₽100–300 según el destino) y un objeto. Más nivel del Pokémon (hasta ×1,5 en los ₽) y un **tipo afín** al destino (×1,25 en ₽ y Carins) dan más. Los **objetos raros** salen de una tabla aparte: caramelos L y XL, caramelos raros, Ultra Balls, Revivir máximo, Más PP, vitaminas, Cápsula habilidad, piedras Día/Noche/Alba, saco de monedas, Huevo Suerte, Parche habilidad, diamantes y esmeraldas.
+- **Cómo se cuentan los días:** un día son 24.000 ticks (20 minutos si nadie duerme). El reloj de expediciones avanza con la hora del mundo, así que **dormir también cuenta**; si se para el ciclo de día o alguien retrasa la hora con `/time`, sigue avanzando al ritmo normal y nunca va hacia atrás. Con el servidor apagado no avanza (como el mundo). La tarjeta enseña lo que falta en tiempo de Minecraft, una barra de progreso y lo que sería en tiempo real si nadie duerme.
+- Las expediciones que estuvieran en marcha antes de esta versión (en horas reales) se conservan: les queda el mismo tiempo real que tenían, ahora contado en ticks.
 - Mientras está fuera **no está en tu equipo** (se guarda en `data/caricraft_expeditions.dat`). Una a la vez por jugador (más con la mejora «Más expediciones») y `expeditionsPerDay` (3) al día.
 - Al volver llega un aviso. Se recoge en el CobbleCentro y vuelve al equipo (o al PC). «Hacer volver» antes de tiempo lo trae sin botín y la expedición cuenta para el límite del día.
 - No se puede mandar al último Pokémon sano, a uno debilitado ni en combate.
@@ -331,10 +371,16 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 ### Taller: entrenador personal y mejoras (Carins)
 ![Taller](img/cobblecentro_taller.png)
 
-- **Entrenador personal:** eliges un Pokémon del equipo y le das la experiencia justa para subir un nivel, como un caramelo. Aprende sus movimientos y puede evolucionar como siempre.
-  - Cuesta `trainerBasePrice` (10) + su nivel en Carins (de nivel 20 a 21: 30 Carins).
-  - Como mucho `trainerLevelsPerDay` (5) niveles al día por jugador.
-  - **Nunca pasa del level cap de RCT.** El botón se apaga en el cap y, por si acaso, RCT también bloquea la experiencia; si eso pasara, se devuelven los Carins.
+- **Entrenador personal:** eliges un Pokémon del equipo y lo entrenas de dos formas (dos pestañas):
+  - **EV (lo principal).** Eliges la estadística (vida, ataque, defensa, ataque especial, defensa especial o velocidad) y cada sesión le suma **12 EV** (`trainerEvPerSession`) por **20 Carins** (`trainerEvPrice`).
+    - Como mucho **12 sesiones al día** por jugador (`trainerEvSessionsPerDay`).
+    - Respeta los topes de Cobblemon: **252 por estadística y 510 en total**. Cada fila enseña la barra de esa estadística, y el botón pasa a «Al máximo» cuando ya no cabe más.
+    - Los EV **no suben de nivel**, así que no tocan el level cap ni saltan la progresión de los entrenadores. Se pueden entrenar también en un Pokémon que ya está en el cap.
+    - Se suman con la API de Cobblemon, que avisa a los demás mods. Si otro mod lo cancela y no se suma nada, se devuelven los Carins.
+  - **Experiencia.** Le das la experiencia justa para subir un nivel, como un caramelo. Aprende sus movimientos y puede evolucionar como siempre.
+    - Cuesta `trainerBasePrice` (10) + su nivel en Carins (de nivel 20 a 21: 30 Carins).
+    - Como mucho `trainerLevelsPerDay` (5) niveles al día por jugador.
+    - **Nunca pasa del level cap de RCT.** Con el cap en 20, un Pokémon de nivel 20 no se puede entrenar en experiencia (ni se cobra): solo en EV. El botón se apaga en el cap y, por si acaso, RCT también bloquea la experiencia; si eso pasara, se devuelven los Carins.
   - No funciona en combate.
 - **Mejoras del CobbleCentro**, compradas una vez para todo el dúo (también salen en la Tienda del CariPhone):
 
@@ -363,20 +409,29 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 | `wonderTrade` | `true` | Intercambio prodigioso |
 | `wonderTradesPerDay` | 1 | Intercambios prodigiosos por jugador y día |
 | `wonderShinyChance` | 0.02 | Probabilidad de variocolor de los Pokémon de «un entrenador lejano» |
+| `wonderFromPlayers` | `false` | Si puede salir el Pokémon que envió otro jugador. Con `false`, siempre uno de la pool grande |
 | `wonderPlayerChance` | 0.25 | Probabilidad de recibir el Pokémon de otro jugador (si hay alguno en la bolsa); si no, uno de la pool grande |
 | `wonderPoolSize` | 100 | Pokémon que caben en la bolsa de intercambios |
 | `crates` / `slots` / `upgrades` / `fusions` | `true` | Cajas, tragaperras, mejoras de Pokémon y fusiones de objetos |
 | `banners.enabled` / `singlePrice` / `tenPrice` / `dailyPulls` | `true` / 20.000 / 180.000 / 20 | Paneles destacados (gacha) |
 | `league.enabled` | `true` | Mini Liga semanal (necesita rctapi y Cobblemon) |
 | `league.championSeries` / `league.championTrainers` | Kanto, Johto, Hoenn y Sinnoh | Series de RCT completadas o campeones vencidos que abren la liga de Campeones |
+| `league.battlePurseMultiplier` | 1.0 | Multiplica la bolsa que paga cada combate de la liga, gane o pierda |
+| `league.training` | `true` | Zona de entrenamiento: combates sin clasificación contra todos los entrenadores de tu categoría |
+| `league.trainingPaidPerDay` / `league.trainingRewardMultiplier` | 25 / 1.0 | Combates de entrenamiento que pagan por jugador y día, y multiplicador de lo que pagan |
 | `shinyAlerts` / `shinyAlertMinutes` | `true` / 5 | Aviso de variocolor con brújula y cuánto dura |
 | `pocketHeal` / `pocketHealPrice` / `pocketHealCooldownMinutes` | `true` / 1500 / 15 | Centro Pokémon de bolsillo |
 | `dailyHunt` | `true` | Caza del día |
 | `huntDuoMinEach` / `huntWeeklyClears` | 3 / 4 | Capturas de cada uno para el bonus de dúo; cazas para el premio semanal |
 | `huntRewardMultiplier` | 1.0 | Multiplica los premios de la caza |
 | `expeditions` / `expeditionsPerDay` | `true` / 3 | Expediciones y cuántas al día |
-| `expeditionRewardMultiplier` | 1.0 | Multiplica el botín de las expediciones |
+| `expeditionRewardMultiplier` | 1.0 | Multiplica el dinero (₽ y Carins) de las expediciones |
+| `expeditionDays` | `[1, 2, 4, 7]` | Días de Minecraft de cada nivel (Paseo, Excursión, Travesía y Gran expedición), de 1 a 60 |
 | `duoDex` | `true` | Pokédex del dúo y sus metas |
+| `trainer` | `true` | Entrenador personal |
+| `trainerBasePrice` / `trainerLevelsPerDay` | 10 / 5 | Experiencia: precio base por nivel y niveles al día |
+| `trainerEvs` | `true` | Entrenamiento de EV |
+| `trainerEvPrice` / `trainerEvPerSession` / `trainerEvSessionsPerDay` | 20 / 12 / 12 | EV: Carins por sesión, EV por sesión y sesiones al día |
 | `levelCapSpawns` | `false` | Apariciones según el level cap de RCT (ver arriba) |
 | `levelCapMargin` / `legendaryMinLevelCap` | 5 / 60 | Ajustes de esa opción |
 

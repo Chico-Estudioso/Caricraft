@@ -18,6 +18,10 @@ import java.util.Random;
  * igual o mayor que su máximo (y, en la de Campeones, haber vencido a los campeones de las cuatro regiones). Cada semana
  * hay clasificación nueva en cada categoría; la categoría NO se reinicia: el primero de cada una sube. Nada de esto cuenta
  * para la progresión de COBBLEVERSE.
+ *
+ * <p>Cada combate paga además una bolsa, gane o pierda ({@link #battlePurse}). La zona de entrenamiento deja combatir sin
+ * clasificación contra todos los entrenadores de tu categoría para practicar y sacar dinero ({@link #trainingPurse}), con
+ * un tope de combates pagados al día.
  */
 public final class LeagueService {
     /** Combates al día por jugador. */
@@ -131,6 +135,70 @@ public final class LeagueService {
         public boolean empty() {
             return carins <= 0 && dollars <= 0 && items.isEmpty();
         }
+
+        public Reward plus(Reward other) {
+            List<String> all = new ArrayList<>(items);
+            all.addAll(other.items);
+            return new Reward(carins + other.carins, dollars + other.dollars, List.copyOf(all));
+        }
+
+        /** Multiplica el dinero (los objetos no cambian). */
+        public Reward times(double factor) {
+            double f = Double.isFinite(factor) ? Math.max(0, factor) : 1;
+            return new Reward(Math.round(carins * f), Math.round(dollars * f), items);
+        }
+    }
+
+    /** Contador diario de combates de entrenamiento pagados. */
+    private static final String TRAINING_KEY = "league:training";
+
+    /**
+     * Bolsa de un combate de la liga, gane o pierda: al ganar, una quinta parte de los Carins y una cuarta de los ₽ de la
+     * victoria de la categoría; al perder, la décima parte de cada cosa. Va aparte del premio de la primera victoria.
+     */
+    public static Reward battlePurse(Tier tier, boolean won) {
+        return won ? new Reward(Math.max(1, tier.carins() / 5), tier.dollars() / 4, List.of())
+                : new Reward(Math.max(1, tier.carins() / 10), tier.dollars() / 10, List.of());
+    }
+
+    /** Bolsa de un combate de la zona de entrenamiento: al ganar, Carins y ₽; al perder, solo unos pocos ₽. */
+    public static Reward trainingPurse(Tier tier, boolean won) {
+        return won ? new Reward(Math.max(1, tier.carins() / 10), tier.dollars() / 5, List.of())
+                : new Reward(0, tier.dollars() / 20, List.of());
+    }
+
+    /** Entrenadores de la zona de entrenamiento: todos los de la categoría, ordenados. */
+    public static List<Trainer> trainingRoster(List<Trainer> roster, Tier tier) {
+        return roster.stream().filter(t -> t.tier() == tier).sorted(Comparator.comparing(Trainer::id)).toList();
+    }
+
+    /** Combates de entrenamiento pagados que le quedan hoy. */
+    public static int trainingPaidLeft(PlayerProfile p, long day, int paidPerDay) {
+        return Math.max(0, paidPerDay - CobbleverseService.counter(p, TRAINING_KEY, day));
+    }
+
+    /** Si puede entrenar contra ese entrenador: que sea de su categoría y que la categoría no esté cerrada para él. */
+    public static ActionResult canTrain(PlayerProfile p, Trainer trainer, int levelCap, boolean champions) {
+        if (trainer == null) {
+            return ActionResult.fail("league_unknown");
+        }
+        if (trainer.tier() != tier(p)) {
+            return ActionResult.fail("league_training_other_tier");
+        }
+        ActionResult lock = locked(trainer.tier(), levelCap, champions);
+        return lock != null ? lock : ActionResult.ok("ok");
+    }
+
+    /**
+     * Resultado de un combate de entrenamiento: paga la bolsa mientras queden combates pagados hoy; después cuenta como
+     * práctica. Si el combate se cortó a la fuerza no paga ni gasta.
+     */
+    public static Reward recordTraining(PlayerProfile p, Trainer trainer, boolean won, boolean forced, long day, int paidPerDay) {
+        if (forced || trainingPaidLeft(p, day, paidPerDay) <= 0) {
+            return Reward.NONE;
+        }
+        CobbleverseService.count(p, TRAINING_KEY, day);
+        return trainingPurse(trainer.tier(), won);
     }
 
     /** Puestos con premio cada semana en cada categoría. */

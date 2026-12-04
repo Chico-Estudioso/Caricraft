@@ -130,7 +130,7 @@ public final class BlockProbe {
                 kind = HudInfoPayload.MACHINE;
             }
             return new HudInfoPayload(pos, kind, amount, machine.energy().getCapacity(), rate, limit, net.orElse(0),
-                    net.isPresent(), 0, detail(machine.hudDetail()));
+                    net.isPresent(), 0, detail(machine instanceof BatteryBlockEntity battery ? battery.portDetail(face) : machine.hudDetail()));
         }
         if (be == null) {
             tracker.reset();

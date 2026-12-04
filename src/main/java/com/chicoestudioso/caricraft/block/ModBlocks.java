@@ -93,6 +93,14 @@ public final class ModBlocks {
     public static final TombstoneBlock TOMBSTONE = new TombstoneBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
             .strength(1.5F, 1200.0F).sound(SoundType.STONE).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    /**
+     * Lápida de un jugador con lo que llevaba al morir: no se rompe (solo se recoge con clic derecho), ni la mueven pistones
+     * ni explosiones. Sin objeto: solo sale al morir.
+     */
+    public static final PlayerGraveBlock PLAYER_GRAVE = new PlayerGraveBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+            .strength(-1.0F, 3_600_000.0F).noLootTable().sound(SoundType.DEEPSLATE_BRICKS).noOcclusion().lightLevel(state -> 4)
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     /** Cofre comunitario de la aldea (de la Compañía, no de Caritech). */
     public static final CommunalChestBlock COMMUNAL_CHEST = new CommunalChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
@@ -122,6 +130,7 @@ public final class ModBlocks {
         FURNACES.forEach((tier, block) -> reg("caritech_furnace_" + tier.id(), block));
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("tombstone"), TOMBSTONE);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tombstone"), new BlockItem(TOMBSTONE, new Item.Properties().stacksTo(1)));
+        Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("player_grave"), PLAYER_GRAVE);
         Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("communal_chest"), COMMUNAL_CHEST);
         Item communal = new BlockItem(COMMUNAL_CHEST, new Item.Properties());
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("communal_chest"), communal);

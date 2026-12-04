@@ -1,27 +1,163 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "caricraft:block/battery_iron"
+  "multipart": [
+    {
+      "when": {
+        "north": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_input"
+      }
     },
-    "facing=east": {
-      "model": "caricraft:block/battery_iron",
-      "y": 90
+    {
+      "when": {
+        "north": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_output"
+      }
     },
-    "facing=south": {
-      "model": "caricraft:block/battery_iron",
-      "y": 180
+    {
+      "when": {
+        "north": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_none"
+      }
     },
-    "facing=west": {
-      "model": "caricraft:block/battery_iron",
-      "y": 270
+    {
+      "when": {
+        "east": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_input",
+        "y": 90
+      }
     },
-    "facing=up": {
-      "model": "caricraft:block/battery_iron",
-      "x": 270
+    {
+      "when": {
+        "east": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_output",
+        "y": 90
+      }
     },
-    "facing=down": {
-      "model": "caricraft:block/battery_iron",
-      "x": 90
+    {
+      "when": {
+        "east": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_none",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_none",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_side_none",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_input",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_output",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_none",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_input",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_output",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_iron_top_none",
+        "x": 90
+      }
     }
-  }
+  ]
 }

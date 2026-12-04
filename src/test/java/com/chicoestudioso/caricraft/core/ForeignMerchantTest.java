@@ -13,11 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ForeignMerchantTest {
     @Test
-    void alwaysTenPercentAgainstTheDuoUntilTheVillageHasAMerchant() {
+    void chargesTenPercentMoreAndPaysTheFairPriceUntilTheVillageHasAMerchant() {
         TestFixture f = TestFixture.withMissions(List.of());
         ForeignMerchant merchant = f.core.foreign();
         assertEquals(10, merchant.penalty(false));
         assertEquals(0, merchant.penalty(true), "con mercado y comerciante en la aldea, precio justo");
+        assertEquals(0, merchant.sellPenalty(false), "al venderle paga el precio justo");
+        assertEquals(0, merchant.sellPenalty(true));
         // Comprar cuesta más y vender paga menos (redondeando siempre a favor del mercader).
         assertEquals(27, ForeignMerchant.buyPrice(24, 10));
         assertEquals(21, ForeignMerchant.sellPrice(24, 10));
@@ -30,6 +32,8 @@ class ForeignMerchantTest {
         for (ForeignMerchant.Lot lot : merchant.lots().values()) {
             assertTrue(ForeignMerchant.buyPrice(lot.fair(), 10) > ForeignMerchant.sellPrice(lot.fair(), 10), lot.item());
             assertTrue(ForeignMerchant.buyPrice(lot.fair(), 0) >= ForeignMerchant.sellPrice(lot.fair(), 0), lot.item());
+            // Lo de serie: compra con el 10 % y paga el precio justo.
+            assertTrue(ForeignMerchant.buyPrice(lot.fair(), 10) > ForeignMerchant.sellPrice(lot.fair(), 0), lot.item());
         }
         assertTrue(merchant.lots().containsKey("minecraft:diamond"));
         assertTrue(merchant.lots().containsKey("minecraft:raw_iron"));
@@ -39,10 +43,13 @@ class ForeignMerchantTest {
     void theVillageCanTurnOffTheFairPriceAndTheConfigCanChangeTheMargin() {
         TestFixture f = TestFixture.withMissions(List.of(), c -> {
             c.company.foreign.penaltyPercent = 25;
+            c.company.foreign.sellPenaltyPercent = 15;
             c.company.foreign.villageMerchantRemovesPenalty = false;
         });
         assertEquals(25, f.core.foreign().penalty(false));
         assertEquals(25, f.core.foreign().penalty(true));
+        assertEquals(15, f.core.foreign().sellPenalty(false));
+        assertEquals(15, f.core.foreign().sellPenalty(true));
     }
 
     @Test

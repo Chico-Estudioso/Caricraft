@@ -26,12 +26,15 @@ final class CobbleDuoPages {
     private final CobbleCentroScreen s;
     /** Destino, duración y Pokémon elegidos para la próxima expedición. */
     private String destination = "forest";
-    private int hours = 1;
+    /** Nivel de expedición elegido (0–3). */
+    private int tier;
     private String pick;
     private long cancelArmedAt;
     private int cancelArmedSlot = -1;
     /** Pokémon elegido en el Taller para el entrenador personal. */
     private String trainPick;
+    /** Entrenador personal: {@code true} entrena EV; {@code false}, experiencia. */
+    private boolean trainEvs = true;
 
     CobbleDuoPages(CobbleCentroScreen screen) {
         this.s = screen;
@@ -327,9 +330,28 @@ final class CobbleDuoPages {
         return Component.literal(types.toString());
     }
 
+    private static final String[] TIER_IDS = {"stroll", "trip", "journey", "grand"};
+
+    private static String tierId(int index) {
+        return index >= 0 && index < TIER_IDS.length ? TIER_IDS[index] : TIER_IDS[0];
+    }
+
+    /** Tiempo de Minecraft: "1 d 6 h" o "5 h" (1.000 ticks por hora). */
+    private static Component gameTime(long ticks) {
+        long hours = Math.max(1, (ticks + 999) / 1000);
+        return hours < 24 ? Component.translatable("caricraft.cc.exp_mc_hours", hours)
+                : Component.translatable("caricraft.cc.exp_mc_days", hours / 24, hours % 24);
+    }
+
+    private static Component tierReward(PhoneSnapshot.ExpTierView tier) {
+        Component money = Component.translatable("caricraft.cc.exp_tier_money", rewardText(tier.dollars(), tier.carins()));
+        return tier.rareRolls() > 0 ? money.copy().append(" · ").append(Component.translatable("caricraft.cc.exp_tier_rare", tier.rareRolls()))
+                : money;
+    }
+
     private int awayCard(PhoneSnapshot.AwayView away, int slot, int x, int y, int w, float partialTick) {
         PhoneTheme t = CobbleCentroScreen.THEME;
-        int h = 84;
+        int h = 96;
         s.ui.round(x, y, x + w, y + h, away.ready() ? PhoneTheme.mix(t.good(), t.card(), 0.7f) : t.card());
         int rowY = y;
         s.stage(x + 4, rowY + 4, x + 80, rowY + h - 4, () -> s.model("exp:" + slot + ":" + away.species(), away.species(),
@@ -337,10 +359,12 @@ final class CobbleDuoPages {
         Component title = Component.translatable(away.ready() ? "caricraft.cc.exp_back_title" : "caricraft.cc.exp_away_title",
                 CobbleCentroScreen.species(away.species()), Component.translatable("caricraft.phone.cv.exp." + away.destination()));
         s.ui.wrapped(title.copy().withStyle(ChatFormatting.BOLD), x + 86, y + 8, w - 94, 0xFFFFFFFF);
-        long left = Math.max(0, away.endsAt() - serverNow());
         Component sub = away.ready() ? Component.translatable("caricraft.cc.exp_ready")
-                : Component.translatable("caricraft.cc.exp_left", PhoneText.remaining(left), away.hours());
-        s.ui.wrapped(sub, x + 86, y + 34, w - 94, t.textDim());
+                : Component.translatable("caricraft.cc.exp_left", gameTime(away.ticksLeft()), PhoneText.remaining(away.ticksLeft() * 50),
+                Component.translatable("caricraft.cc.exp_tier." + tierId(away.tier())), away.days());
+        s.ui.wrapped(sub, x + 86, y + 32, w - 94, t.textDim());
+        s.ui.progressBar(x + 86, y + h - 30, w - 94, away.totalTicks() - away.ticksLeft(), away.totalTicks(),
+                away.ready() ? t.good() : t.accent());
         String arg = String.valueOf(slot);
         if (away.ready()) {
             Component claim = Component.translatable("caricraft.cc.exp_claim");
@@ -418,19 +442,36 @@ final class CobbleDuoPages {
         }
         y += maxH + 8;
 
-        // 2. Duración
-        y += s.sectionTitle(Component.translatable("caricraft.cc.exp_step_hours"), null, x, y, w);
-        int bx = x;
-        for (int option : exp.hours()) {
-            Component label = Component.translatable("caricraft.cc.exp_hours", option);
-            int bw = Math.max(56, s.ui.buttonWidth(label));
-            s.ui.button(bx, y, bw, 16, label, option == hours ? Style.PRIMARY : Style.SECONDARY, () -> hours = option);
-            bx += bw + 6;
+        // 2. Nivel de expedición (días de Minecraft)
+        y += s.sectionTitle(Component.translatable("caricraft.cc.exp_step_tier"), null, x, y, w);
+        List<PhoneSnapshot.ExpTierView> tiers = exp.tiers() == null ? List.of() : exp.tiers();
+        if (tier < 0 || tier >= tiers.size()) {
+            tier = 0;
         }
-        if (!exp.hours().contains(hours)) {
-            hours = exp.hours().getFirst();
+        int cols = w >= 360 ? 4 : 2;
+        int tw = (w - (cols - 1) * 6) / cols;
+        int th = 0;
+        for (PhoneSnapshot.ExpTierView option : tiers) {
+            th = Math.max(th, 46 + s.ui.wrappedHeight(tierReward(option), tw - 10));
         }
-        y += 22;
+        for (int i = 0; i < tiers.size(); i++) {
+            PhoneSnapshot.ExpTierView option = tiers.get(i);
+            int tx = x + (i % cols) * (tw + 6);
+            int ty = y + (i / cols) * (th + 6);
+            boolean chosen = i == tier;
+            boolean hover = s.ui.hovered(tx, ty, tx + tw, ty + th);
+            s.ui.round(tx, ty, tx + tw, ty + th, chosen ? PhoneTheme.mix(t.accent(), t.card(), 0.55f) : hover ? t.cardHover() : t.card());
+            s.ui.textClipped(Component.translatable("caricraft.cc.exp_tier." + option.id()).copy().withStyle(ChatFormatting.BOLD), tx + 5, ty + 5,
+                    tw - 10, 0xFFFFFFFF);
+            s.ui.textClipped(Component.translatable(option.days() == 1 ? "caricraft.cc.exp_day" : "caricraft.cc.exp_days", option.days()),
+                    tx + 5, ty + 16, tw - 10, t.text());
+            s.ui.textClipped(Component.translatable("caricraft.cc.exp_min_level", option.minLevel()), tx + 5, ty + 26, tw - 10, t.textDim());
+            s.ui.wrapped(tierReward(option), tx + 5, ty + 37, tw - 10, CobbleCentroScreen.GOLD);
+            int index = i;
+            s.ui.hit(tx, ty, tx + tw, ty + th, () -> tier = index);
+        }
+        y += ((tiers.size() + cols - 1) / cols) * (th + 6) + 2;
+        PhoneSnapshot.ExpTierView chosenTier = tiers.isEmpty() ? null : tiers.get(tier);
 
         // 3. Pokémon
         y += s.sectionTitle(Component.translatable("caricraft.cc.exp_step_pokemon"), null, x, y, w);
@@ -463,13 +504,19 @@ final class CobbleDuoPages {
             y += cell + 26;
         }
         boolean limit = exp.startedToday() >= exp.perDay();
-        Component go = Component.translatable(limit ? "caricraft.cc.exp_limit" : "caricraft.cc.exp_send", hours);
+        SellView picked = party.stream().filter(m -> m.uuid().equals(pick)).findFirst().orElse(null);
+        boolean lowLevel = picked != null && chosenTier != null && picked.level() < chosenTier.minLevel();
+        int days = chosenTier == null ? 1 : chosenTier.days();
+        Component go = limit ? Component.translatable("caricraft.cc.exp_limit")
+                : lowLevel ? Component.translatable("caricraft.cc.exp_needs_level", chosenTier.minLevel())
+                : Component.translatable(days == 1 ? "caricraft.cc.exp_send_day" : "caricraft.cc.exp_send", days);
         int bw = Math.max(120, s.ui.buttonWidth(go));
-        boolean ready = pick != null && !limit;
+        boolean ready = pick != null && !limit && !lowLevel && chosenTier != null;
         String chosen = pick;
+        String spec = destination + ":" + tier;
         s.ui.button(x + (w - bw) / 2, y, bw, 18, go, ready ? Style.GOOD : Style.DISABLED, () -> {
             if (ready) {
-                s.send(PhoneAction.CV_EXP_START, destination + ":" + hours, chosen);
+                s.send(PhoneAction.CV_EXP_START, spec, chosen);
             }
         });
         y += 26;
@@ -477,6 +524,63 @@ final class CobbleDuoPages {
     }
 
     // ================================================================ taller: entrenador personal y mejoras
+
+    private static final String[] EV_STATS = {"hp", "attack", "defence", "special_attack", "special_defence", "speed"};
+    private static final int[] EV_COLORS = {0xFF5BC06A, 0xFFE0703A, 0xFFE8C43A, 0xFF5B9BE8, 0xFF8A6BE0, 0xFFE85B9B};
+    private static final int EV_MAX_STAT = 252;
+    private static final int EV_MAX_TOTAL = 510;
+
+    private static List<Integer> evsOf(PhoneSnapshot.TrainerView trainer, String uuid) {
+        return trainer.evs().stream().filter(e -> e.uuid().equals(uuid)).map(PhoneSnapshot.TrainerEvView::evs).findFirst()
+                .orElse(List.of(0, 0, 0, 0, 0, 0));
+    }
+
+    private static int evTotal(List<Integer> evs) {
+        int total = 0;
+        for (Integer ev : evs) {
+            total += ev == null ? 0 : ev;
+        }
+        return total;
+    }
+
+    /** Filas de EV del Pokémon elegido: barra de cada estadística y botón para una sesión. */
+    private int evRows(PhoneSnapshot.TrainerView trainer, SellView picked, long carins, int x, int y, int w) {
+        PhoneTheme t = CobbleCentroScreen.THEME;
+        int top = y;
+        List<Integer> evs = evsOf(trainer, picked.uuid());
+        int total = evTotal(evs);
+        s.ui.textFit(Component.translatable("caricraft.cc.trainer_ev_summary", total, EV_MAX_TOTAL), x + w / 2, y, w, t.text());
+        y += 12;
+        Component sample = Component.translatable("caricraft.cc.trainer_ev_button", trainer.evPerSession(), PhoneText.number(trainer.evPrice()));
+        int bw = Math.max(70, s.ui.buttonWidth(sample));
+        int labelW = Math.min(90, w / 3);
+        for (int i = 0; i < EV_STATS.length; i++) {
+            int value = i < evs.size() && evs.get(i) != null ? evs.get(i) : 0;
+            int room = Math.max(0, Math.min(EV_MAX_STAT - value, EV_MAX_TOTAL - total));
+            int gain = Math.min(trainer.evPerSession(), room);
+            s.ui.textClipped(Component.translatable("caricraft.ev." + EV_STATS[i]), x, y + 4, labelW - 4, t.text());
+            int barX = x + labelW;
+            int barW = Math.max(30, w - labelW - bw - 44);
+            s.ui.progressBar(barX, y + 6, barW, value, EV_MAX_STAT, EV_COLORS[i]);
+            s.ui.textRight(Component.literal(value + "/" + EV_MAX_STAT), barX + barW + 38, y + 4, t.textDim());
+            boolean ready = gain > 0 && trainer.evSessionsLeft() > 0 && carins >= trainer.evPrice();
+            Component label = gain <= 0 ? Component.translatable("caricraft.cc.trainer_ev_full")
+                    : Component.translatable("caricraft.cc.trainer_ev_button", gain, PhoneText.number(trainer.evPrice()));
+            String uuid = picked.uuid();
+            String stat = String.valueOf(i);
+            s.ui.button(x + w - bw, y, bw, 15, label, ready ? Style.GOOD : Style.DISABLED, () -> {
+                if (ready) {
+                    s.send(PhoneAction.CV_TRAIN_EV, uuid, stat);
+                }
+            });
+            y += 18;
+        }
+        if (trainer.evSessionsLeft() <= 0) {
+            y += s.ui.wrapped(Component.translatable("caricraft.cc.trainer_ev_no_sessions"), x, y, w, t.bad());
+        }
+        return y - top + 6;
+    }
+
 
     private static final List<String> UPGRADES = List.of("cc_heal", "cc_expedition", "cc_radar");
 
@@ -491,8 +595,24 @@ final class CobbleDuoPages {
         if (trainer == null) {
             y += s.ui.wrapped(Component.translatable("caricraft.cc.off"), x, y, w, t.textDim()) + 8;
         } else {
-            Component help = Component.translatable(trainer.cap() > 0 ? "caricraft.cc.trainer_help_cap" : "caricraft.cc.trainer_help",
+            if (!trainer.evEnabled()) {
+                trainEvs = false;
+            }
+            Component help = trainEvs
+                    ? Component.translatable("caricraft.cc.trainer_help_ev", trainer.evPerSession(), PhoneText.number(trainer.evPrice()),
+                    trainer.evSessionsLeft(), trainer.evSessionsPerDay())
+                    : Component.translatable(trainer.cap() > 0 ? "caricraft.cc.trainer_help_cap" : "caricraft.cc.trainer_help",
                     trainer.basePrice(), trainer.levelsLeft(), trainer.levelsPerDay(), trainer.cap());
+            if (trainer.evEnabled()) {
+                // Dos pestañas: EV (lo principal) y experiencia (sin pasar del level cap).
+                Component evTab = Component.translatable("caricraft.cc.trainer_mode_ev");
+                Component xpTab = Component.translatable("caricraft.cc.trainer_mode_xp");
+                int tw = Math.max(s.ui.buttonWidth(evTab), s.ui.buttonWidth(xpTab)) + 8;
+                int tx = x + (w - tw * 2 - 6) / 2;
+                s.ui.button(tx, y, tw, 16, evTab, trainEvs ? Style.PRIMARY : Style.SECONDARY, () -> trainEvs = true);
+                s.ui.button(tx + tw + 6, y, tw, 16, xpTab, trainEvs ? Style.SECONDARY : Style.PRIMARY, () -> trainEvs = false);
+                y += 22;
+            }
             y += s.ui.wrapped(help, x, y, w, t.textDim()) + 6;
             List<SellView> party = cv.party();
             if (party.stream().noneMatch(m -> m.uuid().equals(trainPick))) {
@@ -521,13 +641,16 @@ final class CobbleDuoPages {
                             : Component.literal(mon.nickname());
                     s.ui.textFit(name, px + cell / 2, y + cell, cell - 6, t.text());
                     boolean atCap = trainer.cap() > 0 && mon.level() >= trainer.cap();
-                    s.ui.textFit(Component.translatable("caricraft.phone.cv.level", mon.level()), px + cell / 2, y + cell + 10, cell - 6,
-                            atCap ? t.bad() : t.textDim());
+                    Component sub = trainEvs ? Component.translatable("caricraft.cc.trainer_ev_total", evTotal(evsOf(trainer, mon.uuid())))
+                            : Component.translatable("caricraft.phone.cv.level", mon.level());
+                    s.ui.textFit(sub, px + cell / 2, y + cell + 10, cell - 6, !trainEvs && atCap ? t.bad() : t.textDim());
                     String uuid = mon.uuid();
                     s.ui.hit(px + 2, y, px + cell - 2, y + cell + 20, () -> trainPick = uuid);
                 }
                 y += cell + 26;
-                if (picked != null) {
+                if (picked != null && trainEvs) {
+                    y += evRows(trainer, picked, carins, x, y, w);
+                } else if (picked != null) {
                     long price = trainer.basePrice() + Math.max(1, picked.level());
                     int max = trainer.cap() > 0 ? Math.min(100, trainer.cap()) : 100;
                     boolean capped = picked.level() >= max;

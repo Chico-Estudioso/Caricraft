@@ -92,30 +92,32 @@ final class CobbleLeaguePages {
         // Entrenadores de la semana
         ui.text(Component.translatable("caricraft.league.trainers").withStyle(ChatFormatting.BOLD), x, y, t.text());
         y += 12;
+        if (l.winPurse() != null && l.lossPurse() != null) {
+            y += ui.wrapped(Component.translatable("caricraft.league.purse", reward(l.winPurse()), reward(l.lossPurse())), x, y, w,
+                    CobbleCentroScreen.GOLD) + 3;
+        }
         boolean canFight = l.lock().isEmpty() && l.battlesLeft() > 0;
         for (PhoneSnapshot.LeagueTrainerView tr : l.trainers()) {
-            int th = 34;
-            ui.round(x, y, x + w, y + th, tr.beaten() ? PhoneTheme.mix(t.good(), t.card(), 0.2f) : t.card());
-            ui.textClipped(Component.literal(tr.name()).withStyle(ChatFormatting.BOLD), x + 6, y + 4, w - 84, t.text());
-            int ix = x + 6;
-            int limit = x + w - 80; // lo que queda a la izquierda del botón
-            for (int i = 0; i < tr.team().size(); i++) {
-                Component sp = PhoneText.idName(tr.team().get(i));
-                int width = 4 + ui.font.width(sp);
-                if (ix + width > limit) {
-                    ui.text(Component.literal("+" + (tr.team().size() - i)), ix, y + 18, t.textDim());
-                    break;
-                }
-                ui.text(Component.literal("•"), ix, y + 18, color);
-                ui.text(sp, ix + 4, y + 18, t.textDim());
-                ix += width + 4;
-            }
-            ui.button(x + w - 74, y + 9, 70, 16, Component.translatable(tr.beaten() ? "caricraft.league.rematch" : "caricraft.league.challenge"),
+            y += trainerCard(tr, color, Component.translatable(tr.beaten() ? "caricraft.league.rematch" : "caricraft.league.challenge"),
                     canFight ? (tr.beaten() ? PhoneUi.Style.SECONDARY : PhoneUi.Style.PRIMARY) : PhoneUi.Style.DISABLED,
-                    () -> s.send(PhoneAction.CV_LEAGUE_CHALLENGE, tr.id()));
-            y += th + 3;
+                    PhoneAction.CV_LEAGUE_CHALLENGE, x, y, w) + 3;
         }
         y += 4;
+        // Zona de entrenamiento: sin clasificación, contra todos los de tu categoría
+        if (l.training() && l.trainingTrainers() != null && !l.trainingTrainers().isEmpty()) {
+            ui.text(Component.translatable("caricraft.league.training").withStyle(ChatFormatting.BOLD), x, y, t.text());
+            ui.textRight(Component.translatable("caricraft.league.training_paid", l.trainingPaidLeft(), l.trainingPaidPerDay()), x + w, y,
+                    l.trainingPaidLeft() > 0 ? t.textDim() : t.bad());
+            y += 12;
+            y += ui.wrapped(Component.translatable("caricraft.league.training_help", reward(l.trainingWin()), reward(l.trainingLoss())), x, y,
+                    w, t.textDim()) + 4;
+            boolean canTrain = l.lock().isEmpty();
+            for (PhoneSnapshot.LeagueTrainerView tr : l.trainingTrainers()) {
+                y += trainerCard(tr, color, Component.translatable("caricraft.league.train"),
+                        canTrain ? PhoneUi.Style.GOOD : PhoneUi.Style.DISABLED, PhoneAction.CV_LEAGUE_TRAIN, x, y, w) + 3;
+            }
+            y += 4;
+        }
         // Tu equipo para esta categoría
         long valid = l.team().stream().filter(PhoneSnapshot.LeagueMonView::eligible).count();
         ui.text(Component.translatable("caricraft.league.team", valid, l.minTeam()).withStyle(ChatFormatting.BOLD), x, y, t.text());
@@ -153,6 +155,36 @@ final class CobbleLeaguePages {
         }
         y += ui.wrapped(Component.translatable("caricraft.league.help", l.minTeam()), x, y, w, t.textDim());
         return y - top;
+    }
+
+    /** Tarjeta de un entrenador con su equipo y un botón. */
+    private int trainerCard(PhoneSnapshot.LeagueTrainerView tr, int color, Component label, PhoneUi.Style style, PhoneAction action,
+                            int x, int y, int w) {
+        PhoneUi ui = s.ui;
+        PhoneTheme t = CobbleCentroScreen.THEME;
+        int th = 34;
+        ui.round(x, y, x + w, y + th, tr.beaten() && action == PhoneAction.CV_LEAGUE_CHALLENGE ? PhoneTheme.mix(t.good(), t.card(), 0.2f) : t.card());
+        ui.textClipped(Component.literal(tr.name()).withStyle(ChatFormatting.BOLD), x + 6, y + 4, w - 84, t.text());
+        int ix = x + 6;
+        int limit = x + w - 80; // lo que queda a la izquierda del botón
+        for (int i = 0; i < tr.team().size(); i++) {
+            Component sp = PhoneText.idName(tr.team().get(i));
+            int width = 4 + ui.font.width(sp);
+            if (ix + width > limit) {
+                ui.text(Component.literal("+" + (tr.team().size() - i)), ix, y + 18, t.textDim());
+                break;
+            }
+            ui.text(Component.literal("•"), ix, y + 18, color);
+            ui.text(sp, ix + 4, y + 18, t.textDim());
+            ix += width + 4;
+        }
+        String id = tr.id();
+        ui.button(x + w - 74, y + 9, 70, 16, label, style, () -> {
+            if (style != PhoneUi.Style.DISABLED) {
+                s.send(action, id);
+            }
+        });
+        return th;
     }
 
     private int tierRewards(PhoneSnapshot.LeagueTierView row, boolean mine, int x, int y, int w) {

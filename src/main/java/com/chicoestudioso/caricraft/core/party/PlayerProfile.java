@@ -22,6 +22,9 @@ public final class PlayerProfile {
     private boolean tipsEnabled = true;
     /** Ver el HUD de bloques (nombre, mod, cultivos y energía de lo que mira). */
     private boolean hudEnabled = true;
+    /** Guardar lo que cae al morir en una lápida (app Lápidas). */
+    private boolean gravesEnabled = true;
+    private boolean refillEnabled = true;
     /** Día (índice) del último regalo misterioso abierto; -1 si nunca. */
     private long giftDay = -1;
     /** Regalos abiertos el día {@link #giftDay} (los guardados antes de contar valen como 1). */
@@ -145,6 +148,23 @@ public final class PlayerProfile {
 
     public void setHudEnabled(boolean hudEnabled) {
         this.hudEnabled = hudEnabled;
+    }
+
+    public boolean gravesEnabled() {
+        return gravesEnabled;
+    }
+
+    public void setGravesEnabled(boolean gravesEnabled) {
+        this.gravesEnabled = gravesEnabled;
+    }
+
+    /** Relleno de la mano (personal, encendido de serie). */
+    public boolean refillEnabled() {
+        return refillEnabled;
+    }
+
+    public void setRefillEnabled(boolean refillEnabled) {
+        this.refillEnabled = refillEnabled;
     }
 
     public long lastHealAt() {

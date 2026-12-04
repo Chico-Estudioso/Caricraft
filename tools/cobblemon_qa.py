@@ -138,6 +138,11 @@ def prepare(server_source, work, role=""):
     json.dump(ops, open(os.path.join(server, "ops.json"), "w"))
     extra = sorted(glob.glob(os.path.join(EXTRA_JARS, "*.jar"))) if EXTRA_JARS else []
     copy_mods(server_source, os.path.join(server, "mods"), [mod_jar] + extra, prefixes)
+    if role == "CD":
+        # Banco y tienda de CobbleDollars tal como vienen en el servidor del modpack (solo en la copia local de prueba).
+        source = os.path.join(server_source, "config", "cobbledollars")
+        if os.path.isdir(source):
+            shutil.copytree(source, os.path.join(server, "config", "cobbledollars"), dirs_exist_ok=True)
     if role in ROLE_MODS:
         os.makedirs(os.path.join(server, "config"), exist_ok=True)
         for name in ("rctmod-server.toml",):

@@ -41,6 +41,8 @@ public final class LeagueManager {
     private static final List<LeagueService.Trainer> ROSTER = new ArrayList<>();
     /** Equipo de cada entrenador (especies), para la app. */
     private static final Map<String, List<String>> TEAMS = new HashMap<>();
+    /** Combates de entrenamiento en marcha: jugador → entrenador (sus resultados no cuentan para la clasificación). */
+    private static final Map<UUID, String> TRAINING = new java.util.concurrent.ConcurrentHashMap<>();
     private static int tick;
 
     private LeagueManager() {
@@ -290,6 +292,11 @@ public final class LeagueManager {
         return ROSTER.stream().filter(t -> t.id().equals(id)).findFirst().orElse(null);
     }
 
+    private static com.chicoestudioso.caricraft.config.CaricraftConfig.LeagueConfig config(CaricraftServer mod) {
+        var config = mod.core().config().cobbleverse.league;
+        return config == null ? new com.chicoestudioso.caricraft.config.CaricraftConfig.LeagueConfig() : config;
+    }
+
     private static boolean champions(CaricraftServer mod, ServerPlayer player) {
         var config = mod.core().config().cobbleverse.league;
         if (config == null) {
@@ -318,9 +325,42 @@ public final class LeagueManager {
         if (!error.isEmpty()) {
             return ActionResult.fail(error, LeagueService.MIN_TEAM, tier.maxLevel());
         }
+        TRAINING.remove(player.getUUID());
         LeagueService.recordBattle(profile, day);
         mod.markDirty();
         return ActionResult.ok("league_started", trainer.name());
+    }
+
+    /** Zona de entrenamiento: combate sin clasificación contra un entrenador de tu categoría (cualquiera, cuando quieras). */
+    public static ActionResult train(CaricraftServer mod, ServerPlayer player, String trainerId) {
+        if (!enabled(mod) || !config(mod).training) {
+            return ActionResult.fail("league_disabled");
+        }
+        PlayerProfile profile = mod.core().state().profiles().get(player.getUUID());
+        LeagueService.Trainer trainer = trainer(trainerId);
+        ActionResult check = LeagueService.canTrain(profile, trainer, RctBridge.levelCap(player).orElse(0), champions(mod, player));
+        if (!check.success()) {
+            return check;
+        }
+        Tier tier = trainer.tier();
+        String error = LeagueCompat.backend().start(player, trainerId, tier.maxLevel(), LeagueService.MIN_TEAM);
+        if (!error.isEmpty()) {
+            return ActionResult.fail(error, LeagueService.MIN_TEAM, tier.maxLevel());
+        }
+        TRAINING.put(player.getUUID(), trainerId);
+        return ActionResult.ok("league_training_started", trainer.name());
+    }
+
+    /** Paga una bolsa: Carins al monedero del grupo y CobbleDollars al jugador (o pendientes si no se puede ahora). */
+    private static void pay(CaricraftServer mod, PlayerProfile profile, ServerPlayer player, LeagueService.Reward reward, String reason,
+                            String detail) {
+        Party party = mod.core().partyOf(profile.uuid());
+        if (party != null && reward.carins() > 0) {
+            mod.core().economy().credit(party.wallet(), reward.carins(), reason, detail, null);
+        }
+        if (reward.dollars() > 0 && (player == null || !CobbleDollarsBridge.add(player, reward.dollars()))) {
+            profile.setLeaguePendingDollars(profile.leaguePendingDollars() + reward.dollars());
+        }
     }
 
     private static void onResult(LeagueBackend.Result result) {
@@ -333,24 +373,33 @@ public final class LeagueManager {
         if (profile == null || trainer == null) {
             return;
         }
-        LeagueService.Reward reward = LeagueService.recordResult(profile, trainer, result.won(), result.survivors(), mod.core().week());
         ServerPlayer player = mod.server().getPlayerList().getPlayer(result.player());
-        if (!reward.empty()) {
-            Party party = mod.core().partyOf(result.player());
-            if (party != null && reward.carins() > 0) {
-                mod.core().economy().credit(party.wallet(), reward.carins(), "league_win", trainer.id(), null);
+        Party party = mod.core().partyOf(result.player());
+        if (trainer.id().equals(TRAINING.remove(result.player()))) {
+            LeagueService.Reward purse = LeagueService.recordTraining(profile, trainer, result.won(), result.forced(), mod.core().day(),
+                    config(mod).trainingPaidPerDay).times(config(mod).trainingRewardMultiplier);
+            pay(mod, profile, player, purse, "league_training", trainer.id());
+            if (party != null && !result.forced()) {
+                party.incrementStat("league_training", 1);
             }
-            if (player != null && reward.dollars() > 0 && !CobbleDollarsBridge.add(player, reward.dollars())) {
-                profile.setLeaguePendingDollars(profile.leaguePendingDollars() + reward.dollars());
-            } else if (player == null && reward.dollars() > 0) {
-                profile.setLeaguePendingDollars(profile.leaguePendingDollars() + reward.dollars());
+            if (player != null && !result.forced()) {
+                String key = purse.empty() ? "caricraft.notify.league_training_practice"
+                        : result.won() ? "caricraft.notify.league_training_won" : "caricraft.notify.league_training_lost";
+                mod.notify(player, result.won(), key, List.of(trainer.name(), String.valueOf(purse.carins()), String.valueOf(purse.dollars())));
             }
-            if (party != null) {
-                party.incrementStat("league_wins", 1);
-            }
+            mod.markDirty();
+            return;
         }
-        if (player != null) {
-            String key = !result.won() ? "caricraft.notify.league_lost" : reward.empty() ? "caricraft.notify.league_won_again"
+        LeagueService.Reward first = LeagueService.recordResult(profile, trainer, result.won(), result.survivors(), mod.core().week());
+        LeagueService.Reward purse = result.forced() ? LeagueService.Reward.NONE
+                : LeagueService.battlePurse(trainer.tier(), result.won()).times(config(mod).battlePurseMultiplier);
+        LeagueService.Reward reward = first.plus(purse);
+        pay(mod, profile, player, reward, first.empty() ? "league_battle" : "league_win", trainer.id());
+        if (!first.empty() && party != null) {
+            party.incrementStat("league_wins", 1);
+        }
+        if (player != null && !result.forced()) {
+            String key = !result.won() ? "caricraft.notify.league_lost" : first.empty() ? "caricraft.notify.league_won_again"
                     : "caricraft.notify.league_won";
             mod.notify(player, result.won(), key, List.of(trainer.name(), String.valueOf(reward.carins()), String.valueOf(reward.dollars()),
                     String.valueOf(profile.leaguePoints())));
@@ -480,9 +529,22 @@ public final class LeagueManager {
             table.add(new PhoneSnapshot.LeagueTierView(t.id(), t.maxLevel(), reward(LeagueService.winReward(t)), podium,
                     reward(LeagueService.promotionReward(t))));
         }
+        var config = config(mod);
+        List<PhoneSnapshot.LeagueTrainerView> training = new ArrayList<>();
+        if (config.training) {
+            for (LeagueService.Trainer t : LeagueService.trainingRoster(ROSTER, tier)) {
+                training.add(new PhoneSnapshot.LeagueTrainerView(t.id(), t.character(), t.name(), TEAMS.getOrDefault(t.id(), List.of()),
+                        profile.leagueBeaten().contains(t.id())));
+            }
+        }
+        double purse = config.battlePurseMultiplier;
+        double train = config.trainingRewardMultiplier;
         return new PhoneSnapshot.LeagueView(tier.id(), tier.maxLevel(), lock == null ? "" : lock.key(), lock == null ? List.of() : lock.args(),
                 cap, champions, trainers, top, mine, profile.leaguePoints(), Math.max(0, LeagueService.DAILY_BATTLES - LeagueService.battlesToday(profile, day)),
                 LeagueService.MIN_TEAM, team, reward(new LeagueService.Reward(profile.leaguePending(), profile.leaguePendingDollars(),
-                List.copyOf(profile.leaguePendingItems()))), profile.leagueLastRank(), profile.leagueTotalWins(), table);
+                List.copyOf(profile.leaguePendingItems()))), profile.leagueLastRank(), profile.leagueTotalWins(), table,
+                reward(LeagueService.battlePurse(tier, true).times(purse)), reward(LeagueService.battlePurse(tier, false).times(purse)),
+                config.training, training, LeagueService.trainingPaidLeft(profile, day, config.trainingPaidPerDay), config.trainingPaidPerDay,
+                reward(LeagueService.trainingPurse(tier, true).times(train)), reward(LeagueService.trainingPurse(tier, false).times(train)));
     }
 }

@@ -48,9 +48,14 @@ final class ForeignPages {
             return ui.wrapped(Component.translatable("caricraft.foreign.closed"), x, y, w, t.textDim());
         }
         int top = y;
-        Component intro = v.penalty() > 0
-                ? Component.translatable("caricraft.foreign.intro", v.penalty(), v.penalty())
-                : Component.translatable("caricraft.foreign.intro_fair");
+        Component intro;
+        if (v.penalty() <= 0 && v.sellPenalty() <= 0) {
+            intro = Component.translatable("caricraft.foreign.intro_fair");
+        } else if (v.sellPenalty() <= 0) {
+            intro = Component.translatable("caricraft.foreign.intro_buy", v.penalty());
+        } else {
+            intro = Component.translatable("caricraft.foreign.intro", v.penalty(), v.sellPenalty());
+        }
         int textH = ui.wrappedHeight(intro, w - 28);
         int cardH = Math.max(24, textH + 8) + 12;
         ui.round(x, y, x + w, y + cardH, PhoneTheme.mix(TRADER, t.card(), 0.35f));

@@ -6,7 +6,8 @@
   "client": [
     "BossHealthOverlayAccessor",
     "AbstractContainerScreenAccessor",
-    "GuiHeartsMixin"
+    "GuiHeartsMixin",
+    "AnvilScreenOverMaxMixin"
   ],
   "injectors": {
     "defaultRequire": 1
