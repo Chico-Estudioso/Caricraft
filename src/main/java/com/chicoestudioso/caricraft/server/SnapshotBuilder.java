@@ -122,7 +122,7 @@ public final class SnapshotBuilder {
                 challengeView(mod, party),
                 part(focus, "market", partial, () -> marketView(core, party)),
                 part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),
-                campView(mod, party, player, wants(focus, "gps")),
+                campView(mod, party, player, wantsBiomeList(focus)),
                 duoTravelView(mod, party, player),
                 part(focus, "lens", partial, () -> lensView(core, party, viewer)),
                 new PhoneSnapshot.BoxView(core.box().hasApp(party), core.box().rows(party),
@@ -151,8 +151,6 @@ public final class SnapshotBuilder {
     static final Map<String, java.util.Set<String>> PARTS = Map.ofEntries(
             Map.entry("market", java.util.Set.of("market")),
             Map.entry("cobbleverse", java.util.Set.of("cobblecentro", "market", "settings")),
-            // Lista de biomas del GPS de CariCamp: solo con la app abierta.
-            Map.entry("gps", java.util.Set.of("caricamp")),
             Map.entry("lens", java.util.Set.of("carilens")),
             Map.entry("elite", java.util.Set.of("elite")),
             Map.entry("workshop", java.util.Set.of("workshop")),
@@ -170,6 +168,14 @@ public final class SnapshotBuilder {
         }
         java.util.Set<String> pages = PARTS.get(part);
         return pages == null || pages.contains(focus);
+    }
+
+    /**
+     * La lista de biomas del GPS de CariCamp va dentro de la parte del campamento (que es ligera y va siempre), pero solo se
+     * rellena con la app abierta: ninguna otra pantalla la usa.
+     */
+    static boolean wantsBiomeList(String focus) {
+        return focus == null || "all".equals(focus) || "caricamp".equals(focus);
     }
 
     private static <T> T part(String focus, String name, List<String> partial, java.util.function.Supplier<T> view) {
