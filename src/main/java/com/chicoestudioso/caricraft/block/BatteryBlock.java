@@ -22,8 +22,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import com.chicoestudioso.caricraft.core.energy.PortMode;
 
 /**
- * Batería de Caritech (cobre, hierro o diamante). Cada cara es entrada (marco azul), salida (marco naranja) o nada; la
- * llave inglesa cambia la cara que se toca. Al ponerla, sale por la cara que mira a quien la pone y entra por las demás.
+ * Batería de Caritech (cobre, hierro o diamante). Cada cara es entrada (marco azul), salida (marco naranja), entrada y
+ * salida (marco verde) o nada; la llave inglesa cambia la cara que se toca. Al ponerla, sale por la cara que mira a quien la pone y entra por las demás.
  *
  * <p>{@link #FACING} ya no se pinta: se queda para saber, en las baterías de antes, cuál era su salida.
  */
@@ -82,7 +82,7 @@ public class BatteryBlock extends MachineBlock {
                 && withOutput(state, Direction.NORTH).setValue(FACING, state.getValue(FACING)).equals(state);
     }
 
-    /** Pasa esa cara al siguiente modo (entrada → salida → nada → entrada). */
+    /** Pasa esa cara al siguiente modo (entrada → salida → entrada y salida → nada → entrada). */
     public static BlockState cycle(BlockState state, Direction side) {
         return state.setValue(port(side), BatteryPort.of(mode(state, side).next()));
     }

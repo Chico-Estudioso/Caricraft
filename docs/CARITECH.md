@@ -23,7 +23,7 @@ Todo está en la pestaña **Caritech** del modo creativo, se fabrica en la mesa 
 | Diamante | 8.192 | Igual, con diamantes |
 
 - Se conectan solos a otros cables y a cualquier bloque con energía (también de otros mods).
-- Los cables unidos forman una **red**: lo que le entra (de generadores, baterías u otros mods) se **reparte a partes iguales** entre las máquinas que tocan la red. Si una pide menos de su parte, lo que sobra va a las demás. La red mueve como mucho lo que aguanta **su cable más flojo**.
+- Los cables unidos forman una **red**: lo que le entra (de generadores u otros mods, y lo que le dan las baterías) se **reparte a partes iguales** entre las máquinas que tocan la red. Si una pide menos de su parte, lo que sobra va a las demás. La red mueve como mucho lo que aguanta **su cable más flojo**.
 - **Kits de cable** (hierro, oro y diamante): clic derecho sobre un cable de nivel inferior y se mejoran hasta **16 cables unidos** de una vez.
 - Clic derecho con la mano vacía en un cable: tamaño de la red, lo que aguanta, cuántas máquinas toca y lo que lleva.
 
@@ -40,14 +40,32 @@ Cada una de sus **seis caras** se configura por separado, y se ve en el bloque p
 |---|---|---|
 | **Entrada** | Azul | Recibe energía de cables, generadores, máquinas y otros mods |
 | **Salida** | Naranja | Empuja su energía a lo que tenga al lado: un cable, una máquina, otra batería o un bloque de otro mod |
+| **Entrada y salida** | Verde | En una red de cables, **guarda lo que sobra** de los generadores y **da lo que falta** a las máquinas (ver abajo). Fuera de los cables, recibe y empuja a la vez |
 | **Nada** | Sin marco | Ni entra ni sale |
 
 - Al ponerla, la cara que mira hacia ti es la salida y las otras cinco son entradas.
-- **Clic derecho con la llave inglesa en una cara** la cambia: entrada → salida → nada → entrada. La barra de acción dice cómo ha quedado.
+- **Clic derecho con la llave inglesa en una cara** la cambia: entrada → salida → entrada y salida → nada → entrada. La barra de acción dice cómo ha quedado.
 - Puede tener **varias salidas** a la vez: reparten entre todas el máximo de la tabla (por ejemplo, la de diamante da 16.384 E/t en total, no por cara).
 - El **HUD de bloques** dice qué es la cara que miras y cuántas salidas y entradas tiene.
-- Una batería con alguna salida dando a una red no se carga desde esa misma red, aunque otra de sus caras también la toque: así no se pasa la energía a sí misma en bucle.
 - Las baterías que ya estaban puestas antes de esta versión salen por la cara que antes era su frente y entran por las demás; no hay que hacer nada.
+
+### Baterías en una red de cables
+A los cables de Caritech las baterías no les empujan: cada tick la red mira qué papel tiene cada batería según las caras que la tocan y reparte así:
+
+| Caras que tocan la red | Papel | Qué hace |
+|---|---|---|
+| Solo entradas | **Se carga** | Pide energía como una máquina más |
+| Solo salidas | **Da** | Pone lo que les falte a las máquinas y a las baterías que se cargan |
+| Entrada y salida (cara verde, o una entrada y una salida en la misma red) | **Depósito** | Guarda lo que sobra de los generadores y da lo que falta |
+
+1. Lo que meten los generadores (y las máquinas de otros mods) va primero a las **máquinas** y a las baterías que **se cargan**.
+2. Si no llega, **lo que falta** sale de las baterías que dan y de las de depósito.
+3. Si sobra, se lo guardan las baterías de **depósito**.
+
+Una batería de depósito **solo se carga con lo que sobra de los generadores**, nunca con energía de otra batería: no se devuelve su propia energía ni se la pasa a otra batería de depósito. Así puedes poner paneles solares, una batería con una cara verde y las máquinas en la misma red: de día las máquinas van con el sol y la batería guarda lo sobrante; de noche la batería da lo que falta. Todo sin pasar de lo que aguanta el cable más flojo, y cada batería sin pasar de su máximo por tick (por un lado lo que da y por otro lo que guarda).
+
+- Una batería que solo da sí carga a otra que solo se carga (para pasar energía de una red a otra).
+- Con cables de **otros mods** la red no es de Caritech y no sabe de papeles: para esos, mejor una cara de entrada y otra de salida por separado, porque una cara verde que da a un cable que le devuelve la energía la movería de ida y vuelta.
 
 ## Generadores
 Todos guardan lo que generan (10.000 o 20.000 E) y lo empujan a los cables y máquinas de alrededor (hasta 4.096 E/t por lado). Clic derecho con la mano vacía dice cuánto generan ahora, lo guardado y las mejoras.
@@ -394,10 +412,11 @@ Los precios de las apps salen en `prices` como el resto: `"mech_infuser": 800`, 
 ## Código
 - `core/energy`: `EnergyTier` (niveles), `UpgradeKind` (módulos) y `EnergyRules` (generación, módulos, altura del aerogenerador, alcance y reparto). Java puro con tests (`EnergyRulesTest`, `CaritechModulesTest`).
 - Caritech 5: `core/caritech` `FurnaceTier`, `FurnaceFunction` y `FurnaceRules` (velocidad, combustible, energía por objeto, generador y reparto entre líneas; tests en `CaritechModulesTest`). `block/CaritechFurnaceBlock`, `block/entity/CaritechFurnaceBlockEntity` (los tres modos, tolvas con `WorldlyContainer`, experiencia), `item/FurnaceKitItem` (mejorar en el sitio), `item/FurnaceModuleItem`, `menu/CaritechFurnaceMenu` y, en el cliente, `client/caritech/CaritechFurnaceScreen`.
-- Caras de las baterías: `core/energy/PortMode` (entrada, salida o nada; Java puro con tests en `PortModeTest`), `block/BatteryPort` (una propiedad del bloque por cara, que pinta el marco con un `multipart`) y `BatteryBlockEntity` (empuja por cada salida con el máximo repartido y pasa las baterías de antes a las caras nuevas, marca `Ports` en sus datos).
+- Caras de las baterías: `core/energy/PortMode` (entrada, salida, entrada y salida o nada; Java puro con tests en `PortModeTest`), `block/BatteryPort` (una propiedad del bloque por cara, que pinta el marco con un `multipart`; las texturas verdes salen de `tools/battery_port_textures.py`) y `BatteryBlockEntity` (empuja por cada cara que da con el máximo repartido, salvo a los cables de Caritech; lleva la cuenta de lo que da y guarda por tick y pasa las baterías de antes a las caras nuevas, marca `Ports` en sus datos).
+- Reparto con baterías: `core/energy/BatteryFlow` (papel de cada batería en una red y el plan de cada tick; Java puro con tests en `BatteryFlowTest`).
 - `block`: `CableBlock`, `BatteryBlock`, `GeneratorBlock` y sus variantes (`SolarPanelBlock`, `WindTurbineBlock`, `SculkResonatorBlock`) y `ModBlocks`.
 - `block/entity`: `MachineEnergy` (energía con capacidad variable, con transacciones de Fabric), `MachineBlockEntity`, `GeneratorBlockEntity` y uno por generador, `BatteryBlockEntity` y `ModBlockEntities` (que registra su energía en `EnergyStorage.SIDED`).
-- `server/caritech/CableNetworks`: redes de cables (se calculan al usarlas y se rehacen si cambia una conexión), su depósito y el reparto cada tick.
+- `server/caritech/CableNetworks`: redes de cables (se calculan al usarlas y se rehacen si cambia una conexión), su depósito, las baterías que tocan cada red con su papel y el reparto cada tick con `BatteryFlow`.
 - `item`: `WrenchItem`, `UpgradeItem` (un módulo de cualquier tipo), `CableKitItem` y `CaritechItems` (pestaña del creativo).
 - `integration/cobblemon/CobblemonRanch`: cuenta los Pokémon de los rediles para el generador de rancho.
 - `core/mech`: `MechKind` (tipos), `MechStat` (estadísticas, valores y topes), `MechRarity`, `MechRules` (costes, rarezas, tiradas, elegir y devolver), `MechData` (lo guardado en la herramienta) y `MechRunes`. Java puro con tests (`MechRulesTest`).
