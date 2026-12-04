@@ -59,7 +59,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **Caritech** | Cables, baterías y generadores (energía común de Fabric) con módulos de velocidad, capacidad, eficiencia y alcance; **hornos por niveles** (cobre a netherita) con kits de mejora y modos fábrica y generador; acuñadora, procesador de menas, destilador, Infusor mecánico (herramientas y armaduras) y **Gigaconstructor** con gadgets de construcción, intercambio, destrucción y copiar y pegar, y portabaterías | [`CARITECH.md`](docs/CARITECH.md) |
 | **Taller** | Infusor de encantamientos a la carta, Desencantador y **encantamientos por encima del máximo con el yunque** (Fortuna VII, Eficiencia X…) | [`WORKSHOP.md`](docs/WORKSHOP.md) |
 | **Lápidas** | Al morir, lo que cae se guarda en una lápida; clic derecho y cada cosa vuelve a su hueco. Se apagan desde su app | [`GRAVES.md`](docs/GRAVES.md) |
-| **Comodidades** | Ordenar inventario, relleno de la mano, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`REFILL.md`](docs/REFILL.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
+| **Comodidades** | Ordenar inventario, relleno de la mano, mochila de Poké Balls sin límite, papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`REFILL.md`](docs/REFILL.md), [`POKE_BALL_BAG.md`](docs/POKE_BALL_BAG.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
 | **Libro de misiones** | 80 capítulos y 1.521 misiones para FTB Quests + Cobblemon Quests (81 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
 
 ## Uso rápido

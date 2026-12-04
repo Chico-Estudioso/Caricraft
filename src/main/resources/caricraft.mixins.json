@@ -6,6 +6,7 @@
   "mixins": [
     "AnvilMenuOverMaxMixin",
     "EnchantmentHelperMechMixin",
+    "ItemEntityBallBagMixin",
     "ItemStackCraftMixin",
     "ItemStackRuneMixin",
     "LivingEntityMechMixin",

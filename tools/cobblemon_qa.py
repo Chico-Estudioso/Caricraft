@@ -27,6 +27,7 @@ import subprocess
 import sys
 import time
 import uuid
+import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODS = ("Cobblemon-fabric-", "fabric-api-", "fabric-language-kotlin-", "CobbleDollars-fabric-", "architectury-")
@@ -34,7 +35,9 @@ MODS = ("Cobblemon-fabric-", "fabric-api-", "fabric-language-kotlin-", "CobbleDo
 # El LG (Mini Liga) necesita rctapi para los combates y rctmod para el level cap.
 ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
              "LG": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
-             "U": ("sophisticatedbackpacks-", "sophisticatedcore-", "ForgeConfigAPIPort-")}
+             "U": ("sophisticatedbackpacks-", "sophisticatedcore-", "ForgeConfigAPIPort-"),
+             # Centro comercial del modpack (Cobblemon Additions y el datapack de COBBLEVERSE) con sus tenderos.
+             "DS": ("cobblemon-additions-",)}
 # Jars extra para el servidor y el cliente (el rol Q necesita FTB Quests, FTB Library, FTB Teams y Cobblemon Quests).
 EXTRA_JARS = os.environ.get("CARICRAFT_QA_EXTRA_JARS", "")
 GRADLE = os.path.expanduser("~/.gradle/caches")
@@ -138,7 +141,17 @@ def prepare(server_source, work, role=""):
     json.dump(ops, open(os.path.join(server, "ops.json"), "w"))
     extra = sorted(glob.glob(os.path.join(EXTRA_JARS, "*.jar"))) if EXTRA_JARS else []
     copy_mods(server_source, os.path.join(server, "mods"), [mod_jar] + extra, prefixes)
-    if role == "CD":
+    if role == "DS":
+        packs = os.path.join(server, "world", "datapacks")
+        os.makedirs(packs, exist_ok=True)
+        # Solo la parte del datapack de COBBLEVERSE que cambia las estructuras de Cobblemon Additions: el resto pide
+        # mods que la prueba no carga. Se queda en la copia local del mundo de prueba.
+        for pack in glob.glob(os.path.join(server_source, "datapacks", "COBBLEVERSE-DP-v*.zip")):
+            with zipfile.ZipFile(pack) as source, zipfile.ZipFile(os.path.join(packs, "bca-" + os.path.basename(pack)), "w") as target:
+                for item in source.infolist():
+                    if item.filename == "pack.mcmeta" or item.filename.startswith("data/bca/"):
+                        target.writestr(item, source.read(item.filename))
+    if role in ("CD", "DS"):
         # Banco y tienda de CobbleDollars tal como vienen en el servidor del modpack (solo en la copia local de prueba).
         source = os.path.join(server_source, "config", "cobbledollars")
         if os.path.isdir(source):

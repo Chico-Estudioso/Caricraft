@@ -2912,5 +2912,20 @@
   "caricraft.phone.settings.refill_off": "Off",
   "caricraft.result.refill_on": "Hand refill on.",
   "caricraft.result.refill_off": "Hand refill off.",
-  "caricraft.result.refill_disabled": "Hand refill is disabled on this server."
+  "caricraft.result.refill_disabled": "Hand refill is disabled on this server.",
+  "item.caricraft.poke_ball_bag": "Poké Ball Backpack",
+  "item.caricraft.poke_ball_bag.with": "%s · %s ×%s",
+  "caricraft.ball_bag.empty": "The Poké Ball Backpack is empty",
+  "caricraft.ball_bag.unknown": "That ball (%s) doesn't exist in this world",
+  "caricraft.ball_bag.thrown": "%s · %s left",
+  "caricraft.ball_bag.ran_out_next": "Out of %s. Now: %s (%s)",
+  "caricraft.ball_bag.ran_out": "Out of %s: the backpack is empty",
+  "caricraft.ball_bag.selected": "Selected: %s ×%s (%s of %s)",
+  "caricraft.ball_bag.tooltip.empty": "Empty",
+  "caricraft.ball_bag.tooltip.total": "%s Poké Balls · types: %s",
+  "caricraft.ball_bag.tooltip.entry": "%s ×%s",
+  "caricraft.ball_bag.tooltip.more": "… and %s more types",
+  "caricraft.ball_bag.tooltip.store": "Drop Poké Balls on it to store them (no limit)",
+  "caricraft.ball_bag.tooltip.take": "Right-click it: take out a stack of the selected one",
+  "caricraft.ball_bag.tooltip.hand": "In hand: right-click throws · Shift + right-click switches"
 }

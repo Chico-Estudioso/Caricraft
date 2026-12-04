@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Relleno de la mano en el servidor: al poner el último bloque (o gastar la última semilla, antorcha, cohete…) de la mano, se
- * trae a esa mano el siguiente montón igual del inventario. Solo mueve un montón de un hueco a otro: no crea ni borra nada.
+ * trae a esa mano el siguiente montón igual del inventario. Si son Poké Balls y no quedan en el inventario, el montón sale de
+ * la mochila de Poké Balls. Solo mueve un montón de un sitio a otro: no crea ni borra nada.
  */
 public final class HandRefiller {
     private HandRefiller() {
@@ -34,6 +35,12 @@ public final class HandRefiller {
         int handSlot = hand == InteractionHand.MAIN_HAND ? inventory.selected : HandRefill.OFFHAND;
         int from = HandRefill.source(handSlot, slot -> ItemStack.isSameItemSameComponents(before, inventory.items.get(slot)));
         if (from < 0) {
+            // Poké Balls: si no quedan en el inventario, salen de la mochila de Poké Balls.
+            ItemStack fromBag = com.chicoestudioso.caricraft.server.ballbag.BallBags.takeForHand(player, before);
+            if (!fromBag.isEmpty()) {
+                player.setItemInHand(hand, fromBag);
+                inventory.setChanged();
+            }
             return;
         }
         ItemStack next = inventory.items.get(from);

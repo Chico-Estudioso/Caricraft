@@ -138,6 +138,10 @@ public final class QaAutomation implements ClientModInitializer {
             scriptRefill();
         } else if ("CD".equals(role)) {
             scriptCobbleBank();
+        } else if ("DS".equals(role)) {
+            scriptDepartmentStore();
+        } else if ("PB".equals(role)) {
+            scriptBallBag();
         } else {
             scriptB();
         }
@@ -5896,6 +5900,149 @@ public final class QaAutomation implements ClientModInitializer {
         then(20, () -> Minecraft.getInstance().stop());
     }
 
+    // ------------------------------------------------------------------ mochila de Poké Balls
+
+    /** Mochila de Poké Balls (rol PB): meter, sacar, lanzar, cambiar de tipo, recoger del suelo y rellenar la mano. */
+    private void scriptBallBag() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("tp @s 0.5 -60 0.5 0 35");
+            cmd("clear @s");
+            cmd("kill @e[type=minecraft:item]");
+        });
+        then(10, () -> {
+            // inventory.N es el hueco 9 + N; en el menú del inventario, los huecos 9 a 35 tienen el mismo número y la barra rápida es 36 + N.
+            cmd("item replace entity @s hotbar.0 with caricraft:poke_ball_bag");
+            cmd("item replace entity @s inventory.0 with cobblemon:poke_ball 64");
+            cmd("item replace entity @s inventory.4 with cobblemon:poke_ball 36");
+            cmd("item replace entity @s inventory.1 with cobblemon:great_ball 10");
+            cmd("item replace entity @s inventory.2 with cobblemon:ultra_ball 3");
+            cmd("item replace entity @s inventory.5 with minecraft:stone 16");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        then(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            logBag("al empezar");
+        });
+        // 1. Coger las 64 Poké Balls y soltarlas encima de la mochila (clic izquierdo).
+        then(10, () -> click(9, 0));
+        then(5, () -> click(36, 0));
+        then(15, () -> logBag("tras soltar 64 Poke Ball encima (clic izquierdo)"));
+        // 2. Las Great Ball con clic derecho.
+        then(5, () -> click(10, 0));
+        then(5, () -> click(36, 1));
+        then(15, () -> logBag("tras soltar 10 Great Ball encima (clic derecho)"));
+        // 3. La mochila en el ratón, por encima de las Ultra Ball y de las otras 36 Poké Balls; luego la piedra (no entra) y de vuelta a su sitio.
+        then(5, () -> click(36, 0));
+        then(5, () -> click(11, 0));
+        then(5, () -> click(13, 1));
+        then(15, () -> logBag("con la mochila en el raton por encima de Ultra Ball y Poke Ball"));
+        then(5, () -> click(14, 1));
+        then(10, () -> logBag("con la mochila en el raton sobre la piedra (no entra: se cambian)"));
+        then(5, () -> click(14, 0));
+        then(5, () -> click(36, 0));
+        then(15, () -> logBag("de vuelta en su sitio"));
+        // 4. Clic derecho sobre la mochila con el ratón vacío: sale un montón de la elegida; se deja en el hueco 12.
+        then(5, () -> click(36, 1));
+        then(10, () -> logBag("tras sacar un monton (en el raton)"));
+        then(5, () -> click(12, 0));
+        then(15, () -> logBag("montón dejado en el hueco 12"));
+        then(5, () -> {
+            var a = (com.chicoestudioso.caricraft.client.mixin.AbstractContainerScreenAccessor) menuScreen();
+            double scale = Minecraft.getInstance().getWindow().getGuiScale();
+            moveMouse((a.caricraft$leftPos() + 8 + 8) * scale, (a.caricraft$topPos() + 142 + 8) * scale);
+        });
+        shot("pb01_mochila");
+        then(5, () -> cmd("data get entity @s Inventory[{Slot:0b}].components"));
+        then(10, () -> Minecraft.getInstance().setScreen(null));
+
+        // 5. Lanzar desde la mano, mirando al frente para que caiga lejos (si cae al lado, se recoge sola al momento).
+        then(10, () -> cmd("tp @s 0.5 -60 0.5 0 -5"));
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(2, () -> cmd("execute if entity @e[type=cobblemon:empty_pokeball] run say PB hay una bola lanzada en el aire"));
+        then(3, () -> logBag("justo tras lanzar una desde la mano"));
+        shot("pb02_lanzada");
+        // La bola cae y se queda en el suelo; al ir a por ella, vuelve a la mochila.
+        then(60, () -> cmd("execute if entity @e[type=minecraft:item] run say PB la bola fallada esta en el suelo"));
+        then(5, () -> cmd("tp @s @e[type=minecraft:item,limit=1,sort=nearest]"));
+        then(30, () -> logBag("tras recoger la bola fallada"));
+
+        // 6. Mayús + clic derecho cambia de tipo (dos veces).
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.keyShift.setDown(true);
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(10, () -> logBag("tras Mayus + clic derecho"));
+        shot("pb03_cambio");
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(10, () -> logBag("tras otro Mayus + clic derecho"));
+        then(5, () -> Minecraft.getInstance().options.keyShift.setDown(false));
+
+        // 7. Recoger del suelo: 5 Great Ball a los pies.
+        then(15, () -> cmd("summon minecraft:item ~ ~ ~ {Item:{id:\"cobblemon:great_ball\",count:5},PickupDelay:0}"));
+        then(20, () -> logBag("tras recoger 5 Great Ball del suelo"));
+
+        // 8. Relleno de la mano: la última Poké Ball de la mano se lanza y sale un montón de la mochila.
+        then(5, () -> {
+            cmd("item replace entity @s inventory.3 with minecraft:air");
+            cmd("item replace entity @s hotbar.1 with cobblemon:poke_ball 1");
+            Minecraft.getInstance().player.getInventory().selected = 1;
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        then(15, () -> logBag("tras lanzar la ultima Poke Ball de la mano (se rellena desde la mochila)"));
+        then(10, () -> log("PB fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void click(int menuSlot, int button) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.handleInventoryMouseClick(mc.player.containerMenu.containerId, menuSlot, button,
+                net.minecraft.world.inventory.ClickType.PICKUP, mc.player);
+    }
+
+    private static void logBag(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        var inv = mc.player.getInventory();
+        StringBuilder text = new StringBuilder("PB " + label + ":");
+        for (int slot = 0; slot < inv.items.size(); slot++) {
+            var stack = inv.items.get(slot);
+            if (stack.getItem() instanceof com.chicoestudioso.caricraft.item.BallBagItem) {
+                var ledger = com.chicoestudioso.caricraft.item.BallBagData.get(stack);
+                text.append(" mochila[hueco ").append(slot).append("]=");
+                for (int i = 0; i < ledger.entries().size(); i++) {
+                    var e = ledger.entries().get(i);
+                    text.append(i == ledger.selected() ? "*" : "").append(e.key().id().getPath()).append('x').append(e.count()).append(' ');
+                }
+            }
+        }
+        for (int slot : new int[]{1, 9, 10, 11, 12, 13, 14}) {
+            var stack = inv.items.get(slot);
+            text.append(" | ").append(slot).append('=').append(stack.isEmpty() ? "-" : stack.getCount() + " " + new ItemStackLike(stack).id());
+        }
+        var carried = mc.player.containerMenu.getCarried();
+        text.append(" | raton=").append(carried.isEmpty() ? "-" : carried.getCount() + " " + new ItemStackLike(carried).id());
+        text.append(" | mano=").append(inv.selected);
+        log(text.toString());
+    }
+
     private static void logRefill(String label) {
         var inv = Minecraft.getInstance().player.getInventory();
         StringBuilder text = new StringBuilder("RF " + label + ": mano=" + inv.selected);
@@ -5987,6 +6134,52 @@ public final class QaAutomation implements ClientModInitializer {
             }
         }
         log(text.toString());
+    }
+
+    // ------------------------------------------------------------------ centro comercial del modpack (diagnóstico)
+
+    /** Genera el centro comercial de Cobblemon Additions (con el datapack de COBBLEVERSE) y apunta qué tenderos aparecen. */
+    private void scriptDepartmentStore() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("datapack list enabled");
+            cmd("tp @s 215 -30 215 0 60");
+            cmd("forceload add 40 40 360 199");
+            cmd("forceload add 40 200 360 360");
+        });
+        then(400, () -> cmd("place structure bca:village/default_large 200 -60 200"));
+        then(100, () -> cmd("tp @s 215 -30 215 0 60"));
+        then(100, () -> log("DS generado"));
+        listMerchants("al generarlo");
+        then(400, () -> log("DS 20 s despues"));
+        listMerchants("20 s despues");
+        // Reponerlo a mano: quitarlo y volver a ponerlo con /place template donde estaba (y el suelo de cuarzo de nuevo).
+        then(5, () -> cmd("kill @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\"]"));
+        then(20, () -> log("DS quitado"));
+        then(5, () -> cmd("execute unless entity @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\"] run say DS quitado: ya no esta"));
+        then(5, () -> cmd("execute at @e[type=cobbledollars:cobble_merchant,name=\"Battle Master\",limit=1] run setblock ~18 ~-1 ~ minecraft:smooth_quartz"));
+        then(5, () -> cmd("execute at @e[type=cobbledollars:cobble_merchant,name=\"Battle Master\",limit=1] run place template bca:stores/store_workers/shopkeeper_ds_held_items_2 ~18 ~-1 ~"));
+        then(5, () -> cmd("execute at @e[type=cobbledollars:cobble_merchant,name=\"Battle Master\",limit=1] run setblock ~18 ~-1 ~ minecraft:smooth_quartz"));
+        then(20, () -> log("DS repuesto"));
+        listMerchants("tras reponerlo");
+        then(5, () -> cmd("data get entity @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\",limit=1] CobbleMerchantShop[0].Category"));
+        then(5, () -> cmd("data get entity @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\",limit=1] VillagerData"));
+        then(5, () -> cmd("tp @s 215 -45 245 180 30"));
+        then(40, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("ds01_centro");
+        then(10, () -> log("DS fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    private void listMerchants(String label) {
+        then(1, () -> log("DS tenderos " + label + ":"));
+        then(2, () -> cmd("execute as @e[type=cobbledollars:cobble_merchant,x=200,y=-60,z=200,distance=..200] run tellraw @a "
+                + "[\"DS tendero \",{\"selector\":\"@s\"},\" en \",{\"nbt\":\"Pos\",\"entity\":\"@s\"},\" oficio \",{\"nbt\":\"VillagerData.profession\",\"entity\":\"@s\"}]"));
+        then(2, () -> cmd("execute if entity @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\"] run say DS el Wilderness Trader esta"));
+        then(2, () -> cmd("execute unless entity @e[type=cobbledollars:cobble_merchant,name=\"Wilderness Trader\"] run say DS el Wilderness Trader NO esta"));
     }
 
     // ------------------------------------------------------------------ lápidas del jugador
