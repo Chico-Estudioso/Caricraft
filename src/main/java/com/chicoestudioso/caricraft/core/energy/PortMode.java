@@ -1,21 +1,34 @@
 package com.chicoestudioso.caricraft.core.energy;
 
 /**
- * Lo que hace una cara de una batería de Caritech: entra energía, sale energía (la empuja a lo que tenga al lado) o nada.
- * Con la llave inglesa se pasa de una a otra en este orden: entrada → salida → nada → entrada.
+ * Lo que hace una cara de una batería de Caritech: entra energía, sale energía (la empuja a lo que tenga al lado), las dos
+ * cosas o nada. Con la llave inglesa se pasa de una a otra en este orden: entrada → salida → entrada y salida → nada → entrada.
  */
 public enum PortMode {
     INPUT,
     OUTPUT,
+    /** Entrada y salida: en una red de cables, la batería guarda lo que sobra y da lo que falta (ver {@link BatteryFlow}). */
+    BOTH,
     NONE;
 
     /** El siguiente modo al tocar la cara con la llave inglesa. */
     public PortMode next() {
         return switch (this) {
             case INPUT -> OUTPUT;
-            case OUTPUT -> NONE;
+            case OUTPUT -> BOTH;
+            case BOTH -> NONE;
             case NONE -> INPUT;
         };
+    }
+
+    /** Si por esta cara le entra energía. */
+    public boolean accepts() {
+        return this == INPUT || this == BOTH;
+    }
+
+    /** Si por esta cara da energía. */
+    public boolean gives() {
+        return this == OUTPUT || this == BOTH;
     }
 
     /**

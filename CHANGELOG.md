@@ -18,6 +18,12 @@
 - Al poner el último bloque de la mano (o gastar la última semilla, antorcha, bola de nieve, cohete…), el siguiente montón igual del inventario pasa solo a esa mano. Sale primero de la mochila y después de la barra rápida, y solo de montones exactamente iguales.
 - Funciona con las dos manos. Lo hace el servidor y viene encendido: cada jugador puede apagarlo en **Ajustes → Relleno de la mano**, y el servidor para todos con `refill.enabled`.
 
+**Baterías: entrada y salida en la misma red** (ver `docs/CARITECH.md`)
+- Arreglo: una batería con una entrada y una salida en la misma red de cables no se cargaba nunca (para no devolverse su propia energía, la red no la cargaba), así que parecía que la salida se llevaba lo mismo que recogía la entrada.
+- Modo de cara nuevo, **entrada y salida** (marco verde). La llave inglesa va entrada → salida → entrada y salida → nada.
+- En una red de cables, la red reparte según el papel de cada batería: lo de los generadores va primero a las máquinas y a las baterías que se cargan, lo que falta sale de las baterías que dan y lo que sobra lo guardan las baterías con entrada y salida en la red. Una batería así solo se carga con lo que sobra de los generadores, nunca con energía de otra batería.
+- Las baterías ya no empujan a los cables de Caritech (la red les pide lo que falta). Con cables y máquinas de otros mods siguen empujando por sus salidas.
+
 **Baterías con entrada y salida configurables** (ver `docs/CARITECH.md`)
 - Arreglo: las baterías parecían solo de entrada. La salida era solo la cara que miraba hacia quien la puso, la llave inglesa la giraba sin decir hacia dónde, y una batería cuyo cable volvía a ella podía cargarse con su propia energía.
 - Ahora cada cara es **entrada** (marco azul), **salida** (marco naranja) o **nada**. Clic derecho con la llave inglesa en una cara la cambia, y la barra de acción dice cómo queda.

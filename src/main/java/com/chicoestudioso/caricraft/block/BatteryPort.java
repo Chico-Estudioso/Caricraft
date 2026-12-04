@@ -7,6 +7,7 @@ import net.minecraft.util.StringRepresentable;
 public enum BatteryPort implements StringRepresentable {
     INPUT("input", PortMode.INPUT),
     OUTPUT("output", PortMode.OUTPUT),
+    BOTH("both", PortMode.BOTH),
     NONE("none", PortMode.NONE);
 
     private final String name;
@@ -25,6 +26,7 @@ public enum BatteryPort implements StringRepresentable {
         return switch (mode) {
             case INPUT -> INPUT;
             case OUTPUT -> OUTPUT;
+            case BOTH -> BOTH;
             case NONE -> NONE;
         };
     }

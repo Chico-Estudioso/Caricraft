@@ -5,7 +5,7 @@ import com.chicoestudioso.caricraft.block.CableBlock;
 import com.chicoestudioso.caricraft.block.ModBlocks;
 import com.chicoestudioso.caricraft.block.entity.BatteryBlockEntity;
 import com.chicoestudioso.caricraft.block.entity.MachineEnergy;
-import com.chicoestudioso.caricraft.core.energy.EnergyRules;
+import com.chicoestudioso.caricraft.core.energy.BatteryFlow;
 import com.chicoestudioso.caricraft.core.energy.PortMode;
 import com.chicoestudioso.caricraft.core.hud.FlowAverage;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -33,9 +33,10 @@ import java.util.Set;
 
 /**
  * Redes de cables de Caritech. Los cables unidos forman una red con un pequeño depósito: lo que le meten los
- * generadores, las baterías o las máquinas de otros mods (por la API común) se reparte cada tick entre las máquinas que
- * tocan la red, a partes iguales, sin pasar de lo que aguanta el cable más flojo. Las redes se calculan al usarlas y se
- * rehacen cuando cambia algún cable o conexión.
+ * generadores o las máquinas de otros mods (por la API común) se reparte cada tick entre las máquinas que tocan la red, a
+ * partes iguales, sin pasar de lo que aguanta el cable más flojo. Las baterías de Caritech no meten nada en el depósito: la
+ * red les pide lo que falta y les da lo que sobra según sus caras ({@link BatteryFlow}). Las redes se calculan al usarlas y
+ * se rehacen cuando cambia algún cable o conexión.
  */
 public final class CableNetworks {
     /** Cables como mucho en una red (más allá, se parte). */
@@ -46,10 +47,11 @@ public final class CableNetworks {
     private CableNetworks() {
     }
 
-    /** Una red: sus cables, lo que aguanta, su depósito y las máquinas que toca. */
+    /** Una red: sus cables, lo que aguanta, su depósito, las máquinas y las baterías que toca. */
     public static final class Network {
         final Set<BlockPos> cables = new HashSet<>();
         final List<Endpoint> endpoints = new ArrayList<>();
+        final List<BatteryLink> batteries = new ArrayList<>();
         long rate = Long.MAX_VALUE;
         MachineEnergy buffer;
         /** Energía que ha movido por tick (media de los últimos ticks), para el HUD. */
@@ -75,6 +77,10 @@ public final class CableNetworks {
     }
 
     record Endpoint(BlockApiCache<EnergyStorage, Direction> cache, Direction side) {
+    }
+
+    /** Una batería de Caritech que toca la red y su papel en ella. */
+    record BatteryLink(BlockPos pos, BatteryFlow.Role role) {
     }
 
     /** Algo que no es cable al lado de la red, y la cara por la que la toca. */
@@ -146,12 +152,22 @@ public final class CableNetworks {
                 }
             }
         }
-        // Las máquinas que toca la red, una vez se conocen todos sus cables (para saber si una batería la alimenta).
+        // Las máquinas que toca la red; las baterías de Caritech aparte, con su papel según las caras que dan a la red.
+        Map<BlockPos, List<PortMode>> batteryFaces = new java.util.LinkedHashMap<>();
         for (Touch touch : touching) {
-            if (!skip(level, touch.pos(), network)) {
+            BlockState state = level.getBlockState(touch.pos());
+            if (state.getBlock() instanceof BatteryBlock && level.getBlockEntity(touch.pos()) instanceof BatteryBlockEntity) {
+                batteryFaces.computeIfAbsent(touch.pos(), p -> new ArrayList<>()).add(BatteryBlock.mode(state, touch.side()));
+            } else {
                 network.endpoints.add(new Endpoint(BlockApiCache.create(EnergyStorage.SIDED, level, touch.pos()), touch.side()));
             }
         }
+        batteryFaces.forEach((pos, faces) -> {
+            BatteryFlow.Role role = BatteryFlow.role(faces);
+            if (role != null) {
+                network.batteries.add(new BatteryLink(pos, role));
+            }
+        });
         if (network.rate == Long.MAX_VALUE) {
             network.rate = 0;
         }
@@ -161,37 +177,28 @@ public final class CableNetworks {
         return network;
     }
 
-    /**
-     * Una batería con alguna salida a esta red no se carga desde ella: si no, se devolvería su propia energía en vez de dársela
-     * a las máquinas.
-     */
-    private static boolean skip(ServerLevel level, BlockPos pos, Network network) {
-        if (level.getBlockEntity(pos) instanceof BatteryBlockEntity) {
-            BlockState state = level.getBlockState(pos);
-            for (Direction side : Direction.values()) {
-                if (BatteryBlock.mode(state, side) == PortMode.OUTPUT && network.cables.contains(pos.relative(side))) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     private static void tick(ServerLevel level) {
         Set<Network> networks = NETWORKS.get(level);
         if (networks == null || networks.isEmpty()) {
             return;
         }
+        long gameTime = level.getGameTime();
         for (Network network : List.copyOf(networks)) {
-            network.flow.add(network.buffer.getAmount() > 0 ? distribute(network) : 0);
+            network.flow.add(network.buffer.getAmount() > 0 || !network.batteries.isEmpty() ? distribute(level, network, gameTime) : 0);
         }
     }
 
-    /** Reparte lo que hay en la red entre las máquinas que aceptan energía. Devuelve lo que ha movido. */
-    private static long distribute(Network network) {
+    /**
+     * Reparte un tick: lo del depósito (generadores y otros mods) va primero a las máquinas y a las baterías que solo se
+     * cargan; lo que falte sale de las baterías que dan; lo que sobre lo guardan las baterías con entrada y salida en la red.
+     * Devuelve lo que ha movido.
+     */
+    private static long distribute(ServerLevel level, Network network, long gameTime) {
         long available = Math.min(network.buffer.getAmount(), network.rate);
-        List<EnergyStorage> targets = new ArrayList<>();
+        // Quién pide: máquinas (lo que aceptan, simulado) y baterías que solo se cargan.
+        List<EnergyStorage> machines = new ArrayList<>();
         List<Long> demands = new ArrayList<>();
+        long limit = network.rate;
         for (Endpoint endpoint : network.endpoints) {
             EnergyStorage target = endpoint.cache().find(endpoint.side());
             if (target == null || !target.supportsInsertion() || target == network.buffer) {
@@ -199,36 +206,110 @@ public final class CableNetworks {
             }
             long demand;
             try (Transaction simulation = Transaction.openOuter()) {
-                demand = target.insert(available, simulation);
+                demand = target.insert(limit, simulation);
             }
             if (demand > 0) {
-                targets.add(target);
+                machines.add(target);
                 demands.add(demand);
             }
         }
-        if (targets.isEmpty()) {
-            return 0;
-        }
-        long[] given = EnergyRules.distribute(available, demands.stream().mapToLong(Long::longValue).toArray());
-        long moved = 0;
-        for (int i = 0; i < targets.size(); i++) {
-            if (given[i] <= 0) {
+        List<BatteryBlockEntity> sinks = new ArrayList<>();
+        List<BatteryBlockEntity> sources = new ArrayList<>();
+        List<Long> supply = new ArrayList<>();
+        List<BatteryBlockEntity> buffers = new ArrayList<>();
+        List<Long> room = new ArrayList<>();
+        for (BatteryLink link : network.batteries) {
+            if (!level.isLoaded(link.pos()) || !(level.getBlockEntity(link.pos()) instanceof BatteryBlockEntity battery)) {
                 continue;
             }
-            try (Transaction transaction = Transaction.openOuter()) {
-                long inserted = targets.get(i).insert(given[i], transaction);
-                transaction.commit();
-                moved += inserted;
+            if (link.role() == BatteryFlow.Role.SINK) {
+                long want = battery.chargeRoom(gameTime);
+                if (want > 0) {
+                    sinks.add(battery);
+                    demands.add(want);
+                }
+                continue;
+            }
+            long give = battery.supplyRoom(gameTime);
+            if (give > 0) {
+                sources.add(battery);
+                supply.add(give);
+            }
+            if (link.role().storesSurplus()) {
+                long space = battery.chargeRoom(gameTime);
+                if (space > 0) {
+                    buffers.add(battery);
+                    room.add(space);
+                }
             }
         }
-        network.buffer.set(network.buffer.getAmount() - moved);
-        return moved;
+        if (demands.isEmpty() && buffers.isEmpty()) {
+            return 0;
+        }
+        BatteryFlow.Plan plan = BatteryFlow.plan(network.rate, available, toArray(demands), toArray(supply), toArray(room));
+        // Lo que falta, de las baterías que dan.
+        long[] pulled = new long[sources.size()];
+        long pool = 0;
+        for (int i = 0; i < sources.size(); i++) {
+            pulled[i] = sources.get(i).supply(plan.fromSources()[i], gameTime);
+            pool += pulled[i];
+        }
+        // A las máquinas y a las baterías que se cargan, sin dar más de lo que hay de verdad (depósito y lo sacado).
+        long delivered = 0;
+        long budget = plan.fromNetwork() - sum(plan.toBuffers()) + pool;
+        long[] given = plan.toConsumers();
+        for (int i = 0; i < given.length && delivered < budget; i++) {
+            long amount = Math.min(given[i], budget - delivered);
+            if (amount <= 0) {
+                continue;
+            }
+            if (i < machines.size()) {
+                try (Transaction transaction = Transaction.openOuter()) {
+                    long inserted = machines.get(i).insert(amount, transaction);
+                    transaction.commit();
+                    delivered += inserted;
+                }
+            } else {
+                delivered += sinks.get(i - machines.size()).charge(amount, gameTime);
+            }
+        }
+        // Primero cuenta como gastado lo del depósito; si de lo pedido a las baterías ha sobrado algo, vuelve a ellas.
+        long fromStore = Math.min(delivered, plan.fromNetwork() - sum(plan.toBuffers()));
+        long unused = pool - (delivered - fromStore);
+        for (int i = sources.size() - 1; i >= 0 && unused > 0; i--) {
+            long back = Math.min(unused, pulled[i]);
+            sources.get(i).refund(back, gameTime);
+            unused -= back;
+        }
+        // Lo que sobra de los generadores, a las baterías-depósito.
+        long stored = 0;
+        for (int i = 0; i < buffers.size(); i++) {
+            stored += buffers.get(i).charge(plan.toBuffers()[i], gameTime);
+        }
+        network.buffer.set(network.buffer.getAmount() - fromStore - stored);
+        return delivered + stored;
+    }
+
+    private static long[] toArray(List<Long> values) {
+        long[] out = new long[values.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = values.get(i);
+        }
+        return out;
+    }
+
+    private static long sum(long[] values) {
+        long total = 0;
+        for (long v : values) {
+            total += v;
+        }
+        return total;
     }
 
     /** Información de la red de ese cable (clic derecho). */
     public static Component info(ServerLevel level, BlockPos pos) {
         Network network = network(level, pos);
-        int machines = 0;
+        int machines = network.batteries.size();
         for (Endpoint endpoint : network.endpoints) {
             if (endpoint.cache().find(endpoint.side()) != null) {
                 machines++;
