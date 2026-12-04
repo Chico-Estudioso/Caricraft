@@ -317,6 +317,8 @@ public final class CaricraftConfig {
         public Map<String, Double> merchantPrices = new LinkedHashMap<>(defaultMerchantPrices());
         /** Mercader extranjero de la app Compañía: compra y vende minerales y materiales desde el principio. */
         public ForeignConfig foreign = new ForeignConfig();
+        /** Minerales de otros mods (Oritech y cualquiera con las etiquetas comunes {@code c:}): los mercaderes los compran y venden. */
+        public ModMaterialsConfig modMaterials = new ModMaterialsConfig();
 
         static Map<String, Double> defaultMerchantPrices() {
             Map<String, Double> prices = new LinkedHashMap<>();
@@ -384,6 +386,43 @@ public final class CaricraftConfig {
                 foreign = new ForeignConfig();
             }
             foreign.validate();
+            if (modMaterials == null) {
+                modMaterials = new ModMaterialsConfig();
+            }
+            modMaterials.validate();
+            return this;
+        }
+    }
+
+    /**
+     * Minerales de otros mods. El servidor los encuentra por las etiquetas comunes ({@code c:ingots/…}, {@code c:ores/…},
+     * {@code c:raw_materials/…}…) y les pone un precio con una tabla de materiales conocidos; los que no conoce valen
+     * {@code unknownValue} (más si son raros).
+     */
+    public static final class ModMaterialsConfig {
+        /** Los mercaderes compran (y venden lingotes y gemas de) minerales de otros mods. */
+        public boolean enabled = true;
+        /** Precio de un lingote o gema por material ({@code platinum}, {@code uranium}…), por encima de la tabla del mod. */
+        public Map<String, Double> values = new LinkedHashMap<>();
+        /** Ids de objeto ({@code oritech:platinum_ingot}) o materiales ({@code uranium}) que los mercaderes no tratan. */
+        public List<String> exclude = new ArrayList<>();
+        /** Lo que vale un lingote o gema de un material que no está en la tabla (doble si es poco común, ×4 raro, ×8 épico). */
+        public double unknownValue = 2.0;
+        /** El minero de la aldea vende también, cada día, algún lingote o gema de otro mod. */
+        public boolean minerStall = true;
+
+        ModMaterialsConfig validate() {
+            if (values == null) {
+                values = new LinkedHashMap<>();
+            }
+            values.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !(e.getValue() > 0) || e.getValue() > 100_000);
+            if (exclude == null) {
+                exclude = new ArrayList<>();
+            }
+            exclude.removeIf(e -> e == null || e.isBlank());
+            if (!(unknownValue >= 0) || unknownValue > 1_000) {
+                unknownValue = 2.0;
+            }
             return this;
         }
     }

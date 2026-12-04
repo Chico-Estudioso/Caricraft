@@ -39,8 +39,8 @@ public final class ForeignTrade {
         List<PhoneSnapshot.ForeignLotView> lots = new ArrayList<>();
         for (ForeignMerchant.Lot lot : merchant.lots().values()) {
             if (known(lot.item())) {
-                lots.add(new PhoneSnapshot.ForeignLotView(lot.item(), lot.count(), ForeignMerchant.buyPrice(lot.fair(), penalty),
-                        ForeignMerchant.sellPrice(lot.fair(), sellPenalty), lot.fair()));
+                lots.add(new PhoneSnapshot.ForeignLotView(lot.item(), lot.count(), lot.buyable() ? ForeignMerchant.buyPrice(lot.fair(), penalty) : 0,
+                        ForeignMerchant.sellPrice(lot.fair(), sellPenalty), lot.fair(), lot.extra()));
             }
         }
         return new PhoneSnapshot.ForeignView(true, penalty, sellPenalty, village, merchant.room(party, mod.core().day()), config.dailySellCap, lots);
@@ -151,6 +151,10 @@ public final class ForeignTrade {
         ForeignMerchant.Lot lot = merchant.lots().get(item);
         if (lot == null || !known(item)) {
             return ActionResult.fail("foreign_unknown");
+        }
+        if (!lot.buyable()) {
+            // Menas, polvos, bloques… de otros mods: los compra, pero no los vende.
+            return ActionResult.fail("foreign_not_sold", item);
         }
         int lots;
         try {

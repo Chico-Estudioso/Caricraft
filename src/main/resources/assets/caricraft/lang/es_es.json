@@ -2971,5 +2971,9 @@
   "caricraft.ball_bag.menu.hint_shift": "Mayús + clic: un montón de 64 al inventario",
   "caricraft.ball_bag.menu.hint_click": "Clic: un montón al ratón · Clic derecho: medio",
   "caricraft.blockhud.battery_face.both": "Esta cara: entrada y salida · %s salidas y %s entradas",
-  "caricraft.caritech.port.both": "entrada y salida (verde): en una red de cables guarda lo que sobra y da lo que falta"
+  "caricraft.caritech.port.both": "entrada y salida (verde): en una red de cables guarda lo que sobra y da lo que falta",
+  "caricraft.result.foreign_not_sold": "El mercader compra %s, pero no lo vende: de otros mods solo vende lingotes y gemas.",
+  "caricraft.foreign.extra_hint": "También compra %s minerales de otros mods (lingotes, menas, polvos, pepitas, bloques…) a precio estimado: salen aquí cuando los llevas encima.",
+  "caricraft.foreign.pays_estimated": "Paga ≈%s C",
+  "caricraft.foreign.costs_estimated": "Cuesta ≈%s C"
 }

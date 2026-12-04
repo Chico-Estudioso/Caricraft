@@ -15,8 +15,9 @@ import java.util.Map;
 
 /**
  * Pestaña «Mercader» de la app Cari &amp; Company: el mercader extranjero compra y vende minerales y materiales por lotes desde
- * el principio, con un 10 % en contra hasta que la aldea tiene su mercado y un comerciante. Solo pinta y pide: los precios,
- * el tope del día y el inventario los comprueba el servidor.
+ * el principio, con un 10 % en contra hasta que la aldea tiene su mercado y un comerciante. También trata minerales de otros
+ * mods con precio estimado: al venderle solo salen los que llevas encima y al comprarle, solo los lingotes y las gemas. Solo
+ * pinta y pide: los precios, el tope del día y el inventario los comprueba el servidor.
  */
 final class ForeignPages {
     private static final int TRADER = 0xFF3F6E8C;
@@ -78,7 +79,19 @@ final class ForeignPages {
         y += BUTTON_H + 6;
 
         Map<String, Integer> have = carried();
-        List<PhoneSnapshot.ForeignLotView> lots = new ArrayList<>(v.lots());
+        List<PhoneSnapshot.ForeignLotView> lots = new ArrayList<>();
+        int hiddenExtra = 0;
+        for (PhoneSnapshot.ForeignLotView lot : v.lots()) {
+            if (!selling && lot.buy() <= 0) {
+                continue;
+            }
+            if (selling && lot.extra() && have.getOrDefault(lot.item(), 0) <= 0) {
+                // Hay muchos minerales de otros mods: solo los que llevas.
+                hiddenExtra++;
+                continue;
+            }
+            lots.add(lot);
+        }
         if (selling) {
             // Primero lo que se puede vender ya.
             lots.sort((a, b) -> Boolean.compare(have.getOrDefault(b.item(), 0) >= b.count(), have.getOrDefault(a.item(), 0) >= a.count()));
@@ -97,8 +110,9 @@ final class ForeignPages {
                 ui.g.pose().popPose();
             }
             Component name = Component.literal(lot.count() + "× ").append(PhoneText.idName(lot.item()));
-            Component price = Component.translatable(selling ? "caricraft.foreign.pays" : "caricraft.foreign.costs",
-                    PhoneText.number(selling ? lot.sell() : lot.buy()));
+            // Los minerales de otros mods llevan «≈»: su precio es estimado.
+            String priceKey = (selling ? "caricraft.foreign.pays" : "caricraft.foreign.costs") + (lot.extra() ? "_estimated" : "");
+            Component price = Component.translatable(priceKey, PhoneText.number(selling ? lot.sell() : lot.buy()));
             int bw = 22;
             int bw2 = 32;
             int textW = w - 26 - bw - bw2 - GAP - 6;
@@ -122,6 +136,9 @@ final class ForeignPages {
                         () -> s.send(PhoneAction.FOREIGN_BUY, lot.item(), "4"));
             }
             y += h + 2;
+        }
+        if (hiddenExtra > 0) {
+            y += ui.wrapped(Component.translatable("caricraft.foreign.extra_hint", hiddenExtra), x, y + 2, w, t.textDim()) + 4;
         }
         y += ui.wrapped(Component.translatable("caricraft.foreign.help"), x, y + 2, w, t.textDim()) + 4;
         return y - top;

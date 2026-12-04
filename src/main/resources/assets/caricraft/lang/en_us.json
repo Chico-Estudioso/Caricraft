@@ -2932,5 +2932,9 @@
   "caricraft.ball_bag.menu.hint_shift": "Shift + click: a stack of 64 to your inventory",
   "caricraft.ball_bag.menu.hint_click": "Click: a stack to the cursor · Right-click: half",
   "caricraft.blockhud.battery_face.both": "This face: input and output · %s outputs and %s inputs",
-  "caricraft.caritech.port.both": "input and output (green): on a cable network it stores the surplus and gives what is missing"
+  "caricraft.caritech.port.both": "input and output (green): on a cable network it stores the surplus and gives what is missing",
+  "caricraft.result.foreign_not_sold": "The merchant buys %s but doesn't sell it: from other mods it only sells ingots and gems.",
+  "caricraft.foreign.extra_hint": "It also buys %s minerals from other mods (ingots, ores, dusts, nuggets, blocks…) at an estimated price: they show up here when you carry them.",
+  "caricraft.foreign.pays_estimated": "Pays ≈%s C",
+  "caricraft.foreign.costs_estimated": "Costs ≈%s C"
 }

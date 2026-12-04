@@ -3,6 +3,13 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Minerales de otros mods en los mercaderes** (ver «Minerales de otros mods» en `docs/COMPANY.md`)
+- El mercader extranjero, el comerciante y el comprador de la aldea y el minero tratan ahora minerales de otros mods: el platino, el níquel o el uranio de Oritech y los de cualquier mod con las etiquetas comunes `c:` (lingotes, gemas, menas, en bruto, polvos, pepitas y bloques).
+- Precio estimado: una tabla de unos 70 materiales (platino 6 Carins el lingote, uranio 5, níquel 1,8…) por lo que vale cada forma. Los materiales desconocidos valen 2, más si son raros, y solo cuentan si se extraen (tienen mena o material en bruto).
+- El mercader extranjero los compra todos en lotes de unos 30 Carins y solo vende lingotes y gemas, para que no se gane cambiando de forma. En el CariPhone, al venderle salen los que llevas encima.
+- El minero pone en su puesto hasta 2 lingotes o gemas de otros mods al día.
+- Se configura en `company.modMaterials`: precios por material, exclusiones, valor de lo desconocido y el puesto del minero.
+
 **Mochila de Poké Balls** (ver `docs/POKE_BALL_BAG.md`)
 - Objeto nuevo: un **cofre portátil solo para Poké Balls**, que guarda **todas las que quieras, sin límite**. Se fabrica con 5 de cuero, una cuerda y una Poké Ball (receta solo con Cobblemon) y resiste el fuego.
 - **Clic derecho** (en la mano, o sobre ella en el inventario) abre una ventana de cofre grande con un hueco por tipo de bola y cuántas hay. Si hay más de 54 tipos, tiene páginas.
