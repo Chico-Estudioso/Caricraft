@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SRS",
+    "BAB",
+    "SRS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "B": {
+      "item": "caricraft:battery_diamond"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:battery_netherite",
+    "count": 1
+  }
+}

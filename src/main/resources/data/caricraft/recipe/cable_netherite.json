@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "KKK",
+    "SAS",
+    "KKK"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:dried_kelp"
+    },
+    "S": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:cable_netherite",
+    "count": 8
+  }
+}

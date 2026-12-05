@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "M M",
+    " C ",
+    "M M"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:end_crystal"
+    },
+    "C": {
+      "item": "caricraft:advanced_circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:cable_kit_stellar",
+    "count": 1
+  }
+}

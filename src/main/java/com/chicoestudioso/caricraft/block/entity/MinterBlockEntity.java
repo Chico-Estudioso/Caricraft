@@ -31,6 +31,9 @@ public class MinterBlockEntity extends WorkerBlockEntity {
     private long progress;
     private long minted;
     private boolean working;
+    /** Día de Minecraft del tope diario y Carins acuñados ese día. */
+    private long capDay = Long.MIN_VALUE;
+    private long mintedToday;
 
     public MinterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.MINTER, pos, state, 200_000, 8_192);
@@ -67,10 +70,22 @@ public class MinterBlockEntity extends WorkerBlockEntity {
         return level == null ? "" : level.dimension().location() + "|" + worldPosition.getX() + "|" + worldPosition.getY() + "|" + worldPosition.getZ();
     }
 
+    /** Carins acuñados hoy (para el tope diario). */
+    public long mintedToday() {
+        return level != null && capDay == MinterRules.day(level.getDayTime()) ? mintedToday : 0;
+    }
+
     @Override
     protected void work(ServerLevel level) {
+        long day = MinterRules.day(level.getDayTime());
+        if (day != capDay) {
+            capDay = day;
+            mintedToday = 0;
+            setChanged();
+        }
         long cap = cap();
-        if (minted >= cap) {
+        // Con el tope diario lleno no gasta energía: sigue al día siguiente.
+        if (minted >= cap || MinterRules.dailyRoom(cfg().minterDailyCap, mintedToday) <= 0) {
             working = false;
             return;
         }
@@ -79,7 +94,10 @@ public class MinterBlockEntity extends WorkerBlockEntity {
         if (use > 0) {
             long[] result = MinterRules.mint(progress, use, MinterRules.moonFactor(level.getMoonPhase()), cfg().minterEnergyPerCarin);
             progress = result[0];
-            minted = Math.min(cap, minted + result[1]);
+            long gained = Math.min(result[1], MinterRules.dailyRoom(cfg().minterDailyCap, mintedToday));
+            gained = Math.min(gained, cap - minted);
+            minted += gained;
+            mintedToday += gained;
         }
     }
 
@@ -181,6 +199,10 @@ public class MinterBlockEntity extends WorkerBlockEntity {
                 .append(Component.translatable("caricraft.caritech.info.minter", CaritechText.number(minted), CaritechText.number(cap()),
                         CaritechText.number(working ? rate() : 0), CaritechText.number(energy.amount), CaritechText.number(energy.capacity),
                         moon == 1.0 ? "1" : moon > 1 ? "1,5" : "0,5", speedUpgrades, rules().config().upgradeMax).withStyle(ChatFormatting.WHITE));
+        if (cfg().minterDailyCap > 0) {
+            text.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY)).append(Component.translatable("caricraft.caritech.minter.today",
+                    mintedToday(), cfg().minterDailyCap).withStyle(ChatFormatting.YELLOW));
+        }
         boolean night = level != null && MinterRules.night(level.getDayTime());
         text.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY)).append(Component.translatable(night
                 ? "caricraft.caritech.minter.night" : "caricraft.caritech.minter.wait").withStyle(ChatFormatting.AQUA));
@@ -195,6 +217,8 @@ public class MinterBlockEntity extends WorkerBlockEntity {
         }
         tag.putLong("Progress", progress);
         tag.putLong("Minted", minted);
+        tag.putLong("CapDay", capDay);
+        tag.putLong("MintedToday", mintedToday);
     }
 
     @Override
@@ -203,5 +227,7 @@ public class MinterBlockEntity extends WorkerBlockEntity {
         placer = tag.hasUUID("Placer") ? tag.getUUID("Placer") : null;
         progress = tag.getLong("Progress");
         minted = tag.getLong("Minted");
+        capDay = tag.contains("CapDay") ? tag.getLong("CapDay") : Long.MIN_VALUE;
+        mintedToday = tag.getLong("MintedToday");
     }
 }

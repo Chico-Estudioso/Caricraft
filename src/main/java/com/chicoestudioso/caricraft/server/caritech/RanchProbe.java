@@ -11,6 +11,11 @@ public interface RanchProbe {
     /** {Pokémon, de tipo eléctrico} en los ranchos a {@code radius} bloques o menos. */
     int[] count(ServerLevel level, BlockPos center, int radius);
 
+    /** Niveles de los Pokémon de tipo eléctrico de los ranchos a {@code radius} bloques o menos (Dinamo Voltio). */
+    default int[] electricLevels(ServerLevel level, BlockPos center, int radius) {
+        return new int[0];
+    }
+
     /** Guardería de la Compañía: +amistad y algo de experiencia a los Pokémon de los rediles cercanos. Devuelve cuántos. */
     default int nurse(ServerLevel level, BlockPos center, int radius) {
         return 0;

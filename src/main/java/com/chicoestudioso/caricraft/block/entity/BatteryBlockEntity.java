@@ -75,12 +75,17 @@ public class BatteryBlockEntity extends MachineBlockEntity {
         }
     }
 
-    /** Capacidad base: cobre 100.000, hierro 1.000.000 y diamante 10.000.000. */
+    /**
+     * Capacidad base (Caritech 6, cuatro veces la de antes): cobre 400.000, hierro 4.000.000, diamante 40.000.000, netherita
+     * 400.000.000 y estelar 4.000.000.000.
+     */
     public static long capacity(EnergyTier tier) {
         return switch (tier) {
-            case COPPER -> 100_000;
-            case IRON, GOLD -> 1_000_000;
-            case DIAMOND -> 10_000_000;
+            case COPPER -> 400_000L;
+            case IRON, GOLD -> 4_000_000L;
+            case DIAMOND -> 40_000_000L;
+            case NETHERITE -> 400_000_000L;
+            case STELLAR -> 4_000_000_000L;
         };
     }
 

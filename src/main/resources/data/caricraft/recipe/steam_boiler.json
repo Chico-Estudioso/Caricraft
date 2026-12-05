@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BFB",
+    "AKA",
+    "BCB"
+  ],
+  "key": {
+    "B": {
+      "item": "caricraft:boiler_casing"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "K": {
+      "item": "caricraft:machine_casing"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    }
+  },
+  "result": {
+    "id": "caricraft:steam_boiler",
+    "count": 1
+  }
+}

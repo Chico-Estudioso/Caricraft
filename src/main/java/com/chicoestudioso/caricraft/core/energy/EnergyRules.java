@@ -22,6 +22,15 @@ public final class EnergyRules {
     /** Aerogenerador: lo que multiplica la altura como poco y como mucho. */
     public static final double WIND_MIN_HEIGHT = 0.25;
     public static final double WIND_MAX_HEIGHT = 2.5;
+    /** Panel solar avanzado y de élite: veces lo que da el panel solar normal. */
+    public static final int SOLAR_ADVANCED = 4;
+    public static final int SOLAR_ELITE = 16;
+    /** Panel lunar según la fase de la luna (0 = llena, 4 = nueva), como la devuelve Minecraft. */
+    private static final double[] MOON = {1.0, 0.75, 0.5, 0.25, 0.1, 0.25, 0.5, 0.75};
+    /** Termoeléctrico: lo menos que hace falta de calor y de frío para el máximo, con módulos de eficiencia. */
+    public static final int THERMO_MIN_TARGET = 4;
+    /** Dinamo Voltio: lo que multiplica la tormenta. */
+    public static final double DYNAMO_STORM = 1.5;
 
     private final CaricraftConfig.CaritechConfig config;
 
@@ -37,8 +46,16 @@ public final class EnergyRules {
 
     /** Generación con mejoras de velocidad: +50 % cada una (por defecto). */
     public long boosted(long base, int speedUpgrades) {
+        return boosted(base, speedUpgrades, config.speedUpgradeBonus);
+    }
+
+    /**
+     * Generación con mejoras de velocidad que suman {@code bonus} cada una. La caldera de vapor y el núcleo estelar usan
+     * {@code heavySpeedBonus} (+12,5 %, ×1,5 con cuatro) para no desbordar los cables.
+     */
+    public long boosted(long base, int speedUpgrades, double bonus) {
         int n = Math.max(0, Math.min(config.upgradeMax, speedUpgrades));
-        return Math.round(base * (1 + config.speedUpgradeBonus * n));
+        return Math.round(base * (1 + Math.max(0, bonus) * n));
     }
 
     /** Capacidad con mejoras de capacidad: una vez más la base cada una. */
@@ -81,6 +98,14 @@ public final class EnergyRules {
      * 20 % de lo que quita el mal tiempo. De noche sigue sin generar.
      */
     public long solar(boolean seesSky, long dayTime, boolean raining, boolean thundering, boolean advanced, int efficiency) {
+        return solar(seesSky, dayTime, raining, thundering, advanced ? SOLAR_ADVANCED : 1, efficiency);
+    }
+
+    /**
+     * Panel solar de cualquier tamaño: {@code times} veces el normal (1 el normal, {@link #SOLAR_ADVANCED} el avanzado y
+     * {@link #SOLAR_ELITE} el de élite).
+     */
+    public long solar(boolean seesSky, long dayTime, boolean raining, boolean thundering, int times, int efficiency) {
         if (!seesSky) {
             return 0;
         }
@@ -94,8 +119,35 @@ public final class EnergyRules {
         sun = Math.min(1, sun + (1 - sun) * 0.1 * n);
         double weather = thundering ? 0.15 : raining ? 0.3 : 1.0;
         weather = Math.min(1, weather + (1 - weather) * 0.2 * n);
-        long peak = advanced ? config.solarRate * 4 : config.solarRate;
+        long peak = config.solarRate * Math.max(1, times);
         return Math.round(peak * sun * weather);
+    }
+
+    /**
+     * Panel lunar: el complemento del solar. Genera de noche si ve el cielo, lo máximo a medianoche y según la fase de la luna
+     * (llena 100 %, nueva 10 %). Con lluvia o tormenta, menos; los módulos de eficiencia recuperan lo mismo que en el solar.
+     *
+     * @param moonPhase fase de la luna de Minecraft (0 llena … 4 nueva … 7)
+     */
+    public long lunar(boolean seesSky, long dayTime, int moonPhase, boolean raining, boolean thundering, int efficiency) {
+        if (!seesSky) {
+            return 0;
+        }
+        long t = Math.floorMod(dayTime, DAY_TICKS);
+        if (t < 12_000) {
+            return 0; // de día
+        }
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        double moon = Math.sin(Math.PI * (t - 12_000) / 12_000.0);
+        moon = Math.min(1, moon + (1 - moon) * 0.1 * n);
+        double weather = thundering ? 0.15 : raining ? 0.3 : 1.0;
+        weather = Math.min(1, weather + (1 - weather) * 0.2 * n);
+        return Math.round(config.lunarRate * moon * moonPhaseFactor(moonPhase) * weather);
+    }
+
+    /** Lo que da la fase de la luna al panel lunar: llena 100 %, gibosa 75 %, cuarto 50 %, creciente o menguante 25 %, nueva 10 %. */
+    public static double moonPhaseFactor(int moonPhase) {
+        return MOON[Math.floorMod(moonPhase, MOON.length)];
     }
 
     /**
@@ -193,6 +245,72 @@ public final class EnergyRules {
         int e = Math.max(0, Math.min(config.upgradeMax, efficiency));
         double mood = 1 + Math.max(-10, Math.min(10, averageMood)) * 0.025; // ±25 %
         return Math.round(config.millPerWorker * n * mood * (1 + 0.15 * e));
+    }
+
+    // ------------------------------------------------------------------ generadores pesados (Caritech 6)
+
+    /**
+     * Generador termoeléctrico: genera con la diferencia de calor entre lo que tiene alrededor. Cuenta los puntos de calor y
+     * de frío de los 26 bloques que lo rodean ({@link HeatSource}) y rinde según el que menos tenga: con los dos al objetivo
+     * ({@code thermoTarget}, 12; dos menos por módulo de eficiencia) da el máximo.
+     */
+    public long thermo(int heat, int cold, int efficiency) {
+        int balanced = Math.max(0, Math.min(heat, cold));
+        int target = thermoTarget(efficiency);
+        return Math.round(config.thermoRate * Math.min(1.0, balanced / (double) target));
+    }
+
+    /** Puntos de calor y de frío que necesita el termoeléctrico para el máximo con esos módulos de eficiencia. */
+    public int thermoTarget(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return Math.max(THERMO_MIN_TARGET, config.thermoTarget - 2 * n);
+    }
+
+    /** Turbina hidráulica: {@code hydroPerBlock} por cada bloque de cascada seguido encima, hasta {@link #hydroMaxBlocks}. */
+    public long hydro(int fallingBlocks, int efficiency) {
+        int counted = Math.max(0, Math.min(hydroMaxBlocks(efficiency), fallingBlocks));
+        return config.hydroPerBlock * counted;
+    }
+
+    /** Bloques de cascada que cuentan para la turbina: 32, y 4 más por módulo de eficiencia. */
+    public int hydroMaxBlocks(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return config.hydroMaxBlocks + 4 * n;
+    }
+
+    /**
+     * Dinamo Voltio (CobbleCari): los Pokémon de tipo eléctrico de los ranchos de alrededor generan según su nivel
+     * ({@code dynamoPerLevel} por nivel: 2.000 E/t uno de nivel 100). Cuentan los de más nivel, hasta
+     * {@link #dynamoMaxPokemon}. Con tormenta, ×1,5.
+     */
+    public long dynamo(int[] electricLevels, boolean thundering, int efficiency) {
+        if (electricLevels == null || electricLevels.length == 0) {
+            return 0;
+        }
+        int[] levels = electricLevels.clone();
+        Arrays.sort(levels);
+        int max = dynamoMaxPokemon(efficiency);
+        long total = 0;
+        for (int i = levels.length - 1, counted = 0; i >= 0 && counted < max; i--, counted++) {
+            total += config.dynamoPerLevel * Math.max(0, Math.min(100, levels[i]));
+        }
+        return Math.round(total * (thundering ? DYNAMO_STORM : 1.0));
+    }
+
+    /** Pokémon eléctricos que cuentan como mucho para la Dinamo Voltio: 4, y uno más por módulo de eficiencia. */
+    public int dynamoMaxPokemon(int efficiency) {
+        int n = Math.max(0, Math.min(config.upgradeMax, efficiency));
+        return config.dynamoMaxPokemon + n;
+    }
+
+    /** Caldera de vapor: E que saca de un combustible de {@code burnTicks} (más con eficiencia). */
+    public long boilerEnergyPerFuel(int burnTicks, int efficiency) {
+        return Math.round(config.boilerPerBurnTick * Math.max(0, burnTicks) / efficiencyCost(efficiency));
+    }
+
+    /** Núcleo estelar: ticks de trabajo que da una estrella del Nether (más con eficiencia). */
+    public long starCoreTicksPerStar(int efficiency) {
+        return Math.round(config.starCoreTicksPerStar / efficiencyCost(efficiency));
     }
 
     // ------------------------------------------------------------------ reparto

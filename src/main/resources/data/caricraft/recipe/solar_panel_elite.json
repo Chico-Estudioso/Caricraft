@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PAP",
+    "LNL",
+    "PAP"
+  ],
+  "key": {
+    "P": {
+      "item": "caricraft:solar_panel_advanced"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "id": "caricraft:solar_panel_elite",
+    "count": 1
+  }
+}

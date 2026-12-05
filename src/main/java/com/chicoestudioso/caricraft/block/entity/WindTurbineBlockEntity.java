@@ -13,7 +13,7 @@ public class WindTurbineBlockEntity extends GeneratorBlockEntity {
     private double openness;
 
     public WindTurbineBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.WIND_TURBINE, pos, state, 20_000);
+        super(ModBlockEntities.WIND_TURBINE, pos, state, 200_000);
     }
 
     @Override

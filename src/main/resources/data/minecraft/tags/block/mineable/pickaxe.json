@@ -22,6 +22,17 @@
     "caricraft:caritech_furnace_emerald",
     "caricraft:caritech_furnace_obsidian",
     "caricraft:caritech_furnace_netherite",
+    "caricraft:battery_netherite",
+    "caricraft:battery_stellar",
+    "caricraft:solar_panel_elite",
+    "caricraft:lunar_panel",
+    "caricraft:thermo_generator",
+    "caricraft:hydro_turbine",
+    "caricraft:volt_dynamo",
+    "caricraft:steam_boiler",
+    "caricraft:boiler_casing",
+    "caricraft:stellar_core",
+    "caricraft:stellar_casing",
     "#caricraft:compressed/pickaxe"
   ]
 }

@@ -26,7 +26,7 @@ public final class CaricraftConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static final String FILE_NAME = "caricraft.json";
     /** Versión del formato de configuración; permite migrar valores por defecto antiguos. */
-    public static final int CURRENT_VERSION = 4;
+    public static final int CURRENT_VERSION = 5;
 
     /** Versión con la que se escribió el archivo (0 = anterior a las migraciones). */
     public int configVersion = CURRENT_VERSION;
@@ -114,6 +114,7 @@ public final class CaricraftConfig {
     /** Caricraft & Compañía: aldea del dúo y compañeros con oficios. */
     /** Caritech: energía (Team Reborn Energy), cables, baterías y generadores. Ver docs/CARITECH.md. */
     public static final class CaritechConfig {
+        private static final int HEAT_TARGET_MIN = 4;
         /** Activa la sección Caritech del CariPhone (Infusor mecánico y orbes). Los bloques existen siempre. */
         public boolean enabled = true;
         /** Bloques de diamante que se entregan dentro de la app para estrenar el Infusor mecánico (tras pagarlo). */
@@ -134,6 +135,11 @@ public final class CaricraftConfig {
         public int minterMaxDays = 3;
         /** Acuñadoras que puede tener un dúo a la vez. */
         public int mintersPerParty = 2;
+        /**
+         * Carins que acuña como mucho cada acuñadora en un día de Minecraft (0 = sin tope). Con la energía de Caritech 6 y los
+         * módulos de velocidad podría acuñar sin parar; con el tope, la economía de Carins sigue igual.
+         */
+        public int minterDailyCap = 60;
         /** Procesador de menas: E por mena procesada y E por tick. */
         public long processorEnergy = 1600;
         public long processorRate = 64;
@@ -145,22 +151,48 @@ public final class CaricraftConfig {
         /** Orbes para mecanizar un tótem de inmortalidad a nivel I y a nivel II. */
         public int totemOrbs1 = 16;
         public int totemOrbs2 = 32;
-        /** E por tick a mediodía del panel solar (el avanzado, cuatro veces). */
-        public long solarRate = 16;
-        /** E por tick del aerogenerador a la altura del mar con todo despejado (sube con la altura y con mal tiempo). */
-        public long windRate = 20;
+        /** E por tick a mediodía del panel solar (el avanzado, cuatro veces; el de élite, dieciséis). */
+        public long solarRate = 128;
+        /** E por tick a medianoche del panel lunar con luna llena (menos con las otras fases). */
+        public long lunarRate = 1024;
+        /** E por tick del aerogenerador a la altura 110 con todo despejado (sube con la altura y con mal tiempo). */
+        public long windRate = 160;
         /** E por cada nivel de frecuencia (1 a 15) de una vibración que capta el resonador de sculk. */
-        public long vibrationPerFrequency = 30;
+        public long vibrationPerFrequency = 240;
         /** Tope de E por segundo del resonador de sculk. */
-        public long vibrationMaxPerSecond = 600;
+        public long vibrationMaxPerSecond = 4800;
         /** E por tick por cada Pokémon en los ranchos de alrededor (eléctricos, el triple). */
-        public long ranchPerPokemon = 2;
+        public long ranchPerPokemon = 16;
         /** Pokémon que cuentan como mucho para un generador de rancho. */
         public int ranchMaxPokemon = 16;
         /** Bloques alrededor del generador de rancho en los que se buscan ranchos. */
         public int ranchRadius = 8;
         /** E por tick por cada molinero trabajando en el molino de la aldea (hasta 4). */
-        public long millPerWorker = 16;
+        public long millPerWorker = 128;
+        /** Generador termoeléctrico: E por tick como mucho (con el calor y el frío equilibrados). */
+        public long thermoRate = 4096;
+        /** Generador termoeléctrico: puntos de calor y de frío que hacen falta para el máximo (2 menos por módulo de eficiencia). */
+        public int thermoTarget = 12;
+        /** Turbina hidráulica: E por tick por cada bloque de cascada seguido encima. */
+        public long hydroPerBlock = 256;
+        /** Turbina hidráulica: bloques de cascada que cuentan (4 más por módulo de eficiencia). */
+        public int hydroMaxBlocks = 32;
+        /** Dinamo Voltio: E por tick por cada nivel de un Pokémon eléctrico de los ranchos de alrededor. */
+        public long dynamoPerLevel = 20;
+        /** Dinamo Voltio: Pokémon eléctricos que cuentan (los de más nivel; uno más por módulo de eficiencia). */
+        public int dynamoMaxPokemon = 4;
+        /** Caldera de vapor: E por tick mientras quema. */
+        public long boilerRate = 32_768;
+        /** Caldera de vapor: E por cada tick de combustible (un carbón son 1.600 ticks). */
+        public long boilerPerBurnTick = 256;
+        /** Caldera de vapor: mB de agua por segundo si la saca de un tanque o tubería (con una fuente al lado no gasta). */
+        public long boilerWaterPerSecond = 100;
+        /** Núcleo estelar: E por tick mientras tiene estrella. */
+        public long starCoreRate = 131_072;
+        /** Núcleo estelar: ticks de trabajo por estrella del Nether (24.000 = un día de Minecraft). */
+        public long starCoreTicksPerStar = 24_000;
+        /** Lo que suma cada módulo de velocidad en la caldera de vapor y el núcleo estelar (0.125 = +12,5 %; ×1,5 con cuatro). */
+        public double heavySpeedBonus = 0.125;
         /** Mejoras de cada tipo que caben en una máquina. */
         public int upgradeMax = 4;
         /** Lo que suma cada mejora de velocidad a la generación (0.5 = +50 %). */
@@ -170,7 +202,7 @@ public final class CaricraftConfig {
         /** Hornos de Caritech con módulo de fábrica: E por objeto fundido (con una receta normal de 200 ticks). */
         public long furnaceEnergyPerItem = 1000;
         /** Hornos de Caritech con módulo generador: E por cada tick de combustible quemado (un carbón son 1.600 ticks). */
-        public long furnaceGeneratorPerBurnTick = 4;
+        public long furnaceGeneratorPerBurnTick = 16;
         /** Bloques a los que tiene que estar una mesa de crafteo para abrir el Gigaconstructor. */
         public int gigaconstructorTableRange = 4;
         /** Bloques que puede tocar un gadget en una sola acción (construir, intercambiar, destruir o pegar). */
@@ -182,9 +214,51 @@ public final class CaricraftConfig {
         /** Bloques (sin contar el aire) que puede guardar una plantilla. */
         public int copyMaxBlocks = 8192;
 
+        /** Caritech 6: los generadores que seguían con el valor por defecto antiguo pasan al nuevo. */
+        void migrateCaritech6() {
+            CaritechConfig fresh = new CaritechConfig();
+            if (solarRate == 16) {
+                solarRate = fresh.solarRate;
+            }
+            if (windRate == 20) {
+                windRate = fresh.windRate;
+            }
+            if (vibrationPerFrequency == 30) {
+                vibrationPerFrequency = fresh.vibrationPerFrequency;
+            }
+            if (vibrationMaxPerSecond == 600) {
+                vibrationMaxPerSecond = fresh.vibrationMaxPerSecond;
+            }
+            if (ranchPerPokemon == 2) {
+                ranchPerPokemon = fresh.ranchPerPokemon;
+            }
+            if (millPerWorker == 16) {
+                millPerWorker = fresh.millPerWorker;
+            }
+            if (furnaceGeneratorPerBurnTick == 4) {
+                furnaceGeneratorPerBurnTick = fresh.furnaceGeneratorPerBurnTick;
+            }
+        }
+
         CaritechConfig validate() {
             solarRate = Math.max(0, Math.min(100_000, solarRate));
+            lunarRate = Math.max(0, Math.min(1_000_000, lunarRate));
             windRate = Math.max(0, Math.min(100_000, windRate));
+            thermoRate = Math.max(0, Math.min(10_000_000, thermoRate));
+            thermoTarget = clamp(thermoTarget, HEAT_TARGET_MIN, 200);
+            hydroPerBlock = Math.max(0, Math.min(1_000_000, hydroPerBlock));
+            hydroMaxBlocks = clamp(hydroMaxBlocks, 1, 256);
+            dynamoPerLevel = Math.max(0, Math.min(100_000, dynamoPerLevel));
+            dynamoMaxPokemon = clamp(dynamoMaxPokemon, 1, 64);
+            boilerRate = Math.max(0, Math.min(100_000_000, boilerRate));
+            boilerPerBurnTick = Math.max(0, Math.min(1_000_000, boilerPerBurnTick));
+            boilerWaterPerSecond = Math.max(0, Math.min(100_000, boilerWaterPerSecond));
+            starCoreRate = Math.max(0, Math.min(1_000_000_000, starCoreRate));
+            starCoreTicksPerStar = Math.max(20, Math.min(10_000_000, starCoreTicksPerStar));
+            if (!(heavySpeedBonus >= 0) || heavySpeedBonus > 10) {
+                heavySpeedBonus = 0.125;
+            }
+            minterDailyCap = clamp(minterDailyCap, 0, 1_000_000);
             vibrationPerFrequency = Math.max(0, Math.min(100_000, vibrationPerFrequency));
             vibrationMaxPerSecond = Math.max(0, Math.min(1_000_000, vibrationMaxPerSecond));
             ranchPerPokemon = Math.max(0, Math.min(100_000, ranchPerPokemon));
@@ -1474,6 +1548,11 @@ public final class CaricraftConfig {
                 workshop.infuserLevel = 1;
             }
             LOGGER.info("Configuración de Caricraft Mod migrada a la versión 4 (Élite e Infusor abiertos desde el principio).");
+        }
+        if (configVersion < 5 && caritech != null) {
+            // v5 (Caritech 6): generadores mucho más fuertes. Solo cambia lo que seguía con el valor por defecto antiguo.
+            caritech.migrateCaritech6();
+            LOGGER.info("Configuración de Caricraft Mod migrada a la versión 5 (Caritech 6: generadores más fuertes).");
         }
         configVersion = CURRENT_VERSION;
         return this;

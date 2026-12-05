@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PBP",
+    "OAO",
+    "IKI"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:prismarine"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "K": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:hydro_turbine",
+    "count": 1
+  }
+}

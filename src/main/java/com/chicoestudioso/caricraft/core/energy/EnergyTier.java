@@ -1,14 +1,19 @@
 package com.chicoestudioso.caricraft.core.energy;
 
 /**
- * Niveles de Caritech (cables y baterías): cobre, hierro, oro y diamante. Cada uno mueve cuatro veces más energía que el
- * anterior. La energía es la de Team Reborn Energy (E), la misma que usan Oritech y Tech Reborn.
+ * Niveles de Caritech (cables y baterías): cobre, hierro, oro, diamante, netherita y estelar. Cada uno mueve cuatro veces más
+ * energía que el anterior. La energía es la de Team Reborn Energy (E), la misma que usan Oritech y Tech Reborn.
+ *
+ * <p>Caritech 6 multiplicó por cuatro los de antes (el de cobre pasó de 128 a 512 E/t) y añadió netherita y estelar para
+ * mover lo que dan los generadores pesados.</p>
  */
 public enum EnergyTier {
-    COPPER("copper", 128),
-    IRON("iron", 512),
-    GOLD("gold", 2048),
-    DIAMOND("diamond", 8192);
+    COPPER("copper", 512),
+    IRON("iron", 2_048),
+    GOLD("gold", 8_192),
+    DIAMOND("diamond", 32_768),
+    NETHERITE("netherite", 131_072),
+    STELLAR("stellar", 524_288);
 
     private final String id;
     private final long transfer;
@@ -28,7 +33,7 @@ public enum EnergyTier {
     }
 
     public EnergyTier next() {
-        return this == DIAMOND ? null : values()[ordinal() + 1];
+        return ordinal() == values().length - 1 ? null : values()[ordinal() + 1];
     }
 
     public static EnergyTier of(String id) {

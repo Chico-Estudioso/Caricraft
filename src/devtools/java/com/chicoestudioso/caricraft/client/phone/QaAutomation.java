@@ -150,6 +150,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptBallBag();
         } else if ("RN".equals(role)) {
             scriptRanchCollector();
+        } else if ("C6".equals(role)) {
+            scriptCaritech6();
         } else {
             scriptB();
         }
@@ -5839,6 +5841,195 @@ public final class QaAutomation implements ClientModInitializer {
      * Bloques comprimidos (rol BC): un muro con los 9 niveles de cada bloque, las recetas de comprimir y descomprimir, la
      * descripción del objeto, la dureza y picar uno en supervivencia (lo suelta y se recoge).
      */
+    // ------------------------------------------------------------------ rol C6: Caritech 6
+
+    /**
+     * Caritech 6: paneles de élite y lunar, termoeléctrico, turbina hidráulica, dinamo Voltio con Pokémon eléctricos en un
+     * rancho, caldera de vapor y núcleo estelar (cubos de 3×3×3), cables y baterías de netherita y estelares, y las recetas.
+     * Todo cabe en unos pocos chunks para que no se descargue mientras se mira.
+     */
+    private void scriptCaritech6() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("tp @s 607.5 -60 600.5 0 20");
+        });
+        // Con los chunks ya cargados: paneles, termoeléctricos y turbina.
+        then(60, () -> {
+            // Paneles: solar normal, de élite y lunar (de día el lunar no genera).
+            cmd("setblock 598 -60 596 caricraft:solar_panel");
+            cmd("setblock 600 -60 596 caricraft:solar_panel_elite");
+            cmd("setblock 602 -60 596 caricraft:lunar_panel");
+            // Termoeléctrico equilibrado (6 magmas = 12 de calor, 2 hielos azules = 12 de frío) y otro con la mitad de calor.
+            cmd("setblock 606 -60 596 caricraft:thermo_generator");
+            cmd("fill 605 -61 595 607 -61 596 minecraft:magma_block");
+            cmd("setblock 605 -59 596 minecraft:blue_ice");
+            cmd("setblock 607 -59 596 minecraft:blue_ice");
+            cmd("setblock 612 -60 596 caricraft:thermo_generator");
+            cmd("fill 611 -61 596 613 -61 596 minecraft:magma_block");
+            cmd("setblock 611 -59 596 minecraft:blue_ice");
+            cmd("setblock 613 -59 596 minecraft:blue_ice");
+            // Turbina hidráulica bajo una cascada de 19 bloques.
+            cmd("setblock 620 -60 604 caricraft:hydro_turbine");
+            cmd("setblock 620 -40 604 minecraft:water");
+        });
+        // Dinamo Voltio: seis Magikarp llenan el equipo y los eléctricos van al PC (el rancho solo acepta Pokémon del PC).
+        then(20, () -> {
+            for (int i = 0; i < 6; i++) {
+                cmd("pokegive magikarp level=5");
+            }
+        });
+        then(20, () -> {
+            cmd("pokegive raichu level=100");
+            cmd("pokegive jolteon level=80");
+            cmd("pokegive pikachu level=50");
+            cmd("pokegive electrode level=40");
+            cmd("pokegive magnemite level=30");
+        });
+        then(20, () -> {
+            cmd("tp @s 600.5 -60 601.5 0 20");
+            holdHotbar("cobblemon:pasture");
+        });
+        then(5, () -> useOn(600, -61, 605, net.minecraft.core.Direction.UP));
+        then(5, () -> cmd("setblock 603 -60 605 caricraft:volt_dynamo"));
+        then(10, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(5, () -> useOn(600, -60, 605, net.minecraft.core.Direction.UP));
+        then(30, () -> {
+            var mc = Minecraft.getInstance();
+            if (mc.screen instanceof com.cobblemon.mod.common.client.gui.pc.PCGUI gui
+                    && gui.getConfiguration() instanceof com.cobblemon.mod.common.client.gui.pasture.PasturePCGUIConfiguration pasture) {
+                int sent = 0;
+                for (var box : gui.getPc().getBoxes()) {
+                    for (var pokemon : box) {
+                        if (pokemon != null) {
+                            new com.cobblemon.mod.common.net.messages.server.pasture.PasturePokemonPacket(pokemon.getUuid(),
+                                    pasture.getPastureId()).sendToServer();
+                            sent++;
+                        }
+                    }
+                }
+                log("C6 eléctricos atados al rancho=" + sent + " (límite " + pasture.getLimit() + ")");
+            } else {
+                log("C6 el rancho no se abrió: " + mc.screen);
+            }
+        });
+        then(20, () -> Minecraft.getInstance().setScreen(null));
+        // Caldera de vapor: primero el controlador solo (cubo sin terminar), luego las carcasas, el agua y el carbón.
+        then(10, () -> {
+            cmd("tp @s 607.5 -60 606.5 0 20");
+            cmd("setblock 607 -59 609 caricraft:steam_boiler[facing=north]");
+        });
+        info("caldera sola", 607, -59, 609, 607.5, -60, 606.5);
+        then(5, () -> cmd("fill 606 -60 609 608 -58 611 caricraft:boiler_casing replace minecraft:air"));
+        then(30, () -> log("C6 caldera con carcasas"));
+        info("caldera sin agua ni combustible", 607, -59, 609, 607.5, -60, 606.5);
+        then(5, () -> cmd("setblock 609 -60 610 minecraft:water"));
+        then(5, () -> holdHotbar("minecraft:coal_block 64"));
+        then(5, () -> useOn(607, -59, 609, net.minecraft.core.Direction.NORTH));
+        then(5, () -> cmd("data get block 607 -59 609 Items"));
+        // Núcleo estelar con dos cables estelares hasta una batería estelar que da por abajo a un cable de netherita y otra batería.
+        then(10, () -> {
+            cmd("fill 612 -60 609 614 -58 611 caricraft:stellar_casing");
+            cmd("setblock 613 -59 609 caricraft:stellar_core[facing=north]");
+            cmd("fill 613 -59 607 613 -59 608 caricraft:cable_stellar");
+            cmd("setblock 613 -59 606 caricraft:battery_stellar[down=output]");
+            cmd("setblock 613 -60 606 caricraft:cable_netherite");
+            cmd("setblock 613 -60 605 caricraft:battery_netherite");
+            cmd("tp @s 614.5 -60 605.5 0 20");
+        });
+        then(10, () -> holdHotbar("minecraft:nether_star 2"));
+        then(5, () -> useOn(613, -59, 609, net.minecraft.core.Direction.NORTH));
+        then(5, () -> cmd("data get block 613 -59 609 Items"));
+        // Diez segundos generando.
+        then(200, () -> log("C6 tras 10 s de día"));
+        info("panel solar", 598, -60, 596, 598.5, -60, 593.5);
+        info("panel de élite", 600, -60, 596, 600.5, -60, 593.5);
+        info("panel lunar de día", 602, -60, 596, 602.5, -60, 593.5);
+        info("termoeléctrico equilibrado", 606, -60, 596, 606.5, -60, 593.5);
+        info("termoeléctrico con la mitad de calor", 612, -60, 596, 612.5, -60, 593.5);
+        info("turbina hidráulica", 620, -60, 604, 620.5, -60, 600.5);
+        info("dinamo Voltio", 603, -60, 605, 603.5, -60, 602.5);
+        info("caldera", 607, -59, 609, 607.5, -60, 606.5);
+        info("núcleo estelar", 613, -59, 609, 614.5, -60, 605.5);
+        energy("panel de élite", 600, -60, 596);
+        energy("termoeléctrico equilibrado", 606, -60, 596);
+        energy("turbina hidráulica", 620, -60, 604);
+        energy("dinamo Voltio", 603, -60, 605);
+        energy("caldera", 607, -59, 609);
+        energy("núcleo estelar", 613, -59, 609);
+        energy("batería estelar", 613, -59, 606);
+        energy("batería de netherita", 613, -60, 605);
+        then(5, () -> {
+            cmd("execute if block 607 -59 609 caricraft:steam_boiler[lit=true] run say caldera encendida");
+            cmd("execute if block 613 -59 609 caricraft:stellar_core[lit=true] run say núcleo estelar encendido");
+            cmd("data get block 607 -59 609 Items");
+            cmd("data get block 613 -59 609 StarTicks");
+        });
+        info("batería estelar", 613, -59, 606, 614.5, -60, 603.5);
+        info("cable estelar", 613, -59, 607, 614.5, -60, 603.5);
+        info("batería de netherita", 613, -60, 605, 614.5, -60, 602.5);
+        // Romper una carcasa apaga la caldera; al ponerla, vuelve.
+        then(5, () -> cmd("setblock 608 -58 611 minecraft:air"));
+        then(30, () -> log("C6 caldera sin una carcasa"));
+        info("caldera rota", 607, -59, 609, 607.5, -60, 606.5);
+        then(5, () -> {
+            cmd("execute if block 607 -59 609 caricraft:steam_boiler[lit=false] run say caldera apagada");
+            cmd("setblock 608 -58 611 caricraft:boiler_casing");
+        });
+        // Recetas nuevas.
+        then(10, () -> {
+            var recipes = Minecraft.getInstance().level.getRecipeManager();
+            String[] ids = {"advanced_circuit", "cable_netherite", "cable_stellar", "cable_kit_netherite", "cable_kit_stellar",
+                    "battery_netherite", "battery_stellar", "solar_panel_elite", "lunar_panel", "thermo_generator", "hydro_turbine",
+                    "volt_dynamo", "boiler_casing", "steam_boiler", "stellar_casing", "stellar_core"};
+            int found = 0;
+            for (String id : ids) {
+                if (recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("caricraft", id)).isPresent()) {
+                    found++;
+                } else {
+                    log("C6 falta la receta " + id);
+                }
+            }
+            log("C6 recetas nuevas=" + found + "/" + ids.length);
+        });
+        // Fotos de día.
+        then(30, () -> {
+            cmd("tp @s 605.5 -57 589.5 0 25");
+            Minecraft.getInstance().player.getInventory().selected = 7;
+        });
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("c601_paneles_termo");
+        then(5, () -> cmd("tp @s 601.5 -57 599.5 0 30"));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("c602_dinamo");
+        then(5, () -> cmd("tp @s 620.5 -55 594.5 0 15"));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("c603_turbina");
+        then(5, () -> cmd("tp @s 610.5 -57 601.5 0 20"));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("c604_caldera_nucleo");
+        // De noche con luna llena y con luna nueva.
+        then(5, () -> cmd("time set 18000"));
+        then(60, () -> log("C6 medianoche, luna llena"));
+        info("panel lunar (llena)", 602, -60, 596, 602.5, -60, 593.5);
+        info("panel de élite de noche", 600, -60, 596, 600.5, -60, 593.5);
+        then(5, () -> cmd("time set 114000"));
+        then(60, () -> log("C6 medianoche, luna nueva"));
+        info("panel lunar (nueva)", 602, -60, 596, 602.5, -60, 593.5);
+        then(5, () -> cmd("tp @s 610.5 -57 601.5 0 20"));
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("c605_noche");
+        then(20, () -> log("C6 fin"));
+    }
+
     // ------------------------------------------------------------------ rol RN: Recolector del rancho
 
     /**

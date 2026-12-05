@@ -22,7 +22,7 @@ public class VillageMillBlockEntity extends GeneratorBlockEntity {
     private int active;
 
     public VillageMillBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.VILLAGE_MILL, pos, state, 20_000);
+        super(ModBlockEntities.VILLAGE_MILL, pos, state, 200_000);
     }
 
     /** Un molinero da una vuelta a la manivela. Devuelve si hay sitio para él. */
