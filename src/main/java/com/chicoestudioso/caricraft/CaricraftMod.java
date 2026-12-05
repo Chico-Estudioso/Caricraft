@@ -22,6 +22,7 @@ public final class CaricraftMod implements ModInitializer {
         com.chicoestudioso.caricraft.entity.ModEntities.register();
         // Caritech: bloques, sus datos y energía (Team Reborn Energy), objetos y redes de cables.
         com.chicoestudioso.caricraft.block.ModBlocks.register();
+        com.chicoestudioso.caricraft.block.CompressedBlocks.register();
         com.chicoestudioso.caricraft.block.entity.ModBlockEntities.register();
         com.chicoestudioso.caricraft.item.CaritechItems.register();
         com.chicoestudioso.caricraft.menu.ModMenus.register();

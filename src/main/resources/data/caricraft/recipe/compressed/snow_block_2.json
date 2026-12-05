@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_snow_block",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_snow_block_1"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_snow_block_2",
+    "count": 1
+  }
+}

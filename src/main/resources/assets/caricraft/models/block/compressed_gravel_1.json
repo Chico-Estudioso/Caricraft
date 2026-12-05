@@ -1,0 +1,7 @@
+{
+  "parent": "caricraft:block/compressed_all",
+  "textures": {
+    "all": "minecraft:block/gravel",
+    "overlay": "caricraft:block/compressed_overlay_1"
+  }
+}

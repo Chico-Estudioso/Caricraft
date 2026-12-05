@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_diorite",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_diorite_8"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_diorite_7",
+    "count": 9
+  }
+}

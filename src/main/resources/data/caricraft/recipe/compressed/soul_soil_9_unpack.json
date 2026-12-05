@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_soul_soil",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_soul_soil_9"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_soul_soil_8",
+    "count": 9
+  }
+}

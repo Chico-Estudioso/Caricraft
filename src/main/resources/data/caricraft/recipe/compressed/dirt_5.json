@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_dirt",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_dirt_4"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_dirt_5",
+    "count": 1
+  }
+}

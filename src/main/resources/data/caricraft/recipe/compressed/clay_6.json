@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_clay",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_clay_5"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_clay_6",
+    "count": 1
+  }
+}

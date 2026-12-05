@@ -136,6 +136,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptGraves();
         } else if ("BT".equals(role)) {
             scriptBatteries();
+        } else if ("BC".equals(role)) {
+            scriptCompressed();
         } else if ("RF".equals(role)) {
             scriptRefill();
         } else if ("CD".equals(role)) {
@@ -5827,6 +5829,117 @@ public final class QaAutomation implements ClientModInitializer {
      * antes salen por su frente, una batería cuyo cable vuelve a una de sus entradas no se alimenta a sí misma, y una batería
      * con entrada y salida en la misma red que unos paneles solares y una máquina guarda lo que sobra y da lo que falta.
      */
+    // ------------------------------------------------------------------ bloques comprimidos
+
+    /**
+     * Bloques comprimidos (rol BC): un muro con los 9 niveles de cada bloque, las recetas de comprimir y descomprimir, la
+     * descripción del objeto, la dureza y picar uno en supervivencia (lo suelta y se recoge).
+     */
+    private void scriptCompressed() {
+        java.util.List<String> bases = com.chicoestudioso.caricraft.core.compress.Compression.BASES;
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("clear @s");
+            cmd("tp @s 10.5 -60 -5.5 0 -6");
+        });
+        for (int i = 0; i < bases.size(); i++) {
+            int x = i;
+            String base = bases.get(i);
+            then(2, () -> {
+                for (int tier = 1; tier <= 9; tier++) {
+                    cmd("setblock " + x + " " + (-61 + tier) + " 12 caricraft:" + com.chicoestudioso.caricraft.core.compress.Compression.id(base, tier));
+                }
+            });
+        }
+        then(5, () -> {
+            for (int tier = 1; tier <= 9; tier++) {
+                cmd("item replace entity @s hotbar." + (tier - 1) + " with caricraft:compressed_cobblestone_" + tier);
+            }
+        });
+        then(40, () -> {
+            var mc = Minecraft.getInstance();
+            var level = mc.level;
+            var recipes = level.getRecipeManager();
+            java.util.function.BiFunction<net.minecraft.world.item.ItemStack, Integer, String> craft = (stack, n) -> {
+                java.util.List<net.minecraft.world.item.ItemStack> grid = new java.util.ArrayList<>();
+                for (int k = 0; k < 9; k++) {
+                    grid.add(k < n ? stack.copy() : net.minecraft.world.item.ItemStack.EMPTY);
+                }
+                var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+                return recipes.getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, level)
+                        .map(h -> h.id() + " -> " + h.value().assemble(input, level.registryAccess()).getCount() + " x "
+                                + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(h.value().assemble(input, level.registryAccess()).getItem()))
+                        .orElse("sin receta");
+            };
+            var item = (java.util.function.Function<String, net.minecraft.world.item.ItemStack>) id ->
+                    new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(id)));
+            log("BC 9 roca: " + craft.apply(item.apply("minecraft:cobblestone"), 9));
+            log("BC 8 roca: " + craft.apply(item.apply("minecraft:cobblestone"), 8));
+            log("BC 1 roca I: " + craft.apply(item.apply("caricraft:compressed_cobblestone_1"), 1));
+            log("BC 9 obsidiana VIII: " + craft.apply(item.apply("caricraft:compressed_obsidian_8"), 9));
+            log("BC 1 nieve IX: " + craft.apply(item.apply("caricraft:compressed_snow_block_9"), 1));
+            long count = recipes.getRecipes().stream().filter(h -> h.id().getNamespace().equals("caricraft") && h.id().getPath().startsWith("compressed/")).count();
+            log("BC recetas de comprimidos: " + count);
+            var nine = item.apply("caricraft:compressed_cobblestone_9");
+            for (var line : nine.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(level), mc.player, net.minecraft.world.item.TooltipFlag.Default.NORMAL)) {
+                log("BC descripción: " + line.getString());
+            }
+            var deep = item.apply("caricraft:compressed_basalt_4");
+            log("BC nombre: " + deep.getHoverName().getString() + " / " + item.apply("caricraft:compressed_sand_1").getHoverName().getString());
+            for (int tier : new int[] {1, 9}) {
+                var pos = new net.minecraft.core.BlockPos(0, -61 + tier, 12);
+                var state = level.getBlockState(pos);
+                log("BC dureza " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()) + ": " + state.getDestroySpeed(level, pos));
+            }
+        });
+        then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("bc01_muro");
+        then(5, () -> cmd("tp @s 3.5 -57 9.5 0 10"));
+        then(30, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("bc02_detalle");
+        // Picar uno en supervivencia con un pico de netherita.
+        then(5, () -> {
+            cmd("setblock 30 -60 12 caricraft:compressed_cobblestone_1");
+            cmd("setblock 31 -60 12 caricraft:compressed_obsidian_1");
+            cmd("tp @s 30.5 -60 10.5 0 30");
+            cmd("clear @s");
+            cmd("item replace entity @s weapon.mainhand with minecraft:netherite_pickaxe");
+            cmd("gamemode survival");
+        });
+        then(20, () -> Minecraft.getInstance().gameMode.startDestroyBlock(new net.minecraft.core.BlockPos(30, -60, 12), net.minecraft.core.Direction.NORTH));
+        int[] ticks = {0};
+        for (int k = 0; k < 40; k++) {
+            then(1, () -> {
+                var mc = Minecraft.getInstance();
+                var pos = new net.minecraft.core.BlockPos(30, -60, 12);
+                if (!mc.level.getBlockState(pos).isAir()) {
+                    ticks[0]++;
+                    mc.gameMode.continueDestroyBlock(pos, net.minecraft.core.Direction.NORTH);
+                    mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+            });
+        }
+        then(5, () -> {
+            var mc = Minecraft.getInstance();
+            var drops = mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(29, -61, 11, 32, -58, 14));
+            log("BC picado en " + ticks[0] + " ticks; en el suelo: "
+                    + drops.stream().map(e -> e.getItem().getCount() + " x " + e.getItem().getHoverName().getString()).toList());
+            cmd("tp @s 30.5 -60 12.5");
+        });
+        then(30, () -> {
+            var mc = Minecraft.getInstance();
+            log("BC tras picar: bloque=" + mc.level.getBlockState(new net.minecraft.core.BlockPos(30, -60, 12)).getBlock()
+                    + " en el inventario=" + mc.player.getInventory().countItem(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    com.chicoestudioso.caricraft.CaricraftConstants.id("compressed_cobblestone_1"))));
+            log("BC fin");
+        });
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
     private void scriptBatteries() {
         then(0, () -> {
             cmd("gamemode creative");

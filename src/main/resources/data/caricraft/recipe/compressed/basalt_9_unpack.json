@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_basalt",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_basalt_9"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_basalt_8",
+    "count": 9
+  }
+}

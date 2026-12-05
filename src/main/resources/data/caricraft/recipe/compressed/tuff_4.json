@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_tuff",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_tuff_3"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_tuff_4",
+    "count": 1
+  }
+}

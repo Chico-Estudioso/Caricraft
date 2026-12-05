@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_cobblestone",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_cobblestone_4"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_cobblestone_5",
+    "count": 1
+  }
+}

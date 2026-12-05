@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_cobbled_deepslate",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_cobbled_deepslate_8"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_cobbled_deepslate_7",
+    "count": 9
+  }
+}

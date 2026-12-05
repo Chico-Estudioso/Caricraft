@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_red_sand",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:red_sand"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_red_sand_1",
+    "count": 1
+  }
+}

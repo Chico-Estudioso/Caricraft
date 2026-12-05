@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_soul_soil",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_soul_soil_7"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_soul_soil_8",
+    "count": 1
+  }
+}

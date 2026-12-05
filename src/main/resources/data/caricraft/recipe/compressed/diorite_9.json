@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_diorite",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_diorite_8"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_diorite_9",
+    "count": 1
+  }
+}

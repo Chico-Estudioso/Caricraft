@@ -21,6 +21,7 @@
     "caricraft:caritech_furnace_diamond",
     "caricraft:caritech_furnace_emerald",
     "caricraft:caritech_furnace_obsidian",
-    "caricraft:caritech_furnace_netherite"
+    "caricraft:caritech_furnace_netherite",
+    "#caricraft:compressed/pickaxe"
   ]
 }
