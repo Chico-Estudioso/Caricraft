@@ -33,5 +33,10 @@ class SnapshotPartsTest {
         assertTrue(SnapshotBuilder.wants("market", "cobbleverse"));
         // Lo que no es pesado va siempre.
         assertTrue(SnapshotBuilder.wants("closed", "challenge"));
+        // La lista de biomas del GPS, solo con CariCamp abierta.
+        assertTrue(SnapshotBuilder.wantsBiomeList("caricamp"));
+        assertTrue(SnapshotBuilder.wantsBiomeList("all"));
+        assertFalse(SnapshotBuilder.wantsBiomeList("home"));
+        assertFalse(SnapshotBuilder.wantsBiomeList("closed"));
     }
 }

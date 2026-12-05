@@ -136,6 +136,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptGraves();
         } else if ("BT".equals(role)) {
             scriptBatteries();
+        } else if ("GP".equals(role)) {
+            scriptBiomeGps();
         } else if ("RF".equals(role)) {
             scriptRefill();
         } else if ("CD".equals(role)) {
@@ -3368,7 +3370,7 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("weather clear");
             cmd("tp @s 0 -60 -7 0 25");
             cmd("clear @s");
-            cmd("carins give Dev1 2000");
+            cmd("carins give @s 2000");
             // Paneles solares al norte de una línea de cables de cobre que acaba en una batería (salida al este).
             cmd("setblock -2 -60 2 caricraft:solar_panel");
             cmd("setblock -1 -60 2 caricraft:solar_panel_advanced");
@@ -4764,7 +4766,7 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("gamerule sendCommandFeedback false");
             cmd("tp @s 0 -60 -7 0 30");
             cmd("clear @s");
-            cmd("carins give Dev1 2000");
+            cmd("carins give @s 2000");
             cmd("setblock 2 -60 -6 minecraft:crafting_table");
             cmd("give @s caricraft:circuit 11");
             cmd("give @s caricraft:copper_coil 6");
@@ -5988,6 +5990,104 @@ public final class QaAutomation implements ClientModInitializer {
         then(5, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
         shot("bt02_antiguas");
         then(10, () -> log("BT fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ GPS de biomas
+
+    /**
+     * GPS de biomas (rol GP): en el Overworld plano solo sale la llanura y un bioma de otra dimensión se rechaza; en el Nether
+     * se elige el bosque distorsionado, se busca fuera del hilo del servidor, la brújula de la app apunta al resultado, una
+     * segunda búsqueda seguida espera, una brújula de la mano pasa a apuntar al bioma y se quita el destino.
+     */
+    private void scriptBiomeGps() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("clear @s");
+            cmd("carins give @s 2000");
+        });
+        then(20, () -> act(PhoneAction.BUY_ITEM, "caricamp"));
+        then(20, () -> logRecentNotices(1));
+        page(PhonePage.CARICAMP, 0);
+        then(30, () -> {
+            var gps = snap().camp().gps();
+            log("GP Overworld: activo=" + gps.enabled() + " biomas=" + gps.biomes() + " radio=" + gps.radius() + " coste=" + gps.cost());
+            act(PhoneAction.CAMP_GPS_FIND, "minecraft:warped_forest");
+        });
+        then(20, () -> logRecentNotices(1));
+        // Nether: generación normal aunque el Overworld sea plano.
+        then(5, () -> {
+            cmd("effect give @s minecraft:fire_resistance infinite 0 true");
+            cmd("effect give @s minecraft:resistance infinite 4 true");
+            cmd("execute in minecraft:the_nether run tp @s 0 100 0");
+        });
+        then(80, () -> Minecraft.getInstance().setScreen(null));
+        page(PhonePage.CARICAMP, 0);
+        then(30, () -> {
+            var gps = snap().camp().gps();
+            log("GP Nether: biomas=" + gps.biomes() + " destino=" + gps.target());
+            phone().campBiomeList = true;
+        });
+        then(10, () -> phone().scrollTo(120));
+        shot("gp01_lista_nether");
+        then(5, () -> {
+            log("GP busco el bosque distorsionado desde " + Minecraft.getInstance().player.blockPosition());
+            act(PhoneAction.CAMP_GPS_FIND, "minecraft:warped_forest");
+        });
+        then(3, () -> act(PhoneAction.CAMP_GPS_FIND, "minecraft:crimson_forest"));
+        then(100, () -> {
+            logRecentNotices(3);
+            act(PhoneAction.REQUEST_SNAPSHOT, "caricamp");
+        });
+        then(20, () -> {
+            var gps = snap().camp().gps();
+            log("GP destino: " + gps.target() + " buscando=" + gps.searching() + " espera_ms=" + (gps.cooldownEndsAt() - snap().serverTime()));
+            phone().campBiomeList = false;
+            phone().scrollTo(0);
+        });
+        then(10, () -> phone().scrollTo(40));
+        shot("gp02_destino");
+        then(5, () -> phone().scrollTo(90));
+        shot("gp02b_destino");
+        // Brújula de la mano.
+        then(5, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("item replace entity @s weapon.mainhand with minecraft:compass 3");
+        });
+        then(20, () -> act(PhoneAction.CAMP_GPS_COMPASS, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            var player = Minecraft.getInstance().player;
+            var held = player.getMainHandItem();
+            log("GP mano: " + held.getCount() + " x " + held.getHoverName().getString() + " imán=" + held.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER));
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                var stack = player.getInventory().getItem(i);
+                if (stack.is(net.minecraft.world.item.Items.COMPASS) && stack != held) {
+                    log("GP hueco " + i + ": " + stack.getCount() + " x " + stack.getHoverName().getString() + " imán="
+                            + stack.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER));
+                }
+            }
+        });
+        then(5, () -> {
+            var player = Minecraft.getInstance().player;
+            for (int i = 0; i < 9; i++) {
+                if (player.getInventory().getItem(i).has(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER)) {
+                    player.getInventory().selected = i;
+                }
+            }
+        });
+        then(20, () -> Minecraft.getInstance().gui.getChat().clearMessages(false));
+        shot("gp03_brujula");
+        then(5, () -> act(PhoneAction.CAMP_GPS_CLEAR, ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            act(PhoneAction.REQUEST_SNAPSHOT, "caricamp");
+        });
+        then(20, () -> log("GP tras quitar: destino=" + snap().camp().gps().target()));
+        then(10, () -> log("GP fin"));
         then(20, () -> Minecraft.getInstance().stop());
     }
 

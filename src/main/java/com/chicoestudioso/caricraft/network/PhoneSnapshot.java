@@ -578,9 +578,23 @@ public record PhoneSnapshot(
      *
      * @param camp          campamento o {@code null}
      * @param warmupSeconds cuenta atrás hacia el campamento en marcha (0 si no hay)
+     * @param gps           GPS de biomas del jugador
      */
     public record CampView(PositionView camp, long cooldownEndsAt, long cost, boolean challengeBlocked,
-                           int warmupSeconds) {
+                           int warmupSeconds, BiomeGpsView gps) {
+    }
+
+    /**
+     * GPS de biomas de CariCamp (personal).
+     *
+     * @param target    bioma encontrado ({@code biome} lleva su id) o {@code null}
+     * @param searching hay una búsqueda en marcha
+     * @param cost      Carins por búsqueda que lo encuentra
+     * @param radius    bloques a la redonda que busca
+     * @param biomes    ids de los biomas que pueden salir en la dimensión del jugador (solo con CariCamp abierto)
+     */
+    public record BiomeGpsView(boolean enabled, PositionView target, boolean searching, long cooldownEndsAt, long cost, int radius,
+                               List<String> biomes) {
     }
 
     /**

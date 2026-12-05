@@ -911,6 +911,14 @@ public final class CaricraftConfig {
         public int requestSeconds = 60;
         /** Cuenta atrás (sin moverse) antes de viajar. */
         public int warmupSeconds = 3;
+        /** GPS de biomas en la brújula de CariCamp. Ver docs/CARICAMP.md. */
+        public boolean biomeGps = true;
+        /** Bloques a la redonda que busca el GPS (como mucho 6.400, lo mismo que /locate biome). */
+        public int biomeGpsRadius = 4000;
+        /** Segundos entre búsquedas de un mismo jugador. */
+        public int biomeGpsCooldownSeconds = 10;
+        /** Carins por búsqueda que encuentra el bioma (0 = gratis; si no lo encuentra, no cobra). */
+        public long biomeGpsCost = 0;
 
         CampConfig validate() {
             campTravelCost = Math.max(0, Math.min(100_000, campTravelCost));
@@ -919,6 +927,9 @@ public final class CaricraftConfig {
             campfireRadius = clamp(campfireRadius, 1, 8);
             requestSeconds = clamp(requestSeconds, 10, 600);
             warmupSeconds = clamp(warmupSeconds, 0, 30);
+            biomeGpsRadius = clamp(biomeGpsRadius, 256, 6400);
+            biomeGpsCooldownSeconds = clamp(biomeGpsCooldownSeconds, 0, 3600);
+            biomeGpsCost = Math.max(0, Math.min(100_000, biomeGpsCost));
             return this;
         }
     }
