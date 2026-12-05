@@ -1,0 +1,7 @@
+{
+  "parent": "caricraft:block/compressed_all",
+  "textures": {
+    "all": "minecraft:block/red_sand",
+    "overlay": "caricraft:block/compressed_overlay_2"
+  }
+}

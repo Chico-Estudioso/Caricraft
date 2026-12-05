@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_dirt",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_dirt_4"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_dirt_3",
+    "count": 9
+  }
+}

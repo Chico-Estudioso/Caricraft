@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_andesite",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_andesite_1"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_andesite_2",
+    "count": 1
+  }
+}

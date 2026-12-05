@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_basalt",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_basalt_7"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_basalt_8",
+    "count": 1
+  }
+}

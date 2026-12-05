@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_blackstone",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_blackstone_8"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_blackstone_7",
+    "count": 9
+  }
+}

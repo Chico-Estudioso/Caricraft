@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_tuff",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_tuff_9"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_tuff_8",
+    "count": 9
+  }
+}

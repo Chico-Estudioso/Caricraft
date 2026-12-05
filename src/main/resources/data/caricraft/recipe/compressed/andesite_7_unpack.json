@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_andesite",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_andesite_7"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_andesite_6",
+    "count": 9
+  }
+}

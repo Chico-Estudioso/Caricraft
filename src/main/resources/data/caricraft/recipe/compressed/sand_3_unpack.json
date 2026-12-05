@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_sand",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_sand_3"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_sand_2",
+    "count": 9
+  }
+}

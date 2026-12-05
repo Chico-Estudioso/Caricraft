@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_granite",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_granite_5"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_granite_4",
+    "count": 9
+  }
+}

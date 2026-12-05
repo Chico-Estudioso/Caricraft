@@ -3,6 +3,11 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Bloques comprimidos** (ver `docs/COMPRESSED.md`)
+- 198 bloques nuevos: **22 bloques comunes** (roca, piedra, pizarras, andesita, diorita, granito, toba, calcita, tierra, grava, arenas, arcilla, nieve, netherrack, arena y tierra de almas, piedra negra, basalto, piedra del End y obsidiana) en **9 niveles**. 9 de un nivel hacen 1 del siguiente en la mesa de trabajo, y uno solo se deshace en 9. El IX guarda 387 420 489 bloques.
+- Usan la textura del bloque de Minecraft, más oscura en cada nivel, con un marco y tantos puntos dorados como el nivel. Se pican con la misma herramienta que el original y son más duros cuanto más nivel.
+- Pestaña propia en el modo creativo. Las recetas son datos (`data/caricraft/recipe/compressed/`).
+
 **GPS de biomas en CariCamp** (ver «GPS de biomas» en `docs/CARICAMP.md`)
 - CariCamp tiene ahora un **GPS de biomas**: eliges un bioma de la dimensión donde estás (también los de otros mods y los de cueva; ✓ = ya descubierto) y busca el más cercano hasta 4.000 bloques.
 - La búsqueda va en un hilo aparte, como `/locate biome` pero sin frenar el servidor. Al encontrarlo, la app muestra flecha y distancia.

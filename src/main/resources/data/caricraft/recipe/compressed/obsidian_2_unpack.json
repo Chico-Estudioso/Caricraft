@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_obsidian",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_obsidian_2"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_obsidian_1",
+    "count": 9
+  }
+}

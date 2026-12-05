@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_cobbled_deepslate",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_cobbled_deepslate_2"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_cobbled_deepslate_3",
+    "count": 1
+  }
+}

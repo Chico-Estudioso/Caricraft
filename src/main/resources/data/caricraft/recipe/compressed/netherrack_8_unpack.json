@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_netherrack",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_netherrack_8"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_netherrack_7",
+    "count": 9
+  }
+}

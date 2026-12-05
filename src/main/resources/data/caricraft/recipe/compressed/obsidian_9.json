@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_obsidian",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_obsidian_8"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_obsidian_9",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "caricraft:block/compressed_all",
+  "textures": {
+    "all": "minecraft:block/end_stone",
+    "overlay": "caricraft:block/compressed_overlay_9"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_granite",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_granite_4"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_granite_5",
+    "count": 1
+  }
+}

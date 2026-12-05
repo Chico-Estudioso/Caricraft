@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_end_stone",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_end_stone_9"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_end_stone_8",
+    "count": 9
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "caricraft:block/compressed_column",
+  "textures": {
+    "side": "minecraft:block/basalt_side",
+    "end": "minecraft:block/basalt_top",
+    "overlay": "caricraft:block/compressed_overlay_2"
+  }
+}

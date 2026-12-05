@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_netherrack",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_netherrack_7"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_netherrack_8",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_clay",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_clay_8"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_clay_7",
+    "count": 9
+  }
+}

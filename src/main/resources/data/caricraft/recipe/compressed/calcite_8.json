@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_calcite",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_calcite_7"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_calcite_8",
+    "count": 1
+  }
+}

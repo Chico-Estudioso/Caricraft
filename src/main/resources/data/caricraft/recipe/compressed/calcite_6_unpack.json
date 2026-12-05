@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "caricraft_decompressed_calcite",
+  "ingredients": [
+    {
+      "item": "caricraft:compressed_calcite_6"
+    }
+  ],
+  "result": {
+    "id": "caricraft:compressed_calcite_5",
+    "count": 9
+  }
+}

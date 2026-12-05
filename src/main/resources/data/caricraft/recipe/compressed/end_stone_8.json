@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "caricraft_compressed_end_stone",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "caricraft:compressed_end_stone_7"
+    }
+  },
+  "result": {
+    "id": "caricraft:compressed_end_stone_8",
+    "count": 1
+  }
+}
