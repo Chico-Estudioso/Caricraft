@@ -34,6 +34,7 @@
     "cobbledollars": "*",
     "rctmod": "*",
     "rctapi": "*",
+    "pastureloot": "*",
     "mobsbegone": "*",
     "ftbquests": ">=2101.1.39",
     "cobblemon_quests-reloaded": ">=2.0.2"

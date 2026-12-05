@@ -18,6 +18,8 @@ Panel propio de Caricraft, al estilo de Jade o WAILA, que sale **arriba en el ce
 | Máquinas de Caritech | Energía guardada (barra azul) y si se están cargando o gastando (E/t). |
 | Hornos de Caritech | Como las máquinas; en modo generador, como un generador. Debajo, una línea con lo que hacen (con combustible, fábrica con sus carriles o generador). |
 | Máquinas de otros mods con energía (Oritech, Tech Reborn…) | Energía guardada (barra roja) y si se cargan o gastan. |
+| Recolector del rancho | Ranchos vinculados y sus Pokémon, lo lleno que está (barra; en rojo si está lleno) y lo que guardó la última vez sin vosotros. No dice qué objetos tiene. |
+| Ranchos de Cobblemon | Sus Pokémon y a qué Recolector del rancho van. |
 
 Lo que entra o sale por tick se calcula comparando dos lecturas, así que aparece **un momento después** de empezar a mirar el bloque.
 

@@ -26,6 +26,8 @@ public final class CobblemonCompat {
             backend = new CobblemonBackend();
             // Caritech: el generador de rancho cuenta los Pokémon de los rediles.
             com.chicoestudioso.caricraft.server.caritech.RanchProbe.set(new CobblemonRanch());
+            // Recolector del rancho: reconoce los ranchos y tira su botín de ausencia.
+            com.chicoestudioso.caricraft.server.ranch.RanchPastures.set(new CobblemonPastures());
             active = true;
             String version = FabricLoader.getInstance().getModContainer("cobblemon")
                     .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");

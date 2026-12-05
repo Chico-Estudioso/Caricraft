@@ -60,6 +60,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **Taller** | Infusor de encantamientos a la carta, Desencantador y **encantamientos por encima del máximo con el yunque** (Fortuna VII, Eficiencia X…) | [`WORKSHOP.md`](docs/WORKSHOP.md) |
 | **Lápidas** | Al morir, lo que cae se guarda en una lápida; clic derecho y cada cosa vuelve a su hueco. Se apagan desde su app | [`GRAVES.md`](docs/GRAVES.md) |
 | **Comodidades** | Ordenar inventario, relleno de la mano, mochila de Poké Balls sin límite (cofre portátil), papelera integrada y limpieza del suelo contra el lag | [`SORT.md`](docs/SORT.md), [`REFILL.md`](docs/REFILL.md), [`POKE_BALL_BAG.md`](docs/POKE_BALL_BAG.md), [`TRASH.md`](docs/TRASH.md), [`CLEANER.md`](docs/CLEANER.md) |
+| **Recolector del rancho** | CobbleCari: guarda lo que sueltan los ranchos de Cobblemon (PastureLoot), también lo de cuando no estáis (hasta 24 h). Se vincula solo a los ranchos cercanos o con la llave inglesa, y el generador de rancho recupera su energía | [`RANCH_COLLECTOR.md`](docs/RANCH_COLLECTOR.md) |
 | **Bloques comprimidos** | 22 bloques comunes (roca, tierra, arena, netherrack, obsidiana…) en 9 niveles: el IX guarda 387 420 489 | [`COMPRESSED.md`](docs/COMPRESSED.md) |
 | **Libro de misiones** | 80 capítulos y 1.521 misiones para FTB Quests + Cobblemon Quests (81 con Oritech) | [`QUESTS.md`](docs/QUESTS.md) |
 

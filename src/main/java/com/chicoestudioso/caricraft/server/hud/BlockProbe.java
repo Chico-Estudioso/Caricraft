@@ -34,6 +34,8 @@ import java.util.UUID;
 /**
  * Servidor del HUD de bloques: responde a lo que mira cada jugador con la energía del bloque (generadores, baterías,
  * máquinas, cables y bloques de otros mods con energía). Solo energía: nunca el contenido de cofres ni nada de entidades.
+ * Aparte, el Recolector del rancho cuenta sus ranchos, sus Pokémon y lo lleno que está, y cada rancho de Cobblemon dice a
+ * qué Recolector va.
  */
 public final class BlockProbe {
     private static final Map<UUID, ProbeTracker> TRACKERS = new HashMap<>();
@@ -135,6 +137,15 @@ public final class BlockProbe {
         if (be == null) {
             tracker.reset();
             return HudInfoPayload.none(pos);
+        }
+        if (be instanceof com.chicoestudioso.caricraft.block.entity.RanchCollectorBlockEntity collector) {
+            tracker.reset();
+            return com.chicoestudioso.caricraft.server.ranch.RanchCollectors.collectorHud(collector);
+        }
+        HudInfoPayload pasture = com.chicoestudioso.caricraft.server.ranch.RanchCollectors.pastureHud(level, be);
+        if (pasture != null) {
+            tracker.reset();
+            return pasture;
         }
         // Bloques de otros mods con energía (Team Reborn Energy): primero por la cara que mira, luego por las demás.
         EnergyStorage storage = EnergyStorage.SIDED.find(level, pos, face);

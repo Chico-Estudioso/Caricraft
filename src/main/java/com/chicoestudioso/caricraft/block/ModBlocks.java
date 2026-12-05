@@ -102,6 +102,10 @@ public final class ModBlocks {
             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
     /** Cofre comunitario de la aldea (de la Compañía, no de Caritech). */
+    /** Recolector del rancho (CobbleCari): cofre que guarda el botín de los ranchos, también el de cuando no estáis. */
+    public static final RanchCollectorBlock RANCH_COLLECTOR = new RanchCollectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+            .strength(2.5F, 6.0F).sound(SoundType.WOOD));
+
     public static final CommunalChestBlock COMMUNAL_CHEST = new CommunalChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
 
@@ -121,6 +125,7 @@ public final class ModBlocks {
         reg("wind_turbine", WIND_TURBINE);
         reg("sculk_resonator", SCULK_RESONATOR);
         reg("ranch_generator", RANCH_GENERATOR);
+        reg("ranch_collector", RANCH_COLLECTOR);
         reg("village_mill", VILLAGE_MILL);
         reg("minter", MINTER);
         reg("ore_processor", ORE_PROCESSOR);

@@ -12,8 +12,8 @@ import java.util.List;
 /**
  * S2C: la energía del bloque que mira el jugador para el HUD.
  *
- * @param kind     qué es ({@link #NONE}, {@link #GENERATOR}, {@link #BATTERY}, {@link #MACHINE}, {@link #CABLE} u
- *                 {@link #OTHER})
+ * @param kind     qué es ({@link #NONE}, {@link #GENERATOR}, {@link #BATTERY}, {@link #MACHINE}, {@link #CABLE},
+ *                 {@link #OTHER}, {@link #RANCH} o {@link #PASTURE})
  * @param amount   energía guardada (en los cables, la del depósito de la red)
  * @param capacity lo que cabe
  * @param rate     generadores: lo que generan por tick; cables: lo que pasa por tick
@@ -22,6 +22,10 @@ import java.util.List;
  * @param hasNet   si {@code net} ya se sabe (hace falta mirar el bloque dos veces)
  * @param extra    cables: cuántos cables tiene la red
  * @param detail   dato extra (altura del aerogenerador, líneas del horno…) como clave de traducción y sus argumentos
+ *
+ * <p>En el Recolector del rancho ({@link #RANCH}): {@code amount} huecos ocupados de {@code capacity}, {@code rate} ranchos
+ * vinculados de {@code max}, {@code net} 1 si está lleno y {@code extra} sus Pokémon. En un rancho de Cobblemon
+ * ({@link #PASTURE}): {@code net} 1 si tiene Recolector, {@code extra} sus Pokémon y el Recolector en {@code detail}.
  */
 public record HudInfoPayload(BlockPos pos, int kind, long amount, long capacity, long rate, long max, long net, boolean hasNet,
                              int extra, Detail detail) implements CustomPacketPayload {
@@ -31,6 +35,10 @@ public record HudInfoPayload(BlockPos pos, int kind, long amount, long capacity,
     public static final int MACHINE = 3;
     public static final int CABLE = 4;
     public static final int OTHER = 5;
+    /** Recolector del rancho (no es energía: huecos, ranchos y Pokémon). */
+    public static final int RANCH = 6;
+    /** Rancho de Cobblemon: a qué Recolector va. */
+    public static final int PASTURE = 7;
 
     public static final Type<HudInfoPayload> TYPE = new Type<>(CaricraftConstants.id("hud_info"));
     private static final StreamCodec<ByteBuf, long[]> NUMBERS = new StreamCodec<>() {

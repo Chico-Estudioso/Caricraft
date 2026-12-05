@@ -23,6 +23,7 @@ Solo se declara "probado" lo que aparece en `docs/QA_REPORT.md`.
   - No se incluye ni se copia nada de RCT. Usar una biblioteca LGPL como dependencia externa sin modificarla es
     compatible con la licencia de Caricraft.
   - Sin RCT, el level cap no se aplica y la pestaña Liga no sale.
+- PastureLoot (ranchos de COBBLEVERSE): AGPL-3.0-or-later. Opcional: el Recolector del rancho lee por reflexión (`PastureLootBridge`) su configuración y su filtro de objetos por su API pública. No se compila contra él, no se incluye ni se copia nada suyo; las tablas de botín son las de Cobblemon.
 - FTB Quests, FTB Library y FTB Teams: todos los derechos reservados. Cobblemon Quests Reloaded: CC-BY-NC-4.0. Son opcionales: no se incluyen, no se compila contra ellos y no se redistribuye nada suyo. El libro de misiones (`docs/QUESTS.md`) es contenido propio que el mod escribe en `config/ftbquests/quests`.
 - COBBLEVERSE: todos los derechos reservados. No se copia ni redistribuye nada del modpack.
 - Caricraft Mod: privado, todos los derechos reservados salvo que el autor decida otra licencia.
