@@ -14,6 +14,7 @@ import com.cobblemon.mod.common.api.spawning.detail.PokemonSpawnDetail;
 import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import com.cobblemon.mod.common.block.PastureBlock;
 import com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity;
+import com.cobblemon.mod.common.entity.pokemon.PokemonEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
@@ -26,6 +27,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
@@ -44,6 +47,9 @@ import java.util.function.ToIntFunction;
  * bioma y dimensión trae una propia) o la de su forma. Solo se carga si Cobblemon está instalado.
  */
 final class CobblemonPastures implements RanchPastures {
+    /** Distancia (en bloques) a la que tiene que estar el Pokémon del objeto que acaba de aparecer: el mismo punto. */
+    private static final double EXACT = 0.001;
+
     @Override
     public boolean isPasture(BlockEntity be) {
         return be instanceof PokemonPastureBlockEntity;
@@ -70,6 +76,19 @@ final class CobblemonPastures implements RanchPastures {
             return AABB.encapsulatingFullBlocks(be.getMinRoamPos(), be.getMaxRoamPos()).inflate(1);
         }
         return new AABB(pasture.getBlockPos()).inflate(8);
+    }
+
+    @Override
+    public BlockPos droppedBy(ServerLevel level, ItemEntity item) {
+        Vec3 at = item.position();
+        for (PokemonEntity pokemon : level.getEntitiesOfClass(PokemonEntity.class, new AABB(at, at).inflate(EXACT),
+                p -> p.getTethering() != null && p.position().distanceToSqr(at) <= EXACT * EXACT)) {
+            PokemonPastureBlockEntity.Tethering tethering = pokemon.getTethering();
+            if (tethering != null && tethering.getPasturePos() != null) {
+                return tethering.getPasturePos().immutable();
+            }
+        }
+        return null;
     }
 
     @Override

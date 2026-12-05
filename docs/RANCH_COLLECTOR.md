@@ -17,7 +17,10 @@ Con Cobblemon solo, los ranchos no sueltan nada. En COBBLEVERSE lo hace **Pastur
    - Al romperlo suelta lo que tenga dentro, y sus ranchos quedan libres.
 
 ## Qué recoge
-- **Mientras estáis** (cada segundo): lo que hay en el suelo dentro de la zona de sus ranchos, que es lo que suelta PastureLoot. No coge lo que tira un jugador. Así la limpieza del suelo de Caricraft no se lo lleva y PastureLoot no se para por tener 50 objetos en el suelo.
+- **Mientras estáis** (cada segundo): **solo lo que sueltan los Pokémon de sus ranchos**. Así la limpieza del suelo de Caricraft no se lo lleva y PastureLoot no se para por tener 50 objetos en el suelo.
+  - Cobblemon y PastureLoot crean cada objeto justo en la posición del Pokémon. En ese momento el servidor ve que ahí hay un Pokémon atado a un rancho y marca el objeto con su rancho (una etiqueta que se guarda con el objeto).
+  - El Recolector solo coge los objetos marcados con uno de sus ranchos. Lo que sale de un **cultivo**, una granja, un mob o lo que tira un jugador se queda en el suelo, aunque caiga dentro de la zona del rancho.
+  - Lo que ya estaba en el suelo antes de actualizar a esta versión no lleva marca y no se recoge.
 - **Al volver**: cuando el chunk de un rancho vuelve a funcionar, cuenta el tiempo que ha estado parado y tira el botín de ese tiempo **como lo haría PastureLoot**:
   - las tiradas por hora de su configuración, más con la amistad de cada Pokémon;
   - la tabla de botín del sitio donde aparece ese Pokémon (si su aparición en ese bioma y dimensión trae una) o la de su forma;
@@ -64,7 +67,7 @@ Se rompe antes con hacha.
 | `maxHours` | 24 | Horas de juego (0-720) que se recuperan como mucho; 0 apaga el botín de ausencia |
 | `minAwaySeconds` | 10 | Segundos (2-3600) que tiene que estar parado un rancho para contar |
 | `awayMultiplier` | 1,0 | Multiplica el botín de ausencia (0-10; 0 lo apaga) |
-| `vacuum` | `true` | Recoger del suelo mientras estáis |
+| `vacuum` | `true` | Recoger del suelo lo que sueltan sus Pokémon mientras estáis |
 | `generatorCatchUp` | `true` | El generador de rancho recupera su energía al volver |
 
 ## Cómo funciona (servidor con autoridad)
@@ -75,13 +78,13 @@ Se rompe antes con hacha.
 
 ### Límites conocidos
 - Los ajustes por especie de PastureLoot (`pastureloot-overrides.toml`) no se aplican al botín de ausencia: se usa su ritmo general.
-- La zona de recogida es la zona por la que se mueven los Pokémon del rancho (más 1 bloque). Lo que caiga fuera se queda en el suelo.
+- La zona de recogida es la zona por la que se mueven los Pokémon del rancho (más 1 bloque). Lo que sus Pokémon suelten y acabe fuera (por ejemplo, arrastrado por el agua) se queda en el suelo.
 
 ## Código
 - `core/ranch/RanchMath` (ritmo, tiradas, topes, energía, lleno) y `core/ranch/RanchAssignment` (reparto). Java puro con tests en `RanchCollectorTest`.
-- `server/ranch/RanchCollectors`: reparto, cuentas de ausencia, aspirado, llave, avisos y HUD. `RanchData` (datos guardados por dimensión), `RanchPastures` (lo que hace falta saber de un rancho; lo pone el adaptador de Cobblemon) y `PastureLootBridge` (la configuración y el filtro de PastureLoot por reflexión, sin compilar contra él).
+- `server/ranch/RanchCollectors`: reparto, cuentas de ausencia, aspirado (marca lo que sueltan los Pokémon al aparecer, con `ServerEntityEvents.ENTITY_LOAD`, y solo recoge eso), llave, avisos y HUD. `RanchData` (datos guardados por dimensión), `RanchPastures` (lo que hace falta saber de un rancho; lo pone el adaptador de Cobblemon) y `PastureLootBridge` (la configuración y el filtro de PastureLoot por reflexión, sin compilar contra él).
 - `block/RanchCollectorBlock` y `block/entity/RanchCollectorBlockEntity` (inventario de 54 con `WorldlyContainer`, solo sacar).
-- `integration/cobblemon/CobblemonPastures`: ranchos, Pokémon atados, zona y botín (tablas de Cobblemon y de aparición).
+- `integration/cobblemon/CobblemonPastures`: ranchos, Pokémon atados, zona, de qué rancho es un objeto recién soltado (`PokemonEntity.getTethering().getPasturePos()` del Pokémon que está en ese punto exacto) y botín (tablas de Cobblemon y de aparición).
 - `block/entity/RanchGeneratorBlockEntity`: energía de vuelta del generador de rancho.
 - HUD: `HudInfoPayload.RANCH` y `PASTURE`, `server/hud/BlockProbe` y `client/hud/BlockHud`.
 - Texturas propias generadas con `tools/ranch_collector_textures.py`.

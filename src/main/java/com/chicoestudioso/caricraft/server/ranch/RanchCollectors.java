@@ -8,6 +8,7 @@ import com.chicoestudioso.caricraft.core.ranch.RanchMath;
 import com.chicoestudioso.caricraft.item.WrenchItem;
 import com.chicoestudioso.caricraft.network.HudInfoPayload;
 import com.chicoestudioso.caricraft.server.CaricraftServer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -24,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -63,12 +65,15 @@ public final class RanchCollectors {
     private static final String TAG_PASTURE = "caricraft_ranch_pasture";
     private static final String TAG_DIM = "caricraft_ranch_dim";
     private static final ResourceLocation PASTURE_BLOCK = ResourceLocation.fromNamespaceAndPath("cobblemon", "pasture");
+    /** Marca (etiqueta de entidad, se guarda con el objeto) de lo que ha soltado un Pokémon de un rancho, con el rancho. */
+    private static final String DROP_TAG = "caricraft_ranch_drop:";
 
     private RanchCollectors() {
     }
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(RanchCollectors::worldTick);
+        ServerEntityEvents.ENTITY_LOAD.register(RanchCollectors::onEntityLoad);
         UseBlockCallback.EVENT.register(RanchCollectors::onUseBlock);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> RUNNING.clear());
     }
@@ -93,8 +98,10 @@ public final class RanchCollectors {
             if (pasture == null || !pastures.isPasture(pasture)) {
                 continue;
             }
+            // Solo lo que han soltado los Pokémon de este rancho: lo de los cultivos, granjas o mobs de al lado se queda.
+            String tag = DROP_TAG + pos.asLong();
             AABB area = pastures.area(pasture);
-            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area, e -> e.isAlive() && e.getOwner() == null)) {
+            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, area, e -> e.isAlive() && e.getTags().contains(tag))) {
                 ItemStack rest = collector.insert(item.getItem());
                 if (rest.isEmpty()) {
                     item.discard();
@@ -105,6 +112,29 @@ public final class RanchCollectors {
                     return;
                 }
             }
+        }
+    }
+
+    /**
+     * Marca lo que acaba de soltar un Pokémon de un rancho, con su rancho, para que el Recolector solo coja eso. Solo mira
+     * objetos recién creados, sin dueño, en una dimensión con algún Recolector funcionando.
+     */
+    private static void onEntityLoad(Entity entity, ServerLevel level) {
+        if (!(entity instanceof ItemEntity item) || item.getAge() != 0 || item.getOwner() != null) {
+            return;
+        }
+        Set<Long> running = RUNNING.get(level.dimension());
+        RanchPastures pastures = RanchPastures.get();
+        if (running == null || running.isEmpty() || pastures == null) {
+            return;
+        }
+        CaricraftConfig.RanchConfig config = config();
+        if (!config.enabled || !config.vacuum) {
+            return;
+        }
+        BlockPos pasture = pastures.droppedBy(level, item);
+        if (pasture != null) {
+            item.addTag(DROP_TAG + pasture.asLong());
         }
     }
 
