@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "caricraft:block/stellar_core_top",
+    "front": "caricraft:block/stellar_core_front_on",
+    "side": "caricraft:block/stellar_casing"
+  }
+}

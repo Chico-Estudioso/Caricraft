@@ -26,15 +26,39 @@ final class CobblemonRanch implements RanchProbe {
                     continue;
                 }
                 pokemon++;
-                for (ElementalType type : mon.getTypes()) {
-                    if ("electric".equals(type.getName())) {
-                        electric++;
-                        break;
-                    }
+                if (electric(mon)) {
+                    electric++;
                 }
             }
         }
         return new int[]{pokemon, electric};
+    }
+
+    @Override
+    public int[] electricLevels(ServerLevel level, BlockPos center, int radius) {
+        java.util.List<Integer> levels = new java.util.ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius / 2, -radius), center.offset(radius, radius / 2, radius))) {
+            if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PokemonPastureBlockEntity pasture)) {
+                continue;
+            }
+            for (PokemonPastureBlockEntity.Tethering tethering : pasture.getTetheredPokemon()) {
+                Pokemon mon = tethering.getPokemon();
+                if (mon != null && electric(mon)) {
+                    levels.add(mon.getLevel());
+                }
+            }
+        }
+        return levels.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /** Si es de tipo eléctrico. Cobblemon llama al tipo «Electric», con mayúscula. */
+    private static boolean electric(Pokemon mon) {
+        for (ElementalType type : mon.getTypes()) {
+            if ("electric".equalsIgnoreCase(type.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final com.cobblemon.mod.common.api.pokemon.experience.SidemodExperienceSource NURSERY =

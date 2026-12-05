@@ -1,0 +1,216 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_input"
+      }
+    },
+    {
+      "when": {
+        "north": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_output"
+      }
+    },
+    {
+      "when": {
+        "north": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_both"
+      }
+    },
+    {
+      "when": {
+        "north": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_none"
+      }
+    },
+    {
+      "when": {
+        "east": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_input",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_output",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_both",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_none",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_input",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_output",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_both",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_none",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_input",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_output",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_both",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_side_none",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_input",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_output",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_both",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_none",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "input"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_input",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "output"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_output",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "both"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_both",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "none"
+      },
+      "apply": {
+        "model": "caricraft:block/battery_netherite_top_none",
+        "x": 90
+      }
+    }
+  ]
+}

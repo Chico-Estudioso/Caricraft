@@ -17,16 +17,39 @@ import team.reborn.energy.api.base.LimitingEnergyStorage;
  * (para las máquinas de otros mods que la piden).
  */
 public abstract class GeneratorBlockEntity extends MachineBlockEntity {
-    /** Lo que empuja como mucho por tick a cada lado. */
-    public static final long OUTPUT = 4096;
-    private final EnergyStorage output = new LimitingEnergyStorage(energy, 0, OUTPUT);
+    /** Lo que empujan como mucho por tick a cada lado los generadores normales (los pesados, más). */
+    public static final long OUTPUT = 16_384;
+    private final EnergyStorage output;
+    private final long maxOutput;
     /** E por tick ahora (ya con las mejoras). */
     protected long rate;
     private final int offset;
 
     protected GeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, long baseCapacity) {
-        super(type, pos, state, baseCapacity, 0, OUTPUT);
+        this(type, pos, state, baseCapacity, OUTPUT);
+    }
+
+    /** Con lo que empuja como mucho por tick a cada lado ({@code maxOutput}), para los generadores pesados. */
+    protected GeneratorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, long baseCapacity, long maxOutput) {
+        super(type, pos, state, baseCapacity, 0, maxOutput);
+        this.maxOutput = maxOutput;
+        this.output = new LimitingEnergyStorage(energy, 0, maxOutput);
         this.offset = Math.floorMod(pos.hashCode(), 20);
+    }
+
+    /** Lo que suma cada módulo de velocidad (los pesados, menos, para no desbordar los cables). */
+    protected double speedBonus() {
+        return rules().config().speedUpgradeBonus;
+    }
+
+    /**
+     * Genera este tick como mucho {@code rate} (ya hay hueco). Los generadores con combustible lo sacan de él y devuelven lo
+     * que han hecho de verdad.
+     */
+    protected long generate(ServerLevel level, long rate) {
+        long made = Math.min(rate, energy.capacity - energy.amount);
+        energy.add(made);
+        return made;
     }
 
     /** E por tick sin mejoras, según lo que hay alrededor (se mira cada segundo). */
@@ -49,18 +72,19 @@ public abstract class GeneratorBlockEntity extends MachineBlockEntity {
             return;
         }
         if (server.getGameTime() % 20 == be.offset) {
-            be.rate = rules().boosted(be.production(server), be.speedUpgrades);
+            be.rate = rules().boosted(be.production(server), be.speedUpgrades, be.speedBonus());
         }
         if (be.rate > 0 && be.energy.amount < be.energy.capacity) {
-            be.energy.add(be.rate);
-            be.setChanged();
+            if (be.generate(server, be.rate) > 0) {
+                be.setChanged();
+            }
         }
         if (be.energy.amount > 0) {
             for (Direction side : Direction.values()) {
                 if (be.energy.amount <= 0) {
                     break;
                 }
-                be.pushTo(server, side, be.output, OUTPUT);
+                be.pushTo(server, side, be.output, be.maxOutput);
             }
         }
     }

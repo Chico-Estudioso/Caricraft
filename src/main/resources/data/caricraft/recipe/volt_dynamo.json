@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GLG",
+    "OAO",
+    "GRG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "L": {
+      "item": "minecraft:lightning_rod"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "R": {
+      "item": "caricraft:ranch_generator"
+    }
+  },
+  "result": {
+    "id": "caricraft:volt_dynamo",
+    "count": 1
+  }
+}

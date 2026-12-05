@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SAS",
+    "ENE",
+    "SBS"
+  ],
+  "key": {
+    "S": {
+      "item": "caricraft:stellar_casing"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "B": {
+      "item": "caricraft:battery_netherite"
+    }
+  },
+  "result": {
+    "id": "caricraft:stellar_core",
+    "count": 1
+  }
+}

@@ -89,7 +89,8 @@ public final class CableNetworks {
 
     public static void register() {
         EnergyStorage.SIDED.registerForBlocks((world, pos, state, be, side) -> world instanceof ServerLevel level ? network(level, pos).buffer : null,
-                ModBlocks.CABLE_COPPER, ModBlocks.CABLE_IRON, ModBlocks.CABLE_GOLD, ModBlocks.CABLE_DIAMOND);
+                ModBlocks.CABLE_COPPER, ModBlocks.CABLE_IRON, ModBlocks.CABLE_GOLD, ModBlocks.CABLE_DIAMOND, ModBlocks.CABLE_NETHERITE,
+                ModBlocks.CABLE_STELLAR);
         ServerTickEvents.END_WORLD_TICK.register(CableNetworks::tick);
         ServerWorldEvents.UNLOAD.register((server, level) -> {
             BY_POS.remove(level);

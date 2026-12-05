@@ -1,6 +1,10 @@
 {
   "replace": false,
   "values": [
+    "caricraft:battery_netherite",
+    "caricraft:battery_stellar",
+    "caricraft:stellar_core",
+    "caricraft:stellar_casing",
     "#caricraft:compressed/needs_diamond_tool"
   ]
 }

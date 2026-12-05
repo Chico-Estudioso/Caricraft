@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PPP",
+    "CAC",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:popped_chorus_fruit"
+    },
+    "C": {
+      "item": "minecraft:end_crystal"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    }
+  },
+  "result": {
+    "id": "caricraft:cable_stellar",
+    "count": 8
+  }
+}

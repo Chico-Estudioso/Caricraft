@@ -3,6 +3,20 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Caritech 6: generadores pesados y toda la energía más fuerte** (ver `docs/CARITECH.md`)
+- **Todo genera unas 8 veces más:** panel solar 128 E/t (avanzado 512), aerogenerador ~160 E/t a la altura 110 (400 arriba del todo), resonador de sculk 240 E por vibración (tope 4.800 por segundo), generador de rancho 16 E/t por Pokémon, molino 128 E/t por molinero y hornos con módulo generador 16 E por tick de combustible. Guardan bastante más (de 50.000 a 400.000 E) y empujan hasta 16.384 E/t por lado.
+- **Cables y baterías ×4** y dos niveles nuevos: cables de cobre 512, hierro 2.048, oro 8.192, diamante 32.768, **netherita 131.072** y **estelar 524.288** E/t (con sus kits). Baterías de 400.000 E a 40 millones, **de netherita (400 millones)** y **estelar (4.000 millones)**.
+- **Panel solar de élite** (hasta 2.048 E/t) y **panel lunar** (de noche, hasta 1.024 E/t con luna llena y según la fase de la luna).
+- **Generador termoeléctrico** (hasta 4.096 E/t): calor (lava, magma, fuego, hogueras) y frío (agua, nieve, hielo) a su alrededor, equilibrados. No gasta nada.
+- **Turbina hidráulica** (256 E/t por bloque de agua cayendo encima, hasta 8.192 E/t con una cascada de 32).
+- **Dinamo Voltio** (CobbleCari): los Pokémon eléctricos de los ranchos cercanos generan según su nivel; cuatro de nivel 100 dan 8.000 E/t y con tormenta, ×1,5.
+- **Generadores pesados de multibloque** (un cubo de 3×3×3 de su carcasa con el controlador en el centro de una cara): la **caldera de vapor** (32.768 E/t con cualquier combustible y agua de una fuente o de un tanque) y el **núcleo estelar** (131.072 E/t; cada estrella del Nether da un día de Minecraft generando). Combustible con clic derecho, tolvas o tuberías; dicen cuántas carcasas faltan.
+- **Circuito avanzado**, la pieza nueva de todo lo anterior. Recetas equilibradas por etapa: netherita y estrellas del Nether para lo último.
+- Módulos: la eficiencia también sirve en los nuevos; la velocidad en los pesados suma un 12,5 % (hasta ×1,5).
+- Arreglo: el **generador de rancho** no reconocía a los Pokémon eléctricos (Cobblemon escribe el tipo con mayúscula) y nunca daba el triple por ellos; ahora sí.
+- **Acuñadora con tope diario**: 60 Carins por día de Minecraft cada una (`caritech.minterDailyCap`, 0 = sin tope), para que la energía barata no rompa la economía.
+- La configuración pasa a la **versión 5**: los números de Caritech que seguían por defecto se actualizan solos; lo que el administrador hubiera cambiado se respeta. Claves nuevas: `lunarRate`, `thermoRate`, `thermoTarget`, `hydroPerBlock`, `hydroMaxBlocks`, `dynamoPerLevel`, `dynamoMaxPokemon`, `boilerRate`, `boilerPerBurnTick`, `boilerWaterPerSecond`, `starCoreRate`, `starCoreTicksPerStar`, `heavySpeedBonus` y `minterDailyCap`.
+
 **Recolector del rancho: solo lo de los Pokémon** (ver «Qué recoge» en `docs/RANCH_COLLECTOR.md`)
 - El Recolector ya no recoge lo que cae de los cultivos, granjas o mobs que estén dentro de la zona del rancho: solo lo que sueltan los Pokémon de sus ranchos.
 - Cada objeto que aparece justo donde está un Pokémon atado (así lo crean Cobblemon y PastureLoot) queda marcado con su rancho, y el Recolector solo coge los marcados con uno de los suyos.

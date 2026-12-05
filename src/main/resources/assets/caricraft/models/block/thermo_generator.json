@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "caricraft:block/thermo_generator_side",
+    "top": "caricraft:block/thermo_generator_top",
+    "bottom": "caricraft:block/thermo_generator_top"
+  }
+}

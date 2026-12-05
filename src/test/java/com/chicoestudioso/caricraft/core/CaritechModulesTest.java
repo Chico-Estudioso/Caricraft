@@ -47,7 +47,7 @@ class CaritechModulesTest {
         assertTrue(rules.wind(120, 1.0, false, false, 2) > rules.wind(120, 1.0, false, false, 0));
         // El de siempre no cambia.
         assertEquals(rules.wind(140, 0.8, true, false), rules.wind(140, 0.8, true, false, 0));
-        assertEquals(50, rules.wind(200, 1.0, false, false));
+        assertEquals(400, rules.wind(200, 1.0, false, false));
     }
 
     @Test
@@ -66,16 +66,16 @@ class CaritechModulesTest {
         assertEquals(12, rules.vibrationRadius(2));
         assertEquals(16, rules.vibrationRadius(4));
         assertEquals(16, rules.vibrationRadius(10));
-        assertEquals(600, rules.vibrationCap(0));
-        assertEquals(1800, rules.vibrationCap(4));
+        assertEquals(4800, rules.vibrationCap(0));
+        assertEquals(14_400, rules.vibrationCap(4));
         assertEquals(8, rules.ranchRadius(0));
         assertEquals(16, rules.ranchRadius(4));
         assertEquals(16, rules.ranchMaxPokemon(0));
         assertEquals(32, rules.ranchMaxPokemon(4));
         assertEquals(rules.ranch(16, 0), rules.ranch(30, 0));
         assertTrue(rules.ranch(30, 0, 4) > rules.ranch(30, 0, 0));
-        assertEquals(64, rules.mill(4, 0));
-        assertEquals(Math.round(64 * 1.6), rules.mill(4, 0, 4));
+        assertEquals(512, rules.mill(4, 0));
+        assertEquals(Math.round(512 * 1.6), rules.mill(4, 0, 4));
         assertEquals("EfficiencyUpgrades", UpgradeKind.EFFICIENCY.nbtKey());
         assertEquals("SpeedUpgrades", UpgradeKind.SPEED.nbtKey());
     }
@@ -124,11 +124,11 @@ class CaritechModulesTest {
         assertEquals(5, furnaces.energyForStep(1.0, 0));
         assertEquals(1, furnaces.energyForStep(0.01, 4));
         assertEquals(0, furnaces.energyForStep(0, 0));
-        // Generador: 4 E por tick de combustible; un carbón da 6.400 E (con eficiencia, más) y el nivel solo cambia el ritmo.
-        assertEquals(6400, furnaces.generatorEnergyPerFuel(1600, 0));
-        assertEquals(16_000, furnaces.generatorEnergyPerFuel(1600, 4));
-        assertEquals(5, furnaces.generatorRate(FurnaceTier.COPPER, 0));
-        assertEquals(80, furnaces.generatorRate(FurnaceTier.NETHERITE, 0));
+        // Generador: 16 E por tick de combustible; un carbón da 25.600 E (con eficiencia, más) y el nivel solo cambia el ritmo.
+        assertEquals(25_600, furnaces.generatorEnergyPerFuel(1600, 0));
+        assertEquals(64_000, furnaces.generatorEnergyPerFuel(1600, 4));
+        assertEquals(20, furnaces.generatorRate(FurnaceTier.COPPER, 0));
+        assertEquals(320, furnaces.generatorRate(FurnaceTier.NETHERITE, 0));
     }
 
     @Test

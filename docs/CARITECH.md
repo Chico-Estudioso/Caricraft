@@ -1,6 +1,8 @@
 # Caritech
 
-Energía para Caricraft: cables, baterías, generadores renovables, máquinas y hornos por niveles con aspecto de mod técnico clásico (carcasas de metal gris con franjas de color por nivel). Todo es propio: texturas, modelos y código.
+Energía para Caricraft: cables, baterías, generadores renovables, generadores pesados, máquinas y hornos por niveles con aspecto de mod técnico clásico (carcasas de metal gris con franjas de color por nivel). Todo es propio: texturas, modelos y código.
+
+**Caritech 6** subió toda la energía: los generadores de antes generan unas **8 veces más**, los cables y las baterías aguantan **4 veces más** y hay dos niveles nuevos (**netherita** y **estelar**), paneles de élite y lunar, tres generadores nuevos (termoeléctrico, turbina hidráulica y dinamo Voltio) y dos **generadores pesados** de multibloque (caldera de vapor y núcleo estelar). Las configuraciones que no se habían tocado se actualizan solas a los números nuevos; lo que el administrador hubiera cambiado se respeta.
 
 ![Caritech](img/caritech.png)
 
@@ -17,22 +19,28 @@ Todo está en la pestaña **Caritech** del modo creativo, se fabrica en la mesa 
 ## Cables
 | Cable | Lleva (E/t) | Receta (8 cables) |
 |---|---|---|
-| Cobre | 128 | 3 algas secas, 3 lingotes de cobre, 3 algas secas |
-| Hierro | 512 | Igual, con hierro |
-| Oro | 2.048 | Igual, con oro |
-| Diamante | 8.192 | Igual, con diamantes |
+| Cobre | 512 | 3 algas secas, 3 lingotes de cobre, 3 algas secas |
+| Hierro | 2.048 | Igual, con hierro |
+| Oro | 8.192 | Igual, con oro |
+| Diamante | 32.768 | Igual, con diamantes |
+| **Netherita** (nuevo) | 131.072 | 3 algas secas, chatarra de netherita, un circuito avanzado, chatarra de netherita, 3 algas secas. No se quema en la lava |
+| **Estelar** (nuevo) | 524.288 | 3 coros reventados, un cristal del End, un circuito avanzado, un cristal del End, 3 coros reventados. Brilla un poco |
 
 - Se conectan solos a otros cables y a cualquier bloque con energía (también de otros mods).
 - Los cables unidos forman una **red**: lo que le entra (de generadores u otros mods, y lo que le dan las baterías) se **reparte a partes iguales** entre las máquinas que tocan la red. Si una pide menos de su parte, lo que sobra va a las demás. La red mueve como mucho lo que aguanta **su cable más flojo**.
-- **Kits de cable** (hierro, oro y diamante): clic derecho sobre un cable de nivel inferior y se mejoran hasta **16 cables unidos** de una vez.
+- **Kits de cable** (hierro, oro, diamante, netherita y estelar): clic derecho sobre un cable de nivel inferior y se mejoran hasta **16 cables unidos** de una vez.
 - Clic derecho con la mano vacía en un cable: tamaño de la red, lo que aguanta, cuántas máquinas toca y lo que lleva.
 
 ## Baterías
 | Batería | Guarda | Entra y sale (E/t) |
 |---|---|---|
-| Cobre | 100.000 E | 256 |
-| Hierro | 1.000.000 E | 1.024 |
-| Diamante | 10.000.000 E | 16.384 |
+| Cobre | 400.000 E | 1.024 |
+| Hierro | 4.000.000 E | 4.096 |
+| Diamante | 40.000.000 E | 65.536 |
+| **Netherita** (nuevo) | 400.000.000 E | 262.144 |
+| **Estelar** (nuevo) | 4.000.000.000 E | 1.048.576 |
+
+Entran y salen el doble de lo que lleva un cable de su nivel. Las de netherita y estelar necesitan pico de diamante.
 
 Cada una de sus **seis caras** se configura por separado, y se ve en el bloque por el marco de la cara:
 
@@ -45,7 +53,7 @@ Cada una de sus **seis caras** se configura por separado, y se ve en el bloque p
 
 - Al ponerla, la cara que mira hacia ti es la salida y las otras cinco son entradas.
 - **Clic derecho con la llave inglesa en una cara** la cambia: entrada → salida → entrada y salida → nada → entrada. La barra de acción dice cómo ha quedado.
-- Puede tener **varias salidas** a la vez: reparten entre todas el máximo de la tabla (por ejemplo, la de diamante da 16.384 E/t en total, no por cara).
+- Puede tener **varias salidas** a la vez: reparten entre todas el máximo de la tabla (por ejemplo, la de diamante da 65.536 E/t en total, no por cara).
 - El **HUD de bloques** dice qué es la cara que miras y cuántas salidas y entradas tiene.
 - Las baterías que ya estaban puestas antes de esta versión salen por la cara que antes era su frente y entran por las demás; no hay que hacer nada.
 
@@ -68,16 +76,45 @@ Una batería de depósito **solo se carga con lo que sobra de los generadores**,
 - Con cables de **otros mods** la red no es de Caritech y no sabe de papeles: para esos, mejor una cara de entrada y otra de salida por separado, porque una cara verde que da a un cable que le devuelve la energía la movería de ida y vuelta.
 
 ## Generadores
-Todos guardan lo que generan (10.000 o 20.000 E) y lo empujan a los cables y máquinas de alrededor (hasta 4.096 E/t por lado). Clic derecho con la mano vacía dice cuánto generan ahora, lo guardado y las mejoras.
+Todos guardan lo que generan y lo empujan a los cables y máquinas de alrededor (los normales, hasta 16.384 E/t por lado; los pesados, más). Clic derecho con la mano vacía dice cuánto generan ahora, lo guardado y las mejoras; el **HUD de bloques** lo enseña solo con mirarlos.
 
-| Generador | Genera | Cómo |
+| Generador | Genera | Guarda | Cómo |
+|---|---|---|---|
+| **Panel solar** | Hasta 128 E/t | 50.000 E | De día y viendo el cielo: lo máximo a mediodía y nada de noche. Con lluvia un 30 % y con tormenta un 15 %. Es una losa de células azules |
+| **Panel solar avanzado** | Hasta 512 E/t | 200.000 E | Igual, cuatro veces más (marco dorado) |
+| **Panel solar de élite** (nuevo) | Hasta 2.048 E/t | 800.000 E | Igual, dieciséis veces más (marco morado de netherita) |
+| **Panel lunar** (nuevo) | Hasta 1.024 E/t | 400.000 E | **De noche** y viendo el cielo: lo máximo a medianoche. Según la **fase de la luna**: llena 100 %, gibosa 75 %, cuarto 50 %, creciente o menguante 25 % y nueva 10 %. La lluvia le quita lo mismo que al solar. Su información dice la fase y lo que rinde con ella. Junto con los solares, da energía de día y de noche |
+| **Aerogenerador canalizado** | ~160 E/t a la altura 110 (400 desde Y 200) | 200.000 E | Un rotor dentro de un tubo, «como una aspiradora al revés». Más cuanto **más alto** (×0,25 hasta Y 65 y el **máximo, ×2,5, desde Y 200**; con módulos de eficiencia el máximo llega 25 bloques más abajo por módulo) y **más despejado** (aire alrededor). Con lluvia ×1,3 y con tormenta ×1,8. Su información y el HUD dicen la altura, el viento que le llega y desde qué Y capta el máximo. El rotor gira con una textura animada: no gasta FPS |
+| **Resonador de sculk** | 240 E por vibración y nivel | 100.000 E | Capta las **vibraciones** de alrededor (8 bloques; hasta 16 con módulos de alcance) como un sensor de sculk: pasos, minar, poner bloques, puertas, mobs, Pokémon… Cuanto más fuerte la vibración (frecuencia 1 a 15), más energía. Tope de 4.800 E por segundo (+50 % por módulo de eficiencia) |
+| **Generador de rancho** (CobbleCari) | 16 E/t por Pokémon | 400.000 E | Cuenta los Pokémon de los **ranchos** (bloques redil de Cobblemon) a 8 bloques o menos (hasta 16 con módulos de alcance); los de **tipo eléctrico, el triple**. Hasta 16 Pokémon (4 más por módulo de eficiencia): de 256 a 768 E/t. Sin Cobblemon no genera. **Al volver a casa recupera la energía del tiempo que ha estado parado** (hasta 24 h, ver `docs/RANCH_COLLECTOR.md`) |
+| **Molino de la aldea** (Compañía) | 128 E/t por molinero | 200.000 E | Los compañeros con el oficio de **molinero** van al molino de la aldea y giran la manivela. Cuenta hasta 4 por molino (512 E/t). Con buen ánimo, hasta un 25 % más; con mal ánimo, menos |
+| **Generador termoeléctrico** (nuevo) | Hasta 4.096 E/t | 2.000.000 E | Genera con la **diferencia de temperatura** de los 26 bloques que lo rodean (también en diagonal). Calor: fuente de lava 4, magma 2, fuego de almas 2, hoguera de almas encendida 2, lava que fluye 1, fuego 1, hoguera encendida 1. Frío: hielo azul 6, hielo compacto 3, fuente de agua 2, nieve en polvo 2, agua que fluye 1, hielo 1, bloque de nieve 1. Rinde según **el que menos tenga** de los dos: con **12 de calor y 12 de frío** (por ejemplo, 3 fuentes de lava y 2 hielos azules) da el máximo; con la mitad de calor, la mitad. No gasta nada. Su información dice el calor, el frío y cuánto hace falta |
+| **Turbina hidráulica** (nuevo) | 256 E/t por bloque de cascada | 4.000.000 E | Va **debajo de una cascada**: cuenta los bloques de **agua cayendo** seguidos que tiene encima (la fuente de arriba no cuenta), hasta 32: una cascada de 32 bloques da **8.192 E/t**. No gasta el agua. Su información dice cuántos bloques cuenta |
+| **Dinamo Voltio** (nuevo, CobbleCari) | 20 E/t por nivel | 4.000.000 E | Los **Pokémon eléctricos** de los ranchos cercanos (8 bloques; hasta 16 con alcance) generan **según su nivel**: cuentan los **4 de más nivel**, así que cuatro Pokémon de nivel 100 dan **8.000 E/t**. Con **tormenta**, ×1,5. Es el generador para el que cría eléctricos fuertes; el de rancho, para el que tiene muchos Pokémon. Sin Cobblemon no genera |
+
+### Generadores pesados: caldera de vapor y núcleo estelar
+Los dos son **multibloques**: un **cubo de 3×3×3** con el **controlador en el centro de una de sus caras** y las otras **26 posiciones** (el centro también) de su **carcasa**. El controlador mira hacia quien lo pone y se ilumina mientras genera; vale cualquier cara del cubo (arriba, abajo o un lado). Hasta que el cubo está completo, su información y el HUD dicen **cuántas carcasas faltan**. Si se rompe una carcasa, se para.
+
+| Generador | Genera | Guarda | Sale por lado | Combustible |
+|---|---|---|---|---|
+| **Caldera de vapor** | **32.768 E/t** | 16.000.000 E | 262.144 E/t | Cualquier combustible de horno: **256 E por tick de combustible** (un carbón da 409.600 E, unos 12 s de caldera; un bloque de carbón, 4.096.000 E; un cubo de lava, 5.120.000 E). Y **agua**: una **fuente de agua pegada a una cara del cubo** (gratis) o **100 mB por segundo** de un tanque o tubería al lado del controlador (de cualquier mod con fluidos de Fabric) |
+| **Núcleo estelar** | **131.072 E/t** | 64.000.000 E | 1.048.576 E/t | **Estrellas del Nether**: cada una da **un día de Minecraft generando** (24.000 ticks, unos 3.145 millones de E). Solo gasta tiempo de la estrella mientras genera: con la batería llena, espera |
+
+- **Combustible:** clic derecho en el controlador con el combustible en la mano lo mete en su hueco (cabe un stack). También entra con **tolvas o tuberías por arriba y por los lados**. Lo que sobra (los **cubos vacíos** de la lava) sale por **abajo** con una tolva o con **clic derecho con la mano vacía**. Al romper el controlador suelta lo que tenga.
+- La caldera **solo quema lo que necesita**: con la energía llena no gasta combustible.
+- **Módulos:** velocidad (cada uno suma un **12,5 %**, hasta ×1,5), capacidad y eficiencia (la caldera saca un 15 % más de cada combustible por módulo y el núcleo hace durar más cada estrella). La velocidad está recortada para que un núcleo estelar al máximo (196.608 E/t) quepa en un cable estelar.
+- **Carcasas** (×4 por receta): las de caldera, de cobre, roca comprimida y una carcasa de máquina; las estelares, de obsidiana y piedra del End comprimidas con chatarra de netherita (necesitan pico de diamante).
+
+### Circuito avanzado
+La pieza de lo nuevo: **cuarzo, dos circuitos, dos diamantes y un bloque de piedra roja** (salen 2). Va en los cables, kits y baterías de netherita y estelares, en los paneles de élite y lunar y en los generadores nuevos.
+
+### Qué generador para cada momento
+| Etapa | Energía | Ejemplo |
 |---|---|---|
-| **Panel solar** | Hasta 16 E/t | De día y viendo el cielo: lo máximo a mediodía y nada de noche. Con lluvia un 30 % y con tormenta un 15 %. Es una losa de células azules |
-| **Panel solar avanzado** | Hasta 64 E/t | Igual, cuatro veces más (marco dorado) |
-| **Aerogenerador canalizado** | ~20 E/t a la altura 110 | Un rotor dentro de un tubo, «como una aspiradora al revés». Más cuanto **más alto** (×0,25 hasta Y 65 y el **máximo, ×2,5, desde Y 200**; con módulos de eficiencia el máximo llega 25 bloques más abajo por módulo) y **más despejado** (aire alrededor). Con lluvia ×1,3 y con tormenta ×1,8. Su información y el HUD dicen la altura, el viento que le llega y desde qué Y capta el máximo. El rotor gira con una textura animada: no gasta FPS |
-| **Resonador de sculk** | 30 E por vibración y nivel | Capta las **vibraciones** de alrededor (8 bloques; hasta 16 con módulos de alcance) como un sensor de sculk: pasos, minar, poner bloques, puertas, mobs, Pokémon… Cuanto más fuerte la vibración (frecuencia 1 a 15), más energía. Tope de 600 E por segundo (+50 % por módulo de eficiencia) |
-| **Generador de rancho** (CobbleCari) | 2 E/t por Pokémon | Cuenta los Pokémon de los **ranchos** (bloques redil de Cobblemon) a 8 bloques o menos (hasta 16 con módulos de alcance); los de **tipo eléctrico, el triple**. Hasta 16 Pokémon (4 más por módulo de eficiencia): de 32 a 96 E/t. Es pasivo y modesto. Sin Cobblemon no genera. **Al volver a casa recupera la energía del tiempo que ha estado parado** (hasta 24 h, ver `docs/RANCH_COLLECTOR.md`) |
-| **Molino de la aldea** (Compañía) | 16 E/t por molinero | Los compañeros con el oficio de **molinero** van al molino de la aldea y giran la manivela. Cuenta hasta 4 por molino (64 E/t). Con buen ánimo, hasta un 25 % más; con mal ánimo, menos |
+| Al empezar | 100–800 E/t | Unos paneles solares, un aerogenerador alto o un molino con molineros |
+| Media | 2.000–8.000 E/t | Panel de élite + panel lunar, un termoeléctrico junto a la lava, una turbina bajo una cascada o un dinamo Voltio con eléctricos de nivel alto |
+| Avanzada | 32.768 E/t | Una caldera de vapor con una granja de carbón, lava o madera |
+| Final | 131.072 E/t | Un núcleo estelar alimentado con estrellas del Nether (Wither) |
 
 ### El resonador de sculk
 La energía renovable nueva de Caritech, que no está en otros mods: sale de la **vida que hay alrededor**. Un resonador en una granja, un pasillo, una aldea o junto a un rancho recoge energía de lo que pasa. No rompe nada ni necesita combustible. El tope por segundo evita que una granja de pistones lo dispare.
@@ -90,22 +127,28 @@ Los módulos se ponen con **clic derecho** sobre la máquina (hasta 4 de cada ti
 
 | Módulo | Generadores | Máquinas y hornos |
 |---|---|---|
-| **Velocidad** | Captan un **50 % más** cada uno (hasta ×3) | Trabajan un 50 % más rápido cada uno |
+| **Velocidad** | Captan un **50 % más** cada uno (hasta ×3); los pesados, un 12,5 % (hasta ×1,5) | Trabajan un 50 % más rápido cada uno |
 | **Capacidad** | Guardan **una vez más su base** cada uno (hasta ×5); también las baterías | Igual |
 | **Eficiencia** (nuevo) | Aprovechan mejor lo que tienen (abajo, uno por uno) | Gastan un **15 % menos** de energía o combustible cada uno (60 % como mucho) |
-| **Alcance** (nuevo) | Resonador de sculk y generador de rancho: **2 bloques más** cada uno (16 como mucho) | — |
+| **Alcance** (nuevo) | Resonador de sculk, generador de rancho y dinamo Voltio: **2 bloques más** cada uno (16 como mucho) | — |
 
 Lo que hace la eficiencia en cada generador:
 
 | Generador | Con cada módulo de eficiencia |
 |---|---|
-| Panel solar | Recupera un 10 % de lo que se pierde al amanecer y al anochecer y un 20 % de lo que quita el mal tiempo. De noche sigue sin generar |
+| Paneles solares | Recupera un 10 % de lo que se pierde al amanecer y al anochecer y un 20 % de lo que quita el mal tiempo. De noche sigue sin generar |
+| Panel lunar | Lo mismo de noche (la fase de la luna no cambia) |
 | Aerogenerador | Llega al máximo **25 bloques más abajo** (Y 200 → 175 → 150 → 125 → 100) |
 | Resonador de sculk | +50 % de tope por segundo |
 | Generador de rancho | Cuentan 4 Pokémon más |
 | Molino de la aldea | +15 % |
+| Termoeléctrico | Llega al máximo con **2 menos** de calor y de frío (12 → 10 → 8 → 6 → 4) |
+| Turbina hidráulica | Cuentan **4 bloques más** de cascada (hasta 48: 12.288 E/t) |
+| Dinamo Voltio | Cuenta **un Pokémon eléctrico más** (hasta 8) |
+| Caldera de vapor | Un 15 % menos de combustible por la misma energía |
+| Núcleo estelar | Gasta un 15 % menos de estrella: con 4 módulos, cada una dura 2,5 días |
 
-Quién admite qué: los generadores, velocidad, capacidad y eficiencia (y alcance el resonador y el rancho); las baterías, solo capacidad; el procesador de menas, el destilador y los hornos, velocidad, capacidad y eficiencia; el terminal del club, capacidad y eficiencia (gasta menos); la acuñadora, velocidad y capacidad (la eficiencia no, para no tocar la economía de Carins).
+Quién admite qué: los generadores, velocidad, capacidad y eficiencia (y alcance el resonador, el rancho y el dinamo Voltio); las baterías, solo capacidad; el procesador de menas, el destilador y los hornos, velocidad, capacidad y eficiencia; el terminal del club, capacidad y eficiencia (gasta menos); la acuñadora, velocidad y capacidad (la eficiencia no, para no tocar la economía de Carins).
 
 ## Llave inglesa
 - **Clic derecho:** en una batería cambia la cara que tocas (entrada, salida o nada); en un aerogenerador lo gira; en lo demás muestra la información.
@@ -139,6 +182,20 @@ Quién admite qué: los generadores, velocidad, capacidad y eficiencia (y alcanc
 | Kit de horno de netherita | Un lingote de netherita entre dos circuitos, sobre una carcasa |
 | Horno Caritech de un nivel | El horno del nivel anterior (o uno normal, para el de cobre) y su kit, sin forma |
 | Kit de cable | Cuatro lingotes del nivel (o diamantes) y un circuito |
+| Circuito avanzado (×2) | Cuarzo en las esquinas, dos circuitos, dos diamantes y un bloque de piedra roja en el centro |
+| Cable de netherita (×8) / estelar (×8) | Ver la tabla de cables |
+| Kit de cable de netherita / estelar | Cuatro chatarras de netherita (o cristales del End) en las esquinas y un circuito avanzado en el centro |
+| Batería de netherita | Dos baterías de diamante, chatarra de netherita, bloques de piedra roja y un circuito avanzado |
+| Batería estelar | Dos baterías de netherita, cristales del End, bloques de piedra roja y una estrella del Nether |
+| Panel solar de élite | Cuatro paneles avanzados, dos circuitos avanzados, dos bloques de lapislázuli y una chatarra de netherita |
+| Panel lunar | Cristal tintado arriba, bloques de cuarzo y un circuito avanzado en medio, dos paneles avanzados y una carcasa abajo |
+| Generador termoeléctrico | Un bloque de magma, un circuito avanzado y hielo compacto arriba, bobinas y una carcasa en medio, hierro abajo |
+| Turbina hidráulica | Prismarina y barrotes de hierro arriba, bobinas y un circuito avanzado en medio, bloques de hierro y una carcasa abajo |
+| Dinamo Voltio | Oro, un pararrayos, bobinas, un circuito avanzado y un generador de rancho |
+| Carcasa de caldera (×4) | Bloques de cobre, roca comprimida y una carcasa de máquina |
+| Caldera de vapor | Carcasas de caldera, un alto horno, dos circuitos avanzados, una carcasa de máquina y un caldero |
+| Carcasa estelar (×4) | Obsidiana comprimida, piedra del End comprimida y una chatarra de netherita |
+| Núcleo estelar | Carcasas estelares, un circuito avanzado, dos cristales del End, una estrella del Nether y una batería de netherita |
 
 ## En el Mercado
 El Mercado (`docs/MARKET.md`) puede sacar cada día, entre sus 8 ofertas, alguna de Caritech:
@@ -165,6 +222,7 @@ Las tres reciben energía por cualquier lado (cables de Caritech o máquinas de 
 
 ### Acuñadora (Carins pasivos)
 - Gasta **512 E/t** (`minterRate`, más con mejoras de velocidad) y acuña **1 Carin por cada 250.000 E** (`minterEnergyPerCarin`). Con energía constante son unos **49 Carins por día** de Minecraft.
+- **Tope diario:** cada acuñadora acuña como mucho **60 Carins por día** de Minecraft (`minterDailyCap`, 0 = sin tope). Con módulos de velocidad y los generadores de Caritech 6 sobra energía para acuñar mucho más, y el tope evita que la energía barata rompa la economía de Carins. Al llegar al tope deja de gastar energía hasta el día siguiente; su información dice cuánto lleva hoy.
 - Acuña siempre que tenga energía, pero **lo acuñado solo se recoge de noche** (de 13.000 a 23.000 ticks del día). Si no se recoge, se acumula hasta **3 días** de acuñado (`minterMaxDays`); con el tope lleno deja de gastar energía.
 - **La luna cuenta:** con luna llena acuña ×1,5 y con luna nueva ×0,5.
 - Es del dúo de quien la pone. Cada dúo puede tener **2** (`mintersPerParty`): la tercera no se puede poner y vuelve al inventario.
@@ -372,33 +430,40 @@ Solo cabe **un** módulo de función; se pone con clic derecho y se saca con el 
 |---|---|---|
 | **Con combustible** (sin módulo) | Un objeto cada vez, como un horno normal pero más rápido. El combustible se gasta al mismo ritmo: **un carbón sigue fundiendo 8 objetos** (20 con 4 módulos de eficiencia) | No usa |
 | **Fábrica** | En **varias líneas a la vez** (de 3 a 8 según el nivel). **Reparte sola** la entrada entre las líneas vacías. No usa combustible | **1.000 E por objeto** (5 E por tick de horno normal; 15 % menos por módulo de eficiencia). Le entra hasta 8.192 E/t por cualquier lado |
-| **Generador** | No funde: **quema el combustible y da energía** a los cables y máquinas de al lado | **4 E por tick de combustible**: un carbón da **6.400 E** (16.000 con 4 módulos de eficiencia). El nivel y la velocidad lo hacen ir más rápido (cobre 5 E/t … netherita 80 E/t, ×3 con 4 de velocidad) |
+| **Generador** | No funde: **quema el combustible y da energía** a los cables y máquinas de al lado | **16 E por tick de combustible**: un carbón da **25.600 E** (64.000 con 4 módulos de eficiencia). El nivel y la velocidad lo hacen ir más rápido (cobre 20 E/t … netherita 320 E/t, ×3 con 4 de velocidad) |
 
-Ejemplo: un horno de netherita con fábrica y 4 módulos de velocidad funde **8 objetos cada ~3 ticks** y gasta unos 2.400 E/t (un cable de diamante lleva 8.192).
+Ejemplo: un horno de netherita con fábrica y 4 módulos de velocidad funde **8 objetos cada ~3 ticks** y gasta unos 2.400 E/t (un cable de hierro lleva 2.048 y uno de oro, 8.192).
 
 ### Pantalla, tolvas y HUD
 - **Clic derecho** (con la mano vacía o con lo que vayas a fundir) abre su pantalla: combustible y llama a la izquierda, las líneas con su flecha de progreso, la energía a la derecha y debajo el modo, la velocidad o la energía y los módulos. Las líneas que no funden ahora se ven oscurecidas: se puede sacar lo que tengan, pero no meter.
 - **Tolvas y tuberías:** arriba entran los objetos a fundir; por los lados, el combustible (en modo fábrica, también objetos a fundir); por abajo sale lo fundido (y los cubos vacíos del combustible).
 - La **experiencia** se guarda dentro y te la da al sacar lo fundido desde la pantalla (o cae al romperlo).
-- El **HUD** dice su energía y su modo («fábrica: 5 de 8 líneas fundiendo», «generador: 20 E/t»). Se enciende (luz y llamas) mientras funde o genera.
+- El **HUD** dice su energía y su modo («fábrica: 5 de 8 líneas fundiendo», «generador: 80 E/t»). Se enciende (luz y llamas) mientras funde o genera.
 
 ## Configuración (`config/caricraft.json`, bloque `caritech`)
 | Clave | Por defecto | Qué hace |
 |---|---|---|
-| `solarRate` | 16 | E/t del panel solar a mediodía (el avanzado, ×4) |
-| `windRate` | 20 | E/t del aerogenerador a la altura 110 con todo despejado |
-| `vibrationPerFrequency` / `vibrationMaxPerSecond` | 30 / 600 | Resonador de sculk |
-| `ranchPerPokemon` / `ranchMaxPokemon` / `ranchRadius` | 2 / 16 / 8 | Generador de rancho |
-| `millPerWorker` | 16 | E/t por molinero |
+| `solarRate` | 128 | E/t del panel solar a mediodía (el avanzado, ×4; el de élite, ×16) |
+| `lunarRate` | 1.024 | E/t del panel lunar a medianoche con luna llena |
+| `windRate` | 160 | E/t del aerogenerador a la altura 110 con todo despejado |
+| `vibrationPerFrequency` / `vibrationMaxPerSecond` | 240 / 4.800 | Resonador de sculk |
+| `ranchPerPokemon` / `ranchMaxPokemon` / `ranchRadius` | 16 / 16 / 8 | Generador de rancho (el radio también vale para el dinamo Voltio) |
+| `millPerWorker` | 128 | E/t por molinero |
+| `thermoRate` / `thermoTarget` | 4.096 / 12 | Termoeléctrico: E/t al máximo y calor y frío que hacen falta |
+| `hydroPerBlock` / `hydroMaxBlocks` | 256 / 32 | Turbina hidráulica: E/t por bloque de cascada y bloques que cuenta |
+| `dynamoPerLevel` / `dynamoMaxPokemon` | 20 / 4 | Dinamo Voltio: E/t por nivel y Pokémon eléctricos que cuentan |
+| `boilerRate` / `boilerPerBurnTick` / `boilerWaterPerSecond` | 32.768 / 256 / 100 | Caldera de vapor: E/t, E por tick de combustible y mB de agua por segundo de un tanque (0 = no necesita agua) |
+| `starCoreRate` / `starCoreTicksPerStar` | 131.072 / 24.000 | Núcleo estelar: E/t y ticks que da cada estrella del Nether |
+| `heavySpeedBonus` | 0,125 | Lo que suma cada módulo de velocidad en la caldera y el núcleo estelar |
 | `upgradeMax` / `speedUpgradeBonus` | 4 / 0,5 | Módulos de cada tipo y lo que suma cada módulo de velocidad |
 | `efficiencyStep` | 0,15 | Lo que ahorra cada módulo de eficiencia en máquinas y hornos (60 % como mucho) |
 | `furnaceEnergyPerItem` | 1.000 | Hornos con fábrica: E por objeto (receta normal de 200 ticks) |
-| `furnaceGeneratorPerBurnTick` | 4 | Hornos con módulo generador: E por tick de combustible |
+| `furnaceGeneratorPerBurnTick` | 16 | Hornos con módulo generador: E por tick de combustible |
 | `enabled` | `true` | Sección Caritech del CariPhone (Infusor mecánico y orbes). Los bloques existen siempre |
 | `mechDiamondBlocks` / `mechEmeraldBlocks` | 3 / 3 | Bloques que se entregan para estrenar el Infusor mecánico |
 | `orbPrice` / `orbPackPrice` | 20 / 280 | Carins de 1 orbe y de 16 |
 | `runePrice` | 150 | Carins de una runa de color |
-| `minterRate` / `minterEnergyPerCarin` / `minterMaxDays` / `mintersPerParty` | 512 / 250.000 / 3 / 2 | Acuñadora |
+| `minterRate` / `minterEnergyPerCarin` / `minterMaxDays` / `mintersPerParty` / `minterDailyCap` | 512 / 250.000 / 3 / 2 / 60 | Acuñadora (`minterDailyCap`: Carins por día como mucho, 0 = sin tope) |
 | `processorEnergy` / `processorRate` | 1.600 / 64 | Procesador de menas |
 | `distillerEnergy` / `distillerRate` | 3.000 / 64 | Destilador de pociones |
 | `soulChance` | 0,3 | Probabilidad de que un mob del desafío suelte su alma |
@@ -428,3 +493,4 @@ Los precios de las apps salen en `prices` como el resto: `"mech_infuser": 800`, 
 - `entity/CaritechVillagers`: punto de interés del Terminal Caritech y oficio del Técnico con sus comercios (Fabric `PointOfInterestHelper` y `TradeOfferHelper`).
 - Caritech 4: `core/gadget` (Java puro con tests en `GadgetShapesTest`): `GadgetKind`, `GadgetMode`, `GadgetSettings`, `GadgetShapes` (la forma de cada modo, la misma para el servidor y la vista previa), `GadgetRules` (energía, materiales, giro y tamaños), `Template` y `GigaRecipes`. `item`: `GadgetItem`, `GadgetData` (lo guardado en el gadget), `BatteryPackItem` y `BatteryBlockItem` (batería con energía). `menu`: `GigaconstructorMenu`, `BatteryPackMenu` y `ModMenus`. `server/gadget`: `GadgetService` (usar, obras por ticks, deshacer y protecciones), `GadgetEnergy`, `TemplateStore` (plantillas en el mundo), `Gigaconstructor` (abrir) y `BatteryPackCharger`. Cliente `client/caritech`: `GigaconstructorScreen`, `BatteryPackScreen`, `GadgetScreen` y `GadgetPreview`.
 - Texturas generadas por código con estilo de mod técnico clásico: `python3 tools/caritech_textures.py src/main/resources/assets/caricraft/textures` (el panel solar avanzado sale del normal con marco dorado).
+- Caritech 6: `core/energy` `EnergyTier` (niveles de netherita y estelar), `EnergyRules` (panel lunar y fases de la luna, termoeléctrico, turbina, dinamo, caldera, núcleo estelar y velocidad de los pesados), `HeatSource` (calor y frío de cada bloque) y `CubeStructure` (el cubo de 3×3×3, Java puro), con tests en `EnergyRulesTest`. `core/caritech/MinterRules` (tope diario, tests en `CaritechMachinesTest`). `block/entity`: `SolarPanelBlockEntity` (solar, avanzado, de élite y lunar), `ThermoGeneratorBlockEntity`, `HydroTurbineBlockEntity`, `VoltDynamoBlockEntity`, `StructureGeneratorBlockEntity` (base de los multibloques: cubo, hueco de combustible con `WorldlyContainer`, luz), `SteamBoilerBlockEntity` (agua de una fuente o de `FluidStorage.SIDED`) y `StellarCoreBlockEntity`; `block/StructureGeneratorBlock` y `block/CasingBlock`. `server/caritech/RanchProbe.electricLevels` y `integration/cobblemon/CobblemonRanch` (niveles de los eléctricos de los rediles). La configuración pasa a la versión 5 (`CaricraftConfig.migrateCaritech6`: sube los números que seguían por defecto). Texturas: `python3 tools/caritech6_textures.py src/main/resources/assets/caricraft/textures`.

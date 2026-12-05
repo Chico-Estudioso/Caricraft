@@ -10,9 +10,10 @@ import team.reborn.energy.api.EnergyStorage;
 /** Tipos de bloque con datos de Caritech y su energía para la API común (Team Reborn Energy). */
 public final class ModBlockEntities {
     public static final BlockEntityType<BatteryBlockEntity> BATTERY = BlockEntityType.Builder.of(BatteryBlockEntity::new,
-            ModBlocks.BATTERY_COPPER, ModBlocks.BATTERY_IRON, ModBlocks.BATTERY_DIAMOND).build(null);
+            ModBlocks.BATTERY_COPPER, ModBlocks.BATTERY_IRON, ModBlocks.BATTERY_DIAMOND, ModBlocks.BATTERY_NETHERITE, ModBlocks.BATTERY_STELLAR)
+            .build(null);
     public static final BlockEntityType<SolarPanelBlockEntity> SOLAR_PANEL = BlockEntityType.Builder.of(SolarPanelBlockEntity::new,
-            ModBlocks.SOLAR_PANEL, ModBlocks.SOLAR_PANEL_ADVANCED).build(null);
+            ModBlocks.SOLAR_PANEL, ModBlocks.SOLAR_PANEL_ADVANCED, ModBlocks.SOLAR_PANEL_ELITE, ModBlocks.LUNAR_PANEL).build(null);
     public static final BlockEntityType<WindTurbineBlockEntity> WIND_TURBINE = BlockEntityType.Builder.of(WindTurbineBlockEntity::new,
             ModBlocks.WIND_TURBINE).build(null);
     public static final BlockEntityType<SculkResonatorBlockEntity> SCULK_RESONATOR = BlockEntityType.Builder.of(SculkResonatorBlockEntity::new,
@@ -23,6 +24,16 @@ public final class ModBlockEntities {
             ModBlocks.RANCH_COLLECTOR).build(null);
     public static final BlockEntityType<VillageMillBlockEntity> VILLAGE_MILL = BlockEntityType.Builder.of(VillageMillBlockEntity::new,
             ModBlocks.VILLAGE_MILL).build(null);
+    public static final BlockEntityType<ThermoGeneratorBlockEntity> THERMO_GENERATOR = BlockEntityType.Builder.of(ThermoGeneratorBlockEntity::new,
+            ModBlocks.THERMO_GENERATOR).build(null);
+    public static final BlockEntityType<HydroTurbineBlockEntity> HYDRO_TURBINE = BlockEntityType.Builder.of(HydroTurbineBlockEntity::new,
+            ModBlocks.HYDRO_TURBINE).build(null);
+    public static final BlockEntityType<VoltDynamoBlockEntity> VOLT_DYNAMO = BlockEntityType.Builder.of(VoltDynamoBlockEntity::new,
+            ModBlocks.VOLT_DYNAMO).build(null);
+    public static final BlockEntityType<SteamBoilerBlockEntity> STEAM_BOILER = BlockEntityType.Builder.of(SteamBoilerBlockEntity::new,
+            ModBlocks.STEAM_BOILER).build(null);
+    public static final BlockEntityType<StellarCoreBlockEntity> STELLAR_CORE = BlockEntityType.Builder.of(StellarCoreBlockEntity::new,
+            ModBlocks.STELLAR_CORE).build(null);
 
     public static final BlockEntityType<MinterBlockEntity> MINTER = BlockEntityType.Builder.of(MinterBlockEntity::new,
             ModBlocks.MINTER).build(null);
@@ -54,6 +65,11 @@ public final class ModBlockEntities {
         reg("ranch_generator", RANCH_GENERATOR);
         reg("ranch_collector", RANCH_COLLECTOR);
         reg("village_mill", VILLAGE_MILL);
+        reg("thermo_generator", THERMO_GENERATOR);
+        reg("hydro_turbine", HYDRO_TURBINE);
+        reg("volt_dynamo", VOLT_DYNAMO);
+        reg("steam_boiler", STEAM_BOILER);
+        reg("stellar_core", STELLAR_CORE);
         reg("minter", MINTER);
         reg("ore_processor", ORE_PROCESSOR);
         reg("potion_distiller", POTION_DISTILLER);
@@ -68,6 +84,11 @@ public final class ModBlockEntities {
         energy(SCULK_RESONATOR);
         energy(RANCH_GENERATOR);
         energy(VILLAGE_MILL);
+        energy(THERMO_GENERATOR);
+        energy(HYDRO_TURBINE);
+        energy(VOLT_DYNAMO);
+        energy(STEAM_BOILER);
+        energy(STELLAR_CORE);
         energy(MINTER);
         energy(ORE_PROCESSOR);
         energy(POTION_DISTILLER);

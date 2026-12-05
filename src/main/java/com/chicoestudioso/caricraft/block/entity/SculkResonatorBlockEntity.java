@@ -28,7 +28,7 @@ public class SculkResonatorBlockEntity extends GeneratorBlockEntity implements G
     private int lastEvents;
 
     public SculkResonatorBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.SCULK_RESONATOR, pos, state, 20_000);
+        super(ModBlockEntities.SCULK_RESONATOR, pos, state, 100_000);
         this.listener = new Listener(new BlockPositionSource(pos));
     }
 

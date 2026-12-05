@@ -30,7 +30,7 @@ import java.util.Set;
 
 /**
  * Kit de mejora de cable: clic derecho sobre un cable de nivel inferior lo cambia, con hasta 16 cables unidos del mismo
- * nivel, al nivel del kit (hierro, oro o diamante). Gasta un kit.
+ * nivel, al nivel del kit (hierro, oro, diamante, netherita o estelar). Gasta un kit.
  */
 public class CableKitItem extends Item {
     /** Cables que mejora un kit. */
@@ -43,12 +43,7 @@ public class CableKitItem extends Item {
     }
 
     private CableBlock target() {
-        return switch (tier) {
-            case IRON -> ModBlocks.CABLE_IRON;
-            case GOLD -> ModBlocks.CABLE_GOLD;
-            case DIAMOND -> ModBlocks.CABLE_DIAMOND;
-            case COPPER -> ModBlocks.CABLE_COPPER;
-        };
+        return ModBlocks.cable(tier);
     }
 
     @Override

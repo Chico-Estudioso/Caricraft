@@ -25,6 +25,8 @@ public final class CaritechItems {
 
     public static final Item WRENCH = new WrenchItem(new Item.Properties().stacksTo(1));
     public static final Item CIRCUIT = new Item(new Item.Properties());
+    /** Circuito avanzado (Caritech 6): pieza de los generadores pesados, los cables y las baterías de más nivel. */
+    public static final Item ADVANCED_CIRCUIT = new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     public static final Item COPPER_COIL = new Item(new Item.Properties());
     public static final Item MACHINE_CASING = new Item(new Item.Properties());
     public static final Item SPEED_UPGRADE = new UpgradeItem(UpgradeKind.SPEED, new Item.Properties().stacksTo(16));
@@ -39,6 +41,9 @@ public final class CaritechItems {
     public static final Item CABLE_KIT_IRON = new CableKitItem(EnergyTier.IRON, new Item.Properties().stacksTo(16));
     public static final Item CABLE_KIT_GOLD = new CableKitItem(EnergyTier.GOLD, new Item.Properties().stacksTo(16));
     public static final Item CABLE_KIT_DIAMOND = new CableKitItem(EnergyTier.DIAMOND, new Item.Properties().stacksTo(16));
+    public static final Item CABLE_KIT_NETHERITE = new CableKitItem(EnergyTier.NETHERITE, new Item.Properties().stacksTo(16).fireResistant());
+    public static final Item CABLE_KIT_STELLAR = new CableKitItem(EnergyTier.STELLAR, new Item.Properties().stacksTo(16).fireResistant()
+            .rarity(net.minecraft.world.item.Rarity.RARE));
     /** Orbe mecánico: lo que gasta el Infusor mecánico. Se compra con Carins en la app. */
     public static final Item MECHANICAL_ORB = new Item(new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     /** Gadgets de construcción de Caritech 4 (de nivel único) y el portabaterías. Se fabrican en el Gigaconstructor. */
@@ -72,6 +77,7 @@ public final class CaritechItems {
     public static void register() {
         reg("wrench", WRENCH);
         reg("circuit", CIRCUIT);
+        reg("advanced_circuit", ADVANCED_CIRCUIT);
         reg("copper_coil", COPPER_COIL);
         reg("machine_casing", MACHINE_CASING);
         reg("speed_upgrade", SPEED_UPGRADE);
@@ -84,6 +90,8 @@ public final class CaritechItems {
         reg("cable_kit_iron", CABLE_KIT_IRON);
         reg("cable_kit_gold", CABLE_KIT_GOLD);
         reg("cable_kit_diamond", CABLE_KIT_DIAMOND);
+        reg("cable_kit_netherite", CABLE_KIT_NETHERITE);
+        reg("cable_kit_stellar", CABLE_KIT_STELLAR);
         reg("mechanical_orb", MECHANICAL_ORB);
         reg("building_gadget", BUILDING_GADGET);
         reg("exchanging_gadget", EXCHANGING_GADGET);

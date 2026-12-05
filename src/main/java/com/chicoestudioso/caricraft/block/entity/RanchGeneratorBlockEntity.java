@@ -20,7 +20,7 @@ public class RanchGeneratorBlockEntity extends GeneratorBlockEntity {
     private long lastSeen;
 
     public RanchGeneratorBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.RANCH_GENERATOR, pos, state, 20_000);
+        super(ModBlockEntities.RANCH_GENERATOR, pos, state, 400_000);
     }
 
     @Override

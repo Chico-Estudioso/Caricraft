@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "MAB",
+    "OKO",
+    "III"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:magma_block"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "B": {
+      "item": "minecraft:packed_ice"
+    },
+    "O": {
+      "item": "caricraft:copper_coil"
+    },
+    "K": {
+      "item": "caricraft:machine_casing"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "caricraft:thermo_generator",
+    "count": 1
+  }
+}

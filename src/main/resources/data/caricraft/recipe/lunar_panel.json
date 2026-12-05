@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "TTT",
+    "QAQ",
+    "SKS"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:tinted_glass"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "A": {
+      "item": "caricraft:advanced_circuit"
+    },
+    "S": {
+      "item": "caricraft:solar_panel_advanced"
+    },
+    "K": {
+      "item": "caricraft:machine_casing"
+    }
+  },
+  "result": {
+    "id": "caricraft:lunar_panel",
+    "count": 1
+  }
+}

@@ -38,6 +38,22 @@ public final class MinterRules {
         return Math.max(1, rate * DAY_TICKS * Math.max(1, maxDays) / energyPerCarin);
     }
 
+    /** Día de Minecraft (para el tope diario): cambia al amanecer de cada día, como lo ve el jugador. */
+    public static long day(long dayTime) {
+        return Math.floorDiv(dayTime, DAY_TICKS);
+    }
+
+    /**
+     * Carins que aún puede acuñar hoy con un tope de {@code dailyCap} al día (0 = sin tope) si hoy ya lleva
+     * {@code mintedToday}.
+     */
+    public static long dailyRoom(int dailyCap, long mintedToday) {
+        if (dailyCap <= 0) {
+            return Long.MAX_VALUE;
+        }
+        return Math.max(0, dailyCap - mintedToday);
+    }
+
     /**
      * Un tick de acuñado. {@code progress} es la energía ya metida para el siguiente Carin (con la luna aplicada).
      *

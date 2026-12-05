@@ -25,6 +25,30 @@ class CaricraftConfigTest {
     }
 
     @Test
+    void version5MakesGeneratorsStrongerKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
+        // Un servidor con la v4: los generadores de antes, con el aerogenerador y la acuñadora tocados a mano.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 4, \"caritech\": {\"solarRate\": 16, "
+                + "\"windRate\": 35, \"vibrationPerFrequency\": 30, \"vibrationMaxPerSecond\": 600, \"ranchPerPokemon\": 2, "
+                + "\"millPerWorker\": 16, \"furnaceGeneratorPerBurnTick\": 4, \"minterRate\": 700}}");
+        CaricraftConfig config = CaricraftConfig.loadOrCreate(dir);
+        assertEquals(128, config.caritech.solarRate);
+        assertEquals(35, config.caritech.windRate, "lo ajustado a mano se respeta");
+        assertEquals(240, config.caritech.vibrationPerFrequency);
+        assertEquals(4800, config.caritech.vibrationMaxPerSecond);
+        assertEquals(16, config.caritech.ranchPerPokemon);
+        assertEquals(128, config.caritech.millPerWorker);
+        assertEquals(16, config.caritech.furnaceGeneratorPerBurnTick);
+        assertEquals(700, config.caritech.minterRate);
+        // Lo nuevo llega con su valor por defecto.
+        assertEquals(1024, config.caritech.lunarRate);
+        assertEquals(131_072, config.caritech.starCoreRate);
+        assertEquals(60, config.caritech.minterDailyCap);
+        // Ya migrado: no se vuelve a tocar aunque alguien ponga los valores antiguos a mano.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 5, \"caritech\": {\"solarRate\": 16}}");
+        assertEquals(16, CaricraftConfig.loadOrCreate(dir).caritech.solarRate);
+    }
+
+    @Test
     void version4OpensTheEliteShopAndTheInfuserKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
         // Un servidor con la v3: Élite con bloqueos, Infusor en el Infierno nivel 10, y un precio y una recompensa cambiados.
         Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 3, \"elite\": {\"tierGating\": true, "

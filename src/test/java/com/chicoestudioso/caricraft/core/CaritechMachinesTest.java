@@ -36,6 +36,28 @@ class CaritechMachinesTest {
     }
 
     @Test
+    void minterDailyCapKeepsTheEconomy() {
+        assertEquals(60, MinterRules.dailyRoom(60, 0));
+        assertEquals(10, MinterRules.dailyRoom(60, 50));
+        assertEquals(0, MinterRules.dailyRoom(60, 60));
+        assertEquals(0, MinterRules.dailyRoom(60, 75));
+        assertEquals(Long.MAX_VALUE, MinterRules.dailyRoom(0, 1000), "0 = sin tope");
+        // El día cambia cada 24.000 ticks de hora del mundo.
+        assertEquals(0, MinterRules.day(23_999));
+        assertEquals(1, MinterRules.day(24_000));
+        assertEquals(5, MinterRules.day(24_000 * 5 + 18_000));
+        // Con cuatro módulos de velocidad (×3) acuñaría 147 al día; con el tope, 60.
+        long perCarin = 250_000;
+        long[] state = {0, 0};
+        long today = 0;
+        for (int tick = 0; tick < MinterRules.DAY_TICKS; tick++) {
+            state = MinterRules.mint(state[0], 1536, 1.0, perCarin);
+            today += Math.min(state[1], MinterRules.dailyRoom(60, today));
+        }
+        assertEquals(60, today);
+    }
+
+    @Test
     void moonChangesTheYield() {
         assertEquals(1.5, MinterRules.moonFactor(0));
         assertEquals(0.5, MinterRules.moonFactor(4));
