@@ -3,6 +3,11 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Recolector del rancho: solo lo de los Pokémon** (ver «Qué recoge» en `docs/RANCH_COLLECTOR.md`)
+- El Recolector ya no recoge lo que cae de los cultivos, granjas o mobs que estén dentro de la zona del rancho: solo lo que sueltan los Pokémon de sus ranchos.
+- Cada objeto que aparece justo donde está un Pokémon atado (así lo crean Cobblemon y PastureLoot) queda marcado con su rancho, y el Recolector solo coge los marcados con uno de los suyos.
+- Lo que ya estaba en el suelo antes de actualizar no se recoge.
+
 **Recolector del rancho** (ver `docs/RANCH_COLLECTOR.md`)
 - Bloque nuevo de CobbleCari (pestaña de Caritech): guarda lo que sueltan los Pokémon de los ranchos de Cobblemon con PastureLoot, **también lo que habrían soltado mientras no estabais**. Al volver, cuenta el tiempo que el rancho ha estado parado (hasta 24 h de juego, solo con el servidor encendido) y lo guarda dentro con el mismo ritmo, amistad, tablas de botín y filtro de PastureLoot. Aviso al dúo: «El Recolector del rancho ha guardado 37 objetos de 3 h sin vosotros».
 - Se vincula solo a los ranchos a 8 bloques (hasta 4; si hay dos Recolectores, al más cercano). Con la **llave inglesa**: clic en un rancho y luego en el Recolector para vincularlo (hasta 16 bloques) o desvincularlo.

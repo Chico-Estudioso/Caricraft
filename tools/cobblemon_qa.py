@@ -20,6 +20,7 @@ No redistribuye nada: copia los JAR del servidor que ya tienes.
 import glob
 import hashlib
 import json
+import re
 import os
 import platform
 import shutil
@@ -203,9 +204,17 @@ def prepare(server_source, work, role=""):
     # El rol U prueba el tope de la papelera con poco dinero.
     config.setdefault("trash", {})["maxCarinsPerPeriod"] = 10 if role == "U" else 150
     config["trash"]["currency"] = "carins"
-    # El rol RN prueba el Recolector del rancho con una ausencia de un minuto: diez veces más botín para que se note.
-    config.setdefault("ranch", {})["awayMultiplier"] = 10.0 if role == "RN" else 1.0
     json.dump(config, open(config_path, "w"), indent=2)
+    if role == "RN":
+        # PastureLoot con la configuración del modpack (solo en la copia local de prueba), a 600 tiradas por hora en vez
+        # de 7,5 para ver caer objetos en segundos y que una ausencia de un minuto se note.
+        for name in ("pastureloot.toml", "pastureloot-overrides.toml"):
+            source = os.path.join(server_source, "config", name)
+            if os.path.exists(source):
+                text = open(source).read()
+                if name == "pastureloot.toml":
+                    text = re.sub(r"per_hour\s*=\s*[0-9.]+", "per_hour = 600.0", text)
+                open(os.path.join(server, "config", name), "w").write(text)
 
     client = os.path.join(work, "client")
     copy_mods(server_source, os.path.join(client, "mods"), [mod_jar, qa_jar] + extra, prefixes)

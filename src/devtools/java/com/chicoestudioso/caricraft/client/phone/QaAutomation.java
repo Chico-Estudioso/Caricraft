@@ -5842,10 +5842,11 @@ public final class QaAutomation implements ClientModInitializer {
     // ------------------------------------------------------------------ rol RN: Recolector del rancho
 
     /**
-     * Recolector del rancho (rol RN, con PastureLoot): un rancho con cuatro Pokémon del PC, un Recolector al lado (se
-     * vincula solo), la llave para vincular uno más lejano, desvincular y volver a vincular, el aspirado de lo que cae en
-     * el rancho y una ausencia de un minuto lejos (el servidor de prueba multiplica el botín por 10) con su aviso y la
-     * energía de vuelta del generador de rancho. Todo lejos del spawn para que los chunks de verdad se descarguen.
+     * Recolector del rancho (rol RN, con PastureLoot a 600 tiradas por hora): un rancho con cuatro Pokémon del PC, un
+     * Recolector al lado (se vincula solo), la llave para vincular uno más lejano, desvincular y volver a vincular, lo que
+     * sueltan los Pokémon (lo recoge) frente a un cultivo y unos diamantes dentro del rancho (se quedan en el suelo), y
+     * una ausencia de un minuto lejos con su aviso y la energía de vuelta del generador de rancho. Todo lejos del spawn
+     * para que los chunks de verdad se descarguen.
      */
     private void scriptRanchCollector() {
         then(0, () -> {
@@ -5854,6 +5855,7 @@ public final class QaAutomation implements ClientModInitializer {
             cmd("time set 6000");
             cmd("gamerule doDaylightCycle false");
             cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
             cmd("weather clear");
             cmd("clear @s");
             cmd("tp @s 400.5 -60 395.5 0 20");
@@ -5865,10 +5867,11 @@ public final class QaAutomation implements ClientModInitializer {
             }
         });
         then(20, () -> {
-            cmd("pokegive wooloo level=20 friendship=255");
-            cmd("pokegive mareep level=20 friendship=255");
-            cmd("pokegive pidgey level=20 friendship=255");
-            cmd("pokegive magikarp level=20 friendship=255");
+            // Su botín no está en la lista negra del modpack: bayas, piedra, huesos y champiñones.
+            cmd("pokegive vulpix level=20 friendship=255");
+            cmd("pokegive onix level=20 friendship=255");
+            cmd("pokegive marowak level=20 friendship=255");
+            cmd("pokegive parasect level=20 friendship=255");
         });
         // Rancho A (al lado), C (a 12 bloques: solo con la llave) y D (a 25: demasiado lejos), puestos a mano.
         then(20, () -> holdHotbar("cobblemon:pasture"));
@@ -5930,12 +5933,21 @@ public final class QaAutomation implements ClientModInitializer {
         wrench("elegir A otra vez", 400.5, 396.5, 400, -60, 400);
         wrench("vincular A otra vez", 403.5, 396.5, 403, -60, 400);
         wrench("resumen (sin rancho elegido)", 403.5, 396.5, 403, -60, 400);
-        // Aspirado: tres diamantes que caen en el rancho A acaban en el Recolector.
-        then(10, () -> cmd("summon item 401.5 -60 401.5 {Item:{id:\"minecraft:diamond\",count:3}}"));
-        then(60, () -> {
-            log("RN tras el aspirado (Items del Recolector y diamantes en el suelo):");
+        // Aspirado: lo que sueltan los Pokémon entra; un trigo maduro roto y tres diamantes dentro del rancho se quedan.
+        then(10, () -> {
+            cmd("setblock 401 -61 402 minecraft:farmland");
+            cmd("setblock 401 -60 402 minecraft:wheat[age=7]");
+        });
+        then(5, () -> {
+            cmd("setblock 401 -60 402 minecraft:air destroy");
+            cmd("summon item 399.5 -60 401.5 {Item:{id:\"minecraft:diamond\",count:3}}");
+            // Lo mismo que hacen Cobblemon y PastureLoot: un objeto justo en la posición de cada Pokémon atado.
+            cmd("execute at @e[type=cobblemon:pokemon,x=400,y=-60,z=400,distance=..32] run summon item ~ ~ ~ "
+                    + "{Item:{id:\"minecraft:sweet_berries\",count:2}}");
+        });
+        then(400, () -> {
+            log("RN tras 20 s en casa, en el suelo del rancho: " + groundItems(380, -64, 380, 420, -50, 420));
             cmd("data get block 403 -60 400 Items");
-            cmd("execute if entity @e[type=item,x=395,y=-62,z=395,dx=12,dy=6,dz=12] run say quedan objetos en el suelo");
         });
         // Ausencia: un minuto lejos (los chunks del rancho se paran) y vuelta.
         then(20, () -> {
@@ -5949,6 +5961,7 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(100, () -> {
             logRecentNotices(2);
+            log("RN en el suelo del rancho al volver: " + groundItems(380, -64, 380, 420, -50, 420));
             log("RN generador de rancho al volver:");
             cmd("data get block 397 -60 400 Energy");
             cmd("data get block 403 -60 400 Items");
@@ -5974,6 +5987,17 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(20, () -> log("RN fin"));
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Objetos en el suelo dentro de esa caja (lo que ve el cliente), por tipo. */
+    private static String groundItems(double x1, double y1, double z1, double x2, double y2, double z2) {
+        java.util.Map<String, Integer> counts = new java.util.TreeMap<>();
+        for (var e : Minecraft.getInstance().level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(x1, y1, z1, x2, y2, z2))) {
+            counts.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem()).getPath(),
+                    e.getItem().getCount(), Integer::sum);
+        }
+        return counts.toString();
     }
 
     /** Mira un bloque del rancho desde (px, pz) con la mano vacía y apunta lo que dice el HUD. */

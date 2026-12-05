@@ -454,6 +454,14 @@ Con PastureLoot no se pudo arrancar: la herramienta de seguridad de la sesión n
 ![Recolector del rancho en el HUD](img/recolector_rancho_hud.png)
 ![Rancho de Cobblemon en el HUD](img/rancho_recolector_hud.png)
 
+**Recolector del rancho: solo lo de los Pokémon** (rol RN sin PastureLoot, 2026-12-05)
+
+| Paso | Resultado |
+|---|---|
+| Trigo maduro roto y 3 diamantes tirados dentro del rancho vinculado | Tras 20 s siguen en el suelo (1 trigo, 4 semillas, los diamantes) |
+| Bayas creadas justo en la posición de cada uno de los 4 Pokémon atados (como hacen Cobblemon y PastureLoot) | Las 8 están en el Recolector |
+| El resto del rol (llave, HUD, un minuto fuera) | Igual que antes; el generador de rancho pasa de 8.800 a 19.400 E |
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.

@@ -3,6 +3,7 @@ package com.chicoestudioso.caricraft.server.ranch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -25,6 +26,13 @@ public interface RanchPastures {
 
     /** Zona por la que se mueven sus Pokémon (donde caen sus objetos). */
     AABB area(BlockEntity pasture);
+
+    /**
+     * Si ese objeto recién aparecido lo acaba de soltar un Pokémon de un rancho, el rancho (su bloque de abajo); si no,
+     * {@code null}. PastureLoot y Cobblemon crean el objeto justo en la posición del Pokémon, así que vale con buscar un
+     * Pokémon atado exactamente ahí: lo que sale de un cultivo, una granja o un mob nunca cae en ese punto exacto.
+     */
+    BlockPos droppedBy(ServerLevel level, ItemEntity item);
 
     /**
      * Botín de {@code ticks} de ausencia: por cada Pokémon sano, las tiradas que le tocan al ritmo de {@code loot} y con su
