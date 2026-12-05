@@ -74,12 +74,13 @@ En todos los casos:
 | Dependencia | Código que la usa | Cómo comprobarla |
 |---|---|---|
 | **Minecraft / Fabric API / Loom** | Todo `server`, `client`, `network`; mixins en `mixin/` y `caricraft.mixins.json` | Los mixins son lo más frágil: si cambia el método al que se enganchan, el juego falla al arrancar con un error claro. Arranca `./gradlew runServer` y `runClient` y pasa los roles de QA principales |
-| **Cobblemon** | `integration/cobblemon/*` (`CobblemonBackend`, `CobblemonHooks`, `CobblemonRanch`, `PokemonAssist`, `FeaturedAura`) e `integration/rct/LeagueBattles` (etapas evolutivas) | `/caricraft cobbleverse prueba` en el servidor. Roles `W`, `D`, `L`, `GA` y `LG`. `python3 tools/league_trainers.py check` (detecta especies, movimientos o evoluciones que cambian) |
+| **Cobblemon** | `integration/cobblemon/*` (`CobblemonBackend`, `CobblemonHooks`, `CobblemonRanch`, `CobblemonPastures`, `PokemonAssist`, `FeaturedAura`) e `integration/rct/LeagueBattles` (etapas evolutivas) | `/caricraft cobbleverse prueba` en el servidor. Roles `W`, `D`, `L`, `GA` y `LG`. `python3 tools/league_trainers.py check` (detecta especies, movimientos o evoluciones que cambian) |
 | **RCT (rctmod) / RCT API** | `integration/rct/RctBridge` (por reflexión: level cap, series y entrenadores vencidos) e `integration/rct/LeagueBattles` (`compileOnly`) | Rol `LG` (combate de liga real) y `/caricraft cobbleverse cap`. Revisa los ids de los campeones en `cobbleverse.league.championTrainers` |
 | **CobbleDollars** | `integration/cobbledollars/CobbleDollarsBridge` (por reflexión) | `/caricraft cobbleverse prueba` (suma y resta ₽) |
 | **FTB Quests / Cobblemon Quests Reloaded** | `core/quests/QuestBookWriter` (formato SNBT) y `server/quests/QuestReminder` (reflexión) | Rol `Q`. Mira `docs/QUESTS.md` → «Código» |
 | **Oritech** | Solo el capítulo `oritech` del libro (`CaritechChapters`), por ids de objetos. La energía es la API común (Team Reborn Energy) | Comprueba los ids en el JAR nuevo (`assets/oritech/lang/en_us.json`) |
 | **Team Reborn Energy** | `energy/` y bloques de Caritech | Rol `CT` y `CM` |
+| **PastureLoot** | `server/ranch/PastureLootBridge` (por reflexión: `PastureLoot.settings()` → `dropsPerHour()` y `friendshipMaxBonus()`, `PastureLoot.itemFilter()` → `allows(String, Collection)`) | Rol `RN`. Si cambia su API, el Recolector lo dice en la consola y solo recoge del suelo |
 | **MobsBeGone** | `server/challenge/ChallengeManager` (detección) | `/caricraft desafio preparar` |
 
 ## 5. Nueva versión de COBBLEVERSE

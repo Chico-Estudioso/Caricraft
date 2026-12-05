@@ -436,6 +436,24 @@ Con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2.
 | Emma pasa a banquera | «Banco abierto: … +2 % extra» |
 | Mismo premio de 100 | +102 (el extra sale aparte en el historial) |
 
+**Recolector del rancho** (`tools/cobblemon_qa.py`, rol RN **sin PastureLoot**, 2026-12-05)
+
+Con PastureLoot no se pudo arrancar: la herramienta de seguridad de la sesión no deja ejecutar JAR descargados de terceros. La prueba se hizo solo con Cobblemon y el resto con tests.
+
+| Paso | Resultado |
+|---|---|
+| Rancho con 4 Pokémon del PC (atados al abrirlo) y Recolector a 3 bloques | Se vincula solo: «Ranchos: 1/4 · Pokémon: 4», «Lleno al 0 %», «Sin PastureLoot: solo recoge del suelo». El rancho dice «Recolector en 403 -60 400» |
+| Rancho a 12 bloques | «Sin Recolector»; con la llave, «Rancho elegido (sin Recolector)» y «vinculado a este Recolector (2/4)» |
+| Rancho a 25 bloques con la llave | «Ese rancho está demasiado lejos: la llave vincula hasta a 16 bloques» |
+| Desvincular el primero con la llave | «desvinculado: este Recolector ya no lo cogerá solo»; el HUD lo da por suelto y el Recolector se queda con 1 rancho. Se vuelve a vincular (2/4) |
+| Llave sin rancho elegido | «Ranchos: 2/4 · Pokémon: 4 · Lleno al 0 %» |
+| 3 diamantes en el suelo del rancho | En 3 s están en el Recolector |
+| Un minuto a 3.000 bloques y vuelta | El generador de rancho pasa de 6.096 a 16.632 E: recupera el minuto parado (sin recuperar serían unos 6.800) |
+| Abrirlo y una tolva debajo | Cofre grande «Recolector del rancho»; la tolva lleva los 3 diamantes a un cofre |
+
+![Recolector del rancho en el HUD](img/recolector_rancho_hud.png)
+![Rancho de Cobblemon en el HUD](img/rancho_recolector_hud.png)
+
 ## Errores encontrados y corregidos durante la QA
 1. **Teléfono borroso (alto):** en 1.21 `Screen.render` vuelve a pintar el fondo desenfocado encima. Corregido en `PhoneScreen`.
 2. **Pestañas de misiones cortadas (bajo):** se quitaron los contadores y se añadió un punto rojo si hay misiones para reclamar.
@@ -486,3 +504,4 @@ Con FTB Quests 2101.1.39 y Cobblemon Quests Reloaded 2.0.2.
 4. **Bajo:** bloques colocados por el jugador cuentan al volver a picarlos (afecta a "Leñador" y "Mineros de élite"). Posible mejora: ignorar bloques colocados por jugadores.
 5. **Bajo:** fabricar y descomponer (lingotes ↔ bloque) cuenta para "Artesano" (40 Carins, una vez).
 6. **Bajo:** fabricar y picar no los cubre el guion automático (sí los tests del núcleo).
+7. **Medio:** pasar el rol `RN` con PastureLoot (lo añade solo `tools/cobblemon_qa.py`) para ver el botín de ausencia y el aviso en partida. Las cuentas están cubiertas por `RanchCollectorTest` y la API de PastureLoot comprobada con `javap`.

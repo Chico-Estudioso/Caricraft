@@ -19,6 +19,8 @@ public final class ModBlockEntities {
             ModBlocks.SCULK_RESONATOR).build(null);
     public static final BlockEntityType<RanchGeneratorBlockEntity> RANCH_GENERATOR = BlockEntityType.Builder.of(RanchGeneratorBlockEntity::new,
             ModBlocks.RANCH_GENERATOR).build(null);
+    public static final BlockEntityType<RanchCollectorBlockEntity> RANCH_COLLECTOR = BlockEntityType.Builder.of(RanchCollectorBlockEntity::new,
+            ModBlocks.RANCH_COLLECTOR).build(null);
     public static final BlockEntityType<VillageMillBlockEntity> VILLAGE_MILL = BlockEntityType.Builder.of(VillageMillBlockEntity::new,
             ModBlocks.VILLAGE_MILL).build(null);
 
@@ -50,6 +52,7 @@ public final class ModBlockEntities {
         reg("wind_turbine", WIND_TURBINE);
         reg("sculk_resonator", SCULK_RESONATOR);
         reg("ranch_generator", RANCH_GENERATOR);
+        reg("ranch_collector", RANCH_COLLECTOR);
         reg("village_mill", VILLAGE_MILL);
         reg("minter", MINTER);
         reg("ore_processor", ORE_PROCESSOR);

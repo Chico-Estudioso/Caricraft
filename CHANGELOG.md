@@ -3,6 +3,14 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Recolector del rancho** (ver `docs/RANCH_COLLECTOR.md`)
+- Bloque nuevo de CobbleCari (pestaña de Caritech): guarda lo que sueltan los Pokémon de los ranchos de Cobblemon con PastureLoot, **también lo que habrían soltado mientras no estabais**. Al volver, cuenta el tiempo que el rancho ha estado parado (hasta 24 h de juego, solo con el servidor encendido) y lo guarda dentro con el mismo ritmo, amistad, tablas de botín y filtro de PastureLoot. Aviso al dúo: «El Recolector del rancho ha guardado 37 objetos de 3 h sin vosotros».
+- Se vincula solo a los ranchos a 8 bloques (hasta 4; si hay dos Recolectores, al más cercano). Con la **llave inglesa**: clic en un rancho y luego en el Recolector para vincularlo (hasta 16 bloques) o desvincularlo.
+- Cofre grande de 54 huecos: las tolvas sacan por cualquier cara, da señal al comparador y se para cuando se llena. Mientras estáis, recoge del suelo lo que sueltan sus ranchos (la limpieza del suelo ya no se lo lleva).
+- HUD: en el Recolector, ranchos, Pokémon y lo lleno que está; en un rancho, sus Pokémon y a qué Recolector va.
+- El **generador de rancho** recupera también la energía del tiempo parado, hasta llenarse.
+- Sin PastureLoot solo recoge del suelo; sin Cobblemon no vincula nada. Se configura en el bloque `ranch` (`linkRadius`, `wrenchRange`, `maxPastures`, `maxHours`, `minAwaySeconds`, `awayMultiplier`, `vacuum`, `generatorCatchUp`).
+
 **Bloques comprimidos** (ver `docs/COMPRESSED.md`)
 - 198 bloques nuevos: **22 bloques comunes** (roca, piedra, pizarras, andesita, diorita, granito, toba, calcita, tierra, grava, arenas, arcilla, nieve, netherrack, arena y tierra de almas, piedra negra, basalto, piedra del End y obsidiana) en **9 niveles**. 9 de un nivel hacen 1 del siguiente en la mesa de trabajo, y uno solo se deshace en 9. El IX guarda 387 420 489 bloques.
 - Usan la textura del bloque de Minecraft, más oscura en cada nivel, con un marco y tantos puntos dorados como el nivel. Se pican con la misma herramienta que el original y son más duros cuanto más nivel.

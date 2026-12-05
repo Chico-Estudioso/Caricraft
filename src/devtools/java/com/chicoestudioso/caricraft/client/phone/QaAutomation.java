@@ -148,6 +148,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptDepartmentStore();
         } else if ("PB".equals(role)) {
             scriptBallBag();
+        } else if ("RN".equals(role)) {
+            scriptRanchCollector();
         } else {
             scriptB();
         }
@@ -5837,6 +5839,170 @@ public final class QaAutomation implements ClientModInitializer {
      * Bloques comprimidos (rol BC): un muro con los 9 niveles de cada bloque, las recetas de comprimir y descomprimir, la
      * descripción del objeto, la dureza y picar uno en supervivencia (lo suelta y se recoge).
      */
+    // ------------------------------------------------------------------ rol RN: Recolector del rancho
+
+    /**
+     * Recolector del rancho (rol RN, con PastureLoot): un rancho con cuatro Pokémon del PC, un Recolector al lado (se
+     * vincula solo), la llave para vincular uno más lejano, desvincular y volver a vincular, el aspirado de lo que cae en
+     * el rancho y una ausencia de un minuto lejos (el servidor de prueba multiplica el botín por 10) con su aviso y la
+     * energía de vuelta del generador de rancho. Todo lejos del spawn para que los chunks de verdad se descarguen.
+     */
+    private void scriptRanchCollector() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("gamerule spawnChunkRadius 0");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("tp @s 400.5 -60 395.5 0 20");
+        });
+        // Seis Magikarp llenan el equipo; los cuatro siguientes van al PC (el rancho solo acepta Pokémon del PC).
+        then(60, () -> {
+            for (int i = 0; i < 6; i++) {
+                cmd("pokegive magikarp level=5");
+            }
+        });
+        then(20, () -> {
+            cmd("pokegive wooloo level=20 friendship=255");
+            cmd("pokegive mareep level=20 friendship=255");
+            cmd("pokegive pidgey level=20 friendship=255");
+            cmd("pokegive magikarp level=20 friendship=255");
+        });
+        // Rancho A (al lado), C (a 12 bloques: solo con la llave) y D (a 25: demasiado lejos), puestos a mano.
+        then(20, () -> holdHotbar("cobblemon:pasture"));
+        then(5, () -> useOn(400, -61, 400, net.minecraft.core.Direction.UP));
+        then(5, () -> cmd("tp @s 403.5 -60 409.5 0 20"));
+        then(5, () -> useOn(403, -61, 412, net.minecraft.core.Direction.UP));
+        then(5, () -> cmd("tp @s 403.5 -60 422.5 0 20"));
+        then(5, () -> useOn(403, -61, 425, net.minecraft.core.Direction.UP));
+        // Recolector a 3 bloques del rancho A y generador de rancho al otro lado.
+        then(5, () -> {
+            cmd("tp @s 400.5 -60 395.5 0 20");
+            holdHotbar("caricraft:ranch_collector");
+        });
+        then(5, () -> useOn(403, -61, 400, net.minecraft.core.Direction.UP));
+        then(5, () -> cmd("setblock 397 -60 400 caricraft:ranch_generator"));
+        // Abrir el rancho A con la mano vacía y atar los cuatro Pokémon del PC.
+        then(10, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(5, () -> useOn(400, -60, 400, net.minecraft.core.Direction.UP));
+        then(30, () -> {
+            var mc = Minecraft.getInstance();
+            if (mc.screen instanceof com.cobblemon.mod.common.client.gui.pc.PCGUI gui
+                    && gui.getConfiguration() instanceof com.cobblemon.mod.common.client.gui.pasture.PasturePCGUIConfiguration pasture) {
+                int sent = 0;
+                for (var box : gui.getPc().getBoxes()) {
+                    for (var pokemon : box) {
+                        if (pokemon != null) {
+                            new com.cobblemon.mod.common.net.messages.server.pasture.PasturePokemonPacket(pokemon.getUuid(),
+                                    pasture.getPastureId()).sendToServer();
+                            sent++;
+                        }
+                    }
+                }
+                log("RN atados al rancho A=" + sent + " (límite " + pasture.getLimit() + ")");
+            } else {
+                log("RN el rancho A no se abrió: " + mc.screen);
+            }
+        });
+        then(20, () -> Minecraft.getInstance().setScreen(null));
+        then(60, () -> log("RN montado"));
+        ranchHud("recolector", 403.5, 396.5, 403.5, -59.5, 400.5, "rn01_recolector");
+        ranchHud("rancho A", 400.5, 396.5, 400.5, -59.5, 400.5, "rn02_rancho");
+        ranchHud("rancho C (lejos)", 403.5, 409.5, 403.5, -59.5, 412.5, null);
+        // Llave: C se vincula a mano; D está demasiado lejos.
+        then(5, () -> holdHotbar("caricraft:wrench"));
+        wrench("elegir C", 403.5, 409.5, 403, -60, 412);
+        wrench("vincular C", 403.5, 396.5, 403, -60, 400);
+        wrench("elegir D", 403.5, 422.5, 403, -60, 425);
+        wrench("vincular D (lejos)", 403.5, 396.5, 403, -60, 400);
+        // Desvincular A a mano y volver a vincularlo.
+        wrench("elegir A", 400.5, 396.5, 400, -60, 400);
+        wrench("desvincular A", 403.5, 396.5, 403, -60, 400);
+        then(50, () -> log("RN tras desvincular A"));
+        ranchHud("recolector sin A", 403.5, 396.5, 403.5, -59.5, 400.5, null);
+        ranchHud("rancho A suelto", 400.5, 396.5, 400.5, -59.5, 400.5, null);
+        then(5, () -> holdHotbar("caricraft:wrench"));
+        wrench("elegir A otra vez", 400.5, 396.5, 400, -60, 400);
+        wrench("vincular A otra vez", 403.5, 396.5, 403, -60, 400);
+        wrench("resumen (sin rancho elegido)", 403.5, 396.5, 403, -60, 400);
+        // Aspirado: tres diamantes que caen en el rancho A acaban en el Recolector.
+        then(10, () -> cmd("summon item 401.5 -60 401.5 {Item:{id:\"minecraft:diamond\",count:3}}"));
+        then(60, () -> {
+            log("RN tras el aspirado (Items del Recolector y diamantes en el suelo):");
+            cmd("data get block 403 -60 400 Items");
+            cmd("execute if entity @e[type=item,x=395,y=-62,z=395,dx=12,dy=6,dz=12] run say quedan objetos en el suelo");
+        });
+        // Ausencia: un minuto lejos (los chunks del rancho se paran) y vuelta.
+        then(20, () -> {
+            log("RN generador de rancho antes de irse:");
+            cmd("data get block 397 -60 400 Energy");
+        });
+        then(5, () -> cmd("tp @s 3000 -60 3000"));
+        then(1200, () -> {
+            log("RN de vuelta tras un minuto fuera");
+            cmd("tp @s 400.5 -60 395.5 0 20");
+        });
+        then(100, () -> {
+            logRecentNotices(2);
+            log("RN generador de rancho al volver:");
+            cmd("data get block 397 -60 400 Energy");
+            cmd("data get block 403 -60 400 Items");
+        });
+        ranchHud("recolector al volver", 403.5, 396.5, 403.5, -59.5, 400.5, "rn03_vuelta");
+        // Abrirlo como un cofre grande.
+        then(5, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(5, () -> useOn(403, -60, 400, net.minecraft.core.Direction.UP));
+        then(20, () -> log("RN pantalla=" + Minecraft.getInstance().screen));
+        shot("rn04_cofre");
+        then(5, () -> Minecraft.getInstance().setScreen(null));
+        // Una tolva debajo lo vacía en un cofre.
+        then(5, () -> {
+            cmd("setblock 403 -62 400 minecraft:chest");
+            cmd("setblock 403 -61 400 minecraft:hopper[facing=down]");
+        });
+        then(100, () -> {
+            log("RN cofre bajo la tolva:");
+            cmd("data get block 403 -62 400 Items");
+        });
+        then(20, () -> log("RN fin"));
+        then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Mira un bloque del rancho desde (px, pz) con la mano vacía y apunta lo que dice el HUD. */
+    private void ranchHud(String label, double px, double pz, double tx, double ty, double tz, String shotName) {
+        then(5, () -> {
+            cmd("tp @s " + px + " -60 " + pz);
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(5, () -> Minecraft.getInstance().player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new net.minecraft.world.phys.Vec3(tx, ty, tz)));
+        then(40, () -> {
+            var info = com.chicoestudioso.caricraft.client.hud.BlockHud.info();
+            log("RN " + label + " hud=" + (info == null ? "ninguna" : "kind=" + info.kind() + " huecos=" + info.amount() + "/"
+                    + info.capacity() + " ranchos=" + info.rate() + "/" + info.max() + " net=" + info.net() + " pokemon=" + info.extra()
+                    + " detalle=" + info.detail().key() + " " + info.detail().args()));
+        });
+        if (shotName != null) {
+            shot(shotName);
+        }
+    }
+
+    /** Clic con la llave inglesa (en la mano) en un bloque desde (px, pz) y apunta el mensaje de la barra de acción. */
+    private void wrench(String label, double px, double pz, int x, int y, int z) {
+        then(5, () -> cmd("tp @s " + px + " -60 " + pz));
+        then(5, () -> useOn(x, y, z, net.minecraft.core.Direction.UP));
+        then(10, () -> log("RN llave " + label + ": " + overlay()));
+    }
+
     private void scriptCompressed() {
         java.util.List<String> bases = com.chicoestudioso.caricraft.core.compress.Compression.BASES;
         then(0, () -> {

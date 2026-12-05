@@ -62,6 +62,12 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
 - [H] Caricraft Mod la usa por reflexión (`CobbleDollarsBridge`). **No hay dependencia nueva de compilación** y no se incluye nada de CobbleDollars.
 - [H] Probado en el servidor COBBLEVERSE 1.8.0 real con `/caricraft cobbleverse prueba` (ver `QA_REPORT.md`).
 
+## PastureLoot (integración opcional en tiempo de ejecución)
+
+- [H] PastureLoot 2.0.0+1.21.1 (`pastureloot`, AGPL-3.0-or-later, en COBBLEVERSE 1.8.0): hace que los Pokémon de los ranchos suelten objetos mientras su chunk mueve entidades. Comprobado con `javap` en su JAR: `com.dremixam.pastureloot.PastureLoot.settings()` (record `config.Settings` con `dropsPerHour()` y `friendshipMaxBonus()`) e `itemFilter()` (`loot.ItemFilter.allows(String, Collection<String>)`).
+- [H] Caricraft la usa por reflexión (`PastureLootBridge`) para el botín de ausencia del Recolector del rancho. **No hay dependencia nueva de compilación** y no se incluye nada de PastureLoot. Se añade a `suggests`.
+- [H] Cobblemon 1.8.4 para el Recolector (`CobblemonPastures`, comprobado con `javap`): `PokemonPastureBlockEntity.getTetheredPokemon()`, `getMinRoamPos()`/`getMaxRoamPos()`, `Tethering.getPokemon()`, `PastureBlock.getBasePosition(BlockState, BlockPos)`, `Pokemon.getFriendship()`/`isFainted()`/`getForm().getDrops()`, `DropTable.getDrops(IntRange, Pokemon)`/`getAmount()`, `ItemDropEntry` (`getItem()`, `getQuantity()`, `getQuantityRange()`, `getComponents()`) y `CobblemonSpawnPools.WORLD_SPAWN_POOL` con `PokemonSpawnDetail.getDrops()` y las condiciones de bioma y dimensión.
+
 ## Dependencias declaradas de Caricraft (`fabric.mod.json`)
 
 - [H] `depends` (obligatorias): `fabricloader` ≥ 0.19.5, `minecraft` 1.21.1, `java` ≥ 21, `fabric-api` ≥ 0.116.18+1.21.1 y `team_reborn_energy` ≥ 4.1.0.
@@ -85,7 +91,7 @@ Se montó un servidor de producción (Fabric Server Launcher, sin entorno de des
     2. Recompila.
     3. Revisa `integration/rct/LeagueBattles.java`.
     4. Pasa `python3 tools/league_trainers.py check` (ver `docs/LEAGUE_TRAINERS.md`).
-- [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `rctapi`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
+- [H] `suggests` (opcionales): `cobblemon` ≥ 1.8.4, `cobbledollars`, `rctmod`, `rctapi`, `pastureloot`, `mobsbegone`, `ftbquests` ≥ 2101.1.39 y `cobblemon_quests-reloaded` ≥ 2.0.2. Son los ids que el código consulta con `FabricLoader.isModLoaded` (comprobados en sus JAR).
 - [H] Fabric Loader 0.19.5 trata `suggests` como dependencia blanda (`ModDependency.Kind.isSoft()`): no impide arrancar ni avisa si falta o no coincide la versión.
 - Detalle, para qué sirve cada una y mods de tecnología recomendados (Oritech, Refined Storage 2) con sus propias dependencias: `docs/DEPENDENCIES.md`.
 

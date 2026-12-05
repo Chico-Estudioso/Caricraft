@@ -41,7 +41,9 @@ import java.util.Objects;
 /**
  * HUD de bloques de Caricraft (al estilo de Jade o WAILA): arriba en el centro, el bloque que se mira con su icono, su
  * nombre y el mod del que viene; en los cultivos, cuánto les falta; y en lo que tiene energía (generadores, baterías,
- * máquinas, cables y bloques de otros mods), cuánta guarda, cuánta genera y cuánta pasa. Nada de cofres ni de entidades.
+ * máquinas, cables y bloques de otros mods), cuánta guarda, cuánta genera y cuánta pasa; en el Recolector del rancho, sus
+ * ranchos, sus Pokémon y lo lleno que está, y en cada rancho de Cobblemon, a qué Recolector va. Nada del contenido de
+ * cofres ni de entidades.
  * Cada jugador lo enciende o apaga en los Ajustes del CariPhone.
  */
 public final class BlockHud {
@@ -188,7 +190,11 @@ public final class BlockHud {
         List<Line> lines = new ArrayList<>();
         growth(state, lines);
         if (info != null) {
-            energy(info, decimal(minecraft), lines);
+            if (info.kind() == HudInfoPayload.RANCH || info.kind() == HudInfoPayload.PASTURE) {
+                ranch(info, lines);
+            } else {
+                energy(info, decimal(minecraft), lines);
+            }
         }
 
         int iconSpace = icon.isEmpty() ? 0 : 20;
@@ -294,6 +300,22 @@ public final class BlockHud {
                 lines.add(Line.bar(stored, fill, info.kind() == HudInfoPayload.MACHINE ? 0xFF3A86FF : 0xFFB8323A));
                 net(info, decimal, false, lines);
             }
+        }
+        detail(info.detail(), lines);
+    }
+
+    /** Recolector del rancho (ranchos, Pokémon y lo lleno que está) o rancho de Cobblemon (a qué Recolector va). */
+    private static void ranch(HudInfoPayload info, List<Line> lines) {
+        if (info.kind() == HudInfoPayload.RANCH) {
+            lines.add(Line.text(Component.translatable("caricraft.blockhud.ranch_links", info.rate(), info.max(), info.extra()), 0xFFE8EAF2));
+            float fill = info.capacity() > 0 ? info.amount() / (float) info.capacity() : 0;
+            boolean full = info.net() > 0;
+            lines.add(Line.bar(full ? Component.translatable("caricraft.blockhud.ranch_full")
+                            : Component.translatable("caricraft.blockhud.ranch_fill",
+                            com.chicoestudioso.caricraft.core.ranch.RanchMath.fillPercent((int) info.amount(), (int) info.capacity())),
+                    full ? 1 : fill, full ? 0xFFB8323A : 0xFF7CDB6A));
+        } else {
+            lines.add(Line.text(Component.translatable("caricraft.blockhud.pasture_pokemon", info.extra()), 0xFFE8EAF2));
         }
         detail(info.detail(), lines);
     }

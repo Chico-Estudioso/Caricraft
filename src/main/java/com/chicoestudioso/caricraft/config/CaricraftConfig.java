@@ -104,6 +104,8 @@ public final class CaricraftConfig {
     public WorkshopConfig workshop = new WorkshopConfig();
     public CompanyConfig company = new CompanyConfig();
     public CaritechConfig caritech = new CaritechConfig();
+    /** Recolector del rancho de CobbleCari: guarda el botín de los ranchos y calcula lo de cuando no estabais. Ver docs/RANCH_COLLECTOR.md. */
+    public RanchConfig ranch = new RanchConfig();
     /** Casino de la aldea con el club de entrenadores Pokémon (necesita CobbleCari, Compañía y Caritech). Ver docs/CLUB.md. */
     public ClubConfig club = new ClubConfig();
     /** Copias de seguridad del guardado de Caricraft en {@code <mundo>/caricraft_backups}. Ver docs/BACKUPS.md. */
@@ -1545,6 +1547,10 @@ public final class CaricraftConfig {
             caritech = new CaritechConfig();
         }
         caritech.validate();
+        if (ranch == null) {
+            ranch = new RanchConfig();
+        }
+        ranch.validate();
         if (club == null) {
             club = new ClubConfig();
         }
@@ -1607,6 +1613,41 @@ public final class CaricraftConfig {
 
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
+    }
+
+    /**
+     * Recolector del rancho (CobbleCari): un bloque con 54 huecos que se vincula a los ranchos de Cobblemon de alrededor,
+     * guarda lo que sueltan (PastureLoot) y, al volver, mete lo que habrían soltado mientras sus chunks estaban descargados.
+     */
+    public static final class RanchConfig {
+        /** Con {@code false} el bloque existe pero no vincula, no aspira ni calcula nada. */
+        public boolean enabled = true;
+        /** Bloques alrededor del Recolector en los que se vinculan solos los ranchos. */
+        public int linkRadius = 8;
+        /** Bloques a los que llega un vínculo hecho a mano con la llave inglesa de Caritech. */
+        public int wrenchRange = 16;
+        /** Ranchos que caben en un Recolector. */
+        public int maxPastures = 4;
+        /** Horas de juego que se acumulan como mucho mientras no estáis (solo cuenta con el servidor encendido). */
+        public double maxHours = 24;
+        /** Segundos que un rancho tiene que estar parado para que cuente como ausencia. */
+        public int minAwaySeconds = 10;
+        /** Ajuste del botín calculado en ausencia (1.0 = el mismo ritmo que PastureLoot con el chunk cargado). */
+        public double awayMultiplier = 1.0;
+        /** Aspira cada segundo lo que sueltan los Pokémon en la zona de sus ranchos (con el chunk cargado). */
+        public boolean vacuum = true;
+        /** El generador de rancho de Caritech también recupera al volver la energía que le tocaba (hasta llenarse). */
+        public boolean generatorCatchUp = true;
+
+        RanchConfig validate() {
+            linkRadius = clamp(linkRadius, 1, 32);
+            wrenchRange = clamp(wrenchRange, linkRadius, 64);
+            maxPastures = clamp(maxPastures, 1, 16);
+            maxHours = Double.isFinite(maxHours) ? Math.max(0, Math.min(24 * 30, maxHours)) : 24;
+            minAwaySeconds = clamp(minAwaySeconds, 2, 3600);
+            awayMultiplier = Double.isFinite(awayMultiplier) ? Math.max(0, Math.min(10, awayMultiplier)) : 1.0;
+            return this;
+        }
     }
 
     /** Casino de la aldea: club de entrenadores Pokémon con combates simulados y apuestas en Carins. */

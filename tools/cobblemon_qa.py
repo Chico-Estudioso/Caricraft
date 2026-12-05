@@ -37,7 +37,9 @@ ROLE_MODS = {"D": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"), "Q": ("rctmod-"
              "LG": ("rctmod-", "rctapi-", "ForgeConfigAPIPort-"),
              "U": ("sophisticatedbackpacks-", "sophisticatedcore-", "ForgeConfigAPIPort-"),
              # Centro comercial del modpack (Cobblemon Additions y el datapack de COBBLEVERSE) con sus tenderos.
-             "DS": ("cobblemon-additions-",)}
+             "DS": ("cobblemon-additions-",),
+             # Recolector del rancho: PastureLoot (el botín de los ranchos) del servidor del modpack.
+             "RN": ("PastureLoot-fabric-",)}
 # Jars extra para el servidor y el cliente (el rol Q necesita FTB Quests, FTB Library, FTB Teams y Cobblemon Quests).
 EXTRA_JARS = os.environ.get("CARICRAFT_QA_EXTRA_JARS", "")
 GRADLE = os.path.expanduser("~/.gradle/caches")
@@ -176,7 +178,7 @@ def prepare(server_source, work, role=""):
         source = os.path.join(server_source, "config", "cobbledollars")
         if os.path.isdir(source):
             shutil.copytree(source, os.path.join(server, "config", "cobbledollars"), dirs_exist_ok=True)
-    if role in ROLE_MODS:
+    if role in ROLE_MODS and role != "RN":
         os.makedirs(os.path.join(server, "config"), exist_ok=True)
         for name in ("rctmod-server.toml",):
             if os.path.exists(os.path.join(server_source, "config", name)):
@@ -201,6 +203,8 @@ def prepare(server_source, work, role=""):
     # El rol U prueba el tope de la papelera con poco dinero.
     config.setdefault("trash", {})["maxCarinsPerPeriod"] = 10 if role == "U" else 150
     config["trash"]["currency"] = "carins"
+    # El rol RN prueba el Recolector del rancho con una ausencia de un minuto: diez veces más botín para que se note.
+    config.setdefault("ranch", {})["awayMultiplier"] = 10.0 if role == "RN" else 1.0
     json.dump(config, open(config_path, "w"), indent=2)
 
     client = os.path.join(work, "client")
