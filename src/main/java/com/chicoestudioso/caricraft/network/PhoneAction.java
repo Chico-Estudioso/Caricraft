@@ -233,7 +233,13 @@ public enum PhoneAction {
     /** App Lápidas: encender o apagar las lápidas de este jugador (personal). */
     GRAVES_TOGGLE,
     /** Ajustes: encender o apagar el relleno de la mano (personal). */
-    TOGGLE_REFILL;
+    TOGGLE_REFILL,
+    /** CariCamp, GPS de biomas: buscar el más cercano. arg1 = id del bioma. */
+    CAMP_GPS_FIND,
+    /** CariCamp, GPS de biomas: quitar el destino. */
+    CAMP_GPS_CLEAR,
+    /** CariCamp, GPS de biomas: que la brújula de la mano apunte al destino. */
+    CAMP_GPS_COMPASS;
 
     private static final PhoneAction[] VALUES = values();
 

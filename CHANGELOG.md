@@ -8,6 +8,12 @@
 - Usan la textura del bloque de Minecraft, más oscura en cada nivel, con un marco y tantos puntos dorados como el nivel. Se pican con la misma herramienta que el original y son más duros cuanto más nivel.
 - Pestaña propia en el modo creativo. Las recetas son datos (`data/caricraft/recipe/compressed/`).
 
+**GPS de biomas en CariCamp** (ver «GPS de biomas» en `docs/CARICAMP.md`)
+- CariCamp tiene ahora un **GPS de biomas**: eliges un bioma de la dimensión donde estás (también los de otros mods y los de cueva; ✓ = ya descubierto) y busca el más cercano hasta 4.000 bloques.
+- La búsqueda va en un hilo aparte, como `/locate biome` pero sin frenar el servidor. Al encontrarlo, la app muestra flecha y distancia.
+- **Mi brújula** convierte la brújula que llevas en la mano en una que apunta al bioma («Brújula: Jungla»).
+- Gratis por defecto; se configura en `camp.biomeGps`, `camp.biomeGpsRadius`, `camp.biomeGpsCooldownSeconds` y `camp.biomeGpsCost` (solo cobra si lo encuentra).
+
 **Reparación en el Infusor** (ver `docs/WORKSHOP.md`)
 - El Infusor de encantamientos da **Reparación** como encantamiento **especial** (★): en un objeto que la admita o en un libro, que pasa a ser un libro de Reparación.
 - Pide la mesa con las 15 estanterías y cuesta 4 veces lo normal: 18 niveles y 4 lapislázuli en un objeto limpio (hasta el tope de 30 si ya tiene encantamientos).

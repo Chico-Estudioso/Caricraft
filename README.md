@@ -49,7 +49,7 @@ Detalle y licencias: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) y [`docs/COM
 | **HUD de bloques** | Al estilo de Jade: bloque, mod, cultivos y energía de generadores, baterías, máquinas y cables; se apaga desde Ajustes | [`HUD.md`](docs/HUD.md) |
 | **Mercado y Tienda Élite** | Objetos por Carins; equipo encantado y cambio de monedas | [`MARKET.md`](docs/MARKET.md), [`ELITE_SHOP.md`](docs/ELITE_SHOP.md) |
 | **Misiones del CariPhone** | Individuales y cooperativas, ampliables por JSON | [`MISSIONS.md`](docs/MISSIONS.md) |
-| **Dúo y crónicas** | Vínculo del dúo, crónicas compartidas, campamento y viajes | [`DUO_AND_CHRONICLES.md`](docs/DUO_AND_CHRONICLES.md), [`CARICAMP.md`](docs/CARICAMP.md), [`TPDUO.md`](docs/TPDUO.md) |
+| **Dúo y crónicas** | Vínculo del dúo, crónicas compartidas, campamento, viajes y GPS de biomas | [`DUO_AND_CHRONICLES.md`](docs/DUO_AND_CHRONICLES.md), [`CARICAMP.md`](docs/CARICAMP.md), [`TPDUO.md`](docs/TPDUO.md) |
 | **CariLens y CariBox** | Álbum de fotos del dúo y cofre compartido | [`CARILENS.md`](docs/CARILENS.md), [`CARIBOX.md`](docs/CARIBOX.md) |
 | **Rutina** | Racha diaria, eventos semanales y Vitrina de medallas | [`ROUTINE.md`](docs/ROUTINE.md) |
 | **Desafío Dúo** | Noches de desafío por niveles y categorías, escuadrones, cofres, jefes y pases | [`CHALLENGE.md`](docs/CHALLENGE.md) |

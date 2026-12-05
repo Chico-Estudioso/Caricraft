@@ -48,6 +48,7 @@ public final class CaricraftCore {
     private final com.chicoestudioso.caricraft.core.cobbleverse.DuoDexService duoDex;
     private final com.chicoestudioso.caricraft.core.cobbleverse.ExpeditionService expeditions;
     private final CampService camp;
+    private final com.chicoestudioso.caricraft.core.camp.BiomeGps biomeGps;
     private final LensService lens;
     private final BoxService box;
     private final com.chicoestudioso.caricraft.core.routine.StreakService streak;
@@ -116,6 +117,7 @@ public final class CaricraftCore {
         this.challenge = new ChallengeService(config, economy, chronicle);
         this.market = new MarketService(config, economy, clock, marketCatalog);
         this.camp = new CampService(config, economy, chronicle, shop, clock);
+        this.biomeGps = new com.chicoestudioso.caricraft.core.camp.BiomeGps(config, economy, clock);
         this.lens = new LensService(config, chronicle, shop, clock);
         this.box = new BoxService(shop);
         this.streak = new com.chicoestudioso.caricraft.core.routine.StreakService(config, economy);
@@ -263,6 +265,11 @@ public final class CaricraftCore {
 
     public CampService camp() {
         return camp;
+    }
+
+    /** GPS de biomas de CariCamp. */
+    public com.chicoestudioso.caricraft.core.camp.BiomeGps biomeGps() {
+        return biomeGps;
     }
 
     public com.chicoestudioso.caricraft.core.cobbleverse.HuntService hunt() {
