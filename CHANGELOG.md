@@ -3,6 +3,9 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Arreglo de la Mini Liga: el Pokémon duplicado**
+- Al ganar un combate de la liga (o de la zona de entrenamiento), el último Pokémon que combatió se quedaba fuera: era la **copia de combate**, no el tuyo, así que la R sacaba al de verdad y la copia se quedaba siguiéndote sin poder recogerla ni pegarle. Ahora las copias se recogen solas al acabar el combate (con su animación; si no, a los pocos segundos). Solo cambia el servidor.
+
 **Caritech 6: generadores pesados y toda la energía más fuerte** (ver `docs/CARITECH.md`)
 - **Todo genera unas 8 veces más:** panel solar 128 E/t (avanzado 512), aerogenerador ~160 E/t a la altura 110 (400 arriba del todo), resonador de sculk 240 E por vibración (tope 4.800 por segundo), generador de rancho 16 E/t por Pokémon, molino 128 E/t por molinero y hornos con módulo generador 16 E por tick de combustible. Guardan bastante más (de 50.000 a 400.000 E) y empujan hasta 16.384 E/t por lado.
 - **Cables y baterías ×4** y dos niveles nuevos: cables de cobre 512, hierro 2.048, oro 8.192, diamante 32.768, **netherita 131.072** y **estelar 524.288** E/t (con sus kits). Baterías de 400.000 E a 40 millones, **de netherita (400 millones)** y **estelar (4.000 millones)**.

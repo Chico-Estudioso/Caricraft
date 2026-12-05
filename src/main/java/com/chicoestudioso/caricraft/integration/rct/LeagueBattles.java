@@ -50,12 +50,15 @@ import java.util.function.Consumer;
  * instancia propia de rctapi ({@code caricraft}): sus entrenadores y combates no se mezclan con los de RCT, así que no cuentan
  * para la progresión de COBBLEVERSE. El jugador combate con copias de su equipo bajadas al nivel máximo de la categoría (solo
  * las que pueden existir a ese nivel por su etapa evolutiva), así que sus Pokémon reales no ganan experiencia ni cambian.
+ *
+ * <p>Al acabar se recogen las copias que sigan fuera: no están en el equipo real, así que el jugador no podría recogerlas
+ * con la R y se quedarían siguiéndole como un Pokémon duplicado.</p>
  */
 final class LeagueBattles implements LeagueBackend {
     private static final String INSTANCE = "caricraft";
     private static final String PREFIX = "caricraft_league_";
 
-    private record Pending(UUID player, String trainerId, String trainerKey, Entity rival, long startedAt) {
+    private record Pending(UUID player, String trainerId, String trainerKey, Entity rival, long startedAt, List<Pokemon> copies) {
     }
 
     /** Etiqueta del marcador invisible al que se une el rival durante el combate. */
@@ -74,6 +77,9 @@ final class LeagueBattles implements LeagueBackend {
     private static final long WATCHDOG_GRACE_MS = 10_000;
     private int watchdogTicks;
     private final java.util.Set<UUID> orphans = new java.util.HashSet<>();
+    /** Copias de combate ya recogidas con animación y cuándo; si a los 3 s siguen fuera, se recogen sin animación. */
+    private static final long LEFTOVER_GRACE_MS = 3_000;
+    private final Map<Pokemon, Long> leftovers = new java.util.concurrent.ConcurrentHashMap<>();
     private final List<Consumer<Result>> listeners = new CopyOnWriteArrayList<>();
 
     @Override
@@ -100,8 +106,13 @@ final class LeagueBattles implements LeagueBackend {
                 }
             });
             net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
-                pending.values().forEach(p -> removeRival(p.rival()));
+                pending.values().forEach(p -> {
+                    removeRival(p.rival());
+                    p.copies().forEach(LeagueBattles::forceRecall);
+                });
                 pending.clear();
+                leftovers.keySet().forEach(LeagueBattles::forceRecall);
+                leftovers.clear();
             });
         }
         try {
@@ -287,7 +298,7 @@ final class LeagueBattles implements LeagueBackend {
             removeRival(rival);
             return "league_battle_failed";
         }
-        pending.put(battle, new Pending(player.getUUID(), trainerId, key, rival, System.currentTimeMillis()));
+        pending.put(battle, new Pending(player.getUUID(), trainerId, key, rival, System.currentTimeMillis(), List.copyOf(team)));
         return "";
     }
 
@@ -345,10 +356,58 @@ final class LeagueBattles implements LeagueBackend {
     }
 
     /**
+     * Recoge con animación las copias de combate que sigan fuera (el último Pokémon que combatió se queda en el campo al
+     * acabar). Se apuntan para que {@link #sweepLeftovers()} las recoja del todo si la animación no llega a hacerlo.
+     */
+    private void recallCopies(List<Pokemon> copies) {
+        long now = System.currentTimeMillis();
+        for (Pokemon copy : copies) {
+            try {
+                if (copy.getEntity() != null) {
+                    copy.tryRecallWithAnimation();
+                }
+            } catch (RuntimeException e) {
+                CaricraftMod.LOGGER.warn("Mini Liga: no se pudo recoger la copia de {} con animación", copy.getSpecies().getName(), e);
+            }
+            leftovers.put(copy, now);
+        }
+    }
+
+    /** Copias que siguen fuera pasado el margen: se recogen sin animación. Las que ya no están fuera se olvidan. */
+    private void sweepLeftovers() {
+        long now = System.currentTimeMillis();
+        leftovers.entrySet().removeIf(entry -> {
+            if (entry.getKey().getEntity() == null) {
+                return true;
+            }
+            if (now - entry.getValue() < LEFTOVER_GRACE_MS) {
+                return false;
+            }
+            forceRecall(entry.getKey());
+            return true;
+        });
+    }
+
+    /** Recoge la copia al momento, sin animación. */
+    private static void forceRecall(Pokemon copy) {
+        try {
+            if (copy.getEntity() != null) {
+                copy.recall();
+            }
+            if (copy.getEntity() != null) {
+                copy.getEntity().discard();
+            }
+        } catch (RuntimeException e) {
+            CaricraftMod.LOGGER.warn("Mini Liga: no se pudo recoger la copia de {}", copy.getSpecies().getName(), e);
+        }
+    }
+
+    /**
      * Combates que Cobblemon ya no tiene (cancelados, un error de rctapi…) sin que llegara su fin: se quita el marcador y se
      * libera el entrenador. No cuenta como resultado: el jugador puede volver a intentarlo.
      */
     private void watchdog() {
+        sweepLeftovers();
         long now = System.currentTimeMillis();
         orphans.retainAll(pending.keySet());
         for (Map.Entry<UUID, Pending> entry : List.copyOf(pending.entrySet())) {
@@ -370,6 +429,7 @@ final class LeagueBattles implements LeagueBackend {
                 CaricraftMod.LOGGER.info("Mini Liga: combate {} contra {} terminado sin aviso; se recoge", entry.getKey(), p.trainerId());
                 api.getTrainerRegistry().unregisterById(p.trainerKey());
                 removeRival(p.rival());
+                recallCopies(p.copies());
             }
         }
     }
@@ -392,7 +452,10 @@ final class LeagueBattles implements LeagueBackend {
             }
         }
         api.getTrainerRegistry().unregisterById(p.trainerKey());
-        server.execute(() -> removeRival(p.rival()));
+        server.execute(() -> {
+            removeRival(p.rival());
+            recallCopies(p.copies());
+        });
         Result result = new Result(p.player(), p.trainerId(), won && !state.isEndForced(), won ? survivors : 0, state.isEndForced());
         server.execute(() -> listeners.forEach(l -> l.accept(result)));
     }

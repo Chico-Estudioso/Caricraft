@@ -105,6 +105,8 @@ Todos empiezan en Bronce.
 **Tu equipo.**
 - Combates con **copias** de tu equipo **bajadas al nivel máximo** de la categoría y curadas. Tus Pokémon reales no
   ganan experiencia, no suben de nivel y no se debilitan.
+- Al acabar el combate, las copias que sigan fuera **se recogen solas**: la que gana el combate no se queda en el campo
+  duplicando a tu Pokémon.
 - Solo valen las etapas evolutivas que **existen a ese nivel**:
   - Charmeleon (evoluciona al 16) vale en Bronce.
   - Charizard (evoluciona al 36) no vale ni en Bronce ni en Plata.
