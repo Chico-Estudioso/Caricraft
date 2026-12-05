@@ -4592,6 +4592,14 @@ public final class QaAutomation implements ClientModInitializer {
 
     private static final String[] LG_BEFORE = {""};
 
+    /** Pokémon del jugador que hay fuera cerca (las copias de la liga deben recogerse al acabar el combate). */
+    private static String ownedPokemonOut() {
+        var mc = Minecraft.getInstance();
+        var mine = mc.level.getEntitiesOfClass(com.cobblemon.mod.common.entity.pokemon.PokemonEntity.class,
+                mc.player.getBoundingBox().inflate(48), e -> mc.player.getUUID().equals(e.getOwnerUUID()));
+        return mine.size() + " " + mine.stream().map(e -> e.getPokemon().getSpecies().getName()).toList();
+    }
+
     private void scriptLeague() {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> QaAutoBattle.tick());
         then(0, () -> {
@@ -4633,8 +4641,9 @@ public final class QaAutomation implements ClientModInitializer {
         then(80, () -> { });
         shot("lg02_combate");
         when(() -> QaAutoBattle.seenBattle && !QaAutoBattle.inBattle() || QaAutoBattle.turns > 300, () -> log("LG combate terminado tras "
-                + QaAutoBattle.turns + " turnos"));
+                + QaAutoBattle.turns + " turnos; míos fuera: " + ownedPokemonOut()));
         then(60, () -> {
+            log("LG míos fuera 3 s después: " + ownedPokemonOut());
             logRecentNotices(2);
             String after = partyLevels();
             log("LG equipo real después: " + after + (after.equals(LG_BEFORE[0]) ? " (igual)" : " (CAMBIÓ)"));
