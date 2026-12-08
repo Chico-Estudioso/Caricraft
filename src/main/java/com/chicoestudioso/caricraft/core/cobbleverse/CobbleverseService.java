@@ -91,7 +91,22 @@ public final class CobbleverseService {
     }
 
     public int maxSalesPerDay() {
-        return config.cobbleverse.maxSalesPerDay;
+        return maxSalesPerDay(0);
+    }
+
+    /** Ventas al día con la mejora «Más ventas» del CobbleCentro a ese nivel (0 = sin mejora; 3 = el máximo, 30 por defecto). */
+    public int maxSalesPerDay(int upgrade) {
+        int base = config.cobbleverse.maxSalesPerDay;
+        int[] levels = config.cobbleverse.salesPerDayUpgrades;
+        if (upgrade <= 0 || levels == null || levels.length == 0) {
+            return base;
+        }
+        return Math.max(base, levels[Math.min(upgrade, levels.length) - 1]);
+    }
+
+    /** Ventas que aún puede hacer hoy. */
+    public int salesLeft(PlayerProfile profile, long day, int upgrade) {
+        return Math.max(0, maxSalesPerDay(upgrade) - salesToday(profile, day));
     }
 
     /** Comprueba una compra con el saldo de CobbleDollars del jugador. */
@@ -115,8 +130,12 @@ public final class CobbleverseService {
     }
 
     public ActionResult canSell(PlayerProfile profile, long day) {
-        if (salesToday(profile, day) >= maxSalesPerDay()) {
-            return ActionResult.fail("cv_sell_limit", maxSalesPerDay());
+        return canSell(profile, day, 0);
+    }
+
+    public ActionResult canSell(PlayerProfile profile, long day, int upgrade) {
+        if (salesToday(profile, day) >= maxSalesPerDay(upgrade)) {
+            return ActionResult.fail("cv_sell_limit", maxSalesPerDay(upgrade));
         }
         return ActionResult.ok("ok");
     }
@@ -127,7 +146,12 @@ public final class CobbleverseService {
     }
 
     public long sellPrice(PokemonPricing.PokemonInfo info) {
-        return PokemonPricing.sellPrice(info, config.cobbleverse.sellPriceMultiplier);
+        return PokemonPricing.sellPrice(info, pricing());
+    }
+
+    public PokemonPricing.Settings pricing() {
+        return new PokemonPricing.Settings(config.cobbleverse.sellMaxPrice, config.cobbleverse.sellEvMinTotal,
+                config.cobbleverse.sellPriceMultiplier);
     }
 
     /** Clave del motivo por el que no se puede vender, o {@code null}. */

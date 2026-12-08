@@ -87,6 +87,13 @@ public class CobbleCentroScreen extends Screen {
     /** Pokémon tocado una vez para vender (hay que confirmar). */
     String sellArmed;
     long sellArmedAt;
+    /** Vender: mirando el PC (si no, el equipo) y la caja del PC que se mira. Se recuerdan al volver. */
+    static boolean sellPc;
+    static int pcBox;
+    /** Última caja que se ha pedido al servidor (-1 = equipo; MIN_VALUE = nada todavía). */
+    private int sentBox = Integer.MIN_VALUE;
+    /** Marcas que acaba de tocar el jugador, mientras llega el snapshot que las confirma (uuid → marcado y cuándo). */
+    private final java.util.Map<String, long[]> pendingMarks = new java.util.HashMap<>();
     private long seenWonderTime = -1;
     private long revealStart;
     private boolean waitingWonder;
@@ -196,7 +203,44 @@ public class CobbleCentroScreen extends Screen {
         if (tab != target) {
             tab = target;
             scroll = 0;
+            if (target != Tab.SELL) {
+                showBox(-1);
+            }
         }
+    }
+
+    /** Dice al servidor qué caja del PC enseñar en Vender (-1 = ninguna). Solo si ha cambiado. */
+    private void showBox(int box) {
+        if (sentBox == box || box < 0 && sentBox == Integer.MIN_VALUE) {
+            return;
+        }
+        if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.CV_PC_BOX, String.valueOf(box), ""));
+            sentBox = box;
+        }
+    }
+
+    /** Marca o desmarca para vender (sin el freno de los dobles clics: se marcan muchos seguidos). */
+    private void toggleMark(SellView mon, boolean marked) {
+        if (ClientPlayNetworking.canSend(PhoneActionPayload.TYPE)) {
+            ClientPlayNetworking.send(new PhoneActionPayload(PhoneAction.CV_SELL_MARK, mon.uuid(), ""));
+            pendingMarks.put(mon.uuid(), new long[]{marked ? 0 : 1, System.currentTimeMillis()});
+        }
+    }
+
+    /** Si está marcado, contando lo que el jugador acaba de tocar y aún no ha confirmado el servidor. */
+    private boolean marked(CobbleverseView cv, String uuid) {
+        boolean server = cv.marked() != null && cv.marked().contains(uuid);
+        long[] pending = pendingMarks.get(uuid);
+        if (pending == null) {
+            return server;
+        }
+        boolean wanted = pending[0] == 1;
+        if (wanted == server || System.currentTimeMillis() - pending[1] > 1500) {
+            pendingMarks.remove(uuid);
+            return server;
+        }
+        return wanted;
     }
 
     // ---------------------------------------------------------------- dibujo
@@ -648,12 +692,17 @@ public class CobbleCentroScreen extends Screen {
 
     private int partyGrid(CobbleverseView cv, int x, int y, int w, float partialTick, String prefix, java.util.function.Predicate<SellView> selected,
                           CardAction extra, int extraHeight, java.util.function.Consumer<SellView> onClick) {
-        PhoneTheme t = THEME;
-        List<SellView> party = cv.party();
-        if (party.isEmpty()) {
-            return ui.wrapped(Component.translatable("caricraft.cc.team_empty"), x, y, w, t.textDim()) + 6;
+        if (cv.party().isEmpty()) {
+            return ui.wrapped(Component.translatable("caricraft.cc.team_empty"), x, y, w, THEME.textDim()) + 6;
         }
-        int columns = w >= 330 ? 3 : 2;
+        return monGrid(cv.party(), w >= 330 ? 3 : 2, x, y, w, partialTick, prefix, selected, extra, extraHeight, onClick);
+    }
+
+    /** Rejilla de Pokémon con su modelo 3D, nombre, nivel e IV (y EV en Vender). */
+    private int monGrid(List<SellView> party, int columns, int x, int y, int w, float partialTick, String prefix,
+                        java.util.function.Predicate<SellView> selected, CardAction extra, int extraHeight,
+                        java.util.function.Consumer<SellView> onClick) {
+        PhoneTheme t = THEME;
         int cardW = (w - (columns - 1) * 8) / columns;
         int stage = 54;
         int cardH = stage + 30 + extraHeight;
@@ -678,8 +727,9 @@ public class CobbleCentroScreen extends Screen {
                 name = Component.literal("★ ").append(name);
             }
             ui.textClipped(name.copy().withStyle(ChatFormatting.BOLD), cx + 6, cy + stage + 8, cardW - 12, mon.shiny() ? SHINY : t.text());
-            ui.textClipped(Component.translatable("caricraft.phone.cv.mon_detail", mon.level(), mon.ivTotal()), cx + 6, cy + stage + 19,
-                    cardW - 12, t.textDim());
+            Component detail = prefix.startsWith("sell") ? Component.translatable("caricraft.cc.sell_detail", mon.level(), mon.ivTotal(), mon.evTotal())
+                    : Component.translatable("caricraft.phone.cv.mon_detail", mon.level(), mon.ivTotal());
+            ui.textClipped(detail, cx + 6, cy + stage + 19, cardW - 12, t.textDim());
             extra.draw(mon, cx, cy + stage + 30, cardW, extraHeight);
             if (onClick != null) {
                 ui.hit(cx, cy, cx + cardW, cy + stage + 28, () -> onClick.accept(mon));
@@ -699,38 +749,104 @@ public class CobbleCentroScreen extends Screen {
         if (!cv.sellEnabled()) {
             return y - top + ui.wrapped(Component.translatable("caricraft.cc.sell_closed"), x, y, w, t.textDim());
         }
-        boolean limit = cv.salesToday() >= cv.maxSales();
-        y += partyGrid(cv, x, y, w, partialTick, "sell:", mon -> false, (mon, cx, cy, cw, ch) -> {
-            boolean armed = mon.uuid().equals(sellArmed) && System.currentTimeMillis() - sellArmedAt < 3000;
-            Component label;
-            Style style;
-            Runnable action;
-            if (mon.blocked() != null) {
-                label = Component.translatable("caricraft.phone.cv.blocked." + mon.blocked());
-                style = Style.DISABLED;
-                action = () -> { };
-            } else if (limit || !cv.cobbleDollarsInstalled()) {
-                label = Component.literal(money(mon.price()));
-                style = Style.DISABLED;
-                action = () -> { };
-            } else if (armed) {
-                label = Component.translatable("caricraft.cc.sell_confirm", money(mon.price()));
-                style = Style.DANGER;
-                action = () -> {
+        int left = Math.max(0, cv.maxSales() - cv.salesToday());
+        List<String> marked = cv.marked() == null ? List.of() : cv.marked();
+        boolean canSell = cv.cobbleDollarsInstalled();
+
+        // Equipo o PC
+        Component teamTab = Component.translatable("caricraft.cc.sell_team");
+        Component pcTab = Component.translatable("caricraft.cc.sell_pc");
+        int tw = Math.max(ui.buttonWidth(teamTab), ui.buttonWidth(pcTab)) + 8;
+        int tx = x + (w - tw * 2 - 6) / 2;
+        ui.button(tx, y, tw, 16, teamTab, sellPc ? Style.SECONDARY : Style.PRIMARY, () -> sellPc = false);
+        ui.button(tx + tw + 6, y, tw, 16, pcTab, sellPc ? Style.PRIMARY : Style.SECONDARY, () -> sellPc = true);
+        y += 22;
+
+        // Resumen de lo marcado y, debajo, los botones de vender y quitar marcas
+        Component summary = marked.isEmpty()
+                ? Component.translatable(left > 0 ? "caricraft.cc.sell_mark_help" : "caricraft.cc.sell_no_left", left)
+                : Component.translatable("caricraft.cc.sell_marked", marked.size(), left);
+        int textH = ui.wrappedHeight(summary, w - 16);
+        int barH = textH + 12 + (marked.isEmpty() ? 0 : 22);
+        ui.round(x, y, x + w, y + barH, marked.isEmpty() ? t.card() : PhoneTheme.mix(t.accent(), t.card(), 0.7f));
+        ui.wrapped(summary, x + 8, y + 6, w - 16, marked.isEmpty() ? t.textDim() : t.text());
+        if (!marked.isEmpty()) {
+            boolean armed = "*".equals(sellArmed) && System.currentTimeMillis() - sellArmedAt < 3000;
+            Component sellLabel = armed ? Component.translatable("caricraft.cc.sell_marked_confirm", marked.size(), money(cv.markedTotal()))
+                    : Component.translatable("caricraft.cc.sell_marked_button", marked.size(), money(cv.markedTotal()));
+            Component clearLabel = Component.translatable("caricraft.cc.sell_clear");
+            int clearW = ui.buttonWidth(clearLabel) + 6;
+            int sellW = Math.min(w - clearW - 18, Math.max(110, ui.buttonWidth(sellLabel)));
+            int by = y + textH + 10;
+            ui.button(x + w - sellW - 6, by, sellW, 16, sellLabel, !canSell ? Style.DISABLED : armed ? Style.DANGER : Style.GOOD, () -> {
+                if (!canSell) {
+                    return;
+                }
+                if ("*".equals(sellArmed) && System.currentTimeMillis() - sellArmedAt < 3000) {
                     sellArmed = null;
-                    send(PhoneAction.CV_SELL, mon.uuid());
-                };
-            } else {
-                label = Component.translatable("caricraft.cc.sell_for", money(mon.price()));
-                style = Style.SECONDARY;
-                action = () -> {
-                    sellArmed = mon.uuid();
+                    send(PhoneAction.CV_SELL_MARKED, "");
+                } else {
+                    sellArmed = "*";
                     sellArmedAt = System.currentTimeMillis();
-                };
+                }
+            });
+            ui.button(x + 6, by, clearW, 16, clearLabel, Style.SECONDARY, () -> {
+                pendingMarks.clear();
+                send(PhoneAction.CV_SELL_CLEAR, "");
+            });
+        }
+        y += barH + 8;
+
+        CardAction priceTag = (mon, cx, cy, cw, ch) -> {
+            if (mon.blocked() != null) {
+                ui.textFit(Component.translatable("caricraft.phone.cv.blocked." + mon.blocked()), cx + cw / 2, cy + 3, cw - 8, t.bad());
+                return;
             }
-            ui.button(cx + 4, cy, cw - 8, 15, label, style, action);
-        }, 20, null);
-        y += ui.wrapped(Component.translatable("caricraft.phone.cv.sell_help"), x, y, w, t.textDim());
+            boolean on = marked(cv, mon.uuid());
+            Component label = on ? Component.translatable("caricraft.cc.sell_tag_marked", money(mon.price())) : Component.literal(money(mon.price()));
+            ui.button(cx + 4, cy, cw - 8, 15, label, on ? Style.GOOD : left > 0 && canSell ? Style.SECONDARY : Style.DISABLED,
+                    () -> toggleMark(mon, on));
+        };
+        java.util.function.Consumer<SellView> onClick = mon -> {
+            if (mon.blocked() == null) {
+                toggleMark(mon, marked(cv, mon.uuid()));
+            }
+        };
+        if (sellPc) {
+            showBox(pcBox);
+            PhoneSnapshot.PcView pc = cv.pc();
+            if (pc == null || pc.boxes() > 0 && pc.box() != Math.min(pcBox, pc.boxes() - 1)) {
+                y += ui.wrapped(Component.translatable("caricraft.cc.sell_pc_loading"), x, y, w, t.textDim()) + 6;
+            } else if (pc.boxes() == 0) {
+                y += ui.wrapped(Component.translatable("caricraft.cc.sell_pc_none"), x, y, w, t.textDim()) + 6;
+            } else {
+                pcBox = Math.min(pcBox, pc.boxes() - 1);
+                Component boxName = Component.translatable("caricraft.cc.sell_pc_box", pc.box() + 1, pc.boxes());
+                int navW = 24;
+                ui.button(x, y, navW, 16, Component.literal("◀"), pc.box() > 0 ? Style.SECONDARY : Style.DISABLED, () -> {
+                    if (pcBox > 0) {
+                        pcBox--;
+                    }
+                });
+                ui.button(x + w - navW, y, navW, 16, Component.literal("▶"), pc.box() < pc.boxes() - 1 ? Style.SECONDARY : Style.DISABLED, () -> {
+                    if (pcBox < pc.boxes() - 1) {
+                        pcBox++;
+                    }
+                });
+                ui.textFit(boxName.copy().withStyle(ChatFormatting.BOLD), x + w / 2, y + 4, w - navW * 2 - 12, t.text());
+                y += 22;
+                if (pc.mons().isEmpty()) {
+                    y += ui.wrapped(Component.translatable("caricraft.cc.sell_pc_empty"), x, y, w, t.textDim()) + 6;
+                } else {
+                    int columns = Math.max(2, Math.min(6, (w + 8) / 112));
+                    y += monGrid(pc.mons(), columns, x, y, w, partialTick, "sellpc:", mon -> marked(cv, mon.uuid()), priceTag, 20, onClick);
+                }
+            }
+        } else {
+            showBox(-1);
+            y += partyGrid(cv, x, y, w, partialTick, "sell:", mon -> marked(cv, mon.uuid()), priceTag, 20, onClick);
+        }
+        y += ui.wrapped(Component.translatable("caricraft.cc.sell_price_help"), x, y, w, t.textDim());
         return y - top;
     }
 

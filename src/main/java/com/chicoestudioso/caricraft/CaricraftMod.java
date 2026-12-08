@@ -39,6 +39,7 @@ public final class CaricraftMod implements ModInitializer {
         com.chicoestudioso.caricraft.server.graves.PlayerGraves.register();
         ServerEvents.register();
         com.chicoestudioso.caricraft.server.company.CompanyManager.register();
+        com.chicoestudioso.caricraft.server.cobbleverse.SellDesk.register();
         CaricraftCommands.register();
         CobblemonCompat.init();
         com.chicoestudioso.caricraft.server.quests.QuestStatsMirror.register();

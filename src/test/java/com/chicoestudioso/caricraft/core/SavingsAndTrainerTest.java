@@ -153,6 +153,12 @@ class SavingsAndTrainerTest {
         assertTrue(g.core.shop().buy(g.state, g.alice, AppCatalog.CC_HEAL).success());
         assertFalse(g.core.shop().buy(g.state, g.alice, AppCatalog.CC_HEAL).success(), "dos niveles como mucho");
         assertEquals(2, party.upgradeLevel(AppCatalog.CC_HEAL));
+        g.give(g.alice, 1_500);
+        for (int level = 1; level <= 3; level++) {
+            assertTrue(g.core.shop().buy(g.state, g.alice, AppCatalog.CC_SALES).success(), "nivel " + level + " de «Más ventas»");
+        }
+        assertFalse(g.core.shop().buy(g.state, g.alice, AppCatalog.CC_SALES).success(), "tres niveles como mucho");
+        assertEquals(30, g.core.cobbleverse().maxSalesPerDay(party.upgradeLevel(AppCatalog.CC_SALES)));
         CobbleverseService cv = g.core.cobbleverse();
         assertEquals(15, cv.healCooldownMinutes(0));
         assertEquals(10, cv.healCooldownMinutes(1));

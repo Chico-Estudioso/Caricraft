@@ -42,13 +42,18 @@ public final class CobbleverseManager {
         return mod.core().cobbleverse().enabled() && CobblemonCompat.backend() != null;
     }
 
-    private static PlayerProfile profile(CaricraftServer mod, ServerPlayer player) {
+    static PlayerProfile profile(CaricraftServer mod, ServerPlayer player) {
         return mod.core().onPlayerJoin(player.getUUID(), player.getGameProfile().getName());
     }
 
     // ------------------------------------------------------------------ teléfono
 
     public static PhoneSnapshot.CobbleverseView view(CaricraftServer mod, ServerPlayer player) {
+        return view(mod, player, false);
+    }
+
+    /** @param centro con el CobbleCentro abierto: añade la caja del PC que se está mirando en Vender. */
+    public static PhoneSnapshot.CobbleverseView view(CaricraftServer mod, ServerPlayer player, boolean centro) {
         if (!active(mod)) {
             return null;
         }
@@ -71,19 +76,25 @@ public final class CobbleverseManager {
             }
         }
         List<PhoneSnapshot.SellView> party = new ArrayList<>();
+        PhoneSnapshot.PcView pc = null;
+        SellDesk.Marks marks = new SellDesk.Marks(List.of(), 0);
         if (config.sellPokemon || config.wonderTrade || mod.core().luck().upgradesEnabled()) {
             PokemonBackend backend = CobblemonCompat.backend();
             List<PokemonBackend.PartyMon> mons = backend.party(player);
             boolean inBattle = backend.inBattle(player);
             for (PokemonBackend.PartyMon mon : mons) {
-                party.add(new PhoneSnapshot.SellView(mon.uuid().toString(), mon.species(), mon.nickname(), mon.level(),
-                        mon.info().shiny(), mon.info().ivTotal(), config.sellPokemon ? service.sellPrice(mon.info()) : 0,
-                        service.sellBlocked(mon.info(), mons.size() <= 1, inBattle), mon.aspects()));
+                party.add(SellDesk.sellView(service, mon, service.sellBlocked(mon.info(), mons.size() <= 1, inBattle)));
+            }
+            if (config.sellPokemon) {
+                pc = centro ? safe("pc", () -> SellDesk.pcView(mod, player, inBattle)) : null;
+                SellDesk.Marks found = safe("marks", () -> SellDesk.marks(mod, player, mons));
+                marks = found == null ? marks : found;
             }
         }
+        int salesUpgrade = SellDesk.salesUpgrade(mod, player);
         return new PhoneSnapshot.CobbleverseView(CobbleDollarsBridge.available(), balance.orElse(-1),
                 config.mysteryGift, service.giftAvailable(profile, day), service.nextDayAt(),
-                config.shop, offers, config.sellPokemon, party, service.salesToday(profile, day), service.maxSalesPerDay(),
+                config.shop, offers, config.sellPokemon, party, service.salesToday(profile, day), service.maxSalesPerDay(salesUpgrade),
                 config.wonderTrade, service.wondersLeft(profile, day), config.wonderTradesPerDay,
                 config.wonderFromPlayers ? WonderTradeData.get(mod.server()).entries().size() : -1, LAST_WONDER.get(player.getUUID()),
                 LuckManager.view(mod, player, profile, day), service.giftsLeft(profile, day), service.giftsPerDay(),
@@ -96,7 +107,8 @@ public final class CobbleverseManager {
                 config.levelCapSpawns && com.chicoestudioso.caricraft.integration.rct.RctBridge.available(), config.legendaryMinLevelCap,
                 safe("trainer", () -> DuoPokemonManager.trainerView(mod, player, profile)),
                 safe("banner", () -> BannerManager.view(mod, player, profile, day)),
-                safe("league", () -> LeagueManager.view(mod, player, profile)));
+                safe("league", () -> LeagueManager.view(mod, player, profile)),
+                pc, marks.ids(), marks.total());
     }
 
     private static final java.util.Set<String> FAILED_VIEWS = new java.util.HashSet<>();
@@ -354,7 +366,7 @@ public final class CobbleverseManager {
         }
         PlayerProfile profile = profile(mod, player);
         long day = service.day();
-        ActionResult check = service.canSell(profile, day);
+        ActionResult check = service.canSell(profile, day, SellDesk.salesUpgrade(mod, player));
         if (!check.success()) {
             return check;
         }
@@ -368,6 +380,7 @@ public final class CobbleverseManager {
             return ActionResult.fail("cv_no_cobbledollars");
         }
         service.recordSale(profile, day);
+        SellDesk.cart(player).unmark(pokemonId);
         Party party = mod.core().partyOf(player.getUUID());
         if (party != null) {
             party.incrementStat("pokemon_sold", 1);

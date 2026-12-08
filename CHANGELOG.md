@@ -1,7 +1,15 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 40**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**CobbleCentro: vender desde el PC y precio por nivel, IV y EV** (ver «Vender Pokémon por CobbleDollars» en `docs/COBBLEVERSE.md`)
+- La pestaña **Vender** tiene dos vistas, **Equipo** y **PC**, con las cajas del PC una a una. Se tocan los Pokémon para **marcarlos** (en el equipo y en varias cajas) y se venden todos juntos con «Vender N · ₽X» (dos toques para confirmar). Arriba se ve cuántos hay marcados y cuánto se cobra.
+- **Precio nuevo:** nivel, IV y EV cuentan un tercio cada uno sobre `sellMaxPrice` (₽5.000 por un común de nivel 100 con todo al máximo), por la rareza de la especie y por variocolor. Un nivel 100 sin IV ni EV vale un tercio (₽1.670). **Los EV solo cuentan si suman más de 200**, así que uno recién capturado se vende por su nivel y sus IV.
+- Las tarjetas enseñan nivel, IV y EV.
+- No se pueden vender los Pokémon que están en un pasto. Al vender, primero salen los del PC y siempre queda uno en el equipo.
+- **Mejora nueva «Más ventas»** (Taller del CobbleCentro y Tienda, 500 Carins por nivel): 15, 20 y **30** Pokémon vendidos al día.
+- Claves nuevas en `cobbleverse`: `salesPerDayUpgrades`, `sellMaxPrice` y `sellEvMinTotal`. Las demás no cambian.
 
 **Compañía: los candidatos contestan por día de Minecraft** (ver «Cómo responde» en `docs/COMPANY.md`)
 - El límite de **6 mensajes** por candidato del tablón «Buscan aldea» se reinicia con **cada amanecer del mundo** (también al dormir), no con el día real. Así se puede subir el interés hasta 100 y que se mude en una misma partida.

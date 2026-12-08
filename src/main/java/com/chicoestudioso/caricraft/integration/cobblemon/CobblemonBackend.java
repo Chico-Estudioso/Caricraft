@@ -52,12 +52,64 @@ final class CobblemonBackend implements PokemonBackend {
         String species = pokemon.getSpecies().getResourceIdentifier().toString();
         String nickname = pokemon.getNickname() == null ? "" : pokemon.getNickname().getString();
         List<Integer> evs = new ArrayList<>();
+        int evTotal = 0;
         for (Stats stat : IV_STATS) {
-            evs.add(pokemon.getEvs().getOrDefault(stat));
+            int ev = pokemon.getEvs().getOrDefault(stat);
+            evs.add(ev);
+            evTotal += ev;
         }
         return new PartyMon(slot, pokemon.getUuid(), species, nickname, pokemon.getLevel(), pokemon.isFainted(),
-                new PokemonPricing.PokemonInfo(species, pokemon.getLevel(), pokemon.getSpecies().getCatchRate(), ivTotal,
-                        pokemon.getShiny(), legendary), List.copyOf(pokemon.getAspects()), types(pokemon), List.copyOf(evs));
+                new PokemonPricing.PokemonInfo(species, pokemon.getLevel(), pokemon.getSpecies().getCatchRate(), ivTotal, evTotal,
+                        pokemon.getShiny(), legendary), List.copyOf(pokemon.getAspects()), types(pokemon), List.copyOf(evs),
+                pokemon.getTetheringId() != null);
+    }
+
+    private static com.cobblemon.mod.common.api.storage.pc.PCStore pc(ServerPlayer player) {
+        return Cobblemon.INSTANCE.getStorage().getPC(player);
+    }
+
+    @Override
+    public int pcBoxCount(ServerPlayer player) {
+        return pc(player).getBoxes().size();
+    }
+
+    @Override
+    public List<PartyMon> pcBox(ServerPlayer player, int box) {
+        List<com.cobblemon.mod.common.api.storage.pc.PCBox> boxes = pc(player).getBoxes();
+        if (box < 0 || box >= boxes.size()) {
+            return List.of();
+        }
+        List<PartyMon> result = new ArrayList<>();
+        for (java.util.Map.Entry<Integer, Pokemon> entry : new java.util.TreeMap<>(boxes.get(box).getNonEmptySlots()).entrySet()) {
+            result.add(describe(entry.getValue(), entry.getKey()));
+        }
+        return result;
+    }
+
+    @Override
+    public Optional<PartyMon> pcMon(ServerPlayer player, UUID uuid) {
+        Pokemon pokemon = pc(player).get(uuid);
+        return pokemon == null ? Optional.empty() : Optional.of(describe(pokemon, -1));
+    }
+
+    @Override
+    public Optional<Object> takeFromPc(ServerPlayer player, UUID uuid) {
+        com.cobblemon.mod.common.api.storage.pc.PCStore pc = pc(player);
+        Pokemon pokemon = pc.get(uuid);
+        if (pokemon == null || pokemon.getTetheringId() != null) {
+            return Optional.empty();
+        }
+        if (pokemon.getEntity() != null) {
+            pokemon.getEntity().discard();
+        }
+        return pc.remove(pokemon) ? Optional.of(pokemon) : Optional.empty();
+    }
+
+    @Override
+    public void restoreToPc(ServerPlayer player, Object taken) {
+        if (taken instanceof Pokemon pokemon) {
+            pc(player).add(pokemon);
+        }
     }
 
     /** Tipos en minúsculas ({@code fire}, {@code water}…). */

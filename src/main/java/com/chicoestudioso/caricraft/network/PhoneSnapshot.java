@@ -746,7 +746,17 @@ public record PhoneSnapshot(
                                   int wondersPerDay, int wonderPool, WonderView lastWonder, LuckView luck, int giftsLeft,
                                   int giftsPerDay, HealView heal, HuntView hunt, ExpeditionView expedition, DexView dex,
                                   List<ShinyAlertView> shinyAlerts, boolean shinyCompass, int levelCap, boolean levelCapSpawns,
-                                  int legendaryMinLevelCap, TrainerView trainer, BannerView banner, LeagueView league) {
+                                  int legendaryMinLevelCap, TrainerView trainer, BannerView banner, LeagueView league, PcView pc,
+                                  List<String> marked, long markedTotal) {
+    }
+
+    /**
+     * Caja del PC que se está mirando en la pestaña Vender del CobbleCentro.
+     *
+     * @param box   índice de la caja (desde 0)
+     * @param boxes cajas que tiene el PC
+     */
+    public record PcView(int box, int boxes, List<SellView> mons) {
     }
 
     /**
@@ -943,7 +953,7 @@ public record PhoneSnapshot(
 
     /** Pokémon del equipo que se puede vender. {@code blocked} es el motivo si no se puede, o {@code null}. */
     public record SellView(String uuid, String species, String nickname, int level, boolean shiny, int ivTotal, long price,
-                           String blocked, List<String> aspects) {
+                           String blocked, List<String> aspects, int evTotal) {
     }
 
     /** Botín protegido por un escuadrón: dónde está, cuántos guardias quedan y si ya se puede abrir. */

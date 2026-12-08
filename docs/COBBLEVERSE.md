@@ -13,7 +13,7 @@ La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) 
 - **Caza del día**, **Pokédex dúo** y **Expediciones:** ver «Para el dúo», más abajo.
 - **Tienda:** las ofertas del día con el Pokémon en 3D (si es variocolor, con sus colores) o el objeto en grande. Las ofertas de «Pokémon misterioso» van rotando entre las especies posibles.
 - **Prodigioso:** intercambio prodigioso diario (ver abajo).
-- **Vender:** el equipo en tarjetas con su modelo y el precio. Hay que tocar dos veces para confirmar.
+- **Vender:** el equipo o las cajas del **PC** en tarjetas con su modelo, nivel, IV, EV y precio. Se marcan los que quieras y se venden todos juntos (ver «Vender Pokémon por CobbleDollars»).
 
   ![CobbleCentro: vender](img/cobblecentro_vender.png)
 - Los modelos giran al pasar el ratón por encima. Sin Cobblemon en el cliente se ve una Poké Ball en su lugar.
@@ -292,26 +292,42 @@ Cada día salen **6 ofertas** de un catálogo de 24. Son las mismas para todos y
 - Se cobra antes de entregar. Si la entrega falla, se devuelve el dinero.
 
 ## Vender Pokémon por CobbleDollars
-- Lista del **equipo** con lo que se paga por cada uno. Hay que tocar **dos veces** para confirmar (el Pokémon se va para siempre).
-- **Precio:** `(150 + 30 × nivel) × rareza × IV × variocolor × legendario × sellPriceMultiplier`, redondeado a decenas.
+- La pestaña **Vender** del CobbleCentro tiene dos vistas: **Equipo** y **PC**.
+  - En **PC** se ven las cajas una a una (◀ Caja 3 de 30 ▶). El servidor solo manda la caja que estás mirando.
+  - **Toca un Pokémon para marcarlo** (o desmarcarlo). Se puede marcar en el equipo y en varias cajas a la vez; la barra de arriba dice cuántos hay marcados y cuánto vas a cobrar.
+  - **«Vender N · ₽X»** vende todos los marcados de golpe. Hay que tocar **dos veces** para confirmar (los Pokémon se van para siempre). «Quitar marcas» las borra todas.
+  - No deja marcar más de los que aún puedes vender hoy.
+  - Las marcas se olvidan al desconectarte.
+- **Precio:** nivel, IV y EV cuentan **un tercio cada uno**:
+
+  `sellMaxPrice × (nivel/100 + IV/186 + EV/510) / 3 × rareza × variocolor × legendario × sellPriceMultiplier`, redondeado a decenas.
+  - `sellMaxPrice` (5.000) es lo que vale un Pokémon común de nivel 100 con 6 IV perfectos y 510 EV.
+  - **Los EV solo cuentan si suman más de 200** (`sellEvMinTotal`). Con 200 o menos, esa parte vale 0. Así, uno recién capturado vale por su nivel y sus IV, y los EV que se ganan sin querer al combatir no inflan el precio.
   - Rareza: de ×1 (ratio de captura 255) a ×4 (ratio 3).
-  - IV: de ×0,5 a ×1,5 según los IV totales.
   - Variocolor: ×10.
   - Legendario: ×5 (solo si se permite venderlos).
-- **Ejemplos:**
+- **Ejemplos** (con la configuración de serie):
 
-| Pokémon | Precio |
-|---|---|
-| Pidgey nv. 20 con IV medios | ₽750 |
-| Gible nv. 31 variocolor | ≈ ₽58.000 |
-| Eevee nv. 15 variocolor con 6 IV perfectos | ₽31.240 (muy por debajo de su precio en tienda: no hay forma de sacar dinero comprando y vendiendo) |
+| Pokémon | Nivel | IV | EV | Precio |
+|---|---|---|---|---|
+| Pidgey recién capturado | 10 | 93 (medios) | 0 | ₽1.000 |
+| Pidgey | 20 | 93 | 0 | ₽1.170 |
+| Pidgey | 100 | 0 | 0 | ₽1.670 (un tercio) |
+| Pidgey | 100 | 186 (perfectos) | 0 | ₽3.330 (dos tercios) |
+| Pidgey | 100 | 186 | 510 | ₽5.000 (el máximo) |
+| Pidgey | 50 | 93 | 200 | ₽1.670 (los EV aún no cuentan) |
+| Pidgey | 50 | 93 | 252 | ₽2.490 |
+| Gible (ratio 45: ×3,47) | 20 | 93 | 0 | ₽4.050 |
+| Gible variocolor | 31 | 93 | 0 | ≈ ₽46.850 |
+| Eevee variocolor (ratio 45) con 6 IV perfectos | 15 | 186 | 0 | ≈ ₽66.520 (muy por debajo de su precio en tienda: no hay forma de sacar dinero comprando y vendiendo) |
 
 - **No se puede vender:**
   - Legendarios, singulares ni ultraentes (`sellLegendaries`, desactivado).
-  - El último Pokémon del equipo.
+  - El último Pokémon del equipo (al vender, primero salen los del PC y siempre queda uno en el equipo).
+  - Los que están en un **pasto** (sácalos antes).
   - Nada en mitad de un combate.
-  - Más de `maxSalesPerDay` (10) al día.
-- El servidor vuelve a comprobarlo todo y calcula el precio con sus propios datos. Si no se pudiera pagar, el Pokémon vuelve al equipo.
+  - Más de `maxSalesPerDay` (10) al día, o más con la mejora **Más ventas** (15, 20 y 30; ver «Taller»).
+- El servidor vuelve a comprobarlo todo al vender, uno por uno, y calcula el precio con sus propios datos. Si uno ya no está o no se puede vender, se salta y se sigue con los demás. Si no se pudiera pagar, el Pokémon vuelve a donde estaba (equipo o PC).
 
 ## Para el dúo
 Todo lo decide el servidor: qué captura cuenta, cuánto se paga y cuándo vuelve un Pokémon. Los CobbleDollars (₽) van a **cada miembro** (a quien esté desconectado se le guardan para cuando entre) y los Carins al **monedero del dúo**.
@@ -387,11 +403,12 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
   - No funciona en combate.
 - **Mejoras del CobbleCentro**, compradas una vez para todo el dúo (también salen en la Tienda del CariPhone):
 
-| Mejora | Precio | Nivel 1 | Nivel 2 |
-|---|---|---|---|
-| Centro rápido | 300 cada nivel | Espera del Centro Pokémon de bolsillo de 10 min | 5 min |
-| Más expediciones | 400 cada nivel | 2 expediciones a la vez y 4 al día | 3 a la vez y 5 al día |
-| Radar variocolor | 250 cada nivel | Aviso a 240 bloques y 8 min | 320 bloques y 12 min |
+| Mejora | Precio | Nivel 1 | Nivel 2 | Nivel 3 |
+|---|---|---|---|---|
+| Centro rápido | 300 cada nivel | Espera del Centro Pokémon de bolsillo de 10 min | 5 min | — |
+| Más expediciones | 400 cada nivel | 2 expediciones a la vez y 4 al día | 3 a la vez y 5 al día | — |
+| Radar variocolor | 250 cada nivel | Aviso a 240 bloques y 8 min | 320 bloques y 12 min | — |
+| Más ventas | 500 cada nivel | 15 Pokémon vendidos al día | 20 al día | 30 al día |
 
 ![Dos expediciones a la vez](img/cobblecentro_dos_expediciones.png)
 
@@ -413,6 +430,9 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 | `mysteryGift` / `shop` / `sellPokemon` | `true` | Cada parte por separado |
 | `bankWarning` | `true` | Avisar si CobbleDollars usa su banco de serie (solo esmeraldas) |
 | `maxSalesPerDay` | 10 | Ventas por jugador y día |
+| `salesPerDayUpgrades` | `[15, 20, 30]` | Ventas al día con cada nivel de la mejora «Más ventas» (nunca por debajo de `maxSalesPerDay`; tope 100) |
+| `sellMaxPrice` | 5000 | Lo que vale un Pokémon común de nivel 100 con 6 IV perfectos y 510 EV |
+| `sellEvMinTotal` | 200 | Los EV solo cuentan para el precio si suman más que esto |
 | `sellPriceMultiplier` | 1.0 | Multiplica lo que se paga |
 | `sellLegendaries` | `false` | Permite vender (e intercambiar) legendarios |
 | `giftsPerDay` | 2 | Regalos misteriosos por jugador y día |

@@ -13,11 +13,12 @@ import java.util.UUID;
  */
 public interface PokemonBackend {
     /**
-     * Un Pokémon del equipo. {@code species} es el id ({@code cobblemon:pikachu}); {@code nickname} puede ir vacío. {@code evs} en el
-     * orden de {@code CobbleverseService.EV_STATS} (vida, ataque, defensa, ataque especial, defensa especial y velocidad).
+     * Un Pokémon del equipo o del PC. {@code species} es el id ({@code cobblemon:pikachu}); {@code nickname} puede ir vacío.
+     * {@code evs} en el orden de {@code CobbleverseService.EV_STATS} (vida, ataque, defensa, ataque especial, defensa especial y
+     * velocidad). {@code slot} es el hueco del equipo o de la caja del PC. {@code pastured}: está fuera en un rancho de Cobblemon.
      */
     record PartyMon(int slot, UUID uuid, String species, String nickname, int level, boolean fainted,
-                    PokemonPricing.PokemonInfo info, List<String> aspects, List<String> types, List<Integer> evs) {
+                    PokemonPricing.PokemonInfo info, List<String> aspects, List<String> types, List<Integer> evs, boolean pastured) {
     }
 
     List<PartyMon> party(ServerPlayer player);
@@ -29,6 +30,30 @@ public interface PokemonBackend {
 
     /** Devuelve al equipo (o al PC) un Pokémon quitado con {@link #take}. */
     void restore(ServerPlayer player, Object taken);
+
+    /** Cajas del PC del jugador. */
+    default int pcBoxCount(ServerPlayer player) {
+        return 0;
+    }
+
+    /** Pokémon de una caja del PC ({@code slot} = hueco de la caja), en orden. Vacío si la caja no existe. */
+    default List<PartyMon> pcBox(ServerPlayer player, int box) {
+        return List.of();
+    }
+
+    /** Un Pokémon del PC del jugador, o vacío si no está ahí. */
+    default Optional<PartyMon> pcMon(ServerPlayer player, UUID pokemon) {
+        return Optional.empty();
+    }
+
+    /** Quita un Pokémon del PC (no si está en un rancho). Devuelve un objeto con el que deshacerlo, o vacío. */
+    default Optional<Object> takeFromPc(ServerPlayer player, UUID pokemon) {
+        return Optional.empty();
+    }
+
+    /** Devuelve al PC un Pokémon quitado con {@link #takeFromPc}. */
+    default void restoreToPc(ServerPlayer player, Object taken) {
+    }
 
     /**
      * Crea un Pokémon y se lo da al jugador (al PC si el equipo está lleno).
