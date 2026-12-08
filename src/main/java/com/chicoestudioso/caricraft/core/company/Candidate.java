@@ -109,7 +109,7 @@ public final class Candidate {
         return talkDay;
     }
 
-    /** Mensajes contestados el día {@link #talkDay()}. */
+    /** Mensajes contestados el día de Minecraft {@link #talkDay()}. */
     public int talkCount() {
         return talkToday;
     }

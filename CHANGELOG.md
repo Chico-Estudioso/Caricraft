@@ -3,6 +3,11 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Compañía: los candidatos contestan por día de Minecraft** (ver «Cómo responde» en `docs/COMPANY.md`)
+- El límite de **6 mensajes** por candidato del tablón «Buscan aldea» se reinicia con **cada amanecer del mundo** (también al dormir), no con el día real. Así se puede subir el interés hasta 100 y que se mude en una misma partida.
+- El tiempo que sigue en el tablón no cambia (días reales).
+- El tablón dice «mensajes hasta que amanezca». Ese texto solo cambia en los clientes actualizados; la regla va en el servidor.
+
 **Noches de desafío mucho más suaves** (ver `docs/CHALLENGE.md`)
 - **Vida y armadura:** en la Superficie los mobs ganan un 4 % de vida y un 4 % de daño por nivel (antes 12 % y 8 %), llevan menos armadura y menos Protección. Un zombi del nivel máximo de la Superficie tiene 32 de vida y cae en unos 5 golpes de espada de diamante con Filo V (antes 15–17).
 - **Se acabaron los golpes de una vez:** el daño extra del desafío se suma solo sobre el daño base del mob, ya no multiplica también el del arma ni el de Fuerza. Los mobs del desafío **ya no llevan hachas**, solo espadas (y arcos), con menos Filo, Aspecto ígneo y Retroceso. En la Superficie no tienen Fuerza, Resistencia ni Regeneración.

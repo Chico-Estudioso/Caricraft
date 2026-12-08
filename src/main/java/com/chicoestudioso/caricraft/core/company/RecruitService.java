@@ -23,7 +23,7 @@ public final class RecruitService {
     public static final int BOARD_SIZE = 3;
     /** Días que siguen en el tablón si nadie les escribe. */
     public static final int STAY_DAYS = 3;
-    /** Mensajes al día que contesta cada candidato. */
+    /** Mensajes que contesta cada candidato por día de Minecraft (no por día real). */
     public static final int TALKS_PER_DAY = 6;
     static final int BACKED = 45;
     static final int NEUTRAL = 8;
@@ -221,6 +221,8 @@ public final class RecruitService {
      * Mensaje del jugador a un candidato. Lo que le importa y la aldea respalda le convence mucho; si le importa pero la
      * aldea no lo tiene, lo dice (para que se arregle); lo que le disgusta resta; un insulto le echa. Sin temas, da una
      * pista de lo que le importa. Al llegar a 100 viene la noche siguiente ({@code gameTime} y {@code dayTime} del mundo).
+     * El límite de {@link #TALKS_PER_DAY} mensajes cuenta por día de Minecraft ({@link #worldDay(long)} de {@code dayTime}):
+     * se reinicia cada amanecer, también al dormir. {@code day} (día real) solo marca cuánto sigue en el tablón.
      */
     public Reply pitch(Party party, Candidate c, String text, Facts facts, long day, long gameTime, long dayTime) {
         if (c.state == Candidate.State.COMING) {
@@ -229,8 +231,9 @@ public final class RecruitService {
         if (c.state == Candidate.State.GONE) {
             return new Reply("gone", List.of(), 0);
         }
-        if (c.talkDay != day) {
-            c.talkDay = day;
+        long talkDay = worldDay(dayTime);
+        if (c.talkDay != talkDay) {
+            c.talkDay = talkDay;
             c.talkToday = 0;
         }
         if (c.talkToday >= TALKS_PER_DAY) {
@@ -315,6 +318,11 @@ public final class RecruitService {
             return new Reply("convinced", List.of(), c.interest - before);
         }
         return new Reply(key, args, c.interest - before);
+    }
+
+    /** Día de Minecraft para el límite de mensajes: cambia con cada amanecer, como lo ve el jugador (dormir lo adelanta). */
+    public static long worldDay(long dayTime) {
+        return Math.floorDiv(dayTime, DAY_TICKS);
     }
 
     /** Tiempo de juego de la siguiente puesta de sol (las 13000 del día; si ya es de noche, la de mañana). */
