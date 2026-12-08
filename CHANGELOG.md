@@ -3,6 +3,18 @@
 ## Unreleased
 **Protocolo 39**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Noches de desafío mucho más suaves** (ver `docs/CHALLENGE.md`)
+- **Vida y armadura:** en la Superficie los mobs ganan un 4 % de vida y un 4 % de daño por nivel (antes 12 % y 8 %), llevan menos armadura y menos Protección. Un zombi del nivel máximo de la Superficie tiene 32 de vida y cae en unos 5 golpes de espada de diamante con Filo V (antes 15–17).
+- **Se acabaron los golpes de una vez:** el daño extra del desafío se suma solo sobre el daño base del mob, ya no multiplica también el del arma ni el de Fuerza. Los mobs del desafío **ya no llevan hachas**, solo espadas (y arcos), con menos Filo, Aspecto ígneo y Retroceso. En la Superficie no tienen Fuerza, Resistencia ni Regeneración.
+- **Nether y End** más bajos en todo: vida (con tope de ×6 en el Infierno y ×8 en el Fin, antes ×20), daño, equipo, efectos y Absorción y los **jefes** pegan menos.
+- **Los Pokémon pegan mucho menos a los mobs del desafío** para que el protagonista seas tú: su daño baja a ×0,4 y **ningún golpe quita más del 20 % de la vida del mob** (4 % a un jefe). Un Garchomp fuerte hace unos 6–7 de daño por movimiento; un inicial, ~1.
+- La configuración pasa a la **versión 6**: los números del desafío que seguían por defecto se actualizan solos; lo que el administrador hubiera cambiado se respeta. Claves nuevas: `challenge.overworldHealthPerLevel`, `challenge.overworldDamagePerLevel`, `challenge.pokemon.maxHitShare` y `challenge.pokemon.bossHitShare`.
+
+**Tienda de CobbleCari más cara** (ver `docs/COBBLEVERSE.md`)
+- El **Ditto con 6 IV perfectos** pasa a **₽200.000** (antes 60.000) y el **Entrenamiento de IV** a ₽35.000 (antes 15.000), para que dejar un Ditto perfecto por otro camino tampoco salga barato.
+- El resto de ofertas, un 20–25 % más caras: variocolores ₽100.000–120.000, movimientos especiales ₽32.000–62.000, Larvitar y Gible perfectos ₽75.000 y objetos raros ₽15.000–300.000.
+- Si el servidor tiene su propio `config/caricraft_cobbleverse.json`, se siguen usando sus precios.
+
 **Arreglo de la Mini Liga: el Pokémon duplicado**
 - Al ganar un combate de la liga (o de la zona de entrenamiento), el último Pokémon que combatió se quedaba fuera: era la **copia de combate**, no el tuyo, así que la R sacaba al de verdad y la copia se quedaba siguiéndote sin poder recogerla ni pegarle. Ahora las copias se recogen solas al acabar el combate (con su animación; si no, a los pocos segundos). Solo cambia el servidor.
 

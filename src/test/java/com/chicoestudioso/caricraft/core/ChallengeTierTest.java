@@ -28,8 +28,8 @@ class ChallengeTierTest {
         TestFixture f = fixture();
         ChallengeService service = f.core.challenge();
         ChallengeScaling l5 = service.scaling(ChallengeTier.OVERWORLD, 5);
-        assertEquals(1.6, l5.healthFactor(), 1e-9);
-        assertEquals(1.4, l5.damageFactor(), 1e-9);
+        assertEquals(1.2, l5.healthFactor(), 1e-9);
+        assertEquals(1.2, l5.damageFactor(), 1e-9);
         assertEquals(5, l5.gearLevel());
         assertEquals(0, l5.absorption());
         assertFalse(l5.fireResistance());
@@ -37,7 +37,10 @@ class ChallengeTierTest {
         ChallengeScaling l30 = service.scaling(ChallengeTier.OVERWORLD, 30);
         assertEquals(15, l30.level());
         assertEquals(15, l30.gearLevel());
-        assertEquals(1 + 0.12 * 15, l30.healthFactor(), 1e-9);
+        assertEquals(1 + 0.04 * 15, l30.healthFactor(), 1e-9);
+        // Al tope, un zombi tiene 32 de vida (antes 56) y su daño propio sube de 3 a 4,8.
+        assertEquals(32, 20 * l30.healthFactor(), 1e-9);
+        assertEquals(4.8, 3 * l30.damageFactor(), 1e-9);
         // Sin categorías, vuelve la escala de siempre sin techo.
         f.config.challenge.tiers = false;
         assertEquals(30, service.scaling(ChallengeTier.END, 30).gearLevel());
@@ -65,13 +68,15 @@ class ChallengeTierTest {
         // Crecimiento exponencial: cada nivel multiplica la vida por healthGrowth (mientras no toca el tope).
         assertEquals(growth, service.scaling(ChallengeTier.NETHER, 11).healthFactor()
                 / service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
-        assertEquals(1.6 * Math.pow(1.07, 10), service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
+        assertEquals(1.3 * Math.pow(1.045, 10), service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
+        // Topes de vida: ×6 en el Infierno y ×8 en el Fin (antes ×20).
+        assertEquals(6, service.scaling(ChallengeTier.NETHER, 80).healthFactor(), 1e-9);
         // El Fin a nivel alto llega al tope.
         assertEquals(f.config.challenge.end.maxHealthFactor, service.scaling(ChallengeTier.END, 40).healthFactor(), 1e-9);
-        // Absorción: Infierno cada 10 niveles, Fin cada 6.
-        assertEquals(0, service.scaling(ChallengeTier.NETHER, 9).absorption());
-        assertEquals(2, service.scaling(ChallengeTier.NETHER, 20).absorption());
-        assertEquals(5, service.scaling(ChallengeTier.END, 30).absorption());
+        // Absorción: Infierno cada 12 niveles, Fin cada 8.
+        assertEquals(0, service.scaling(ChallengeTier.NETHER, 11).absorption());
+        assertEquals(1, service.scaling(ChallengeTier.NETHER, 20).absorption());
+        assertEquals(3, service.scaling(ChallengeTier.END, 30).absorption());
         // Más élites y hordas en las categorías altas.
         assertTrue(service.eliteChance(10, ChallengeTier.END) > service.eliteChance(10, ChallengeTier.NETHER));
         assertTrue(service.eliteChance(10, ChallengeTier.NETHER) > service.eliteChance(10, ChallengeTier.OVERWORLD));
@@ -166,7 +171,7 @@ class ChallengeTierTest {
         assertEquals(Math.round(7 * 1.5), nether);
         assertEquals(14, end);
         assertEquals(2.0, service.rewardMultiplier(party));
-        assertEquals(2.5, service.bossHealthMultiplier(party));
+        assertEquals(2.0, service.bossHealthMultiplier(party));
     }
 
     @Test

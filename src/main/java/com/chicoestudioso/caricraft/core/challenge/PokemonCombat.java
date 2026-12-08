@@ -7,7 +7,8 @@ import java.util.Set;
 /**
  * Reglas de los Pokémon que luchan en las noches del Desafío Dúo (Java puro para poder probarlas). Un Pokémon sacado
  * ataca a distancia a los mobs del desafío cercanos; su daño depende de su nivel y de su mejor ataque, sube con el
- * desafío (al 70 % de lo que sube la vida de los mobs) y cambia con la ventaja de tipo. Los mobs le quitan PS reales según
+ * desafío (a la mitad de lo que sube la vida de los mobs) y cambia con la ventaja de tipo. Ayudan, pero no sustituyen al
+ * jugador: un golpe nunca quita más de una parte de la vida del mob ({@link #capHit}). Los mobs le quitan PS reales según
  * su defensa. Ver docs/CHALLENGE.md.
  */
 public final class PokemonCombat {
@@ -15,10 +16,25 @@ public final class PokemonCombat {
     }
 
     /** Ajustes (bloque {@code challenge.pokemon} de la configuración). */
-    public record Settings(double damageMultiplier, double scaleShare, double bossFactor, double takenMultiplier) {
-        public static Settings defaults() {
-            return new Settings(1.0, 0.7, 0.5, 1.0);
+    public record Settings(double damageMultiplier, double scaleShare, double bossFactor, double takenMultiplier, double maxHitShare,
+                           double bossHitShare) {
+        /** Con los topes por golpe por defecto (20 % de la vida; 4 % a los jefes). */
+        public Settings(double damageMultiplier, double scaleShare, double bossFactor, double takenMultiplier) {
+            this(damageMultiplier, scaleShare, bossFactor, takenMultiplier, 0.2, 0.04);
         }
+
+        public static Settings defaults() {
+            return new Settings(0.4, 0.5, 0.5, 1.0, 0.2, 0.04);
+        }
+    }
+
+    /**
+     * Tope de un golpe: como mucho {@code maxHitShare} de la vida máxima del mob ({@code bossHitShare} si es jefe), para que
+     * ningún Pokémon, por fuerte que sea, tumbe a los mobs solo.
+     */
+    public static double capHit(double damage, double mobMaxHealth, boolean boss, Settings settings) {
+        double share = boss ? settings.bossHitShare() : settings.maxHitShare();
+        return Math.max(0, Math.min(damage, Math.max(1, mobMaxHealth) * share));
     }
 
     /** Cuánto acompaña el Pokémon al refuerzo del desafío: {@code 1 + parte × (vida del mob − 1)}. */

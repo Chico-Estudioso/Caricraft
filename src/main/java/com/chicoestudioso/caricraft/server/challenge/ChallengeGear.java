@@ -25,9 +25,10 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
- * Equipa y refuerza a los mobs del Desafío Dúo. La escala no tiene techo fijo: cada nivel suma vida, daño,
- * velocidad y resistencia, y el equipo pasa de cota de malla a hierro, diamante y netherita con encantamientos
- * y efectos cada vez mayores. Ver la tabla en docs/CHALLENGE.md.
+ * Equipa y refuerza a los mobs del Desafío Dúo. Cada nivel suma algo de vida, daño (solo sobre el daño propio del mob, no
+ * sobre el arma) y resistencia al empuje, y el equipo pasa de cota de malla a hierro, diamante y netherita con encantamientos
+ * moderados. Solo llevan espadas: las hachas mataban de un golpe. En la superficie, como mucho hierro con Protección I y Filo I,
+ * sin Fuerza, Resistencia ni Regeneración. Ver la tabla en docs/CHALLENGE.md.
  */
 public final class ChallengeGear {
     private static final float DROP_CHANCE = 0.04f;
@@ -42,8 +43,8 @@ public final class ChallengeGear {
     public static void apply(Mob mob, int level, RandomSource random) {
         CaricraftServer mod = CaricraftServer.get();
         ChallengeScaling scaling = mod != null ? mod.core().challenge().scaling(ChallengeTier.OVERWORLD, level)
-                : new ChallengeScaling(ChallengeTier.OVERWORLD, Math.max(1, level), 1 + 0.12 * Math.max(1, level),
-                1 + 0.08 * Math.max(1, level), Math.max(1, level), Math.max(1, level), 0, false);
+                : new ChallengeScaling(ChallengeTier.OVERWORLD, Math.max(1, level), 1 + 0.04 * Math.max(1, level),
+                1 + 0.04 * Math.max(1, level), Math.max(1, level), Math.max(1, level), 0, false);
         apply(mob, scaling, random);
     }
 
@@ -60,19 +61,22 @@ public final class ChallengeGear {
                 && (modNow == null || modNow.core().config().challenge.overworldIronCap);
         mob.setCanPickUpLoot(false);
         modifier(mob, Attributes.MAX_HEALTH, "challenge_health", scaling.healthFactor() - 1);
-        modifier(mob, Attributes.ATTACK_DAMAGE, "challenge_damage", scaling.damageFactor() - 1);
+        // El daño extra va sobre el daño propio del mob (sumado), no multiplicado: antes multiplicaba también el arma y la
+        // Fuerza, y un zombi con hacha de hierro llegaba a quitar más de 30 de un golpe.
+        baseBonus(mob, Attributes.ATTACK_DAMAGE, "challenge_damage", scaling.damageFactor() - 1);
         modifier(mob, Attributes.FOLLOW_RANGE, "challenge_follow", Math.min(1.5, 0.5 + 0.05 * level));
         // Velocidad: ninguna extra. Un mob más rápido desequilibra mucho las noches (lo pidió el servidor).
         if (speedBonus(level) > 0) {
             modifier(mob, Attributes.MOVEMENT_SPEED, "challenge_speed", speedBonus(level));
         }
-        modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "challenge_knockback", Math.min(0.6, 0.03 * level));
+        modifier(mob, Attributes.KNOCKBACK_RESISTANCE, "challenge_knockback", ironCap ? Math.min(0.3, 0.02 * level) : Math.min(0.5, 0.03 * level));
 
         EntityType<?> type = mob.getType();
         boolean zombie = type == EntityType.ZOMBIE || type == EntityType.HUSK || type == EntityType.DROWNED;
         boolean skeleton = type == EntityType.SKELETON || type == EntityType.STRAY;
         if (zombie) {
-            modifier(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, "challenge_reinforcements", Math.min(0.5, 0.02 * level));
+            modifier(mob, Attributes.SPAWN_REINFORCEMENTS_CHANCE, "challenge_reinforcements",
+                    ironCap ? Math.min(0.15, 0.01 * level) : Math.min(0.3, 0.015 * level));
             armor(mob, gear, random, ironCap);
             if (type == EntityType.DROWNED && random.nextFloat() < 0.25f) {
                 ItemStack trident = new ItemStack(Items.TRIDENT);
@@ -88,13 +92,16 @@ public final class ChallengeGear {
             equip(mob, EquipmentSlot.MAINHAND, bow(mob, gear, ironCap));
         }
 
-        // Efectos permanentes. Las arañas los reciben antes (no llevan equipo).
+        // Efectos permanentes, siempre en nivel I. Las arañas los reciben antes (no llevan equipo).
         // Sin efecto de Velocidad: antes daba hasta +40 % (y antes aún a las arañas), demasiado peligroso.
+        // En la superficie, ni Fuerza ni Resistencia ni Regeneración: con ellas los mobs aguantaban 15 espadazos.
         int effectLevel = scaling.effectLevel() + ((type == EntityType.SPIDER || type == EntityType.CAVE_SPIDER) ? 2 : 0);
-        effect(mob, MobEffects.DAMAGE_BOOST, effectLevel, 8, 16);
-        effect(mob, MobEffects.DAMAGE_RESISTANCE, effectLevel, 10, 20);
+        if (!ironCap) {
+            effect(mob, MobEffects.DAMAGE_BOOST, effectLevel, 12, Integer.MAX_VALUE);
+            effect(mob, MobEffects.DAMAGE_RESISTANCE, effectLevel, 16, Integer.MAX_VALUE);
+            effect(mob, MobEffects.REGENERATION, effectLevel, 22, Integer.MAX_VALUE);
+        }
         effect(mob, MobEffects.FIRE_RESISTANCE, effectLevel, 12, Integer.MAX_VALUE);
-        effect(mob, MobEffects.REGENERATION, effectLevel, 18, 26);
         if (scaling.fireResistance() && !mob.hasEffect(MobEffects.FIRE_RESISTANCE)) {
             mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, MobEffectInstance.INFINITE_DURATION, 0, false, false));
         }
@@ -143,18 +150,22 @@ public final class ChallengeGear {
         return level >= 3 ? Tier.IRON : Tier.CHAIN;
     }
 
+    /** Probabilidad de que lleve cada pieza de armadura: en la superficie, como mucho un 60 % (unas 2–3 piezas). */
+    static float armorChance(int level, boolean ironCap) {
+        return ironCap ? Math.min(0.6f, 0.1f + 0.04f * level) : Math.min(1.0f, 0.25f + 0.1f * level);
+    }
+
     private static void armor(Mob mob, int level, RandomSource random, boolean ironCap) {
-        float chance = Math.min(1.0f, 0.25f + 0.15f * level);
+        float chance = armorChance(level, ironCap);
         for (EquipmentSlot slot : ARMOR) {
             if (random.nextFloat() >= chance) {
                 continue;
             }
             ItemStack piece = new ItemStack(armorPiece(slot, tier(level, random, ironCap)));
-            if (level >= 4) {
-                enchant(mob, piece, Enchantments.PROTECTION, Math.min(ironCap ? 2 : 4, (level - 2) / 2));
-            }
-            if (level >= 12 && !ironCap) {
-                enchant(mob, piece, Enchantments.THORNS, Math.min(3, (level - 8) / 4));
+            int protection = ironCap ? Math.min(1, (level - 4) / 2) : Math.min(3, (level - 2) / 3);
+            enchant(mob, piece, Enchantments.PROTECTION, protection);
+            if (level >= 16 && !ironCap) {
+                enchant(mob, piece, Enchantments.THORNS, 1);
             }
             equip(mob, slot, piece);
         }
@@ -189,48 +200,36 @@ public final class ChallengeGear {
         };
     }
 
-    private static ItemStack meleeWeapon(Mob mob, int level, RandomSource random, boolean ironCap) {
-        Item item;
+    /** Arma cuerpo a cuerpo: siempre una espada (las hachas mataban de un golpe). */
+    static Item meleeItem(int level, boolean ironCap) {
         if (ironCap) {
-            item = level <= 1 ? Items.STONE_SWORD : level >= 8 && random.nextBoolean() ? Items.IRON_AXE : Items.IRON_SWORD;
-        } else if (level >= 20) {
-            item = random.nextBoolean() ? Items.NETHERITE_SWORD : Items.NETHERITE_AXE;
-        } else if (level >= 15) {
-            item = random.nextBoolean() ? Items.NETHERITE_SWORD : Items.DIAMOND_AXE;
-        } else if (level >= 10) {
-            item = Items.DIAMOND_AXE;
-        } else if (level >= 6) {
-            item = Items.DIAMOND_SWORD;
-        } else {
-            item = switch (level) {
-                case 1 -> Items.STONE_SWORD;
-                case 2 -> Items.IRON_SWORD;
-                case 3 -> Items.IRON_AXE;
-                default -> Items.IRON_SWORD;
-            };
+            return level <= 4 ? Items.STONE_SWORD : Items.IRON_SWORD;
         }
-        ItemStack weapon = new ItemStack(item);
-        if (level >= 4) {
-            enchant(mob, weapon, Enchantments.SHARPNESS, Math.min(ironCap ? 2 : 5, (level - 2) / 2));
+        if (level >= 20) {
+            return Items.NETHERITE_SWORD;
         }
-        if (level >= 8) {
-            enchant(mob, weapon, Enchantments.FIRE_ASPECT, Math.min(ironCap ? 1 : 2, (level - 4) / 4));
+        if (level >= 10) {
+            return Items.DIAMOND_SWORD;
         }
-        if (level >= 12 && !ironCap) {
-            enchant(mob, weapon, Enchantments.KNOCKBACK, 1);
+        return level >= 3 ? Items.IRON_SWORD : Items.STONE_SWORD;
+    }
+
+    private static ItemStack meleeWeapon(Mob mob, int level, RandomSource random, boolean ironCap) {
+        ItemStack weapon = new ItemStack(meleeItem(level, ironCap));
+        enchant(mob, weapon, Enchantments.SHARPNESS, ironCap ? Math.min(1, (level - 4) / 4) : Math.min(3, (level - 2) / 3));
+        if (level >= 10 && !ironCap) {
+            enchant(mob, weapon, Enchantments.FIRE_ASPECT, 1);
         }
         return weapon;
     }
 
     private static ItemStack bow(Mob mob, int level, boolean ironCap) {
         ItemStack bow = new ItemStack(Items.BOW);
-        if (level >= 2) {
-            enchant(mob, bow, Enchantments.POWER, Math.min(ironCap ? 2 : 5, level - 1));
+        enchant(mob, bow, Enchantments.POWER, ironCap ? Math.min(1, level - 3) : Math.min(3, (level - 1) / 3));
+        if (level >= 8 && !ironCap) {
+            enchant(mob, bow, Enchantments.PUNCH, 1);
         }
-        if (level >= 5) {
-            enchant(mob, bow, Enchantments.PUNCH, Math.min(ironCap ? 1 : 2, (level - 2) / 3));
-        }
-        if (level >= 9) {
+        if (level >= 12 && !ironCap) {
             enchant(mob, bow, Enchantments.FLAME, 1);
         }
         return bow;
@@ -247,6 +246,15 @@ public final class ChallengeGear {
         }
         mob.level().registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(key)
                 .ifPresent(holder -> stack.enchant(holder, level));
+    }
+
+    /** Suma {@code factor} veces el valor base del atributo (sin contar el arma ni los efectos, que se suman aparte). */
+    private static void baseBonus(Mob mob, Holder<Attribute> attribute, String name, double factor) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        if (instance != null && factor > 0 && !instance.hasModifier(CaricraftConstants.id(name))) {
+            instance.addPermanentModifier(new AttributeModifier(CaricraftConstants.id(name), instance.getBaseValue() * factor,
+                    AttributeModifier.Operation.ADD_VALUE));
+        }
     }
 
     private static void modifier(Mob mob, Holder<Attribute> attribute, String name, double amount) {

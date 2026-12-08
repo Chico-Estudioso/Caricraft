@@ -113,20 +113,27 @@ Barra de jefe del dúo (`challenge.bossBar`, activada). La ven los miembros cone
 - **Oleadas:** dentro de cada noche, la segunda oleada (desde medianoche) suma +1 nivel y la tercera (de madrugada) +2 (`waves`).
 - **Élites:** probabilidad del 4 % + 1 % por nivel (máx. 25 %). Tienen +3 niveles de equipo, brillan, llevan el nombre "Élite: …" y dan el triple de Carins (`elites`).
 - **Hordas:** con probabilidad del 3 % por nivel (máx. 50 %), un mob aparece acompañado de otro igual (`hordes`).
-- **Por cada nivel:** +12 % de vida, +8 % de daño, resistencia al empuje (máx. 60 %) y más alcance de detección. Los zombis también llaman más refuerzos.
+- **Por cada nivel:** +4 % de vida, +4 % de daño, algo de resistencia al empuje (máx. 30 % en la Superficie y 50 % en el Infierno y el Fin) y más alcance de detección. Los zombis también llaman algún refuerzo más (máx. 15 % en la Superficie).
+- **El daño extra es sobre el daño propio del mob**, no sobre el arma ni la Fuerza. Antes se multiplicaba todo junto y un zombi con hacha de hierro llegaba a quitar más de 30 de un golpe; ahora un zombi de la Superficie al tope pega 4,8 a mano y unos 11 con espada de hierro y Filo I (en Normal).
+- **Solo espadas:** los mobs ya no llevan hachas, que eran las que mataban de un golpe.
 - **Velocidad:** los mobs del desafío **no se hacen más rápidos** con el nivel ni con efectos. Antes ganaban hasta +25 % y Velocidad II, y desequilibraba mucho las noches.
-- **En la Superficie, como mucho hierro encantado** (`overworldIronCap`): ni diamante ni netherita, con Protección hasta II, Filo hasta II, Poder hasta II, Aspecto ígneo I y sin Espinas. La tabla de abajo es la del Infierno y el Fin.
+- **En la Superficie, mobs de verdad suaves** (`overworldIronCap`):
+  - Cada pieza de armadura sale como mucho el **60 %** de las veces (unas 2–3 piezas): cota de malla hasta el nivel 2 y hierro desde el 3, con **Protección I** desde el 6. Nada de diamante ni netherita.
+  - **Espada de piedra** hasta el nivel 4 y **de hierro** desde el 5, con **Filo I** desde el 8; arco con **Poder I** desde el 4. Sin Aspecto ígneo, Retroceso ni Fuego.
+  - **Sin Fuerza, Resistencia ni Regeneración** (solo Resistencia al fuego desde el 12).
+  - Con una espada de diamante con Filo V, un zombi del nivel máximo de la Superficie (32 de vida) cae en unos **4–7 golpes, 5 de media** (antes 15–17).
+- La tabla de abajo es la del Infierno y el Fin:
 
 | Nivel | Armadura | Armas | Efectos |
 |---|---|---|---|
-| 1–2 | Cota de malla | Espada de piedra o de hierro; arco con Poder I | — |
-| 3–5 | Hierro, Protección I | Hacha o espada de hierro, Filo I; Poder II–IV, Retroceso | — |
-| 6–9 | Hierro y diamante, Protección II–III | Espada de diamante, Filo II–III, Aspecto ígneo; Poder V, Fuego | Fuerza I (8+) |
-| 10–14 | Diamante, Protección IV, Espinas | Hacha de diamante, Filo IV–V, Empuje | Resistencia I (10+), Resistencia al fuego (12+) |
-| 15–19 | Diamante y netherita | Espada de netherita o hacha de diamante | Fuerza II (16+), Regeneración (18+) |
-| 20+ | Netherita completa, Protección IV, Espinas III | Espada o hacha de netherita, Filo V, Aspecto ígneo II | Resistencia II (20+), Regeneración II (26+) |
+| 1–2 | Cota de malla | Espada de piedra; arco sin encantar | — |
+| 3–5 | Hierro, Protección I (5+) | Espada de hierro, Filo I (5+); Poder I (4+) | — |
+| 6–9 | Hierro y diamante, Protección I–II | Espada de hierro, Filo I–II; Poder I–II, Retroceso (8+) | — |
+| 10–14 | Diamante, Protección II–III | Espada de diamante, Filo II–III, Aspecto ígneo I; Poder III, Fuego (12+) | Fuerza I (12+), Resistencia al fuego (12+) |
+| 15–19 | Diamante y netherita, Protección III, Espinas I (16+) | Espada de diamante, Filo III | Resistencia I (16+) |
+| 20+ | Netherita completa, Protección III, Espinas I | Espada de netherita, Filo III, Aspecto ígneo I | Regeneración I (22+) |
 
-Las arañas no llevan equipo y reciben los efectos 2 niveles antes. El equipo solo cae al morir un 4 % de las veces.
+Los efectos son siempre de nivel I. Las arañas no llevan equipo y reciben los efectos 2 niveles antes. El equipo solo cae al morir un 4 % de las veces.
 
 **Recompensa por mob:** `killReward + nivel / 2` (2 Carins a nivel 1, 12 a nivel 20), el triple si es élite.
 
@@ -140,30 +147,32 @@ El desafío tiene tres categorías. **Sube para siempre** la primera vez que alg
 
 | | Superficie | Infierno | Fin |
 |---|---|---|---|
-| Vida de los mobs | +12 % por nivel (en línea recta) | **1,6 × 1,07^nivel** | **2,4 × 1,09^nivel** |
-| Daño | +8 % por nivel | ×1,15 sobre lo normal | ×1,3 sobre lo normal |
+| Vida de los mobs | +4 % por nivel (en línea recta) | **1,3 × 1,045^nivel** (tope ×6) | **1,6 × 1,05^nivel** (tope ×8) |
+| Daño propio | +4 % por nivel | (1 + 5 % por nivel) × 1,1 | (1 + 5 % por nivel) × 1,2 |
 | Techo de fuerza | nivel 15 (el nivel sigue subiendo, pero los mobs no) | sin techo | sin techo |
-| Equipo y efectos | los de su nivel | 3 y 4 niveles por delante | 6 y 8 niveles por delante |
-| Extra | — | Resistencia al fuego; Absorción cada 10 niveles | Resistencia al fuego; Absorción cada 6 niveles |
-| Élites / hordas | normal | +5 % / +10 % | +10 % / +20 % |
+| Equipo y efectos | los de su nivel, como mucho hierro | 2 niveles por delante | 4 niveles por delante |
+| Extra | — | Resistencia al fuego; Absorción cada 12 niveles | Resistencia al fuego; Absorción cada 8 niveles |
+| Élites / hordas | normal | +5 % / +10 % | +8 % / +15 % |
 | Carins | ×1 | ×1,5 | ×2 |
-| Vida de los jefes | ×1 | ×1,6 | ×2,5 (máx. 1.024) |
+| Vida de los jefes | ×1 | ×1,6 | ×2 (máx. 1.024) |
 
-La vida tiene un tope de ×20. Ejemplos con un zombi (20 de vida):
+Ejemplos con un zombi (20 de vida); entre paréntesis, lo que tenía antes del reajuste:
 
 | Nivel | Superficie | Infierno | Fin |
 |---|---|---|---|
-| 5 | 32 | 45 | 74 |
-| 10 | 44 | 63 | 114 |
-| 15 | 56 (techo) | 88 | 175 |
-| 20 | 56 (techo) | 124 | 269 |
-| 30 | 56 (techo) | 244 | 400 (tope) |
+| 5 | 24 (32) | 32 (45) | 41 (74) |
+| 10 | 28 (44) | 40 (63) | 52 (114) |
+| 15 | 32, techo (56) | 50 (88) | 67 (175) |
+| 20 | 32, techo (56) | 63 (124) | 85 (269) |
+| 30 | 32, techo (56) | 97 (244) | 138 (400) |
+
+**Reajuste de las noches (configuración v6).** Los mobs aguantaban demasiado (15 espadazos con Filo V en la Superficie) y los de hacha mataban de un golpe: la vida, la armadura y la Resistencia se sumaban, y el daño extra multiplicaba también el arma. Ahora todo es mucho más suave y los Pokémon ayudan sin hacer el trabajo del jugador (ver más abajo). Los servidores que seguían con los valores por defecto antiguos se actualizan solos; lo que el administrador hubiera cambiado se respeta.
 
 **Días de gracia.** Los dúos nuevos tienen **10 días** (`graceDays`) para equiparse en la superficie. Esos días los mobs no pasan de **nivel 2** (días 1–4), **3** (días 5–7) y **4** (días 8–10), aunque el nivel del dúo suba, y no hay hordas. Entrar en el Nether termina la gracia. Los dúos que ya habían jugado alguna noche no la tienen, para no rebajarles el desafío de golpe. La app muestra los días que quedan.
 
 Si dos dúos en desafío están cerca, los mobs salen con la categoría más alta. Al vincular un dúo se queda la categoría más alta de los dos, y al separarlo cada uno conserva la suya.
 
-Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap` y los bloques `nether` y `end` (`healthBase`, `healthGrowth`, `damage`, `gearBonus`, `effectBonus`, `absorptionEvery`, `eliteBonus`, `hordeBonus`, `rewardMultiplier`, `bossHealth`, `maxHealthFactor`). Comandos: `/caricraft desafio categoria superficie|infierno|fin` y `/caricraft desafio gracia <días pasados>` (nivel 2).
+Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap`, `overworldHealthPerLevel` y `overworldDamagePerLevel` (0,04 y 0,04: vida y daño extra por nivel en la Superficie) y los bloques `nether` y `end` (`healthBase`, `healthGrowth`, `damage`, `gearBonus`, `effectBonus`, `absorptionEvery`, `eliteBonus`, `hordeBonus`, `rewardMultiplier`, `bossHealth`, `maxHealthFactor`). Comandos: `/caricraft desafio categoria superficie|infierno|fin` y `/caricraft desafio gracia <días pasados>` (nivel 2).
 
 ## Jefes del desafío
 ![El Rey Zombi con su barra de jefe](img/desafio_jefe.png)
@@ -180,7 +189,7 @@ Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap` y 
 | 25 | El Coloso del Fin | 480 | ×1,5 |
 | 30 | El Ahogado Abisal (con tridente) | 616 | ×1,8 |
 
-  La vida y el daño crecen con el nivel (+4 % por nivel sobre su base) y, a partir del nivel 35, empieza otra vuelta un 50 % más fuerte. Llevan el equipo del desafío de su nivel + 5, brillan y no se dejan empujar fácilmente.
+  La vida y el daño crecen con el nivel (+4 % por nivel sobre su base) y, a partir del nivel 35, empieza otra vuelta un 50 % más fuerte. Su daño extra es de +3 a +6 según el jefe (antes de +4 a +10). Llevan el equipo del desafío de su nivel + 5 (en la Superficie, el suave), brillan y no se dejan empujar fácilmente.
 - **Al derrotarlo** (el golpe final de alguien del dúo o de su Pokémon):
   - Cada miembro conectado recibe un **Trofeo del desafío** con el nombre del jefe, el nivel, el dúo y la fecha. Es decorativo y queda también en la **Vitrina** (`docs/ROUTINE.md`).
   - `bossReward` (150) + 20 Carins por nivel, `xpPerBoss` (150) de experiencia y botín en el suelo: diamantes, esmeraldas, manzanas de oro, frascos de experiencia y, desde el nivel 15, restos de netherita (desde el 25, una manzana de oro encantada).
@@ -201,10 +210,11 @@ Con Cobblemon instalado, los Pokémon que tengas **sacados** te ayudan en las no
   - El golpe llega cuando lo marca el movimiento.
   - Los movimientos **físicos** hacen que el Pokémon se acerque al mob; los **especiales** atacan desde donde está.
   - Sin movimientos de daño, ataca con su tipo como antes.
-- **Daño por golpe:** `(2 + nivel × 0,15) × (Ataque o At. Esp., según el movimiento / 100)^0,6 × (potencia / 70)^0,5 × mismo tipo (×1,2) × escala × eficacia del tipo del movimiento`. Un movimiento de 70 de potencia de un tipo del Pokémon pega como antes ×1,2.
-  - La **escala** acompaña al refuerzo de los mobs: `1 + 0,7 × (vida del mob − 1)` (`scaleShare`). Así un Pokémon fuerte sigue sirviendo en el desafío alto y uno flojo no arrasa al principio.
-  - Ejemplos: un Garchomp de nivel 50 hace unos **24** por golpe a un zombi de nivel 10 de la Superficie (que tiene 44 de vida); un inicial de nivel 15, unos **2–3** a un zombi de nivel 3.
-  - Ignoran la **mitad de la armadura** del mob y la mitad de lo que quitan sus encantamientos de protección y la Resistencia (`armorPierce`). A los **jefes** les hacen la mitad (`bossFactor`).
+- **Ayudan, pero el protagonista eres tú.** Desde el reajuste de la v6 pegan mucho menos (`damageMultiplier`, 0,4; antes 1) y **un golpe nunca quita más del 20 % de la vida máxima del mob** (`maxHitShare`), así que hacen falta al menos 5 golpes de Pokémon por mob, por fuerte que sea. A los jefes, como mucho un 4 % por golpe (`bossHitShare`).
+- **Daño por golpe:** `(2 + nivel × 0,15) × (Ataque o At. Esp., según el movimiento / 100)^0,6 × (potencia / 70)^0,5 × mismo tipo (×1,2) × escala × eficacia del tipo del movimiento × 0,4`, con el tope de arriba.
+  - La **escala** acompaña al refuerzo de los mobs: `1 + 0,5 × (vida del mob − 1)` (`scaleShare`). Así un Pokémon fuerte sigue sirviendo en el desafío alto y uno flojo no arrasa al principio.
+  - Ejemplos: un Garchomp de nivel 50 hace unos **6–7** por golpe a un zombi de nivel 10 de la Superficie (28 de vida), con el tope en 5,6; un inicial de nivel 15, más o menos **1** a un zombi de nivel 3. Antes eran 24 y 2–3.
+  - Ignoran **una cuarta parte de la armadura** del mob y de lo que quitan sus encantamientos de protección y la Resistencia (`armorPierce`, 0,25; antes la mitad). A los **jefes** les hacen la mitad (`bossFactor`).
 - **Cadencia:** un golpe cada `2 − Velocidad / 200` segundos, como mucho cada 0,8 s.
 - **Ventaja de tipo** (×1,5, o ×0,5 si no les hace casi nada; si pasan las dos cosas, ×1):
 
@@ -220,7 +230,6 @@ Con Cobblemon instalado, los Pokémon que tengas **sacados** te ayudan en las no
 
 - **Los mobs también les pegan:** los mobs a los que ataca un Pokémon van a por él. Cobblemon pasa a PS el daño que recibe el Pokémon; con los mobs del desafío, Caricraft lo cambia por `daño del mob × 100 / (100 + mejor defensa)` PS (`takenMultiplier`, 1), así que la defensa del Pokémon cuenta. A 0 PS se **debilita** y vuelve a su Poké Ball; se cura como siempre (Centro Pokémon, pociones…).
 - **Premios:** las kills cuentan como tuyas (Carins, experiencia de desafío y misiones). El Pokémon gana **4 + nivel del mob** de experiencia por cada mob que derrota (`xpPerKill`) y, si la noche se supera, **+1 de amistad** cada uno de los que lucharon.
-- **Prueba en partida:** un Charizard de nivel 50 contra un zombi de nivel 10 con armadura de diamante y Protección IV le quita unos 13 de vida por golpe y lo tumba en unos 4 segundos; un zombi de ese nivel le quita unos 9 PS por golpe (de 147).
 - Admin: `/caricraft desafio pokemon` saca al primer Pokémon sano del equipo (para probarlo).
 
 ## Incrementos de poder

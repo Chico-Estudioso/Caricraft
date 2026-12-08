@@ -26,7 +26,7 @@ public final class CaricraftConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static final String FILE_NAME = "caricraft.json";
     /** Versión del formato de configuración; permite migrar valores por defecto antiguos. */
-    public static final int CURRENT_VERSION = 5;
+    public static final int CURRENT_VERSION = 6;
 
     /** Versión con la que se escribió el archivo (0 = anterior a las migraciones). */
     public int configVersion = CURRENT_VERSION;
@@ -1226,7 +1226,7 @@ public final class CaricraftConfig {
     public static final class TierConfig {
         public double healthBase;
         public double healthGrowth;
-        /** Multiplica el aumento de daño normal ({@code 1 + 8 % por nivel}). */
+        /** Multiplica el aumento de daño normal ({@code 1 + 5 % por nivel}, solo sobre el daño propio del mob). */
         public double damage;
         /** Niveles extra para el equipo y para los efectos de poción. */
         public int gearBonus;
@@ -1243,7 +1243,7 @@ public final class CaricraftConfig {
         public double maxHealthFactor;
 
         public TierConfig() {
-            this(1.6, 1.07, 1.15, 3, 4, 10, 0.05, 0.10, 1.5, 1.6, 20);
+            this(1.3, 1.045, 1.1, 2, 2, 12, 0.05, 0.10, 1.5, 1.6, 6);
         }
 
         private TierConfig(double healthBase, double healthGrowth, double damage, int gearBonus, int effectBonus,
@@ -1267,7 +1267,24 @@ public final class CaricraftConfig {
         }
 
         public static TierConfig end() {
+            return new TierConfig(1.6, 1.05, 1.2, 4, 4, 8, 0.08, 0.15, 2.0, 2.0, 8);
+        }
+
+        /** Valores por defecto de antes del reajuste de las noches (configuración v5 y anteriores). */
+        static TierConfig oldNether() {
+            return new TierConfig(1.6, 1.07, 1.15, 3, 4, 10, 0.05, 0.10, 1.5, 1.6, 20);
+        }
+
+        static TierConfig oldEnd() {
             return new TierConfig(2.4, 1.09, 1.3, 6, 8, 6, 0.10, 0.20, 2.0, 2.5, 20);
+        }
+
+        /** Si sigue con todos los valores por defecto de {@code old}. */
+        boolean same(TierConfig old) {
+            return healthBase == old.healthBase && healthGrowth == old.healthGrowth && damage == old.damage && gearBonus == old.gearBonus
+                    && effectBonus == old.effectBonus && absorptionEvery == old.absorptionEvery && eliteBonus == old.eliteBonus
+                    && hordeBonus == old.hordeBonus && rewardMultiplier == old.rewardMultiplier && bossHealth == old.bossHealth
+                    && maxHealthFactor == old.maxHealthFactor;
         }
 
         private static double valid(double value, double min, double max, double fallback) {
@@ -1298,27 +1315,33 @@ public final class CaricraftConfig {
         public int maxPerPlayer = 2;
         /** Bloques alrededor del entrenador en los que buscan mobs. */
         public int range = 12;
-        /** Multiplicador general del daño de los Pokémon. */
-        public double damageMultiplier = 1.0;
-        /** Parte del refuerzo de vida de los mobs que acompaña al daño del Pokémon (0,7 = 70 %). */
-        public double scaleShare = 0.7;
+        /** Multiplicador general del daño de los Pokémon (0,4: ayudan, pero el protagonista es el jugador). */
+        public double damageMultiplier = 0.4;
+        /** Parte del refuerzo de vida de los mobs que acompaña al daño del Pokémon (0,5 = 50 %). */
+        public double scaleShare = 0.5;
+        /** Un golpe de Pokémon quita como mucho esta parte de la vida máxima del mob (0,2: al menos 5 golpes por mob). */
+        public double maxHitShare = 0.2;
+        /** Lo mismo contra los jefes (0,04: al menos 25 golpes). */
+        public double bossHitShare = 0.04;
         /** Daño contra los jefes del desafío (0,5 = la mitad). */
         public double bossFactor = 0.5;
         /** Multiplicador del daño que reciben los Pokémon de los mobs. */
         public double takenMultiplier = 1.0;
         /** Parte de la armadura de los mobs que ignoran sus ataques. */
-        public double armorPierce = 0.5;
+        public double armorPierce = 0.25;
         /** Experiencia que gana el Pokémon por cada mob que derrota (más el nivel del mob). */
         public int xpPerKill = 4;
 
         PokemonFightConfig validate() {
             maxPerPlayer = clamp(maxPerPlayer, 0, 6);
             range = clamp(range, 4, 32);
-            damageMultiplier = range(damageMultiplier, 0, 20, 1.0);
-            scaleShare = range(scaleShare, 0, 2, 0.7);
+            damageMultiplier = range(damageMultiplier, 0, 20, 0.4);
+            scaleShare = range(scaleShare, 0, 2, 0.5);
+            maxHitShare = range(maxHitShare, 0.01, 1, 0.2);
+            bossHitShare = range(bossHitShare, 0.005, 1, 0.04);
             bossFactor = range(bossFactor, 0, 5, 0.5);
             takenMultiplier = range(takenMultiplier, 0, 20, 1.0);
-            armorPierce = range(armorPierce, 0, 1, 0.5);
+            armorPierce = range(armorPierce, 0, 1, 0.25);
             xpPerKill = clamp(xpPerKill, 0, 1000);
             return this;
         }
@@ -1328,7 +1351,8 @@ public final class CaricraftConfig {
         }
 
         public com.chicoestudioso.caricraft.core.challenge.PokemonCombat.Settings settings() {
-            return new com.chicoestudioso.caricraft.core.challenge.PokemonCombat.Settings(damageMultiplier, scaleShare, bossFactor, takenMultiplier);
+            return new com.chicoestudioso.caricraft.core.challenge.PokemonCombat.Settings(damageMultiplier, scaleShare, bossFactor, takenMultiplier,
+                    maxHitShare, bossHitShare);
         }
     }
 
@@ -1418,6 +1442,13 @@ public final class CaricraftConfig {
         public int graceDays = 10;
         /** En la superficie (sin haber entrado en el Nether), los mobs no pasan de esta fuerza aunque el nivel siga. */
         public int overworldCap = 15;
+        /** En la superficie, vida extra de los mobs por nivel (0,04 = +4 %: ×1,6 al tope de 15). */
+        public double overworldHealthPerLevel = 0.04;
+        /**
+         * En la superficie, daño extra por nivel sobre el daño propio del mob (0,04 = +4 %: un zombi pega 4,8 en vez de 3 al
+         * tope). No multiplica el arma ni los efectos.
+         */
+        public double overworldDamagePerLevel = 0.04;
         /** En la superficie, el equipo de los mobs es como mucho de hierro encantado (sin diamante ni netherita). */
         public boolean overworldIronCap = true;
         /** Tras cada noche de desafío se pide al dúo que la valore y la dificultad se ajusta (ver docs/CHALLENGE.md). */
@@ -1426,6 +1457,28 @@ public final class CaricraftConfig {
         public TierConfig nether = TierConfig.nether();
         /** Categoría Fin. */
         public TierConfig end = TierConfig.end();
+
+        /** v6: las categorías y los Pokémon que seguían con el valor por defecto antiguo pasan al nuevo. */
+        void migrateNightsV6() {
+            if (nether != null && nether.same(TierConfig.oldNether())) {
+                nether = TierConfig.nether();
+            }
+            if (end != null && end.same(TierConfig.oldEnd())) {
+                end = TierConfig.end();
+            }
+            if (pokemon != null) {
+                PokemonFightConfig fresh = new PokemonFightConfig();
+                if (pokemon.damageMultiplier == 1.0) {
+                    pokemon.damageMultiplier = fresh.damageMultiplier;
+                }
+                if (pokemon.scaleShare == 0.7) {
+                    pokemon.scaleShare = fresh.scaleShare;
+                }
+                if (pokemon.armorPierce == 0.5) {
+                    pokemon.armorPierce = fresh.armorPierce;
+                }
+            }
+        }
 
         ChallengeConfig validate() {
             if (pokemon == null) {
@@ -1462,6 +1515,8 @@ public final class CaricraftConfig {
             squadReward = Math.max(0, Math.min(100_000, squadReward));
             graceDays = clamp(graceDays, 0, 100);
             overworldCap = clamp(overworldCap, 1, 100);
+            overworldHealthPerLevel = Double.isFinite(overworldHealthPerLevel) ? Math.max(0, Math.min(1, overworldHealthPerLevel)) : 0.04;
+            overworldDamagePerLevel = Double.isFinite(overworldDamagePerLevel) ? Math.max(0, Math.min(1, overworldDamagePerLevel)) : 0.04;
             nether = (nether == null ? TierConfig.nether() : nether).validate(TierConfig.nether());
             end = (end == null ? TierConfig.end() : end).validate(TierConfig.end());
             if (mobs == null) {
@@ -1553,6 +1608,12 @@ public final class CaricraftConfig {
             // v5 (Caritech 6): generadores mucho más fuertes. Solo cambia lo que seguía con el valor por defecto antiguo.
             caritech.migrateCaritech6();
             LOGGER.info("Configuración de Caricraft Mod migrada a la versión 5 (Caritech 6: generadores más fuertes).");
+        }
+        if (configVersion < 6 && challenge != null) {
+            // v6: noches de desafío mucho más suaves y Pokémon que ayudan sin quitarle el protagonismo al jugador. Solo cambia
+            // lo que seguía con el valor por defecto antiguo.
+            challenge.migrateNightsV6();
+            LOGGER.info("Configuración de Caricraft Mod migrada a la versión 6 (noches de desafío más suaves).");
         }
         configVersion = CURRENT_VERSION;
         return this;

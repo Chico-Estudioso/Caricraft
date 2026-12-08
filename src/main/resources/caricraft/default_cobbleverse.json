@@ -35,7 +35,7 @@
         "shiny": true,
         "perfectIvs": 2
       },
-      "price": 80000,
+      "price": 100000,
       "dailyLimit": 1,
       "icon": "cobblemon:luxury_ball"
     },
@@ -49,7 +49,7 @@
         "shiny": true,
         "perfectIvs": 3
       },
-      "price": 95000,
+      "price": 120000,
       "dailyLimit": 1,
       "icon": "cobblemon:luxury_ball"
     },
@@ -89,7 +89,7 @@
         "shiny": true,
         "perfectIvs": 2
       },
-      "price": 90000,
+      "price": 115000,
       "dailyLimit": 1,
       "icon": "cobblemon:luxury_ball"
     },
@@ -108,7 +108,7 @@
           "protect"
         ]
       },
-      "price": 30000,
+      "price": 38000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -127,7 +127,7 @@
           "morningsun"
         ]
       },
-      "price": 28000,
+      "price": 35000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -146,7 +146,7 @@
           "endure"
         ]
       },
-      "price": 45000,
+      "price": 56000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -165,7 +165,7 @@
           "takedown"
         ]
       },
-      "price": 50000,
+      "price": 62000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -184,7 +184,7 @@
           "splash"
         ]
       },
-      "price": 25000,
+      "price": 32000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -203,7 +203,7 @@
           "wrap"
         ]
       },
-      "price": 40000,
+      "price": 50000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -222,7 +222,7 @@
           "thunderbolt"
         ]
       },
-      "price": 32000,
+      "price": 40000,
       "dailyLimit": 1,
       "icon": "cobblemon:premier_ball"
     },
@@ -235,7 +235,7 @@
         "level": 20,
         "perfectIvs": 6
       },
-      "price": 60000,
+      "price": 200000,
       "dailyLimit": 1,
       "icon": "cobblemon:dream_ball"
     },
@@ -248,7 +248,7 @@
         "level": 15,
         "perfectIvs": 6
       },
-      "price": 55000,
+      "price": 75000,
       "dailyLimit": 1,
       "icon": "cobblemon:dream_ball"
     },
@@ -261,7 +261,7 @@
         "level": 15,
         "perfectIvs": 6
       },
-      "price": 55000,
+      "price": 75000,
       "dailyLimit": 1,
       "icon": "cobblemon:dream_ball"
     },
@@ -269,77 +269,77 @@
       "id": "master_ball",
       "item": "cobblemon:master_ball",
       "count": 1,
-      "price": 250000,
+      "price": 300000,
       "dailyLimit": 1
     },
     {
       "id": "ability_patch",
       "item": "cobblemon:ability_patch",
       "count": 1,
-      "price": 75000,
+      "price": 90000,
       "dailyLimit": 1
     },
     {
       "id": "ability_capsule",
       "item": "cobblemon:ability_capsule",
       "count": 1,
-      "price": 25000,
+      "price": 30000,
       "dailyLimit": 2
     },
     {
       "id": "rare_candy",
       "item": "cobblemon:rare_candy",
       "count": 5,
-      "price": 20000,
+      "price": 25000,
       "dailyLimit": 2
     },
     {
       "id": "exp_candy_xl",
       "item": "cobblemon:exp_candy_xl",
       "count": 3,
-      "price": 22000,
+      "price": 27000,
       "dailyLimit": 2
     },
     {
       "id": "lucky_egg",
       "item": "cobblemon:lucky_egg",
       "count": 1,
-      "price": 20000,
+      "price": 25000,
       "dailyLimit": 1
     },
     {
       "id": "destiny_knot",
       "item": "cobblemon:destiny_knot",
       "count": 1,
-      "price": 25000,
+      "price": 30000,
       "dailyLimit": 1
     },
     {
       "id": "shiny_stone",
       "item": "cobblemon:shiny_stone",
       "count": 1,
-      "price": 12000,
+      "price": 15000,
       "dailyLimit": 1
     },
     {
       "id": "dusk_stone",
       "item": "cobblemon:dusk_stone",
       "count": 1,
-      "price": 12000,
+      "price": 15000,
       "dailyLimit": 1
     },
     {
       "id": "life_orb",
       "item": "cobblemon:life_orb",
       "count": 1,
-      "price": 30000,
+      "price": 36000,
       "dailyLimit": 1
     },
     {
       "id": "choice_band",
       "item": "cobblemon:choice_band",
       "count": 1,
-      "price": 30000,
+      "price": 36000,
       "dailyLimit": 1
     }
   ],
@@ -938,7 +938,7 @@
     {
       "id": "iv_training",
       "kind": "iv",
-      "price": 15000
+      "price": 35000
     },
     {
       "id": "level_boost",

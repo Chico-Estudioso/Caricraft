@@ -232,7 +232,7 @@ Pestañas **Cajas**, **Suerte** y **Mejoras** del CobbleCentro. Todo se paga en 
 
 | Mejora | Precio | Efecto |
 |---|---|---|
-| Entrenamiento de IV | ₽15.000 | Sube a 31 el IV más bajo |
+| Entrenamiento de IV | ₽35.000 | Sube a 31 el IV más bajo (dejar uno con 6 IV perfectos sale por más de ₽200.000) |
 | Subida de nivel | ₽8.000 | +5 niveles (hasta el 100) |
 | Amuleto variocolor | ₽25.000 | **8 %** de hacerlo variocolor; si falla, se pierde el dinero |
 
@@ -278,10 +278,11 @@ Cada día salen **6 ofertas** de un catálogo de 24. Son las mismas para todos y
 
 | Tipo | Ejemplos | Precio |
 |---|---|---|
-| Variocolor | Pokémon misterioso variocolor (25 especies), Eevee variocolor, inicial variocolor | ₽80.000–95.000 |
-| Movimientos que no podrían aprender | Eevee, Growlithe o Riolu con Velocidad Extrema; Beldum con Puño Meteoro; Magikarp con Danza Dragón y Cascada; Pikachu con Surf y Vuelo; Dratini con Velocidad Extrema | ₽25.000–50.000 |
-| IV perfectos | Ditto, Larvitar o Gible con 6 IV perfectos | ₽55.000–60.000 |
-| Objetos raros | Master Ball, Parche y Cápsula de habilidad, 5 caramelos raros, 3 caramelos de exp. XL, Huevo Suerte, Lazo Destino, piedras alba y noche, Vidasfera, Cinta Elección | ₽12.000–150.000 |
+| Variocolor | Pokémon misterioso variocolor (25 especies), Eevee variocolor, inicial variocolor | ₽100.000–120.000 |
+| Movimientos que no podrían aprender | Eevee, Growlithe o Riolu con Velocidad Extrema; Beldum con Puño Meteoro; Magikarp con Danza Dragón y Cascada; Pikachu con Surf y Vuelo; Dratini con Velocidad Extrema | ₽32.000–62.000 |
+| IV perfectos | Larvitar o Gible con 6 IV perfectos | ₽75.000 |
+| Ditto perfecto | Ditto con 6 IV perfectos (la llave de la crianza: el Pokémon más caro de la tienda) | ₽200.000 |
+| Objetos raros | Master Ball, Parche y Cápsula de habilidad, 5 caramelos raros, 3 caramelos de exp. XL, Huevo Suerte, Lazo Destino, piedras alba y noche, Vidasfera, Cinta Elección | ₽15.000–300.000 |
 
 - Los Pokémon se crean en el servidor con la API de Cobblemon:
   - Especie, nivel y variocolor (`PokemonProperties`).
