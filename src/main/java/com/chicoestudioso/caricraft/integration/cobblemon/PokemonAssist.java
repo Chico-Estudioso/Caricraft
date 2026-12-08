@@ -174,9 +174,11 @@ public final class PokemonAssist {
         }
         int mobLevel = Math.max(1, ChallengeManager.levelOf(target));
         double health = mod.core().challenge().scaling(tier, mobLevel).healthFactor();
+        boolean boss = target.getTags().contains(ChallengeBosses.BOSS_TAG);
         double damage = PokemonCombat.moveDamage(pokemon.getLevel(), pokemon.getStat(Stats.ATTACK), pokemon.getStat(Stats.SPECIAL_ATTACK), move,
-                types, PokemonCombat.scale(health, cfg.scaleShare), PokemonCombat.effectiveness(mobId, List.of(move.type())),
-                target.getTags().contains(ChallengeBosses.BOSS_TAG), settings);
+                types, PokemonCombat.scale(health, cfg.scaleShare), PokemonCombat.effectiveness(mobId, List.of(move.type())), boss, settings);
+        // Tope por golpe: el Pokémon ayuda, pero el protagonista sigue siendo el jugador.
+        damage = PokemonCombat.capHit(damage, target.getMaxHealth(), boss, settings);
         ServerLevel level = (ServerLevel) mon.level();
         mon.getLookControl().setLookAt(target);
         double reach = move.physical() ? 3 : 8;

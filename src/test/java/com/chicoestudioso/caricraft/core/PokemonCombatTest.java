@@ -19,15 +19,27 @@ class PokemonCombatTest {
     }
 
     @Test
-    void strongPokemonHitHardAndStartersHitSoft() {
-        // Garchomp nivel 50 (ataque ~182) contra un zombi de nivel 10 en la Superficie (vida ×2,08).
-        double garchomp = PokemonCombat.damage(50, 182, 100, PokemonCombat.scale(2.08, 0.7), 1.0, false, S);
-        assertTrue(garchomp > 22 && garchomp < 26, "unos 24 por golpe: " + garchomp);
-        // Inicial de nivel 15 (ataque ~35) contra un zombi de nivel 3 (vida ×1,24).
-        double starter = PokemonCombat.damage(15, 35, 30, PokemonCombat.scale(1.24, 0.7), 1.0, false, S);
-        assertTrue(starter > 1.9 && starter < 3, "unos 2–3 por golpe: " + starter);
+    void strongPokemonHelpButStartersHitSoft() {
+        // Garchomp nivel 50 (ataque ~182) contra un zombi de nivel 10 en la Superficie (vida ×1,4).
+        double garchomp = PokemonCombat.damage(50, 182, 100, PokemonCombat.scale(1.4, S.scaleShare()), 1.0, false, S);
+        assertTrue(garchomp > 6 && garchomp < 7.5, "unos 6,5 por golpe (antes 24): " + garchomp);
+        // Inicial de nivel 15 (ataque ~35) contra un zombi de nivel 3 (vida ×1,12).
+        double starter = PokemonCombat.damage(15, 35, 30, PokemonCombat.scale(1.12, S.scaleShare()), 1.0, false, S);
+        assertTrue(starter > 0.8 && starter < 1.2, "más o menos 1 por golpe: " + starter);
         double boss = PokemonCombat.damage(50, 182, 100, 1.0, 1.0, true, S);
         assertEquals(PokemonCombat.damage(50, 182, 100, 1.0, 1.0, false, S) / 2, boss, 1e-9, "a los jefes, la mitad");
+    }
+
+    @Test
+    void aHitNeverTakesMoreThanAFifthOfTheMob() {
+        // Un legendario de nivel 100 contra un zombi de 32 de vida: como mucho 6,4 por golpe (5 golpes como poco).
+        double huge = PokemonCombat.damage(100, 300, 300, 1.6, 1.5, false, S);
+        assertTrue(huge > 6.4, "sin tope pegaría más: " + huge);
+        assertEquals(6.4, PokemonCombat.capHit(huge, 32, false, S), 1e-9);
+        // Contra un jefe de 144 de vida, como mucho un 4 %.
+        assertEquals(144 * 0.04, PokemonCombat.capHit(huge, 144, true, S), 1e-9);
+        // Si pega menos que el tope, no cambia.
+        assertEquals(2.0, PokemonCombat.capHit(2.0, 32, false, S), 1e-9);
     }
 
     @Test

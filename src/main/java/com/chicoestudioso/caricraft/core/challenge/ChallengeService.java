@@ -37,12 +37,12 @@ public final class ChallengeService {
 
     /** Uno cada {@code bossEvery} niveles, en este orden y en bucle. */
     public static final java.util.List<Boss> BOSSES = java.util.List.of(
-            new Boss("zombie_king", "minecraft:zombie", 120, 7, 8, 1.8),
-            new Boss("spider_queen", "minecraft:spider", 150, 7, 6, 2.2),
-            new Boss("skeleton_captain", "minecraft:skeleton", 170, 6, 10, 1.6),
-            new Boss("great_witch", "minecraft:witch", 200, 4, 8, 1.6),
-            new Boss("end_colossus", "minecraft:enderman", 240, 10, 10, 1.5),
-            new Boss("abyssal_drowned", "minecraft:drowned", 280, 9, 12, 1.8));
+            new Boss("zombie_king", "minecraft:zombie", 120, 4, 8, 1.8),
+            new Boss("spider_queen", "minecraft:spider", 150, 4, 6, 2.2),
+            new Boss("skeleton_captain", "minecraft:skeleton", 170, 4, 10, 1.6),
+            new Boss("great_witch", "minecraft:witch", 200, 3, 8, 1.6),
+            new Boss("end_colossus", "minecraft:enderman", 240, 6, 10, 1.5),
+            new Boss("abyssal_drowned", "minecraft:drowned", 280, 5, 12, 1.8));
 
     /** Multiplicador externo de la experiencia (eventos semanales). */
     private java.util.function.DoubleSupplier xpMultiplier = () -> 1.0;
@@ -341,21 +341,26 @@ public final class ChallengeService {
         return 2 + 3 * (days - left) / days;
     }
 
+    /** Daño extra por nivel en el Infierno y el Fin, sobre el daño propio del mob (antes de multiplicar por la categoría). */
+    public static final double TIER_DAMAGE_PER_LEVEL = 0.05;
+
     /**
-     * Refuerzo de un mob del desafío. En la superficie crece en línea recta (+12 % de vida y +8 % de daño por nivel)
-     * hasta {@code overworldCap}. En el Infierno y el Fin la vida crece de forma exponencial
-     * ({@code healthBase × healthGrowth^nivel}), el equipo y los efectos van varios niveles por delante y hay
-     * Absorción y resistencia al fuego.
+     * Refuerzo de un mob del desafío. En la superficie crece en línea recta ({@code overworldHealthPerLevel} de vida y
+     * {@code overworldDamagePerLevel} de daño por nivel, +4 % cada uno) hasta {@code overworldCap}. En el Infierno y el Fin la
+     * vida crece de forma exponencial ({@code healthBase × healthGrowth^nivel}, con tope), el equipo y los efectos van
+     * algunos niveles por delante y hay Absorción y resistencia al fuego. El daño extra es siempre sobre el daño propio del
+     * mob: no multiplica el arma ni los efectos.
      */
     public ChallengeScaling scaling(ChallengeTier tier, int mobLevel) {
         int level = Math.max(1, mobLevel);
         CaricraftConfig.TierConfig t = tierConfig(tier);
         if (t == null) {
             int capped = config.challenge.tiers ? Math.min(level, config.challenge.overworldCap) : level;
-            return new ChallengeScaling(ChallengeTier.OVERWORLD, capped, 1 + 0.12 * capped, 1 + 0.08 * capped, capped, capped, 0, false);
+            return new ChallengeScaling(ChallengeTier.OVERWORLD, capped, 1 + config.challenge.overworldHealthPerLevel * capped,
+                    1 + config.challenge.overworldDamagePerLevel * capped, capped, capped, 0, false);
         }
         double health = Math.min(t.maxHealthFactor, t.healthBase * Math.pow(t.healthGrowth, level));
-        double damage = (1 + 0.08 * level) * t.damage;
+        double damage = (1 + TIER_DAMAGE_PER_LEVEL * level) * t.damage;
         int absorption = t.absorptionEvery > 0 ? Math.min(10, level / t.absorptionEvery) : 0;
         return new ChallengeScaling(tier, level, health, damage, level + t.gearBonus, level + t.effectBonus, absorption, true);
     }

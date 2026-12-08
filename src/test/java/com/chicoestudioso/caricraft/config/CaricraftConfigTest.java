@@ -49,6 +49,32 @@ class CaricraftConfigTest {
     }
 
     @Test
+    void version6SoftensTheNightsKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
+        // Un servidor con la v5: el Infierno con los valores de antes, el Fin tocado a mano y los Pokémon con su daño de antes
+        // salvo el tope de armadura, que el administrador cambió.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 5, \"challenge\": {"
+                + "\"nether\": {\"healthBase\": 1.6, \"healthGrowth\": 1.07, \"damage\": 1.15, \"gearBonus\": 3, \"effectBonus\": 4, "
+                + "\"absorptionEvery\": 10, \"eliteBonus\": 0.05, \"hordeBonus\": 0.10, \"rewardMultiplier\": 1.5, \"bossHealth\": 1.6, "
+                + "\"maxHealthFactor\": 20},"
+                + "\"end\": {\"healthBase\": 3.0, \"healthGrowth\": 1.09, \"damage\": 1.3, \"gearBonus\": 6, \"effectBonus\": 8, "
+                + "\"absorptionEvery\": 6, \"eliteBonus\": 0.10, \"hordeBonus\": 0.20, \"rewardMultiplier\": 2.0, \"bossHealth\": 2.5, "
+                + "\"maxHealthFactor\": 20},"
+                + "\"pokemon\": {\"damageMultiplier\": 1.0, \"scaleShare\": 0.7, \"armorPierce\": 0.6}}}");
+        CaricraftConfig config = CaricraftConfig.loadOrCreate(dir);
+        assertEquals(1.3, config.challenge.nether.healthBase);
+        assertEquals(1.045, config.challenge.nether.healthGrowth);
+        assertEquals(6, config.challenge.nether.maxHealthFactor);
+        assertEquals(3.0, config.challenge.end.healthBase, "lo ajustado a mano se respeta");
+        assertEquals(20, config.challenge.end.maxHealthFactor, "el bloque tocado se deja entero");
+        assertEquals(0.4, config.challenge.pokemon.damageMultiplier);
+        assertEquals(0.5, config.challenge.pokemon.scaleShare);
+        assertEquals(0.6, config.challenge.pokemon.armorPierce, "lo ajustado a mano se respeta");
+        // Lo nuevo llega con su valor por defecto.
+        assertEquals(0.2, config.challenge.pokemon.maxHitShare);
+        assertEquals(0.04, config.challenge.overworldHealthPerLevel);
+    }
+
+    @Test
     void version4OpensTheEliteShopAndTheInfuserKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
         // Un servidor con la v3: Élite con bloqueos, Infusor en el Infierno nivel 10, y un precio y una recompensa cambiados.
         Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 3, \"elite\": {\"tierGating\": true, "
