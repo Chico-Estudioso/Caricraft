@@ -152,6 +152,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptRanchCollector();
         } else if ("C6".equals(role)) {
             scriptCaritech6();
+        } else if ("PS".equals(role)) {
+            scriptPcSell();
         } else {
             scriptB();
         }
@@ -691,6 +693,131 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     // ------------------------------------------------------------------ cobbleverse con Cobblemon real
+
+    private static String mons(java.util.List<PhoneSnapshot.SellView> list) {
+        return list.stream().map(m -> m.species().replace("cobblemon:", "") + " nv" + m.level() + " iv" + m.ivTotal() + " ev" + m.evTotal()
+                + " ₽" + m.price() + (m.blocked() == null ? "" : "(" + m.blocked() + ")")).toList().toString();
+    }
+
+    private static void logSell(String when) {
+        var cv = snap().cobbleverse();
+        var pc = cv.pc();
+        log("PS " + when + ": ₽" + cv.cobbleDollars() + " ventas=" + cv.salesToday() + "/" + cv.maxSales() + " marcados=" + cv.marked()
+                + " total=₽" + cv.markedTotal() + " equipo=" + mons(cv.party())
+                + " pc=" + (pc == null ? "null" : "caja " + pc.box() + "/" + pc.boxes() + " " + mons(pc.mons())));
+    }
+
+    /** Vender desde el PC del CobbleCentro: marcar en el equipo y en una caja, vender todo junto y la mejora «Más ventas» (rol PS). */
+    private void scriptPcSell() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("carins give @s 2000");
+        });
+        // Seis en el equipo y los siguientes al PC.
+        then(60, () -> {
+            cmd("pokegive magikarp level=10");
+            cmd("pokegive pidgey level=100 min_perfect_ivs=6 hp_ev=252 attack_ev=252 speed_ev=6");
+            cmd("pokegive rattata level=5");
+            cmd("pokegive caterpie level=3");
+            cmd("pokegive weedle level=3");
+            cmd("pokegive zubat level=8");
+        });
+        then(40, () -> {
+            cmd("pokegive pidgey level=100");
+            cmd("pokegive geodude level=31 hp_ev=252");
+            cmd("pokegive gible level=20 shiny");
+            cmd("pokegive abra level=12");
+        });
+        then(60, () -> {
+            phone().openCobbleCentro();
+        });
+        then(40, () -> {
+            CobbleCentroScreen.sellPc = false;
+            cc().select(CobbleCentroScreen.Tab.SELL);
+        });
+        then(40, () -> logSell("equipo"));
+        shot("ps01_vender_equipo");
+        then(10, () -> CobbleCentroScreen.sellPc = true);
+        then(60, () -> logSell("pc abierto"));
+        shot("ps02_vender_pc");
+        then(10, () -> {
+            var cv = snap().cobbleverse();
+            var pc = cv.pc();
+            if (pc != null) {
+                pc.mons().stream().filter(m -> m.species().endsWith("pidgey") || m.species().endsWith("geodude"))
+                        .forEach(m -> act(PhoneAction.CV_SELL_MARK, m.uuid()));
+            }
+            cv.party().stream().filter(m -> m.species().endsWith("magikarp")).findFirst()
+                    .ifPresent(m -> act(PhoneAction.CV_SELL_MARK, m.uuid()));
+        });
+        then(40, () -> {
+            logNotices();
+            logSell("tres marcados");
+        });
+        shot("ps03_marcados");
+        // Desmarcar y volver a marcar uno: el segundo toque quita la marca.
+        then(10, () -> snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("magikarp")).findFirst()
+                .ifPresent(m -> act(PhoneAction.CV_SELL_MARK, m.uuid())));
+        then(30, () -> logSell("magikarp desmarcado"));
+        then(10, () -> snap().cobbleverse().party().stream().filter(m -> m.species().endsWith("magikarp")).findFirst()
+                .ifPresent(m -> act(PhoneAction.CV_SELL_MARK, m.uuid())));
+        then(30, () -> logSell("magikarp marcado otra vez"));
+        then(10, () -> act(PhoneAction.CV_SELL_MARKED, ""));
+        then(60, () -> {
+            logNotices();
+            logSell("tras vender");
+        });
+        shot("ps04_tras_vender");
+        // Equipo: marcar los cinco que quedan; vende cuatro y se queda uno en el equipo.
+        then(10, () -> CobbleCentroScreen.sellPc = false);
+        then(30, () -> snap().cobbleverse().party().forEach(m -> act(PhoneAction.CV_SELL_MARK, m.uuid())));
+        then(40, () -> {
+            logNotices();
+            logSell("equipo marcado entero");
+        });
+        then(10, () -> act(PhoneAction.CV_SELL_MARKED, ""));
+        then(60, () -> {
+            logNotices();
+            logSell("tras vender el equipo");
+        });
+        // Ya van 7 de 10: marcar 4 del PC solo deja 3.
+        then(10, () -> CobbleCentroScreen.sellPc = true);
+        then(40, () -> {
+            var pc = snap().cobbleverse().pc();
+            if (pc != null) {
+                pc.mons().forEach(m -> act(PhoneAction.CV_SELL_MARK, m.uuid()));
+            }
+        });
+        then(40, () -> {
+            logNotices();
+            logSell("pc lleno de marcas");
+        });
+        // La mejora «Más ventas» sube el límite a 15, 20 y 30.
+        then(10, () -> act(PhoneAction.BUY_ITEM, "cc_sales"));
+        then(20, () -> act(PhoneAction.BUY_ITEM, "cc_sales"));
+        then(20, () -> act(PhoneAction.BUY_ITEM, "cc_sales"));
+        then(20, () -> act(PhoneAction.BUY_ITEM, "cc_sales"));
+        then(40, () -> {
+            logNotices();
+            log("PS mejora cc_sales=" + upgrades() + " monedero=" + snap().balance());
+            logSell("con la mejora");
+        });
+        then(10, () -> cc().select(CobbleCentroScreen.Tab.WORKSHOP));
+        then(10, () -> cc().mouseScrolled(0, 0, 0, -100));
+        shot("ps05_mejoras");
+        then(10, () -> cc().select(CobbleCentroScreen.Tab.SELL));
+        shot("ps06_pc_con_mejora");
+        then(10, () -> {
+            CobbleCentroScreen.pcBox = 1;
+        });
+        then(60, () -> logSell("caja 2"));
+        shot("ps07_caja_vacia");
+        then(10, () -> Minecraft.getInstance().stop());
+    }
 
     private static void logNotices() {
         var n = ClientPhoneState.notifications().peekFirst();

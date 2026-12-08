@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -133,5 +134,21 @@ class CaricraftConfigTest {
         assertEquals(2, config.maxPartySize);
         assertEquals(1, config.challenge.intervalNights);
         assertEquals(100, config.challenge.maxLevel);
+    }
+
+    @Test
+    void salesUpgradesNeverGoBelowTheBaseOrEachOther() {
+        CaricraftConfig.CobbleverseConfig cv = new CaricraftConfig.CobbleverseConfig();
+        cv.maxSalesPerDay = 12;
+        cv.salesPerDayUpgrades = new int[]{5, 40, 30};
+        cv.sellMaxPrice = -3;
+        cv.sellEvMinTotal = 900;
+        cv.validate();
+        assertArrayEquals(new int[]{12, 40, 40}, cv.salesPerDayUpgrades);
+        assertEquals(0, cv.sellMaxPrice);
+        assertEquals(510, cv.sellEvMinTotal);
+        cv.salesPerDayUpgrades = new int[]{20};
+        cv.validate();
+        assertArrayEquals(new int[]{15, 20, 30}, cv.salesPerDayUpgrades, "con otro número de niveles vuelve a lo de serie");
     }
 }

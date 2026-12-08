@@ -97,6 +97,12 @@ public final class PhoneActionHandler {
                         ? com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.buy(mod, player, payload.arg1()) : invalid();
                 case CV_SELL -> payload.arg1().length() <= 36
                         ? com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.sell(mod, player, payload.arg1()) : invalid();
+                case CV_PC_BOX -> payload.arg1().length() <= 4
+                        ? com.chicoestudioso.caricraft.server.cobbleverse.SellDesk.showBox(mod, player, payload.arg1()) : invalid();
+                case CV_SELL_MARK -> payload.arg1().length() <= 36
+                        ? com.chicoestudioso.caricraft.server.cobbleverse.SellDesk.toggle(mod, player, payload.arg1()) : invalid();
+                case CV_SELL_CLEAR -> com.chicoestudioso.caricraft.server.cobbleverse.SellDesk.clear(mod, player);
+                case CV_SELL_MARKED -> com.chicoestudioso.caricraft.server.cobbleverse.SellDesk.sellMarked(mod, player);
                 case CV_WONDER -> payload.arg1().length() <= 36
                         ? com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.wonderTrade(mod, player, payload.arg1()) : invalid();
                 case CV_LEAGUE_CHALLENGE -> payload.arg1().length() <= 64
@@ -308,7 +314,8 @@ public final class PhoneActionHandler {
         boolean quiet = result != null && result.success()
                 && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND
                 || payload.action() == PhoneAction.GADGET_SET || payload.action() == PhoneAction.COMMUNAL_TAKE
-                || payload.action() == PhoneAction.CHALLENGE_RATE);
+                || payload.action() == PhoneAction.CHALLENGE_RATE || payload.action() == PhoneAction.CV_PC_BOX
+                || payload.action() == PhoneAction.CV_SELL_MARK || payload.action() == PhoneAction.CV_SELL_CLEAR);
         if (result != null) {
             mod.markDirty();
             com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);

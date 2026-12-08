@@ -1066,10 +1066,19 @@ public final class CaricraftConfig {
          * esmeraldas) en vez del del COBBLEVERSE: con él no se pueden vender las monedas reliquia a los mercaderes.
          */
         public boolean bankWarning = true;
-        /** Vender Pokémon del equipo por CobbleDollars. */
+        /** Vender Pokémon del equipo o del PC por CobbleDollars. */
         public boolean sellPokemon = true;
-        /** Ventas de Pokémon por jugador y día. */
+        /** Ventas de Pokémon por jugador y día sin la mejora «Más ventas». */
         public int maxSalesPerDay = 10;
+        /** Ventas al día con cada nivel de la mejora «Más ventas» del CobbleCentro (nivel 1, 2 y 3). */
+        public int[] salesPerDayUpgrades = {15, 20, 30};
+        /**
+         * Lo que se paga por un Pokémon común de nivel 100, con 6 IV perfectos y 510 EV. Nivel, IV y EV cuentan un tercio
+         * cada uno; la rareza, el variocolor y los legendarios multiplican encima.
+         */
+        public long sellMaxPrice = 5_000;
+        /** Los EV solo cuentan para el precio si suman más que esto (los de ir subiendo de nivel no cuentan). */
+        public int sellEvMinTotal = 200;
         /** Multiplica lo que se paga por cada Pokémon. */
         public double sellPriceMultiplier = 1.0;
         /** Permite vender legendarios, singulares y ultraentes (por defecto no, para evitar sustos). */
@@ -1161,6 +1170,16 @@ public final class CaricraftConfig {
         CobbleverseConfig validate() {
             league = league == null ? new LeagueConfig() : league.validate();
             maxSalesPerDay = clamp(maxSalesPerDay, 0, 100);
+            if (salesPerDayUpgrades == null || salesPerDayUpgrades.length != 3) {
+                salesPerDayUpgrades = new int[]{15, 20, 30};
+            }
+            int previous = maxSalesPerDay;
+            for (int i = 0; i < salesPerDayUpgrades.length; i++) {
+                salesPerDayUpgrades[i] = clamp(salesPerDayUpgrades[i], previous, 100);
+                previous = salesPerDayUpgrades[i];
+            }
+            sellMaxPrice = Math.max(0, Math.min(10_000_000, sellMaxPrice));
+            sellEvMinTotal = clamp(sellEvMinTotal, 0, 510);
             wonderTradesPerDay = clamp(wonderTradesPerDay, 0, 50);
             giftsPerDay = clamp(giftsPerDay, 0, 20);
             shinyAlertMinutes = clamp(shinyAlertMinutes, 1, 60);

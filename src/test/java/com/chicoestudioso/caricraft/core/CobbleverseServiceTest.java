@@ -151,16 +151,65 @@ class CobbleverseServiceTest {
 
     @Test
     void pricesRewardLevelRarityIvsAndShinies() {
+        PokemonPricing.Settings normal = PokemonPricing.Settings.defaults();
         PokemonInfo pidgey = new PokemonInfo("pidgey", 20, 255, 93, false, false);
         PokemonInfo gible = new PokemonInfo("gible", 20, 45, 93, false, false);
-        assertEquals(750, PokemonPricing.sellPrice(pidgey, 1.0));
-        assertTrue(PokemonPricing.sellPrice(gible, 1.0) > 3 * PokemonPricing.sellPrice(pidgey, 1.0), "rareza");
-        assertTrue(PokemonPricing.sellPrice(new PokemonInfo("pidgey", 60, 255, 93, false, false), 1.0)
-                > PokemonPricing.sellPrice(pidgey, 1.0), "nivel");
-        assertEquals(1130, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 20, 255, 186, false, false), 1.0),
-                "IV perfectos: ×1,5 (1125, redondeado a decenas)");
-        assertEquals(10 * 750, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 20, 255, 93, true, false), 1.0), "variocolor ×10");
-        assertEquals(380, PokemonPricing.sellPrice(pidgey, 0.5), "375 redondeado a decenas");
+        // (0,2 de nivel + 0,5 de IV + 0 de EV) / 3 × 5.000 = 1.166,7 → 1.170
+        assertEquals(1170, PokemonPricing.sellPrice(pidgey, normal));
+        assertEquals(4050, PokemonPricing.sellPrice(gible, normal), "rareza: ×3,47 con un ratio de captura de 45");
+        assertTrue(PokemonPricing.sellPrice(new PokemonInfo("pidgey", 60, 255, 93, false, false), normal)
+                > PokemonPricing.sellPrice(pidgey, normal), "nivel");
+        assertEquals(11_670, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 20, 255, 93, true, false), normal), "variocolor ×10");
+        assertEquals(580, PokemonPricing.sellPrice(pidgey, new PokemonPricing.Settings(5_000, 200, 0.5)), "583 redondeado a decenas");
+    }
+
+    @Test
+    void levelIvsAndEvsCountAThirdEach() {
+        PokemonPricing.Settings normal = PokemonPricing.Settings.defaults();
+        assertEquals(5_000, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 100, 255, 186, 510, false, false), normal), "todo al máximo");
+        assertEquals(1_670, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 100, 255, 0, 0, false, false), normal),
+                "nivel 100 sin IV ni EV: un tercio");
+        assertEquals(3_330, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 100, 255, 186, 0, false, false), normal),
+                "nivel 100 y IV perfectos, sin EV: dos tercios");
+        // Los EV solo cuentan si pasan de 200: los que se ganan al subir de nivel no dan dinero.
+        long at200 = PokemonPricing.sellPrice(new PokemonInfo("pidgey", 50, 255, 93, 200, false, false), normal);
+        long noEvs = PokemonPricing.sellPrice(new PokemonInfo("pidgey", 50, 255, 93, 0, false, false), normal);
+        long at252 = PokemonPricing.sellPrice(new PokemonInfo("pidgey", 50, 255, 93, 252, false, false), normal);
+        assertEquals(noEvs, at200);
+        assertEquals(1_670, noEvs);
+        assertEquals(2_490, at252, "252/510 de EV suman un tercio de 0,49");
+        assertEquals(noEvs, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 50, 255, 93, 252, false, false),
+                new PokemonPricing.Settings(5_000, 510, 1.0)), "con el mínimo en 510 los EV nunca cuentan");
+        assertEquals(20, PokemonPricing.sellPrice(new PokemonInfo("pidgey", 0, 255, -4, -1, false, false),
+                new PokemonPricing.Settings(5_000, 200, 1.0)), "valores raros: nivel mínimo 1 y nada negativo");
+        assertEquals(0, PokemonPricing.sellPrice(pidgeyTop(), new PokemonPricing.Settings(0, 200, 1.0)), "precio máximo 0: no se paga");
+    }
+
+    private static PokemonInfo pidgeyTop() {
+        return new PokemonInfo("pidgey", 100, 255, 186, 510, false, false);
+    }
+
+    @Test
+    void salesUpgradeRaisesTheDailyLimit() {
+        TestFixture f = TestFixture.withDefaultMissions();
+        CobbleverseService service = service(f);
+        assertEquals(10, service.maxSalesPerDay(0));
+        assertEquals(15, service.maxSalesPerDay(1));
+        assertEquals(20, service.maxSalesPerDay(2));
+        assertEquals(30, service.maxSalesPerDay(3));
+        assertEquals(30, service.maxSalesPerDay(9), "más niveles que los configurados: el último");
+        PlayerProfile profile = f.state.profiles().get(f.alice);
+        long day = service.day();
+        for (int i = 0; i < 10; i++) {
+            service.recordSale(profile, day);
+        }
+        assertEquals("caricraft.result.cv_sell_limit", service.canSell(profile, day, 0).key());
+        assertTrue(service.canSell(profile, day, 1).success(), "con la mejora puede seguir vendiendo");
+        assertEquals(5, service.salesLeft(profile, day, 1));
+        assertEquals(20, service.salesLeft(profile, day, 3));
+        // Una configuración con la base por encima de las mejoras nunca baja el límite.
+        f.config.cobbleverse.maxSalesPerDay = 40;
+        assertEquals(40, service.maxSalesPerDay(3));
     }
 
     @Test

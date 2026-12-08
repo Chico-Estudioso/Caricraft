@@ -121,7 +121,7 @@ public final class SnapshotBuilder {
                 core.config().refill.enabled ? profile.refillEnabled() : null,
                 challengeView(mod, party),
                 part(focus, "market", partial, () -> marketView(core, party)),
-                part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player)),
+                part(focus, "cobbleverse", partial, () -> cobbleverseView(mod, player, focus == null || "all".equals(focus) || "cobblecentro".equals(focus))),
                 campView(mod, party, player, wantsBiomeList(focus)),
                 duoTravelView(mod, party, player),
                 part(focus, "lens", partial, () -> lensView(core, party, viewer)),
@@ -187,9 +187,10 @@ public final class SnapshotBuilder {
     }
 
     /** Si la parte de Cobbleverse falla, se oculta; el resto del teléfono sigue funcionando. */
-    private static PhoneSnapshot.CobbleverseView cobbleverseView(CaricraftServer mod, net.minecraft.server.level.ServerPlayer player) {
+    private static PhoneSnapshot.CobbleverseView cobbleverseView(CaricraftServer mod, net.minecraft.server.level.ServerPlayer player,
+                                                                 boolean centro) {
         try {
-            return com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.view(mod, player);
+            return com.chicoestudioso.caricraft.server.cobbleverse.CobbleverseManager.view(mod, player, centro);
         } catch (RuntimeException e) {
             com.chicoestudioso.caricraft.CaricraftMod.LOGGER.error("No se pudo preparar la parte CobbleCari del CariPhone", e);
             return null;

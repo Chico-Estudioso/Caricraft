@@ -48,6 +48,8 @@ public final class AppCatalog {
     public static final String CC_HEAL = "cc_heal";
     public static final String CC_EXPEDITION = "cc_expedition";
     public static final String CC_RADAR = "cc_radar";
+    /** Más ventas de Pokémon al día (3 niveles: 15, 20 y 30 por defecto). */
+    public static final String CC_SALES = "cc_sales";
     /** Caritech: Infusor mecánico (Carins y luego materiales dentro de la app). */
     public static final String MECH_INFUSER = "mech_infuser";
     /** Caritech: acuñadoras del dúo (gratis). */
@@ -80,6 +82,10 @@ public final class AppCatalog {
                     "minecraft:compass", 0xFF3A86FF, 2));
             catalog.register(new ShopItem(CC_RADAR, Kind.UPGRADE, Ownership.PARTY, 250, false, false, List.of(COBBLECENTRO),
                     "minecraft:nether_star", 0xFFFFD166, 2));
+            if (config.cobbleverse.sellPokemon) {
+                catalog.register(new ShopItem(CC_SALES, Kind.UPGRADE, Ownership.PARTY, 500, false, false, List.of(COBBLECENTRO),
+                        "cobblemon:relic_coin", 0xFFE9C46A, 3));
+            }
         }
         if (config.challenge.enabled) {
             catalog.register(builtin(CHALLENGE, "minecraft:skeleton_skull", 0xFF9D0208));

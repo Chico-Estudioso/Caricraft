@@ -582,7 +582,7 @@ final class CobbleDuoPages {
     }
 
 
-    private static final List<String> UPGRADES = List.of("cc_heal", "cc_expedition", "cc_radar");
+    private static final List<String> UPGRADES = List.of("cc_heal", "cc_expedition", "cc_radar", "cc_sales");
 
     int workshop(CobbleverseView cv, int x, int y, int w, float partialTick) {
         PhoneTheme t = CobbleCentroScreen.THEME;

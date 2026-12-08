@@ -239,7 +239,15 @@ public enum PhoneAction {
     /** CariCamp, GPS de biomas: quitar el destino. */
     CAMP_GPS_CLEAR,
     /** CariCamp, GPS de biomas: que la brújula de la mano apunte al destino. */
-    CAMP_GPS_COMPASS;
+    CAMP_GPS_COMPASS,
+    /** CobbleCentro, Vender: enseña una caja del PC. arg1 = índice de la caja, o -1 para volver al equipo. */
+    CV_PC_BOX,
+    /** CobbleCentro, Vender: marca o desmarca un Pokémon del equipo o del PC. arg1 = UUID del Pokémon. */
+    CV_SELL_MARK,
+    /** CobbleCentro, Vender: quita todas las marcas. */
+    CV_SELL_CLEAR,
+    /** CobbleCentro, Vender: vende todos los marcados. */
+    CV_SELL_MARKED;
 
     private static final PhoneAction[] VALUES = values();
 
