@@ -318,7 +318,7 @@ Los aldeanos **no aparecen solos** en el mundo: hay que convencerlos.
   - lo que le importa **y la aldea respalda** sube mucho su interés (+45);
   - lo que le importa pero la aldea no tiene, lo dice («no veo ninguna cama libre…») y no suma: arréglalo y vuelve a contárselo;
   - otros temas suman algo (+8) y lo que le disgusta resta (−15);
-  - repetir no suma, y contesta **6 mensajes al día**;
+  - repetir no suma, y contesta **6 mensajes por día de Minecraft**: el contador se reinicia con cada amanecer del mundo (también al dormir), no con el día real. Lo que sí va en días reales es cuánto sigue en el tablón;
   - un **insulto** le echa: se va a buscar otra aldea.
   - Los amables se convencen antes; los gruñones, después.
 - **Llegada:** con el interés a 100 se muda y llega a la **siguiente puesta de sol** al centro de la aldea (si está cargada; si no, cuando alguien se acerque). Llega **sin cama** hasta que se le asigne una en Cari & Company, sin oficio y con 5 corazones de más.

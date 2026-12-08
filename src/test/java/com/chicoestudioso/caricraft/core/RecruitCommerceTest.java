@@ -96,14 +96,14 @@ class RecruitCommerceTest {
         assertEquals("backed_home", recruit.pitch(party, c, "Ya hay una cama libre en una casa", EVERYTHING, 1, 0, 0).key());
         assertEquals("backed_safety", recruit.pitch(party, c, "Y tenemos guardias", EVERYTHING, 1, 0, 0).key());
         assertEquals(2 * 45, c.interest());
-        assertEquals("tired", recruit.pitch(party, c, "y guardias", EVERYTHING, 1, 0, 0).key(), "6 mensajes al día");
-        assertEquals("again", recruit.pitch(party, c, "Hay guardias", EVERYTHING, 2, 0, 0).key());
+        assertEquals("tired", recruit.pitch(party, c, "y guardias", EVERYTHING, 1, 0, 0).key(), "6 mensajes por día de Minecraft");
+        assertEquals("again", recruit.pitch(party, c, "Hay guardias", EVERYTHING, 1, 24_000, 24_000).key(), "al día siguiente del mundo");
         // Lo demás que tiene la aldea le termina de convencer; llega a la siguiente puesta de sol.
-        RecruitService.Reply yes = recruit.pitch(party, c, "Hay vecinos, un río, trabajo y Pokémon", EVERYTHING, 2, 30_000, 6_000);
+        RecruitService.Reply yes = recruit.pitch(party, c, "Hay vecinos, un río, trabajo y Pokémon", EVERYTHING, 1, 30_000, 30_000);
         assertEquals("convinced", yes.key());
         assertEquals(Candidate.State.COMING, c.state());
         assertEquals(30_000 + 7_000, c.arriveAt(), "a las 13000 del mismo día");
-        assertEquals("coming", recruit.pitch(party, c, "hola", EVERYTHING, 2, 30_000, 6_000).key());
+        assertEquals("coming", recruit.pitch(party, c, "hola", EVERYTHING, 1, 30_000, 30_000).key());
         assertFalse(recruit.due(c, 36_999));
         assertTrue(recruit.due(c, 37_000));
         // Llega con su aspecto y forma de ser, sin oficio ni cama y con corazones de más.
@@ -114,6 +114,26 @@ class RecruitCommerceTest {
         assertEquals(Profession.NONE, arrived.profession());
         assertEquals(f.config.company.startHearts + RecruitService.ARRIVAL_HEARTS, arrived.hearts());
         assertFalse(party.company().candidates().contains(c));
+    }
+
+    @Test
+    void theMessageLimitFollowsMinecraftDaysNotRealOnes() {
+        TestFixture f = village();
+        Party party = f.state.partyOf(f.alice);
+        RecruitService recruit = f.core.recruit();
+        Candidate c = candidate(List.of(RecruitTopic.HOME, RecruitTopic.SAFETY), RecruitTopic.MONEY);
+        party.company().candidates().add(c);
+        for (int i = 0; i < RecruitService.TALKS_PER_DAY; i++) {
+            assertNotEquals("tired", recruit.pitch(party, c, "hola", NOTHING, 5, 100_000, 100_000 + i).key());
+        }
+        // Cambia el día real, pero no el del mundo: sigue cansado.
+        assertEquals("tired", recruit.pitch(party, c, "hola", NOTHING, 6, 101_000, 101_000).key());
+        assertEquals(0, RecruitService.TALKS_PER_DAY - c.talkToday(RecruitService.worldDay(101_000)));
+        // Amanece en el mundo (o se duerme) el mismo día real: vuelve a contestar con 6 mensajes.
+        assertEquals(RecruitService.TALKS_PER_DAY, RecruitService.TALKS_PER_DAY - c.talkToday(RecruitService.worldDay(120_000)));
+        assertNotEquals("tired", recruit.pitch(party, c, "hola", NOTHING, 6, 120_000, 120_000).key());
+        assertEquals(4, RecruitService.worldDay(119_999));
+        assertEquals(5, RecruitService.worldDay(120_000));
     }
 
     @Test

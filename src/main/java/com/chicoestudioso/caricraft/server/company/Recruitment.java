@@ -158,6 +158,7 @@ public final class Recruitment {
     static List<PhoneSnapshot.CandidateView> views(CaricraftServer mod, Party party) {
         long day = mod.core().day();
         long gameTime = mod.server().overworld().getGameTime();
+        long talkDay = RecruitService.worldDay(mod.server().overworld().getDayTime());
         List<PhoneSnapshot.CandidateView> out = new ArrayList<>();
         for (Candidate c : party.company().candidates()) {
             if (c.state() == Candidate.State.GONE) {
@@ -165,7 +166,7 @@ public final class Recruitment {
             }
             out.add(new PhoneSnapshot.CandidateView(c.id().toString(), c.name(), c.female(), c.seed(), c.wish().id(), c.personality().id(),
                     c.interest(), c.state().name().toLowerCase(java.util.Locale.ROOT), c.revealed().stream().map(RecruitTopic::id).toList(),
-                    Math.max(0, RecruitService.TALKS_PER_DAY - c.talkToday(day)), Math.max(0, c.expiresDay() - day + 1),
+                    Math.max(0, RecruitService.TALKS_PER_DAY - c.talkToday(talkDay)), Math.max(0, c.expiresDay() - day + 1),
                     c.state() == Candidate.State.COMING ? Math.max(0, c.arriveAt() - gameTime) : 0));
         }
         return out;
