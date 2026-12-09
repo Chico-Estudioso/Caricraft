@@ -1,7 +1,14 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 43**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 44**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Ranchos en el CobbleCentro** (ver «Ranchos» en `docs/COBBLEVERSE.md`)
+- Nueva pestaña **Ranchos**: vincula hasta 8 pastos mirándolos y sigue desde el CariPhone sus Pokémon y su estado (criando, lleno, parado, descargado).
+- Con **Cobbreeding**: cuántos huevos hay, **cuánto falta para el siguiente** (cuenta atrás en directo) y, con los huevos sin cifrar, sus datos (naturaleza, habilidad, IV, variocolor, eclosión).
+- Sacar un huevo al inventario o tirarlo desde el teléfono. Los Pokémon del rancho no se tocan.
+- Los ranchos lejanos se ven igual: los de esta sesión con su reloj aproximado y, tras reiniciar, sus huevos leídos del disco.
+
 
 **Planificador de construcciones de la aldea** (ver «Planificador» en `docs/COMPANY.md`)
 - Nueva pestaña **Obras** en la app Aldea (la misma que **Edificios** en Cari & Company; también antes de inaugurarla): eliges el tipo y ves **lo que pide, cuánto hay de cada cosa y dónde está lo más cercano** («a 5 m al NE ↑2»), en vivo.
