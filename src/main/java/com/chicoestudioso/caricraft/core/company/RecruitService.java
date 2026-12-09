@@ -28,6 +28,8 @@ public final class RecruitService {
     static final int BACKED = 45;
     static final int NEUTRAL = 8;
     static final int GREET = 5;
+    /** Lo que suma, una vez por día de Minecraft, recordarle algo que le importa y la aldea respalda. */
+    public static final int REMIND = 10;
     static final int DISLIKE = 15;
     /** Corazones extra con los que llega quien se deja convencer (ya os conoce). */
     public static final int ARRIVAL_HEARTS = 5;
@@ -220,7 +222,10 @@ public final class RecruitService {
     /**
      * Mensaje del jugador a un candidato. Lo que le importa y la aldea respalda le convence mucho; si le importa pero la
      * aldea no lo tiene, lo dice (para que se arregle); lo que le disgusta resta; un insulto le echa. Sin temas, da una
-     * pista de lo que le importa. Al llegar a 100 viene la noche siguiente ({@code gameTime} y {@code dayTime} del mundo).
+     * pista de lo que le importa. Repetir lo que ya le contaste no vuelve a sumar lo mismo, pero nunca deja la conversación
+     * en un callejón: contesta con lo que aún le falta oír (desvelando lo que le importa) y, una vez por día de Minecraft,
+     * recordarle algo que le importa y la aldea respalda suma {@link #REMIND}. Un saludo suma {@link #GREET} una vez por
+     * día de Minecraft. Al llegar a 100 viene la noche siguiente ({@code gameTime} y {@code dayTime} del mundo).
      * El límite de {@link #TALKS_PER_DAY} mensajes cuenta por día de Minecraft ({@link #worldDay(long)} de {@code dayTime}):
      * se reinicia cada amanecer, también al dormir. {@code day} (día real) solo marca cuánto sigue en el tablón.
      */
@@ -254,7 +259,8 @@ public final class RecruitService {
         if (topics.isEmpty()) {
             boolean friendly = intent == ChatIntent.GREETING || intent == ChatIntent.HOW_ARE_YOU || intent == ChatIntent.THANKS
                     || intent == ChatIntent.COMPLIMENT || intent == ChatIntent.JOKE;
-            if (friendly && c.talkToday == 1) {
+            if (friendly && c.greetDay != talkDay) {
+                c.greetDay = talkDay;
                 delta = GREET;
                 key = "greet";
             } else if (c.hints < c.likes.size()) {
@@ -270,6 +276,7 @@ public final class RecruitService {
             String doubt = null;
             String neutral = null;
             boolean again = false;
+            boolean cherished = false;
             boolean disliked = topics.contains(c.dislike);
             Set<RecruitTopic> fresh = EnumSet.noneOf(RecruitTopic.class);
             for (RecruitTopic t : topics) {
@@ -278,6 +285,7 @@ public final class RecruitService {
                 }
                 if (c.told.contains(t)) {
                     again = true;
+                    cherished |= c.likes.contains(t) && facts.backs(t);
                     continue;
                 }
                 if (c.likes.contains(t)) {
@@ -298,13 +306,32 @@ public final class RecruitService {
             if (delta > 0) {
                 delta = (int) Math.round(delta * factor(c.personality()));
             }
+            boolean reminded = false;
+            if (delta == 0 && cherished && !disliked && doubt == null && c.remindDay != talkDay) {
+                c.remindDay = talkDay;
+                delta = REMIND;
+                reminded = true;
+            }
             if (disliked) {
                 delta -= DISLIKE;
             }
-            key = disliked ? "dislike_" + c.dislike.id() : backed != null ? "backed_" + backed : doubt != null ? "doubt_" + doubt
-                    : neutral != null ? "neutral" : again ? "again" : "neutral";
-            if (backed != null && doubt != null) {
-                args.add("caricraft.recruit.topic." + doubt);
+            if (disliked) {
+                key = "dislike_" + c.dislike.id();
+            } else if (backed != null) {
+                key = "backed_" + backed;
+                if (doubt != null) {
+                    args.add("caricraft.recruit.topic." + doubt);
+                }
+            } else if (doubt != null) {
+                key = "doubt_" + doubt;
+            } else if (neutral != null) {
+                RecruitTopic like = nextLike(c, topics);
+                key = like == null ? "neutral" : "neutral_like";
+                if (like != null) {
+                    args.add("caricraft.recruit.topic." + like.id());
+                }
+            } else {
+                key = (reminded ? "remind" : again ? "again" : "neutral") + guidance(c, topics, args);
             }
         }
         int before = c.interest;
@@ -318,6 +345,49 @@ public final class RecruitService {
             return new Reply("convinced", List.of(), c.interest - before);
         }
         return new Reply(key, args, c.interest - before);
+    }
+
+    /**
+     * Lo que aún le importa y no le has contado (o la aldea aún no respalda), empezando por lo que no ha desvelado; lo
+     * desvela para que salga en el tablón. {@code null} si ya le has contado todo lo que le importa.
+     */
+    private static RecruitTopic nextLike(Candidate c, Set<RecruitTopic> mentioned) {
+        RecruitTopic pick = null;
+        for (int i = 0; i < c.likes.size(); i++) {
+            RecruitTopic like = c.likes.get(i);
+            if (c.told.contains(like) || mentioned.contains(like)) {
+                continue;
+            }
+            if (pick == null || i >= c.hints) {
+                pick = like;
+                if (i >= c.hints) {
+                    c.hints = i + 1;
+                    break;
+                }
+            }
+        }
+        return pick;
+    }
+
+    /**
+     * Qué contestar cuando solo le repites lo que ya sabe: el sufijo de la frase ({@code _like} con lo que le importa y aún
+     * no le has contado, {@code _other} con otro tema que todavía puede sumar, o {@code _done} si ya se lo has contado todo y
+     * solo queda recordárselo otro día) y su argumento en {@code args}.
+     */
+    private static String guidance(Candidate c, Set<RecruitTopic> mentioned, List<String> args) {
+        RecruitTopic like = nextLike(c, mentioned);
+        if (like != null) {
+            args.add("caricraft.recruit.topic." + like.id());
+            return "_like";
+        }
+        boolean pokemon = c.likes.contains(RecruitTopic.POKEMON) || c.dislike == RecruitTopic.POKEMON;
+        for (RecruitTopic t : RecruitTopic.values()) {
+            if (t != c.dislike && !c.told.contains(t) && !mentioned.contains(t) && (pokemon || t != RecruitTopic.POKEMON)) {
+                args.add("caricraft.recruit.topic." + t.id());
+                return "_other";
+            }
+        }
+        return "_done";
     }
 
     /** Día de Minecraft para el límite de mensajes: cambia con cada amanecer, como lo ve el jugador (dormir lo adelanta). */
