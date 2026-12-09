@@ -883,6 +883,8 @@ public final class StateCodec {
             one.putLong("talkDay", c.talkDay());
             one.putInt("talks", c.talkCount());
             one.putInt("hints", c.hints());
+            one.putLong("greetDay", c.greetDay());
+            one.putLong("remindDay", c.remindDay());
             one.putString("told", String.join(",", c.told().stream().map(com.chicoestudioso.caricraft.core.company.RecruitTopic::id).toList()));
             list.add(one);
         }
@@ -921,7 +923,8 @@ public final class StateCodec {
                 state = com.chicoestudioso.caricraft.core.company.Candidate.State.LOOKING;
             }
             c.restore(one.getInt("interest"), state, one.getLong("arrive"), one.getLong("talkDay"), one.getInt("talks"), one.getInt("hints"),
-                    new java.util.HashSet<>(topics(one.getString("told"))));
+                    new java.util.HashSet<>(topics(one.getString("told"))), one.contains("greetDay") ? one.getLong("greetDay") : Long.MIN_VALUE,
+                    one.contains("remindDay") ? one.getLong("remindDay") : Long.MIN_VALUE);
             list.add(c);
         }
         company.restoreBoard(list, tag.contains("day") ? tag.getLong("day") : Long.MIN_VALUE);

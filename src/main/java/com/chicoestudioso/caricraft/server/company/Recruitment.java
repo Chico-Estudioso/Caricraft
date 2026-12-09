@@ -106,8 +106,7 @@ public final class Recruitment {
         CompanyState state = party.company();
         long now = mod.core().clock().now();
         var buildings = state.town().defense.buildings;
-        boolean freeBed = CompanyManager.beds(mod, party).stream()
-                .anyMatch(bed -> state.companions().stream().noneMatch(other -> bed.key().equals(other.home())));
+        boolean freeBed = freeBed(mod, party);
         BuildingType place = BuildingType.workplaceOf(c.wish());
         boolean wishPlace = buildings.stream().anyMatch(b -> b.ok() && (place == null ? b.kind() != null && b.kind().worker() != null
                 : b.type().equals(place.id())));
@@ -121,6 +120,34 @@ public final class Recruitment {
                 || b.type().equals(BuildingType.APRICORN_GROVE.id())));
         boolean pokemon = buildings.stream().anyMatch(b -> b.ok() && b.kind() != null && b.kind().cobblemon());
         return new RecruitService.Facts(freeBed, wishPlace, safe, rich, TownService.adults(state), nature, pokemon);
+    }
+
+    /**
+     * Si hay una cama libre en una casa declarada. Con las casas cargadas se miran las camas de verdad; si alguna está lejos
+     * y sin cargar (se le escribe desde el Nether o de viaje), vale la última cuenta de camas de la aldea frente a los
+     * vecinos que ya tienen la suya, para que el candidato no diga que no hay cama solo porque nadie está cerca.
+     */
+    static boolean freeBed(CaricraftServer mod, Party party) {
+        CompanyState state = party.company();
+        if (CompanyManager.beds(mod, party).stream()
+                .anyMatch(bed -> state.companions().stream().noneMatch(other -> bed.key().equals(other.home())))) {
+            return true;
+        }
+        boolean allLoaded = true;
+        for (var b : state.town().defense.buildings) {
+            if (b.ok() && BuildingType.HOUSE.id().equals(b.type())) {
+                ServerLevel level = CompanyManager.levelOf(mod.server(), b.dimension());
+                if (level == null || !level.isLoaded(new BlockPos(b.x(), b.y(), b.z()))) {
+                    allLoaded = false;
+                    break;
+                }
+            }
+        }
+        if (allLoaded) {
+            return false;
+        }
+        long homed = state.companions().stream().filter(o -> o.home() != null && !o.home().isEmpty()).count();
+        return state.town().beds() > homed;
     }
 
     /** Mensaje de CariChat a un candidato: contesta al poco según lo que le cuentas. */

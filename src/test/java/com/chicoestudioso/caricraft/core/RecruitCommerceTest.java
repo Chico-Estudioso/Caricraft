@@ -97,10 +97,11 @@ class RecruitCommerceTest {
         assertEquals("backed_safety", recruit.pitch(party, c, "Y tenemos guardias", EVERYTHING, 1, 0, 0).key());
         assertEquals(2 * 45, c.interest());
         assertEquals("tired", recruit.pitch(party, c, "y guardias", EVERYTHING, 1, 0, 0).key(), "6 mensajes por día de Minecraft");
-        assertEquals("again", recruit.pitch(party, c, "Hay guardias", EVERYTHING, 1, 24_000, 24_000).key(), "al día siguiente del mundo");
-        // Lo demás que tiene la aldea le termina de convencer; llega a la siguiente puesta de sol.
-        RecruitService.Reply yes = recruit.pitch(party, c, "Hay vecinos, un río, trabajo y Pokémon", EVERYTHING, 1, 30_000, 30_000);
+        // Al día siguiente del mundo, recordarle lo que le importa suma un poco, una vez al día, y le termina de convencer;
+        // llega a la siguiente puesta de sol.
+        RecruitService.Reply yes = recruit.pitch(party, c, "Hay guardias", EVERYTHING, 1, 30_000, 30_000);
         assertEquals("convinced", yes.key());
+        assertEquals(RecruitService.REMIND, yes.delta());
         assertEquals(Candidate.State.COMING, c.state());
         assertEquals(30_000 + 7_000, c.arriveAt(), "a las 13000 del mismo día");
         assertEquals("coming", recruit.pitch(party, c, "hola", EVERYTHING, 1, 30_000, 30_000).key());
@@ -114,6 +115,91 @@ class RecruitCommerceTest {
         assertEquals(Profession.NONE, arrived.profession());
         assertEquals(f.config.company.startHearts + RecruitService.ARRIVAL_HEARTS, arrived.hearts());
         assertFalse(party.company().candidates().contains(c));
+    }
+
+    @Test
+    void repeatingWorkAndHousingNeverLeavesThemStuck() {
+        TestFixture f = village();
+        Party party = f.state.partyOf(f.alice);
+        RecruitService recruit = f.core.recruit();
+        // «Alojamiento», plurales y raíces cuentan (antes solo «casa», «cama»…: se quedaba en 50 con «trabajo y alojamiento»).
+        assertEquals(Set.of(RecruitTopic.HOME, RecruitTopic.WORK), RecruitTopic.detect("Tengo trabajo y alojamiento para ti"));
+        assertEquals(Set.of(RecruitTopic.HOME, RecruitTopic.WORK), RecruitTopic.detect("Hay casas con camas libres y trabajos"));
+        assertEquals(Set.of(RecruitTopic.HOME), RecruitTopic.detect("Te puedes alojar en nuestras habitaciones"));
+        assertEquals(Set.of(RecruitTopic.WORK), RecruitTopic.detect("Podrás trabajar de lo tuyo"));
+        // Las palabras de sus propias pistas también cuentan.
+        assertEquals(Set.of(RecruitTopic.SAFETY), RecruitTopic.detect("La aldea está bien protegida"));
+        assertEquals(Set.of(RecruitTopic.MONEY), RecruitTopic.detect("Es una aldea que prospera"));
+        assertEquals(Set.of(RecruitTopic.NATURE), RecruitTopic.detect("Hay cultivos y agua"));
+        assertEquals(Set.of(RecruitTopic.POKEMON), RecruitTopic.detect("Tenemos guarderías"), "guardería no es guardia");
+        Candidate home = candidate(List.of(RecruitTopic.HOME, RecruitTopic.WORK), RecruitTopic.MONEY);
+        party.company().candidates().add(home);
+        assertEquals("greet", recruit.pitch(party, home, "Hola", EVERYTHING, 1, 0, 0).key());
+        assertEquals(2 * 45, recruit.pitch(party, home, "Tengo trabajo y alojamiento para ti", EVERYTHING, 1, 0, 0).delta());
+        assertEquals(5 + 2 * 45, home.interest());
+
+        // Le importan otras cosas que la aldea aún no tiene: trabajo y casa suman algo y te dice qué le importa.
+        Candidate picky = candidate(List.of(RecruitTopic.SAFETY, RecruitTopic.NATURE), RecruitTopic.MONEY);
+        party.company().candidates().add(picky);
+        RecruitService.Facts basics = new RecruitService.Facts(true, true, false, false, 0, false, false);
+        RecruitService.Reply first = recruit.pitch(party, picky, "Tengo trabajo y alojamiento para ti", basics, 1, 0, 0);
+        assertEquals("neutral_like", first.key());
+        assertEquals(List.of("caricraft.recruit.topic.safety"), first.args());
+        assertEquals(2 * 8, picky.interest());
+        // Repetirlo ya no suma, pero no deja la conversación en un callejón: desvela lo siguiente que le importa.
+        RecruitService.Reply again = recruit.pitch(party, picky, "Que tengo trabajo y alojamiento", basics, 1, 0, 0);
+        assertEquals("again_like", again.key());
+        assertEquals(List.of("caricraft.recruit.topic.nature"), again.args());
+        assertEquals(List.of(RecruitTopic.SAFETY, RecruitTopic.NATURE), picky.revealed());
+        assertEquals("doubt_safety", recruit.pitch(party, picky, "Hay guardias", basics, 1, 0, 0).key());
+        // Cuando la aldea lo tiene, suma lo de verdad.
+        RecruitService.Facts safe = new RecruitService.Facts(true, true, true, false, 0, false, false);
+        assertEquals("backed_safety", recruit.pitch(party, picky, "Ya hay guardias", safe, 1, 0, 0).key());
+        assertEquals(16 + 45, picky.interest());
+        // Recordárselo suma una vez por día de Minecraft; repetirlo el mismo día, no.
+        RecruitService.Reply remind = recruit.pitch(party, picky, "Tenemos guardias", safe, 1, 0, 0);
+        assertEquals("remind_like", remind.key());
+        assertEquals(RecruitService.REMIND, remind.delta());
+        assertEquals("again_like", recruit.pitch(party, picky, "Guardias, guardias", safe, 1, 0, 0).key());
+        assertEquals(16 + 45 + RecruitService.REMIND, picky.interest());
+        assertEquals("tired", recruit.pitch(party, picky, "Guardias", safe, 1, 0, 0).key());
+        // Al día siguiente, el saludo y el recuerdo vuelven a sumar aunque no sean el primer mensaje.
+        assertEquals("doubt_nature", recruit.pitch(party, picky, "Hay un río", safe, 1, 24_000, 24_000).key());
+        assertEquals("greet", recruit.pitch(party, picky, "Por cierto, hola", safe, 1, 24_000, 24_000).key());
+        assertEquals("remind_like", recruit.pitch(party, picky, "Y guardias", safe, 1, 24_000, 24_000).key());
+        assertEquals(16 + 45 + 2 * RecruitService.REMIND + 5, picky.interest());
+        // Otros temas aún suman; con todo contado, pide que se lo recuerdes otro día. Nunca se queda atascado.
+        assertEquals("neutral_like", recruit.pitch(party, picky, "Tenemos vecinos", safe, 1, 24_000, 24_000).key());
+        assertEquals("again_like", recruit.pitch(party, picky, "Vecinos", safe, 1, 24_000, 24_000).key());
+        long dayTime = 48_000;
+        for (int day = 0; day < 10 && picky.state() == Candidate.State.LOOKING; day++, dayTime += 24_000) {
+            recruit.pitch(party, picky, "Hola", safe, 1, dayTime, dayTime);
+            recruit.pitch(party, picky, "Recuerda que hay guardias", safe, 1, dayTime, dayTime);
+        }
+        assertEquals(Candidate.State.COMING, picky.state(), "con lo que la aldea respalda, acaba viniendo");
+    }
+
+    @Test
+    void whenEverythingIsToldTheyAskToBeRemindedAnotherDay() {
+        TestFixture f = village();
+        Party party = f.state.partyOf(f.alice);
+        RecruitService recruit = f.core.recruit();
+        Candidate c = candidate(List.of(RecruitTopic.HOME, RecruitTopic.WORK), RecruitTopic.FRIENDS);
+        party.company().candidates().add(c);
+        RecruitService.Facts facts = new RecruitService.Facts(true, true, false, false, 0, false, false);
+        assertEquals("backed_home", recruit.pitch(party, c, "Hay casa", facts, 1, 0, 0).key());
+        for (int i = 0; i < 3; i++) {
+            assertEquals("dislike_friends", recruit.pitch(party, c, "Hay vecinos", facts, 1, 0, 0).key());
+        }
+        assertEquals("neutral_like", recruit.pitch(party, c, "Hay seguridad, dinero y naturaleza", facts, 1, 0, 0).key());
+        assertEquals("backed_work", recruit.pitch(party, c, "y trabajo", facts, 1, 0, 0).key());
+        assertEquals(3 * 8 + 45, c.interest());
+        // Ya se lo has contado todo: recordárselo suma una vez al día y luego pide que se lo recuerdes otro día.
+        assertEquals("remind_done", recruit.pitch(party, c, "Casa y trabajo", facts, 1, 24_000, 24_000).key());
+        RecruitService.Reply done = recruit.pitch(party, c, "Casa y trabajo", facts, 1, 24_000, 24_000);
+        assertEquals("again_done", done.key());
+        assertEquals(0, done.delta());
+        assertEquals(3 * 8 + 45 + RecruitService.REMIND, c.interest());
     }
 
     @Test

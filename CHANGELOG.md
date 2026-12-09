@@ -3,6 +3,14 @@
 ## Unreleased
 **Protocolo 40**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Arreglo del reclutamiento: los candidatos ya no se quedan atascados** (ver «Cómo responde» en `docs/COMPANY.md`)
+- **«Alojamiento» no contaba como casa.** Tampoco los plurales («casas», «camas», «trabajos») ni «trabajar», «habitaciones»… Así, «tengo trabajo y alojamiento» solo sumaba el trabajo y el interés se quedaba en 50. Ahora las palabras valen en singular y en plural, hay muchas más («alojamiento», «vivir», «empleo», «protegido», «prospera», «cultivos», «agua»…) y cuentan las que usan ellos mismos en sus pistas.
+- **Repetir ya no es un callejón sin salida.** Antes contestaba «Eso ya me lo contaste. ¿Algo más?» sin decir nada más. Ahora te dice lo que le importa y aún no le has contado (y lo apunta en el tablón), o qué otro tema puede sumar. Cuando le hablas de algo que no le importa tanto, también te dice qué es lo que de verdad le importa.
+- **Recordárselo suma:** una vez por día de Minecraft, recordarle algo que le importa y la aldea respalda suma +10. Así se puede convencer a cualquiera con lo que la aldea tenga, aunque ya se lo hayas contado todo.
+- El **saludo** (+5) vale una vez por día de Minecraft aunque no sea el primer mensaje.
+- **Camas desde lejos:** si escribías desde el Nether o de viaje, las casas estaban sin cargar y decía «no veo ninguna cama libre» aunque la hubiera. Ahora, con las casas sin cargar, vale la última cuenta de camas de la aldea.
+- Los candidatos que ya estaban en el tablón conservan su interés; desde ahora suben con las reglas nuevas. Las frases nuevas solo salen en los clientes actualizados.
+
 **CobbleCentro: vender desde el PC y precio por nivel, IV y EV** (ver «Vender Pokémon por CobbleDollars» en `docs/COBBLEVERSE.md`)
 - La pestaña **Vender** tiene dos vistas, **Equipo** y **PC**, con las cajas del PC una a una. Se tocan los Pokémon para **marcarlos** (en el equipo y en varias cajas) y se venden todos juntos con «Vender N · ₽X» (dos toques para confirmar). Arriba se ve cuántos hay marcados y cuánto se cobra.
 - **Precio nuevo:** nivel, IV y EV cuentan un tercio cada uno sobre `sellMaxPrice` (₽5.000 por un común de nivel 100 con todo al máximo), por la rareza de la especie y por variocolor. Un nivel 100 sin IV ni EV vale un tercio (₽1.670). **Los EV solo cuentan si suman más de 200**, así que uno recién capturado se vende por su nivel y sus IV.

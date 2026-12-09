@@ -165,7 +165,8 @@ public final class CaricraftCommands {
                             int n = 0;
                             for (var c : party.company().candidates()) {
                                 if (c.state() == com.chicoestudioso.caricraft.core.company.Candidate.State.COMING) {
-                                    c.restore(c.interest(), c.state(), 0, Long.MIN_VALUE, 0, c.hints(), new java.util.HashSet<>(c.told()));
+                                    c.restore(c.interest(), c.state(), 0, Long.MIN_VALUE, 0, c.hints(), new java.util.HashSet<>(c.told()),
+                                            c.greetDay(), c.remindDay());
                                     n++;
                                 }
                             }
@@ -181,7 +182,8 @@ public final class CaricraftCommands {
                                     c.restore(com.chicoestudioso.caricraft.core.company.Candidate.CONVINCED,
                                             com.chicoestudioso.caricraft.core.company.Candidate.State.COMING,
                                             com.chicoestudioso.caricraft.core.company.RecruitService.nextNightfall(server.overworld().getGameTime(),
-                                                    server.overworld().getDayTime()), c.talkDay(), c.talkCount(), c.hints(), new java.util.HashSet<>(c.told()));
+                                                    server.overworld().getDayTime()), c.talkDay(), c.talkCount(), c.hints(), new java.util.HashSet<>(c.told()),
+                                            c.greetDay(), c.remindDay());
                                     CaricraftServer.get().markDirty();
                                     ctx.getSource().sendSuccess(() -> Component.literal("[Compañía] " + c.name() + " viene esta noche."), true);
                                     return 1;

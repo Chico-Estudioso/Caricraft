@@ -31,6 +31,10 @@ public final class Candidate {
     long talkDay = Long.MIN_VALUE;
     int talkToday;
     int hints;
+    /** Día de Minecraft en que ya saludó (el saludo suma una vez al día). */
+    long greetDay = Long.MIN_VALUE;
+    /** Día de Minecraft en que ya le recordaste algo que le importa (suma una vez al día). */
+    long remindDay = Long.MIN_VALUE;
     final Set<RecruitTopic> told = EnumSet.noneOf(RecruitTopic.class);
 
     public Candidate(UUID id, String name, boolean female, long seed, Profession wish, List<RecruitTopic> likes, RecruitTopic dislike,
@@ -119,8 +123,19 @@ public final class Candidate {
         return new ArrayList<>(likes.subList(0, Math.min(hints, likes.size())));
     }
 
+    public long greetDay() {
+        return greetDay;
+    }
+
+    public long remindDay() {
+        return remindDay;
+    }
+
     /** Solo para cargar desde disco. */
-    public void restore(int interest, State state, long arriveAt, long talkDay, int talkToday, int hints, Set<RecruitTopic> told) {
+    public void restore(int interest, State state, long arriveAt, long talkDay, int talkToday, int hints, Set<RecruitTopic> told,
+                        long greetDay, long remindDay) {
+        this.greetDay = greetDay;
+        this.remindDay = remindDay;
         this.interest = interest;
         this.state = state;
         this.arriveAt = arriveAt;
