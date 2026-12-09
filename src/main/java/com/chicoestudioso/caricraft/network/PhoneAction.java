@@ -252,7 +252,12 @@ public enum PhoneAction {
      * Aldea, planificador de construcciones. arg1 = start (arg2 = tipo), view (arg2 = clave de una declarada), fix, follow,
      * check, declare o stop.
      */
-    TOWN_PLAN;
+    TOWN_PLAN,
+    /**
+     * CobbleCentro, ranchos vinculados con Cobbreeding. arg1 = list, link (el rancho que se mira), unlink (arg2 = clave),
+     * take o trash (arg2 = «clave#hueco»). Responde con un {@code RanchEggsPayload}.
+     */
+    CV_RANCH;
 
     private static final PhoneAction[] VALUES = values();
 

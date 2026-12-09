@@ -3,7 +3,7 @@
 CobbleCari es la parte de Pokémon de Caricraft (antes se llamaba «parte Cobbleverse»; los ids internos, como `cobbleverse.enabled`, no cambian). COBBLEVERSE sigue siendo el nombre del modpack.
 
 La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) y Cobblemon instalado. La tienda y la venta de Pokémon usan **CobbleDollars**, la moneda del modpack, no Carins. Se puede usar de dos formas:
-- **CobbleCentro:** app del CariPhone que abre una pantalla grande con los **modelos 3D de los Pokémon**, como en el PC de Cobblemon. Tiene pestañas Inicio, Caza del día, Pokédex dúo, Expediciones, Taller, Tienda, Paneles, Liga, Cajas, Suerte, Prodigioso, Mejoras y Vender.
+- **CobbleCentro:** app del CariPhone que abre una pantalla grande con los **modelos 3D de los Pokémon**, como en el PC de Cobblemon. Tiene pestañas Inicio, Caza del día, Pokédex dúo, Expediciones, Ranchos, Taller, Tienda, Paneles, Liga, Cajas, Suerte, Prodigioso, Mejoras y Vender.
 - **Pestaña CobbleCari del Mercado:** lo mismo en formato teléfono, con un botón para abrir el CobbleCentro.
 
 ## CobbleCentro
@@ -11,6 +11,7 @@ La parte CobbleCari aparece con `cobbleverse.enabled` (desactivado por defecto) 
 
 - **Inicio:** avisos de variocolor cercanos, Centro Pokémon de bolsillo, regalo misterioso, tu equipo con sus modelos (y tu level cap de RCT) y accesos a lo de hoy (intercambios y ventas que quedan, cuándo cambia la tienda).
 - **Caza del día**, **Pokédex dúo** y **Expediciones:** ver «Para el dúo», más abajo.
+- **Ranchos:** tus pastos vinculados, con sus Pokémon y, con Cobbreeding, sus huevos (ver «Ranchos», más abajo).
 - **Tienda:** las ofertas del día con el Pokémon en 3D (si es variocolor, con sus colores) o el objeto en grande. Las ofertas de «Pokémon misterioso» van rotando entre las especies posibles.
 - **Prodigioso:** intercambio prodigioso diario (ver abajo).
 - **Vender:** el equipo o las cajas del **PC** en tarjetas con su modelo, nivel, IV, EV y precio. Se marcan los que quieras y se venden todos juntos (ver «Vender Pokémon por CobbleDollars»).
@@ -328,6 +329,25 @@ Cada día salen **6 ofertas** de un catálogo de 24. Son las mismas para todos y
   - Nada en mitad de un combate.
   - Más de `maxSalesPerDay` (10) al día, o más con la mejora **Más ventas** (15, 20 y 30; ver «Taller»).
 - El servidor vuelve a comprobarlo todo al vender, uno por uno, y calcula el precio con sus propios datos. Si uno ya no está o no se puede vender, se salta y se sigue con los demás. Si no se pudiera pagar, el Pokémon vuelve a donde estaba (equipo o PC).
+
+## Ranchos
+Pestaña **Ranchos** del CobbleCentro: sigue la crianza de tus pastos (ranchos) sin ir hasta ellos. Solo se miran y se gestionan los huevos; los Pokémon se meten y se sacan en el propio rancho.
+
+- **Vincular:** mira un pasto (o ponte a menos de 5 bloques) y pulsa «Vincular el rancho que miras». Hasta **8 ranchos** por jugador; se guardan en el mundo. La ✕ de cada tarjeta lo desvincula (dos clics).
+- Solo se pueden vincular los ranchos propios, los de un pasto con un Pokémon tuyo, los de tu dúo o grupo, y cualquiera si eres operador.
+- **Cada rancho** enseña dónde está y a qué distancia, de quién es, sus Pokémon (especie, sexo, variocolor y nivel) y su estado:
+  - **Criando:** «Próximo huevo en 4:12», con la cuenta atrás en directo. Usa el reloj de Cobbreeding, así que coincide con lo que pasa en el pasto.
+  - **Lleno:** no caben más huevos hasta que saques alguno.
+  - **Parado:** no hay pareja compatible o la cría está apagada.
+  - **Descargado:** el chunk está lejos y no avanza. Si el servidor ya vio ese rancho en esta sesión, dice cuánto le faltaba y cuántos huevos tendrá (aprox.) cuando vuelva a cargarse.
+  - **Guardado:** tras reiniciar el servidor, los huevos se leen del disco sin cargar el chunk; el reloj empieza otra vez cuando se carga (Cobbreeding no guarda el reloj).
+- **Huevos** (con Cobbreeding): los huecos del pasto (`pastureInventorySize`, 3 por defecto) y, al pulsar un huevo, sus datos: especie, forma, variocolor, sexo, naturaleza, habilidad, **IV** (con cuántos son perfectos) y el tiempo que tarda en eclosionar.
+  - Si en `config/cobbreeding/main.json` está `"eggEncryptionEnabled": true`, de cada huevo solo se ve la especie. Los datos cifrados no se descifran.
+  - **Al inventario:** saca el huevo a tu inventario (hace falta un hueco libre).
+  - **Tirar:** lo borra (dos clics). No se puede deshacer.
+  - Para sacar o tirar un huevo, el servidor carga el chunk un momento y comprueba que el huevo sigue ahí, así no se duplica.
+- Sin Cobbreeding se ven los ranchos y sus Pokémon, pero no hay huevos.
+- La pestaña se actualiza cada 2 segundos mientras está abierta. Todo lo decide el servidor: qué ranchos ves, qué hay en ellos y quién puede tocar los huevos.
 
 ## Para el dúo
 Todo lo decide el servidor: qué captura cuenta, cuánto se paga y cuándo vuelve un Pokémon. Los CobbleDollars (₽) van a **cada miembro** (a quien esté desconectado se le guardan para cuando entre) y los Carins al **monedero del dúo**.

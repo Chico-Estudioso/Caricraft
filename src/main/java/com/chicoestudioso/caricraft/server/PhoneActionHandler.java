@@ -279,6 +279,8 @@ public final class PhoneActionHandler {
                 case COMPANY_SUMMON -> com.chicoestudioso.caricraft.server.company.CompanyManager.summon(mod, player, payload.arg1());
                 case TOWN_PLAN -> payload.arg1().length() <= 16 && payload.arg2().length() <= 160
                         ? com.chicoestudioso.caricraft.server.company.BuildingPlanner.act(mod, player, payload.arg1(), payload.arg2()) : invalid();
+                case CV_RANCH -> payload.arg1().length() <= 16 && payload.arg2().length() <= 200
+                        ? com.chicoestudioso.caricraft.server.ranch.RanchWatch.act(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case TOWN_EXPAND -> payload.arg1().length() <= 128
                         ? com.chicoestudioso.caricraft.server.company.VillageDefense.expand(mod, player, payload.arg1()) : invalid();
                 case RECRUIT_AD -> com.chicoestudioso.caricraft.server.company.Recruitment.ad(mod, player);
@@ -310,7 +312,7 @@ public final class PhoneActionHandler {
 
         if ((payload.action() == PhoneAction.PHOTO_REQUEST || payload.action() == PhoneAction.CARIBOX_OPEN
                 || payload.action() == PhoneAction.PHOTO_PAGE || payload.action() == PhoneAction.SORT_INVENTORY
-                || payload.action() == PhoneAction.GIGA_OPEN) && result == null) {
+                || payload.action() == PhoneAction.GIGA_OPEN || payload.action() == PhoneAction.CV_RANCH) && result == null) {
             return; // la respuesta es la foto, el propio cofre o el inventario ya ordenado
         }
         boolean quiet = result != null && result.success()

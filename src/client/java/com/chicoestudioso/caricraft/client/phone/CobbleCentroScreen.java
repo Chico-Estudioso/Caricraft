@@ -46,6 +46,7 @@ public class CobbleCentroScreen extends Screen {
         HUNT("hunt", "cobblemon:great_ball"),
         DEX("dex", "cobblemon:pokedex_red"),
         EXPEDITION("expedition", "minecraft:compass"),
+        RANCH("ranch", "cobblemon:pasture"),
         WORKSHOP("workshop", "cobblemon:exp_candy_l"),
         SHOP("shop", "cobblemon:poke_ball"),
         BANNERS("banners", "cobblemon:master_ball"),
@@ -76,6 +77,8 @@ public class CobbleCentroScreen extends Screen {
     final CobbleBannerPages banners = new CobbleBannerPages(this);
     /** Mini Liga semanal. */
     final CobbleLeaguePages league = new CobbleLeaguePages(this);
+    /** Ranchos vinculados y sus huevos de Cobbreeding. */
+    final CobbleRanchPages ranches = new CobbleRanchPages(this);
     private final Screen parent;
     Tab tab = lastTab;
     private int scroll;
@@ -114,6 +117,9 @@ public class CobbleCentroScreen extends Screen {
             seenWonderTime = snap.cobbleverse().lastWonder().time();
         }
         luck.init(snap == null ? null : snap.cobbleverse());
+        if (tab == Tab.RANCH) {
+            ranches.request();
+        }
     }
 
     // ---------------------------------------------------------------- red
@@ -144,6 +150,9 @@ public class CobbleCentroScreen extends Screen {
     public void tick() {
         if (++ticks % 40 == 0) {
             request();
+        }
+        if (tab == Tab.RANCH && ticks % 40 == 20) {
+            ranches.request();
         }
     }
 
@@ -203,6 +212,9 @@ public class CobbleCentroScreen extends Screen {
         if (tab != target) {
             tab = target;
             scroll = 0;
+            if (target == Tab.RANCH) {
+                ranches.request();
+            }
             if (target != Tab.SELL) {
                 showBox(-1);
             }
@@ -338,6 +350,7 @@ public class CobbleCentroScreen extends Screen {
                 case HUNT -> duo.hunt(cv, cx, cy - scroll, cw, partialTick);
                 case DEX -> duo.dex(cv, cx, cy - scroll, cw, partialTick);
                 case EXPEDITION -> duo.expedition(cv, cx, cy - scroll, cw, partialTick);
+                case RANCH -> ranches.ranch(cx, cy - scroll, cw);
                 case WORKSHOP -> duo.workshop(cv, cx, cy - scroll, cw, partialTick);
                 case SHOP -> shop(cv, cx, cy - scroll, cw, partialTick);
                 case BANNERS -> banners.banners(cv, cx, cy - scroll, cw, partialTick);
