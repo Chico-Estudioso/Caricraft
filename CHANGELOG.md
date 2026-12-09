@@ -1,7 +1,15 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 40**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 41**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Cinturón de herramientas** (ver `docs/TOOL_BELT.md`)
+- **Cinturón de 2 a 9 huecos** para herramientas y todo lo que no se apila, fuera del inventario. Cada **bolsa** combinada con él en la mesa de trabajo le añade un hueco sin perder lo que lleva.
+- **Menú radial (mantén `G`)**: señala un hueco y suelta la tecla para cambiar lo de la mano por esa herramienta; también con clic o con su número. Lo que no cabe en el cinturón se aparta a un hueco libre del inventario.
+- **Hueco del cinturón puesto** a la izquierda del inventario (o Mayús + clic derecho con él en la mano); clic derecho en el hueco abre sus huecos.
+- Se **ve en el jugador**: el cinturón en la cintura con las dos primeras herramientas colgando.
+- Al morir sin `keepInventory`, el cinturón puesto cae con todo lo que lleva (las lápidas lo recogen).
+- Etiquetas `caricraft:tool_belt_allowed` y `caricraft:tool_belt_denied` para que los servidores decidan qué cabe.
 
 **Noches de desafío del Infierno y del Fin que se pueden ganar** (ver «Categorías» en `docs/CHALLENGE.md`)
 - **Tope a la armadura de los mobs:** su armadura, la Protección y la Resistencia juntas ya no quitan más del **40 %** del golpe de un jugador (Superficie e Infierno) ni del **50 %** (Fin). Antes, con diamante, Protección III y Resistencia, quitaban el 85 %: un zombi del Infierno de nivel 10 pedía **30 espadazos** de diamante con Filo III; ahora, **6**. A nivel 20, 9 (antes 66).

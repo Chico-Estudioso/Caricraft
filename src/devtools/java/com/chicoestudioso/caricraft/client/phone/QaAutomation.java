@@ -148,6 +148,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptDepartmentStore();
         } else if ("PB".equals(role)) {
             scriptBallBag();
+        } else if ("TB".equals(role)) {
+            scriptToolBelt();
         } else if ("RN".equals(role)) {
             scriptRanchCollector();
         } else if ("C6".equals(role)) {
@@ -7011,6 +7013,122 @@ public final class QaAutomation implements ClientModInitializer {
         then(5, () -> cmd("data get entity @s Inventory[{Slot:0b}].components"));
         then(10, () -> log("PB fin"));
         then(20, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Cinturón de herramientas: cambio con la mano, rechazo y apartado, menú radial, mejora con bolsa, ponérselo, dibujo y muerte. */
+    private void scriptToolBelt() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("gamerule keepInventory false");
+            cmd("clear @s");
+            cmd("tp @s 0 -60 0 0 10");
+        });
+        then(20, () -> {
+            cmd("item replace entity @s hotbar.0 with minecraft:stone_sword");
+            cmd("item replace entity @s hotbar.1 with caricraft:tool_belt[caricraft:tool_belt_slots=4,minecraft:container=["
+                    + "{slot:0,item:{id:\"minecraft:diamond_pickaxe\",count:1}},{slot:1,item:{id:\"minecraft:iron_axe\",count:1}},"
+                    + "{slot:2,item:{id:\"minecraft:shears\",count:1}}]]");
+            cmd("item replace entity @s hotbar.2 with caricraft:belt_pouch");
+            cmd("item replace entity @s hotbar.3 with minecraft:cobblestone 32");
+            Minecraft.getInstance().player.getInventory().selected = 0;
+        });
+        then(20, () -> logBelt("inicio"));
+        then(5, () -> ClientPlayNetworking.send(new com.chicoestudioso.caricraft.network.ToolBeltPayload(
+                com.chicoestudioso.caricraft.network.ToolBeltPayload.SWAP, 0)));
+        then(10, () -> logBelt("tras cambiar el hueco 1 (espera pico en la mano y espada en el cinturón)"));
+        then(5, () -> Minecraft.getInstance().player.getInventory().selected = 3);
+        then(5, () -> ClientPlayNetworking.send(new com.chicoestudioso.caricraft.network.ToolBeltPayload(
+                com.chicoestudioso.caricraft.network.ToolBeltPayload.SWAP, 3)));
+        then(10, () -> logBelt("adoquines al hueco vacío (espera rechazo)"));
+        then(5, () -> ClientPlayNetworking.send(new com.chicoestudioso.caricraft.network.ToolBeltPayload(
+                com.chicoestudioso.caricraft.network.ToolBeltPayload.SWAP, 1)));
+        then(10, () -> logBelt("adoquines por el hacha (espera hacha en la mano y adoquines apartados)"));
+        then(5, () -> Minecraft.getInstance().setScreen(new com.chicoestudioso.caricraft.client.belt.ToolBeltRadialScreen(
+                com.chicoestudioso.caricraft.client.belt.ToolBeltClient.radialKey())));
+        shot("tb_radial");
+        then(5, () -> Minecraft.getInstance().setScreen(null));
+        // Mejora: cinturón + bolsa en la cuadrícula del inventario.
+        then(5, () -> Minecraft.getInstance().setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(Minecraft.getInstance().player)));
+        then(10, () -> {
+            click(37, 0);
+            click(1, 0);
+            click(38, 0);
+            click(2, 0);
+        });
+        then(10, () -> {
+            var result = Minecraft.getInstance().player.inventoryMenu.getSlot(0).getItem();
+            log("TB resultado de la mejora: " + result.getItem() + " huecos=" + com.chicoestudioso.caricraft.item.ToolBeltData.slots(result)
+                    + " dentro=" + com.chicoestudioso.caricraft.item.ToolBeltData.contents(result));
+        });
+        then(5, () -> click(0, 0));
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            var carried = mc.player.inventoryMenu.getCarried();
+            log("TB en el ratón: " + carried.getItem() + " huecos=" + com.chicoestudioso.caricraft.item.ToolBeltData.slots(carried)
+                    + " bolsas que quedan=" + mc.player.getInventory().countItem(com.chicoestudioso.caricraft.item.ModItems.BELT_POUCH));
+            ClientPlayNetworking.send(new com.chicoestudioso.caricraft.network.ToolBeltPayload(
+                    com.chicoestudioso.caricraft.network.ToolBeltPayload.CURSOR, mc.player.inventoryMenu.containerId));
+        });
+        then(10, () -> logBelt("puesto desde el hueco del inventario"));
+        shot("tb_inventario");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        then(5, () -> ClientPlayNetworking.send(new com.chicoestudioso.caricraft.network.ToolBeltPayload(
+                com.chicoestudioso.caricraft.network.ToolBeltPayload.OPEN_WORN, 0)));
+        then(15, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            log("TB ventana abierta: " + (mc.screen == null ? "ninguna" : mc.screen.getClass().getSimpleName())
+                    + " huecos=" + (mc.player.containerMenu instanceof com.chicoestudioso.caricraft.menu.ToolBeltMenu belt ? belt.beltSlots() : -1));
+        });
+        shot("tb_ventana");
+        then(5, () -> Minecraft.getInstance().player.closeContainer());
+        then(5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.getInventory().selected = 4;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        shot("tb_jugador");
+        then(5, () -> {
+            cmd("item replace entity @s armor.chest with minecraft:iron_chestplate");
+            cmd("item replace entity @s armor.legs with minecraft:iron_leggings");
+        });
+        shot("tb_jugador_armadura");
+        then(5, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        shot("tb_jugador_espalda");
+        then(5, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        then(5, () -> cmd("kill @s"));
+        then(40, () -> Minecraft.getInstance().player.respawn());
+        then(40, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            int belts = 0;
+            for (net.minecraft.world.entity.item.ItemEntity item : mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    mc.player.getBoundingBox().inflate(16))) {
+                if (item.getItem().getItem() instanceof com.chicoestudioso.caricraft.item.ToolBeltItem) {
+                    belts++;
+                }
+            }
+            log("TB tras morir: puesto=" + com.chicoestudioso.caricraft.item.ToolBeltData.worn(mc.player).getItem()
+                    + " cinturones en el suelo=" + belts);
+        });
+        then(10, () -> log("TB fin"));
+        then(10, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void logBelt(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        var player = mc.player;
+        int source = com.chicoestudioso.caricraft.item.ToolBeltData.findSource(player);
+        var belt = com.chicoestudioso.caricraft.item.ToolBeltData.beltAt(player, source);
+        StringBuilder text = new StringBuilder("TB " + label + ": mano=" + player.getMainHandItem().getItem()
+                + " fuente=" + source + " puesto=" + com.chicoestudioso.caricraft.item.ToolBeltData.worn(player).getItem() + " cinturón=[");
+        for (var tool : com.chicoestudioso.caricraft.item.ToolBeltData.contents(belt)) {
+            text.append(tool.isEmpty() ? "-" : tool.getItem().toString()).append(' ');
+        }
+        text.append("] adoquines=").append(player.getInventory().countItem(net.minecraft.world.item.Items.COBBLESTONE));
+        log(text.toString());
     }
 
     private static void clickType(int menuSlot, int button, net.minecraft.world.inventory.ClickType type) {

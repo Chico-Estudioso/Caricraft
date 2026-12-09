@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "caricraft:cariphone",
+    "caricraft:poke_ball_bag",
+    "caricraft:tool_belt",
+    "minecraft:bundle",
+    {
+      "id": "#c:shulker_boxes",
+      "required": false
+    }
+  ]
+}
