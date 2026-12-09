@@ -155,7 +155,9 @@ public final class CompanyManager {
         com.chicoestudioso.caricraft.core.company.BuildingType place = c.child() ? null
                 : com.chicoestudioso.caricraft.core.company.BuildingType.workplaceOf(c.profession());
         var work = place == null || v == null ? null : VillageDefense.nearest(party, place, v.dimension(), v.x(), v.z());
-        entity.setWorkplace(work == null ? null : new BlockPos(work.x(), work.y(), work.z()), work == null ? 0 : work.radius());
+        // Si la construcción pasa de su máximo, trabaja solo en lo más cercano al centro (lo que cuenta).
+        entity.setWorkplace(work == null ? null : new BlockPos(work.x(), work.y(), work.z()), work == null ? 0 : work.workRadius(),
+                work == null ? 0 : work.radius());
         // Casa: su cama asignada.
         String[] home = c.home().split("\\|");
         BlockPos bed = null;

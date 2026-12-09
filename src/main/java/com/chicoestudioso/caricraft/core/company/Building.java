@@ -4,11 +4,20 @@ package com.chicoestudioso.caricraft.core.company;
  * Construcción declarada de la aldea (cementerio, casa, granja…): dónde está, su tamaño (1 a 4, amplía el radio), su
  * capacidad (los bloques que miden el trabajo que tiene: tierra de cultivo, troncos, bonguris…) y si cumplía lo mínimo la
  * última vez que se comprobó. Ver {@link BuildingType}.
+ *
+ * @param capacity lo que cuenta de su grupo (como mucho su máximo, {@link BuildingType#capacityCap(int)})
+ * @param reach    hasta qué anillo trabaja el vecino si hay más de lo que cabe en el máximo, o
+ *                 {@link BuildingPlan#WHOLE} (toda la zona)
  */
-public record Building(String type, String dimension, int x, int y, int z, boolean ok, int size, int capacity) {
+public record Building(String type, String dimension, int x, int y, int z, boolean ok, int size, int capacity, int reach) {
     public Building {
         size = Math.max(1, Math.min(BuildingType.MAX_SIZE, size));
         capacity = Math.max(0, capacity);
+        reach = Math.max(BuildingPlan.WHOLE, reach);
+    }
+
+    public Building(String type, String dimension, int x, int y, int z, boolean ok, int size, int capacity) {
+        this(type, dimension, x, y, z, ok, size, capacity, BuildingPlan.WHOLE);
     }
 
     public Building(String type, String dimension, int x, int y, int z, boolean ok) {
@@ -16,15 +25,26 @@ public record Building(String type, String dimension, int x, int y, int z, boole
     }
 
     public Building withOk(boolean value) {
-        return new Building(type, dimension, x, y, z, value, size, capacity);
+        return new Building(type, dimension, x, y, z, value, size, capacity, reach);
     }
 
     public Building withState(boolean value, int newCapacity) {
-        return new Building(type, dimension, x, y, z, value, size, newCapacity);
+        return new Building(type, dimension, x, y, z, value, size, newCapacity, reach);
+    }
+
+    /** Con lo que ha visto la última comprobación: si cumple, lo que cuenta y hasta dónde se trabaja. */
+    public Building withState(boolean value, int newCapacity, int newReach) {
+        return new Building(type, dimension, x, y, z, value, size, newCapacity, newReach);
     }
 
     public Building withSize(int newSize) {
-        return new Building(type, dimension, x, y, z, ok, newSize, capacity);
+        return new Building(type, dimension, x, y, z, ok, newSize, capacity, reach);
+    }
+
+    /** Radio en el que trabaja el vecino: el de la construcción o menos si pasa del máximo. */
+    public int workRadius() {
+        int r = radius();
+        return reach == BuildingPlan.WHOLE ? r : Math.min(r, reach);
     }
 
     public BuildingType kind() {

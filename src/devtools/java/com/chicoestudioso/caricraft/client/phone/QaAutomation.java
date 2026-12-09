@@ -152,6 +152,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptToolBelt();
         } else if ("EL".equals(role)) {
             scriptElevator();
+        } else if ("PL".equals(role)) {
+            scriptPlanner();
         } else if ("RN".equals(role)) {
             scriptRanchCollector();
         } else if ("C6".equals(role)) {
@@ -7124,6 +7126,127 @@ public final class QaAutomation implements ClientModInitializer {
      * Saltar sube de -61 a -53 y de -53 a -38 (se salta el rojo y el que no tiene sitio); agacharse baja de -38 a -53.
      * Después: tinte rojo con clic derecho, objeto que suelta al romperlo (con su color) y captura.
      */
+    /** Planificador de construcciones de la aldea: requisitos en vivo, fijar el centro, declarar de lejos y el máximo. */
+    private void scriptPlanner() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("gamerule randomTickSpeed 0");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("carins give Dev1 5000");
+            cmd("fill -30 -60 -12 46 -50 12 minecraft:air");
+            cmd("tp @s 0 -60 0 0 20");
+        });
+        then(30, () -> act(PhoneAction.COMPANY_FOUND, "Villa Planes"));
+        then(20, () -> act(PhoneAction.TOWN_INAUGURATE, "Villa Planes"));
+        // Mina: piedra bajo el suelo, un cofre arriba y otro enterrado; sin luz al principio.
+        then(20, () -> {
+            cmd("fill 15 -63 -5 25 -61 5 minecraft:stone");
+            cmd("setblock 23 -60 2 minecraft:chest");
+            cmd("setblock 22 -62 -2 minecraft:chest");
+            cmd("tp @s 20 -60 0 0 20");
+        });
+        then(20, () -> act2(PhoneAction.TOWN_PLAN, "start", "mine"));
+        then(25, () -> logPlan("mina siguiendo"));
+        then(5, () -> act2(PhoneAction.TOWN_PLAN, "fix", ""));
+        then(10, () -> cmd("tp @s 30 -60 10"));
+        then(25, () -> logPlan("mina fijada y lejos"));
+        then(5, () -> act2(PhoneAction.TOWN_PLAN, "declare", ""));
+        then(20, () -> {
+            logRecentNotices(1);
+            cmd("setblock 17 -60 -3 minecraft:lantern");
+        });
+        then(25, () -> logPlan("mina con luz"));
+        then(5, () -> act2(PhoneAction.TOWN_PLAN, "declare", ""));
+        then(25, () -> {
+            logRecentNotices(1);
+            logPlan("mina declarada");
+            snap().company().manage().places().forEach(p -> log("PL sitio " + p.type() + " en " + p.x() + "," + p.y() + "," + p.z()
+                    + " tamaño=" + p.size() + " capacidad=" + p.capacity() + " ok=" + p.ok()));
+        });
+        // Granja con más tierra de cultivo que su máximo (80 con el tamaño 1).
+        then(10, () -> {
+            cmd("fill -26 -61 -6 -14 -61 6 minecraft:farmland");
+            cmd("setblock -17 -61 0 minecraft:water");
+            cmd("setblock -20 -60 3 minecraft:chest");
+            cmd("tp @s -20 -60 0 0 20");
+        });
+        then(20, () -> act2(PhoneAction.TOWN_PLAN, "start", "farm"));
+        then(25, () -> logPlan("granja"));
+        then(5, () -> act2(PhoneAction.TOWN_PLAN, "declare", ""));
+        then(25, () -> {
+            logRecentNotices(1);
+            logPlan("granja declarada");
+        });
+        then(10, () -> {
+            // Una barrera bajo los pies para que la cámara no caiga al suelo.
+            cmd("setblock -20 -39 20 minecraft:barrier");
+            cmd("tp @s -20 -38 20 180 48");
+        });
+        shot("pl01_granja_maximo");
+        then(10, () -> snap().company().manage().places().stream().filter(p -> p.type().equals("farm")).findFirst()
+                .ifPresent(p -> act2(PhoneAction.TOWN_EXPAND, p.key(), "")));
+        then(30, () -> {
+            logRecentNotices(1);
+            logPlan("granja ampliada");
+            snap().company().manage().places().forEach(p -> log("PL sitio " + p.type() + " tamaño=" + p.size() + " radio=" + p.radius()
+                    + " capacidad=" + p.capacity()));
+        });
+        // Ver la mina declarada: el cofre enterrado se ve a través de la piedra.
+        then(10, () -> snap().company().manage().places().stream().filter(p -> p.type().equals("mine")).findFirst()
+                .ifPresent(p -> act2(PhoneAction.TOWN_PLAN, "view", p.key())));
+        then(10, () -> cmd("tp @s 20 -56 10 180 30"));
+        then(25, () -> logPlan("viendo la mina"));
+        shot("pl02_mina_xray");
+        then(10, () -> {
+            phone().navigate(PhonePage.VILLAGE);
+            phone().townTab = "builds";
+        });
+        then(30, () -> { });
+        shot("pl03_obras");
+        // Bonguriera: 10 árboles (troncos de bonguri) y un máximo de 8.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            for (int i = 0; i < 10; i++) {
+                int x = 36 + (i % 5) * 2;
+                int z = -2 + (i / 5) * 4;
+                cmd("fill " + x + " -60 " + z + " " + x + " -58 " + z + " cobblemon:apricorn_log");
+            }
+            cmd("setblock 40 -60 4 minecraft:chest");
+            cmd("tp @s 40 -60 0 0 20");
+        });
+        then(20, () -> act2(PhoneAction.TOWN_PLAN, "start", "apricorn_grove"));
+        then(25, () -> logPlan("bonguriera"));
+        then(5, () -> act2(PhoneAction.TOWN_PLAN, "stop", ""));
+        then(20, () -> log("PL cerrado activo=" + com.chicoestudioso.caricraft.client.company.TownPlanClient.active()));
+        then(10, () -> log("PL fin"));
+    }
+
+    private static void logPlan(String label) {
+        var plan = com.chicoestudioso.caricraft.client.company.TownPlanClient.current();
+        if (!plan.active()) {
+            log("PL " + label + ": sin plan");
+            return;
+        }
+        long excess = plan.marks().stream().filter(com.chicoestudioso.caricraft.network.TownPlanPayload::markExcess).count();
+        StringBuilder needs = new StringBuilder();
+        for (var need : plan.needs()) {
+            needs.append(' ').append(need.group()).append('=').append(need.have()).append('/').append(need.need())
+                    .append(need.found() ? "@" + need.dx() + "," + need.dy() + "," + need.dz() : "@-");
+        }
+        log("PL " + label + ": tipo=" + plan.building() + " centro=" + plan.center().toShortString() + " sigue=" + plan.following()
+                + " tamaño=" + plan.size() + " aldea=" + plan.has(com.chicoestudioso.caricraft.network.TownPlanPayload.IN_VILLAGE)
+                + " cargada=" + plan.has(com.chicoestudioso.caricraft.network.TownPlanPayload.LOADED)
+                + " lista=" + plan.has(com.chicoestudioso.caricraft.network.TownPlanPayload.READY)
+                + " sustituye=" + plan.has(com.chicoestudioso.caricraft.network.TownPlanPayload.REPLACES)
+                + " clave='" + plan.key() + "' capacidad=" + plan.counted() + "/" + plan.cap() + " total=" + plan.total()
+                + " anillo=" + plan.ring() + " marcas=" + plan.marks().size() + " sobran=" + excess + " |" + needs);
+    }
+
     private void scriptElevator() {
         then(0, () -> {
             cmd("gamemode survival");

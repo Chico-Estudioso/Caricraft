@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * App Cari &amp; Company: la gestión de la aldea. Vecinos (oficio con su puesto, herramienta, casa, convocar y equipo) y
- * construcciones (declararlas donde estás, ampliarlas, su capacidad y quién trabaja en ellas). El servidor lo comprueba
- * todo.
+ * construcciones (el planificador de {@link PlanPages}: requisitos en vivo, declarar, ampliar, su capacidad y quién trabaja
+ * en ellas). El servidor lo comprueba todo.
  */
 final class ManagePages {
     static final int BROWN = 0xFF8D6E63;
@@ -210,46 +210,7 @@ final class ManagePages {
     // ------------------------------------------------------------------ construcciones
 
     private static int places(PhoneScreen s, PhoneSnapshot snap, PhoneSnapshot.ManageView m, int x, int y, int w) {
-        PhoneUi ui = s.ui;
-        PhoneTheme t = ui.theme;
-        int top = y;
-        if (m.places().isEmpty()) {
-            y += ui.wrapped(Component.translatable("caricraft.manage.no_places"), x, y, w, t.textDim()) + 4;
-        }
-        for (PhoneSnapshot.PlaceView p : m.places()) {
-            Component name = Component.translatable("caricraft.building." + p.type()).withStyle(ChatFormatting.BOLD);
-            var kind = com.chicoestudioso.caricraft.core.company.BuildingType.byId(p.type());
-            boolean hasWorkers = kind != null && kind.worker() != null;
-            Component line = Component.translatable(hasWorkers ? "caricraft.manage.place_line" : "caricraft.manage.place_line_plain",
-                    p.x() + ", " + p.y() + ", " + p.z(), p.size(), p.radius(), p.capacity(),
-                    Component.translatable("caricraft.manage.capacity." + p.type()), p.workers());
-            Component expand = p.expandCost() > 0 ? Component.translatable("caricraft.manage.expand", PhoneText.number(p.expandCost()))
-                    : Component.translatable("caricraft.manage.expand_max");
-            int bw = ui.buttonWidth(expand);
-            int tw = w - bw - 12;
-            int h = Math.max(26, ui.wrappedHeight(line, tw) + 16);
-            ui.round(x, y, x + w, y + h, p.ok() ? t.card() : PhoneTheme.mix(t.bad(), t.card(), 0.2f));
-            ui.textClipped(name, x + 4, y + 4, tw, t.text());
-            ui.wrapped(p.ok() ? line : Component.translatable("caricraft.manage.ruined").append(" · ").append(line), x + 4, y + 14, tw,
-                    p.ok() ? t.textDim() : t.bad());
-            ui.button(x + w - bw - 4, y + (h - BUTTON_H) / 2, bw, BUTTON_H, expand,
-                    p.expandCost() > 0 && snap.balance() >= p.expandCost() ? PhoneUi.Style.PRIMARY : PhoneUi.Style.DISABLED,
-                    () -> s.send(PhoneAction.TOWN_EXPAND, p.key(), ""));
-            y += h + 3;
-        }
-        y += 4;
-        ui.text(Component.translatable("caricraft.manage.declare").withStyle(ChatFormatting.BOLD), x + 1, y, t.textDim());
-        y += 11;
-        y += ui.wrapped(Component.translatable("caricraft.manage.declare_help"), x, y, w, t.textDim()) + 4;
-        int cols = 2;
-        int bw = (w - GAP) / cols;
-        for (int i = 0; i < m.types().size(); i++) {
-            String type = m.types().get(i);
-            ui.button(x + (i % cols) * (bw + GAP), y + (i / cols) * (BUTTON_H + 3), bw, BUTTON_H,
-                    Component.translatable("caricraft.building." + type), PhoneUi.Style.SECONDARY, () -> s.send(PhoneAction.TOWN_BUILD, type, ""));
-        }
-        y += ((m.types().size() + cols - 1) / cols) * (BUTTON_H + 3) + 4;
-        y += ui.wrapped(Component.translatable("caricraft.manage.needs_help"), x, y, w, t.textDim());
-        return y - top;
+        // Lo mismo que Aldea → Obras: el planificador, las declaradas y los tipos.
+        return PlanPages.builds(s, snap, m, x, y, w);
     }
 }

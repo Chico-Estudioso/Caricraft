@@ -18,5 +18,6 @@ public final class CaricraftNetworking {
         PayloadTypeRegistry.playS2C().register(HudStatePayload.TYPE, HudStatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ToolBeltPayload.TYPE, ToolBeltPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ElevatorPayload.TYPE, ElevatorPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TownPlanPayload.TYPE, TownPlanPayload.CODEC);
     }
 }

@@ -1068,6 +1068,7 @@ public final class StateCodec {
             one.putBoolean("ok", b.ok());
             one.putInt("size", b.size());
             one.putInt("capacity", b.capacity());
+            one.putInt("reach", b.reach());
             buildings.add(one);
         }
         tag.put("buildings", buildings);
@@ -1092,7 +1093,8 @@ public final class StateCodec {
             int[] pos = one.getIntArray("pos");
             if (pos.length == 3) {
                 d.buildings.add(new com.chicoestudioso.caricraft.core.company.Building(one.getString("type"), one.getString("dim"),
-                        pos[0], pos[1], pos[2], one.getBoolean("ok"), one.contains("size") ? one.getInt("size") : 1, one.getInt("capacity")));
+                        pos[0], pos[1], pos[2], one.getBoolean("ok"), one.contains("size") ? one.getInt("size") : 1, one.getInt("capacity"),
+                        one.contains("reach") ? one.getInt("reach") : com.chicoestudioso.caricraft.core.company.BuildingPlan.WHOLE));
             }
         }
     }

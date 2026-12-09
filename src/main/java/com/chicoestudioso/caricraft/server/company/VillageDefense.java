@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
@@ -275,93 +274,19 @@ public final class VillageDefense {
 
     /** Cuenta los grupos de bloques que piden las construcciones alrededor de un punto. */
     static Map<String, Integer> scan(ServerLevel level, BlockPos center, int radius) {
-        Map<String, Integer> counts = new LinkedHashMap<>();
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius / 2; dy <= radius / 2; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    pos.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
-                    if (!level.isLoaded(pos)) {
-                        continue;
-                    }
-                    BlockState state = level.getBlockState(pos);
-                    if (state.isAir()) {
-                        continue;
-                    }
-                    if (state.is(BlockTags.DIRT) && !level.getBlockState(pos.above()).isSolid()) {
-                        counts.merge("soil", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || state.is(BlockTags.FENCE_GATES)) {
-                        counts.merge("fence", 1, Integer::sum);
-                    }
-                    if (state.getLightEmission() > 0) {
-                        counts.merge("light", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.BEDS) && state.hasProperty(net.minecraft.world.level.block.BedBlock.PART)
-                            && state.getValue(net.minecraft.world.level.block.BedBlock.PART) == net.minecraft.world.level.block.state.properties.BedPart.HEAD) {
-                        counts.merge("bed", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.DOORS)) {
-                        counts.merge("door", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
-                        counts.merge("farmland", 1, Integer::sum);
-                    }
-                    if (level.getFluidState(pos).is(net.minecraft.world.level.material.Fluids.WATER)) {
-                        counts.merge("water", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.LOGS)) {
-                        counts.merge("log", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.BASE_STONE_OVERWORLD)) {
-                        counts.merge("stone", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.CHEST) || state.is(net.minecraft.world.level.block.Blocks.TRAPPED_CHEST)) {
-                        counts.merge("chest", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.BARREL)) {
-                        counts.merge("barrel", 1, Integer::sum);
-                    }
-                    if (state.is(BlockTags.ALL_SIGNS)) {
-                        counts.merge("sign", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.LECTERN)) {
-                        counts.merge("lectern", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.GOLD_BLOCK)) {
-                        counts.merge("gold", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.BELL)) {
-                        counts.merge("bell", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE)) {
-                        counts.merge("crafting", 1, Integer::sum);
-                    }
-                    if (state.is(net.minecraft.world.level.block.Blocks.FLETCHING_TABLE)) {
-                        counts.merge("fletching", 1, Integer::sum);
-                    }
-                    if (state.is(ModBlocks.VILLAGE_MILL)) {
-                        counts.merge("mill", 1, Integer::sum);
-                    }
-                    if (state.is(ModBlocks.CLUB_TERMINAL)) {
-                        counts.merge("club", 1, Integer::sum);
-                    }
-                    ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-                    if ("cobblemon".equals(id.getNamespace())) {
-                        if ("pasture".equals(id.getPath())) {
-                            counts.merge("pasture", 1, Integer::sum);
-                        } else if (id.getPath().endsWith("_apricorn")) {
-                            counts.merge("apricorn", 1, Integer::sum);
-                        }
-                    }
-                }
-            }
-        }
-        return counts;
+        return BuildingSurvey.counts(level, center, radius);
     }
 
     /** Declara una construcción donde está el jugador (dentro de la aldea), si cumple lo mínimo. */
     public static ActionResult declare(CaricraftServer mod, ServerPlayer player, String typeId) {
+        return declareAt(mod, player, typeId, player.serverLevel(), player.blockPosition());
+    }
+
+    /**
+     * Declara una construcción con su centro en {@code pos} (el del planificador o donde está el jugador), dentro de la
+     * aldea y si cumple lo mínimo. Si ya había una del mismo tipo con el centro en su zona, la sustituye.
+     */
+    public static ActionResult declareAt(CaricraftServer mod, ServerPlayer player, String typeId, ServerLevel level, BlockPos pos) {
         Party party = mod.core().partyOf(player.getUUID());
         BuildingType type = BuildingType.byId(typeId);
         Village v = party == null ? null : party.company().village();
@@ -381,44 +306,89 @@ public final class VillageDefense {
                 return club;
             }
         }
-        String dimension = player.level().dimension().location().toString();
-        BlockPos pos = player.blockPosition();
-        double dx = pos.getX() - v.x();
-        double dz = pos.getZ() - v.z();
-        if (!dimension.equals(v.dimension()) || dx * dx + dz * dz > (double) v.radius() * v.radius()) {
+        String dimension = level.dimension().location().toString();
+        if (!inVillage(v, dimension, pos)) {
             return ActionResult.fail("town_build_outside");
         }
-        Map<String, Integer> counts = scan(player.serverLevel(), pos, type.radius());
-        if (!type.missing(counts).isEmpty()) {
+        if (!level.isLoaded(pos)) {
+            return ActionResult.fail("town_plan_unloaded");
+        }
+        BuildingSurvey.Result seen = BuildingSurvey.survey(level, pos, type, 1, false);
+        Map<String, Integer> counts = seen.counts();
+        if (!seen.ready(type)) {
             // Mensaje propio de cada tipo con lo que hay ahora de cada cosa que pide (en su orden).
             Object[] have = type.needs().keySet().stream().map(group -> counts.getOrDefault(group, 0)).toArray();
             return ActionResult.fail("town_build_missing_" + type.id(), have);
         }
         TownDefense d = party.company().town().defense;
-        d.buildings.removeIf(b -> b.type().equals(type.id()) && b.dimension().equals(dimension)
-                && Math.abs(b.x() - pos.getX()) <= type.radius() && Math.abs(b.z() - pos.getZ()) <= type.radius());
-        d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true, 1,
-                counts.getOrDefault(type.capacityGroup(), 0)));
+        d.buildings.removeIf(b -> replaces(b, type, dimension, pos));
+        d.buildings.add(new Building(type.id(), dimension, pos.getX(), pos.getY(), pos.getZ(), true, 1, seen.reach().counted(),
+                seen.workReach(type, type.radius(1))));
         CompanyManager.refreshAll(mod.server(), party);
         CompanyManager.recountBeds(mod.server(), party.company());
-        player.serverLevel().sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 2, 1, 2, 0.02);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 20, 2, 1, 2, 0.02);
         mod.markDirty();
         return ActionResult.ok("town_build_ok", "caricraft.building." + type.id());
+    }
+
+    /** Si el centro cae dentro de la aldea (misma dimensión y a su radio o menos en horizontal). */
+    static boolean inVillage(Village v, String dimension, BlockPos pos) {
+        double dx = pos.getX() - v.x();
+        double dz = pos.getZ() - v.z();
+        return dimension.equals(v.dimension()) && dx * dx + dz * dz <= (double) v.radius() * v.radius();
+    }
+
+    /** Si declarar una de ese tipo ahí sustituiría a esta (mismo tipo con el centro a su radio de tamaño 1). */
+    static boolean replaces(Building b, BuildingType type, String dimension, BlockPos pos) {
+        return b.type().equals(type.id()) && b.dimension().equals(dimension)
+                && Math.abs(b.x() - pos.getX()) <= type.radius() && Math.abs(b.z() - pos.getZ()) <= type.radius();
+    }
+
+    /** Comprueba ahora una construcción (si su zona está cargada): si cumple, lo que cuenta y hasta dónde se trabaja. */
+    public static ActionResult check(CaricraftServer mod, ServerPlayer player, String key) {
+        Party party = mod.core().partyOf(player.getUUID());
+        if (party == null || party.company().village() == null) {
+            return ActionResult.fail("company_no_village");
+        }
+        TownDefense d = party.company().town().defense;
+        for (int i = 0; i < d.buildings.size(); i++) {
+            Building b = d.buildings.get(i);
+            if (!b.key().equals(key)) {
+                continue;
+            }
+            Building now = rechecked(mod, b);
+            if (now == null) {
+                return ActionResult.fail("town_plan_unloaded");
+            }
+            d.buildings.set(i, now);
+            CompanyManager.refreshAll(mod.server(), party);
+            CompanyManager.recountBeds(mod.server(), party.company());
+            mod.markDirty();
+            return ActionResult.ok(now.ok() ? "town_check_ok" : "town_check_ruined", "caricraft.building." + b.type());
+        }
+        return ActionResult.fail("invalid_request");
+    }
+
+    /** La construcción vuelta a mirar, o {@code null} si su zona no está cargada. */
+    private static Building rechecked(CaricraftServer mod, Building b) {
+        BuildingType type = b.kind();
+        ServerLevel level = CompanyManager.levelOf(mod.server(), b.dimension());
+        BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
+        if (type == null || level == null || !level.isLoaded(pos)) {
+            return null;
+        }
+        BuildingSurvey.Result seen = BuildingSurvey.survey(level, pos, type, b.size(), false);
+        return b.withState(seen.ready(type), seen.reach().counted(), seen.workReach(type, b.radius()));
     }
 
     /** Cada día: vuelve a mirar las construcciones (si su zona está cargada) y marca en ruinas las que ya no cumplen. */
     public static void recheck(CaricraftServer mod, Party party) {
         TownDefense d = party.company().town().defense;
         for (int i = 0; i < d.buildings.size(); i++) {
-            Building b = d.buildings.get(i);
-            BuildingType type = BuildingType.byId(b.type());
-            ServerLevel level = CompanyManager.levelOf(mod.server(), b.dimension());
-            BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
-            if (type == null || level == null || !level.isLoaded(pos)) {
-                continue;
+            Building now = rechecked(mod, d.buildings.get(i));
+            if (now != null) {
+                d.buildings.set(i, now);
             }
-            Map<String, Integer> counts = scan(level, pos, b.radius());
-            d.buildings.set(i, b.withState(type.missing(counts).isEmpty(), counts.getOrDefault(type.capacityGroup(), 0)));
         }
     }
 
@@ -446,13 +416,10 @@ public final class VillageDefense {
                 return ActionResult.fail("invalid_amount");
             }
             Building bigger = b.withSize(b.size() + 1);
-            ServerLevel level = CompanyManager.levelOf(mod.server(), b.dimension());
-            BuildingType type = b.kind();
-            BlockPos pos = new BlockPos(b.x(), b.y(), b.z());
-            if (level != null && type != null && level.isLoaded(pos)) {
-                Map<String, Integer> counts = scan(level, pos, bigger.radius());
-                bigger = bigger.withState(type.missing(counts).isEmpty(), counts.getOrDefault(type.capacityGroup(), 0));
-            }
+            // Más zona y más máximo: si está cargada se vuelve a mirar ya; si no, en la comprobación del día (hasta
+            // entonces trabaja en toda su zona nueva).
+            Building seen = rechecked(mod, bigger);
+            bigger = seen != null ? seen : bigger.withState(bigger.ok(), bigger.capacity(), com.chicoestudioso.caricraft.core.company.BuildingPlan.WHOLE);
             d.buildings.set(i, bigger);
             CompanyManager.refreshAll(mod.server(), party);
             mod.markDirty();

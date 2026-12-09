@@ -63,6 +63,8 @@ public class CompanionEntity extends PathfinderMob {
     /** Puesto de trabajo (centro de su construcción) y su radio; {@code null} si no tiene (no trabaja). */
     BlockPos workplace;
     int workRadius;
+    /** Hasta cuánto más arriba o abajo del centro de su puesto trabaja. */
+    int workHeight = 4;
     /** Ya recibió (una vez) la herramienta de su oficio al pasar al sistema de herramientas. */
     private boolean toolGiven;
     /** Noche de desafío con equipo: defiende la aldea (lo decide el servidor). */
@@ -415,8 +417,17 @@ public class CompanionEntity extends PathfinderMob {
 
     /** El servidor le dice dónde está su puesto (o {@code null} si no tiene). */
     public void setWorkplace(BlockPos center, int radius) {
+        setWorkplace(center, radius, radius);
+    }
+
+    /**
+     * Su puesto con el alcance recortado por el máximo de la construcción: trabaja hasta {@code reach} bloques del centro
+     * en horizontal y, en vertical, lo de toda la zona ({@code radius}).
+     */
+    public void setWorkplace(BlockPos center, int reach, int radius) {
         this.workplace = center;
-        this.workRadius = radius;
+        this.workRadius = Math.min(reach, radius);
+        this.workHeight = Math.max(4, radius);
     }
 
     public BlockPos workplace() {
@@ -429,7 +440,7 @@ public class CompanionEntity extends PathfinderMob {
             return inVillage(pos);
         }
         return Math.abs(pos.getX() - workplace.getX()) <= workRadius && Math.abs(pos.getZ() - workplace.getZ()) <= workRadius
-                && Math.abs(pos.getY() - workplace.getY()) <= Math.max(4, workRadius);
+                && Math.abs(pos.getY() - workplace.getY()) <= workHeight;
     }
 
     /** Desde dónde busca trabajo: su puesto o donde está. */
