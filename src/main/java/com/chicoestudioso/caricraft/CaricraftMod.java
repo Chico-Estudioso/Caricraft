@@ -40,6 +40,7 @@ public final class CaricraftMod implements ModInitializer {
         com.chicoestudioso.caricraft.server.belt.ToolBelts.register();
         com.chicoestudioso.caricraft.server.elevator.Elevators.register();
         com.chicoestudioso.caricraft.server.company.BuildingPlanner.register();
+        com.chicoestudioso.caricraft.server.apricorn.ApricornPicking.register();
         com.chicoestudioso.caricraft.server.graves.PlayerGraves.register();
         ServerEvents.register();
         com.chicoestudioso.caricraft.server.company.CompanyManager.register();

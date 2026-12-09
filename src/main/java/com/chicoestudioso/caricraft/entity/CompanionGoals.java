@@ -618,16 +618,7 @@ final class CompanionGoals {
 
         /** Bonguri maduro (bloque {@code cobblemon:*_apricorn} con la edad al máximo) en su bonguriera. */
         private static boolean ripeApricorn(BlockState state) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
-            if (!"cobblemon".equals(id.getNamespace()) || !id.getPath().endsWith("_apricorn")) {
-                return false;
-            }
-            for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
-                if ("age".equals(property.getName()) && property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty age) {
-                    return state.getValue(age) >= age.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(3);
-                }
-            }
-            return false;
+            return com.chicoestudioso.caricraft.item.ApricornPickerItem.ripe(state);
         }
 
         /** Coge el bonguri (vuelve a crecer) y lo guarda. */

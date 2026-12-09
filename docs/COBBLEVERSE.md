@@ -412,6 +412,26 @@ No sustituye a la Pokédex de Cobblemon. Guarda lo especial de los dos:
 
 ![Dos expediciones a la vez](img/cobblecentro_dos_expediciones.png)
 
+## Recogebonguris
+Herramienta para recoger bonguris de golpe, al estilo de FTB Ultimine pero solo para bonguris.
+
+- **Clic derecho** en un bonguri o en las hojas de un árbol de bonguri: coge **todos los bonguris maduros hasta a 6 bloques** (un cubo de 13 × 13 × 13 alrededor de lo que tocas), del más cercano al más lejano, como mucho 64 por clic.
+- **Agachado:** solo el bonguri que tocas.
+- Van **directos al inventario**; lo que no cabe cae a tus pies. Sale lo mismo que al cogerlos a mano: el bonguri y, a veces, su semilla.
+- Los bonguris vuelven a la edad cero y siguen creciendo; los verdes no se tocan.
+- Con la herramienta en la mano y mirando el árbol, se **recuadran en naranja** los que va a coger (agachado, solo ese).
+- **512 usos**; cada bonguri gasta uno. Se repara con lingotes de hierro en el yunque y admite Irrompibilidad y Reparación (por libro, en el yunque). Tras una recogida de zona hay medio segundo de espera.
+- Receta (solo con Cobblemon): unas tijeras y un lingote de hierro arriba a la derecha, un palo y un lingote en el centro y un palo abajo a la izquierda, en diagonal.
+
+  ```
+  · H T
+  · P H
+  P · ·
+  ```
+  H = lingote de hierro, T = tijeras, P = palo.
+- Cuenta como recogerlos a mano para Cobblemon (lanza su evento de bonguri recogido) y respeta la protección del spawn.
+- **¿Está chetado?** No mucho: los bonguris tardan lo mismo en crecer, así que solo ahorra clics y paseos por el árbol, no da más bonguris. El límite de 6 bloques y los usos lo dejan en una herramienta de comodidad.
+
 ## Nivel de los salvajes y level cap
 - Por defecto **no se cambia nada**: los niveles son los de Cobbleverse. Cobblemon elige el nivel dentro del rango de la especie acercándolo al Pokémon de más nivel de tu equipo (±5). El level cap de los entrenadores (RCT) no frena apariciones ni capturas: frena la experiencia y los combates contra entrenadores.
 - Opción **`levelCapSpawns`** (desactivada): con RCT instalado, los salvajes que se pasan del level cap del jugador cercano con el cap más bajo bajan al cap si se pasan como mucho `levelCapMargin` (5) niveles; si se pasan más, esa aparición no ocurre (Cobblemon prueba otra). Los legendarios, singulares y ultraentes no aparecen hasta cap `legendaryMinLevelCap` (60). No afecta a guaridas, Monumentos Legendarios ni Pokémon con dueño.
