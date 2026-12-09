@@ -11,25 +11,28 @@ import java.util.Set;
  */
 public enum RecruitTopic {
     /** Una casa y una cama propias. */
-    HOME(List.of("casa", "cama", "hogar", "techo", "dormir", "habitacion", "vivienda", "home", "house", "bed", "roof", "room")),
+    HOME(List.of("casa", "cama", "hogar", "techo", "dormir", "habitacion", "vivienda", "alojamiento", "aloj*", "hosped*", "vivir",
+            "viviras", "vivirias", "piso", "dormitorio", "refugio", "morada", "residencia", "home", "house", "bed", "roof", "room",
+            "housing", "lodging", "shelter", "accommodation")),
     /** Un trabajo de lo suyo. */
-    WORK(List.of("trabajo", "trabajar", "oficio", "empleo", "curro", "puesto", "granja", "mina", "cantera", "muelle", "aserradero",
-            "work", "job", "farm", "mine", "quarry", "dock", "sawmill")),
+    WORK(List.of("trabaj*", "oficio", "empleo", "emple*", "curro", "currar", "puesto", "faena", "labor", "granja", "mina", "cantera",
+            "muelle", "aserradero", "taller", "work*", "job", "employment", "farm", "mine", "quarry", "dock", "sawmill", "workshop")),
     /** Estar a salvo: guardias, cuartel, asedios ganados. */
-    SAFETY(List.of("seguro", "segura", "seguridad", "defensa", "defender", "proteger", "proteccion", "guardia", "guardias", "cuartel",
-            "murallas", "safe", "safety", "defense", "protect", "guard", "guards", "barracks", "walls")),
+    SAFETY(List.of("seguro", "segura", "seguridad", "defensa", "defender", "defend*", "proteg*", "protecc*", "guardia", "cuartel",
+            "muralla", "muro", "vigilancia", "soldado", "safe", "safety", "secure", "security", "defense", "defence", "protect*", "guard",
+            "barracks", "wall", "walls")),
     /** Prosperidad: aldea grande, banco, dinero. */
-    MONEY(List.of("dinero", "carins", "sueldo", "pagar", "rico", "rica", "riqueza", "banco", "negocio", "prosperar", "comercio",
-            "money", "pay", "rich", "bank", "business", "trade", "wealth")),
+    MONEY(List.of("dinero", "carins", "sueldo", "salario", "pagar", "paga", "rico", "rica", "riqueza", "banco", "negocio", "prosper*",
+            "comercio", "futuro", "money", "pay", "salary", "wage", "rich", "bank", "business", "trade", "wealth")),
     /** Vecinos con los que hacer vida. */
-    FRIENDS(List.of("amigos", "amigas", "vecinos", "vecinas", "gente", "comunidad", "familia", "fiesta", "fiestas", "companeros",
-            "friends", "neighbours", "neighbors", "people", "community", "family", "party")),
+    FRIENDS(List.of("amigo", "amiga", "vecin*", "gente", "comunidad", "familia", "fiesta", "companero", "companera", "habitante",
+            "friend", "neighbour", "neighbor", "people", "community", "family", "party")),
     /** Campo, agua y tranquilidad. */
-    NATURE(List.of("campo", "bosque", "rio", "mar", "naturaleza", "tranquilo", "tranquila", "tranquilidad", "paz", "arboles", "flores",
-            "nature", "forest", "river", "sea", "quiet", "peace", "peaceful", "trees", "flowers")),
+    NATURE(List.of("campo", "bosque", "rio", "mar", "naturaleza", "tranquil*", "paz", "arbol", "flor", "cultivo", "huerto", "lago",
+            "agua", "playa", "montana", "nature", "forest", "river", "sea", "lake", "quiet", "peace*", "tree", "flower", "crop", "water")),
     /** Pokémon cerca (CobbleCari). */
-    POKEMON(List.of("pokemon", "pokemons", "cobblemon", "guarderia", "redil", "bonguri", "bonguris", "entrenador", "entrenadora",
-            "nursery", "pasture", "apricorn", "apricorns", "trainer"));
+    POKEMON(List.of("pokemon", "cobblemon", "guarderia", "redil", "bonguri", "bonguriera", "entrenador", "entrenadora", "nursery",
+            "pasture", "apricorn", "trainer"));
 
     private final List<String> keywords;
 
@@ -50,18 +53,33 @@ public enum RecruitTopic {
         return null;
     }
 
-    /** Temas que salen en el mensaje (puede haber varios o ninguno). */
+    /**
+     * Temas que salen en el mensaje (puede haber varios o ninguno). Cada palabra cuenta también en plural («casas»,
+     * «habitaciones», «trees») y las que acaban en {@code *} valen por su raíz («trabaj*»: trabajo, trabajar, trabajos…).
+     */
     public static Set<RecruitTopic> detect(String text) {
-        String padded = " " + ChatIntent.normalize(text) + " ";
+        String norm = ChatIntent.normalize(text);
+        String[] words = norm.isEmpty() ? new String[0] : norm.split(" ");
         Set<RecruitTopic> found = EnumSet.noneOf(RecruitTopic.class);
         for (RecruitTopic topic : values()) {
             for (String keyword : topic.keywords) {
-                if (padded.contains(" " + keyword + " ")) {
+                if (mentions(keyword, words)) {
                     found.add(topic);
                     break;
                 }
             }
         }
         return found;
+    }
+
+    private static boolean mentions(String keyword, String[] words) {
+        boolean stem = keyword.endsWith("*");
+        String base = stem ? keyword.substring(0, keyword.length() - 1) : keyword;
+        for (String word : words) {
+            if (stem ? word.startsWith(base) : word.equals(base) || word.equals(base + "s") || word.equals(base + "es")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -305,20 +305,22 @@ Los aldeanos **no aparecen solos** en el mundo: hay que convencerlos.
 
 | Tema | Palabras (ejemplos) | La aldea lo respalda si… |
 |---|---|---|
-| Casa propia | casa, cama, hogar | hay una cama libre en una casa declarada |
-| Trabajo | trabajo, oficio, granja, mina | está declarada la construcción del oficio que busca |
-| Seguridad | seguro, guardias, cuartel | hay guardias, un cuartel o se ganó un asedio |
-| Prosperidad | dinero, banco, negocio | la aldea es pueblo o más, o tiene banco |
+| Casa propia | casa, cama, hogar, alojamiento, habitación, vivir | hay una cama libre en una casa declarada (si las casas están lejos y sin cargar, vale la última cuenta de camas de la aldea) |
+| Trabajo | trabajo, trabajar, empleo, oficio, granja, mina | está declarada la construcción del oficio que busca |
+| Seguridad | seguro, protegido, guardias, cuartel, murallas | hay guardias, un cuartel o se ganó un asedio |
+| Prosperidad | dinero, banco, negocio, prospera, futuro | la aldea es pueblo o más, o tiene banco |
 | Vecinos | vecinos, amigos, comunidad | viven 3 adultos o más |
-| Naturaleza | campo, río, árboles | hay granja, muelle, aserradero o bonguriera |
+| Naturaleza | campo, río, árboles, cultivos, agua | hay granja, muelle, aserradero o bonguriera |
 | Pokémon (CobbleCari) | pokemon, guardería, bonguri | hay guardería, puesto de caza o bonguriera |
 
+- Las palabras valen **en singular y en plural** («casas», «habitaciones») y algunas por su raíz («trabajar», «trabajos», «alojarte», «protegida»…). Sin tildes ni mayúsculas también vale.
 - **Cómo responde:**
-  - si no le hablas de nada, primero saluda y luego da **pistas** de lo que le importa (salen en el tablón);
+  - si no le hablas de nada, saluda y luego da **pistas** de lo que le importa (salen en el tablón). **Un saludo suma +5 una vez por día de Minecraft**, aunque no sea el primer mensaje;
   - lo que le importa **y la aldea respalda** sube mucho su interés (+45);
   - lo que le importa pero la aldea no tiene, lo dice («no veo ninguna cama libre…») y no suma: arréglalo y vuelve a contárselo;
-  - otros temas suman algo (+8) y lo que le disgusta resta (−15);
-  - repetir no suma, y contesta **6 mensajes por día de Minecraft**: el contador se reinicia con cada amanecer del mundo (también al dormir), no con el día real. Lo que sí va en días reales es cuánto sigue en el tablón;
+  - otros temas suman algo (+8) y te dice qué es lo que de verdad le importa; lo que le disgusta resta (−15);
+  - **repetir no vuelve a sumar lo mismo**, pero nunca se queda atascado: te dice lo que le importa y aún no le has contado, o qué otro tema puede sumar. Y **recordarle algo que le importa y la aldea respalda suma +10 una vez por día de Minecraft**, así que, aunque ya se lo hayas contado todo, termina viniendo;
+  - contesta **6 mensajes por día de Minecraft**: el contador se reinicia con cada amanecer del mundo (también al dormir), no con el día real. Lo que sí va en días reales es cuánto sigue en el tablón;
   - un **insulto** le echa: se va a buscar otra aldea.
   - Los amables se convencen antes; los gruñones, después.
 - **Llegada:** con el interés a 100 se muda y llega a la **siguiente puesta de sol** al centro de la aldea (si está cargada; si no, cuando alguien se acerque). Llega **sin cama** hasta que se le asigne una en Cari & Company, sin oficio y con 5 corazones de más.
