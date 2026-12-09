@@ -18,6 +18,7 @@ public final class CaricraftMod implements ModInitializer {
     public void onInitialize() {
         // Componentes de datos antes que los objetos que los usan.
         com.chicoestudioso.caricraft.item.BallBagData.register();
+        com.chicoestudioso.caricraft.item.ToolBeltData.register();
         ModItems.register();
         com.chicoestudioso.caricraft.entity.ModEntities.register();
         // Caritech: bloques, sus datos y energía (Team Reborn Energy), objetos y redes de cables.
@@ -36,6 +37,7 @@ public final class CaricraftMod implements ModInitializer {
         PhoneActionHandler.register();
         com.chicoestudioso.caricraft.server.lens.PhotoUploads.register();
         com.chicoestudioso.caricraft.server.hud.BlockProbe.register();
+        com.chicoestudioso.caricraft.server.belt.ToolBelts.register();
         com.chicoestudioso.caricraft.server.graves.PlayerGraves.register();
         ServerEvents.register();
         com.chicoestudioso.caricraft.server.company.CompanyManager.register();

@@ -11,6 +11,7 @@
     "ItemStackRuneMixin",
     "LivingEntityMechMixin",
     "PlayerPhoneDeathMixin",
+    "PlayerToolBeltDeathMixin",
     "ServerLevelChallengeMixin",
     "ServerPlayerGraveMixin",
     "ServerPlayerGameModeRefillMixin",

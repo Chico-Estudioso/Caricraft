@@ -70,6 +70,18 @@ class PayloadCodecTest {
     }
 
     @Test
+    void toolBeltPayloadsRoundTrip() {
+        ByteBuf buf = Unpooled.buffer();
+        ToolBeltPayload.CODEC.encode(buf, new ToolBeltPayload(ToolBeltPayload.SWAP, 8));
+        assertEquals(new ToolBeltPayload(ToolBeltPayload.SWAP, 8), ToolBeltPayload.CODEC.decode(buf));
+
+        ByteBuf menu = Unpooled.buffer();
+        com.chicoestudioso.caricraft.menu.ToolBeltMenu.Data data = new com.chicoestudioso.caricraft.menu.ToolBeltMenu.Data(-1, 9);
+        com.chicoestudioso.caricraft.menu.ToolBeltMenu.Data.STREAM_CODEC.encode(menu, data);
+        assertEquals(data, com.chicoestudioso.caricraft.menu.ToolBeltMenu.Data.STREAM_CODEC.decode(menu));
+    }
+
+    @Test
     void hudDetailRoundTrip() {
         ByteBuf buf = Unpooled.buffer();
         HudInfoPayload.Detail detail = new HudInfoPayload.Detail("caricraft.caritech.detail.wind", List.of("120", "117", "200", "92"));

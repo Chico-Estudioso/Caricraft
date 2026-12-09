@@ -1,7 +1,15 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 40**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 41**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Cinturón de herramientas** (ver `docs/TOOL_BELT.md`)
+- **Cinturón de 2 a 9 huecos** para herramientas y todo lo que no se apila, fuera del inventario. Cada **bolsa** combinada con él en la mesa de trabajo le añade un hueco sin perder lo que lleva.
+- **Menú radial (mantén `G`)**: señala un hueco y suelta la tecla para cambiar lo de la mano por esa herramienta; también con clic o con su número. Lo que no cabe en el cinturón se aparta a un hueco libre del inventario.
+- **Hueco del cinturón puesto** a la izquierda del inventario (o Mayús + clic derecho con él en la mano); clic derecho en el hueco abre sus huecos.
+- Se **ve en el jugador**: el cinturón en la cintura con las dos primeras herramientas colgando.
+- Al morir sin `keepInventory`, el cinturón puesto cae con todo lo que lleva (las lápidas lo recogen).
+- Etiquetas `caricraft:tool_belt_allowed` y `caricraft:tool_belt_denied` para que los servidores decidan qué cabe.
 
 **Arreglo del reclutamiento: los candidatos ya no se quedan atascados** (ver «Cómo responde» en `docs/COMPANY.md`)
 - **«Alojamiento» no contaba como casa.** Tampoco los plurales («casas», «camas», «trabajos») ni «trabajar», «habitaciones»… Así, «tengo trabajo y alojamiento» solo sumaba el trabajo y el interés se quedaba en 50. Ahora las palabras valen en singular y en plural, hay muchas más («alojamiento», «vivir», «empleo», «protegido», «prospera», «cultivos», «agua»…) y cuentan las que usan ellos mismos en sus pistas.

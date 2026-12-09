@@ -23,6 +23,11 @@ public final class ModItems {
     /** Mochila de Poké Balls: guarda las que quieras, sin límite, y se lanzan desde ella. Resiste el fuego y la lava. */
     public static final Item POKE_BALL_BAG = new BallBagItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
 
+    /** Cinturón de herramientas: de 2 a 9 herramientas a mano con un menú radial (ver {@link ToolBeltItem}). */
+    public static final Item TOOL_BELT = new ToolBeltItem(new Item.Properties().stacksTo(1));
+    /** Bolsa para el cinturón: +1 hueco al combinarla con él en la mesa de trabajo. */
+    public static final Item BELT_POUCH = new BeltPouchItem(new Item.Properties().stacksTo(16));
+
     private ModItems() {
     }
 
@@ -34,11 +39,15 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_boy"), BABY_BOY);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("baby_girl"), BABY_GIRL);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("poke_ball_bag"), POKE_BALL_BAG);
-        // El anillo y la mochila de Poké Balls se fabrican; salen en la pestaña de herramientas del modo creativo.
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tool_belt"), TOOL_BELT);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("belt_pouch"), BELT_POUCH);
+        // El anillo, la mochila de Poké Balls y el cinturón se fabrican; salen en la pestaña de herramientas del modo creativo.
         net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(entries -> {
                     entries.accept(WEDDING_RING);
                     entries.accept(POKE_BALL_BAG);
+                    entries.accept(TOOL_BELT);
+                    entries.accept(BELT_POUCH);
                 });
     }
 }
