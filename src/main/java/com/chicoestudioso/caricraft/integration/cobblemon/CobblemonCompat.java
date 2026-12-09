@@ -30,6 +30,8 @@ public final class CobblemonCompat {
             com.chicoestudioso.caricraft.server.ranch.RanchPastures.set(new CobblemonPastures());
             // Recogebonguris: el evento de bonguri recogido de Cobblemon y su sonido.
             com.chicoestudioso.caricraft.server.apricorn.ApricornPicking.set(new CobblemonApricorns());
+            // CobbleCentro: ranchos vinculados y sus huevos de Cobbreeding (si está).
+            com.chicoestudioso.caricraft.server.ranch.RanchBreeding.set(new CobbreedingRanches());
             active = true;
             String version = FabricLoader.getInstance().getModContainer("cobblemon")
                     .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");

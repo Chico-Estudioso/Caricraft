@@ -156,6 +156,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptApricornPicker();
         } else if ("PL".equals(role)) {
             scriptPlanner();
+        } else if ("RB".equals(role)) {
+            scriptRanchEggs();
         } else if ("RN".equals(role)) {
             scriptRanchCollector();
         } else if ("C6".equals(role)) {
@@ -7129,6 +7131,125 @@ public final class QaAutomation implements ClientModInitializer {
      * Después: tinte rojo con clic derecho, objeto que suelta al romperlo (con su color) y captura.
      */
     /** Planificador de construcciones de la aldea: requisitos en vivo, fijar el centro, declarar de lejos y el máximo. */
+    /**
+     * Rol RB: ranchos vinculados en el CobbleCentro (solo con Cobblemon: sin Cobbreeding no hay huevos). Pone un rancho con
+     * dos Pokémon, lo vincula mirándolo, lo ve en la pestaña Ranchos, se aleja hasta descargarlo, prueba a sacar un huevo
+     * (sin Cobbreeding no deja) y lo desvincula.
+     */
+    private void scriptRanchEggs() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("gamerule spawnChunkRadius 0");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("weather clear");
+            cmd("clear @s");
+            cmd("tp @s 500.5 -60 500.5 0 20");
+        });
+        // Seis en el equipo; Ditto y Charmander van al PC (el rancho solo acepta Pokémon del PC).
+        then(60, () -> {
+            for (int i = 0; i < 6; i++) {
+                cmd("pokegive magikarp level=5");
+            }
+        });
+        then(20, () -> {
+            cmd("pokegive ditto level=40");
+            cmd("pokegive charmander level=12 shiny");
+        });
+        then(20, () -> holdHotbar("cobblemon:pasture"));
+        then(5, () -> useOn(500, -61, 503, net.minecraft.core.Direction.UP));
+        then(10, () -> {
+            Minecraft.getInstance().player.getInventory().selected = 7;
+            cmd("item replace entity @s hotbar.7 with minecraft:air");
+        });
+        then(5, () -> useOn(500, -60, 503, net.minecraft.core.Direction.NORTH));
+        then(30, () -> {
+            var mc = Minecraft.getInstance();
+            if (mc.screen instanceof com.cobblemon.mod.common.client.gui.pc.PCGUI gui
+                    && gui.getConfiguration() instanceof com.cobblemon.mod.common.client.gui.pasture.PasturePCGUIConfiguration pasture) {
+                int sent = 0;
+                for (var box : gui.getPc().getBoxes()) {
+                    for (var pokemon : box) {
+                        if (pokemon != null) {
+                            new com.cobblemon.mod.common.net.messages.server.pasture.PasturePokemonPacket(pokemon.getUuid(),
+                                    pasture.getPastureId()).sendToServer();
+                            sent++;
+                        }
+                    }
+                }
+                log("RB atados al rancho=" + sent);
+            } else {
+                log("RB el rancho no se abrió: " + mc.screen);
+            }
+        });
+        then(20, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("tp @s 500.5 -60 500.5 0 25");
+        });
+        then(40, () -> phone().openCobbleCentro());
+        then(30, () -> cc().select(CobbleCentroScreen.Tab.RANCH));
+        then(30, () -> logRanches("sin vincular"));
+        then(5, () -> act2(PhoneAction.CV_RANCH, "link", ""));
+        then(30, () -> {
+            logRecentNotices(1);
+            logRanches("vinculado");
+        });
+        then(5, () -> act2(PhoneAction.CV_RANCH, "link", ""));
+        then(30, () -> logRecentNotices(1));
+        then(30, () -> logRanches("cargado"));
+        shot("rb01_ranchos");
+        // Lejos: el chunk del rancho se descarga y queda lo último que se vio.
+        then(10, () -> {
+            Minecraft.getInstance().setScreen(null);
+            cmd("tp @s 2500.5 -60 2500.5 0 20");
+        });
+        then(200, () -> phone().openCobbleCentro());
+        then(30, () -> cc().select(CobbleCentroScreen.Tab.RANCH));
+        then(60, () -> logRanches("lejos"));
+        shot("rb02_ranchos_lejos");
+        then(5, () -> {
+            var data = CobbleRanchPages.latest();
+            if (data != null && !data.ranches().isEmpty()) {
+                act2(PhoneAction.CV_RANCH, "take", data.ranches().get(0).key() + "#0");
+            }
+        });
+        then(30, () -> logRecentNotices(1));
+        // Aquí no se mira ningún rancho.
+        then(5, () -> act2(PhoneAction.CV_RANCH, "link", ""));
+        then(30, () -> logRecentNotices(1));
+        then(5, () -> {
+            var data = CobbleRanchPages.latest();
+            if (data != null && !data.ranches().isEmpty()) {
+                act2(PhoneAction.CV_RANCH, "unlink", data.ranches().get(0).key());
+            }
+        });
+        then(30, () -> {
+            logRecentNotices(1);
+            logRanches("desvinculado");
+        });
+        then(10, () -> log("RB fin"));
+    }
+
+    private static void logRanches(String label) {
+        var data = CobbleRanchPages.latest();
+        if (data == null) {
+            log("RB " + label + ": sin datos");
+            return;
+        }
+        StringBuilder out = new StringBuilder("RB " + label + ": cobbreeding=" + data.available() + " cifrado=" + data.encrypted()
+                + " ranchos=" + data.ranches().size() + "/" + data.max());
+        for (var r : data.ranches()) {
+            out.append(" | ").append(r.key()).append(" fuente=").append(r.source()).append(" flags=").append(r.flags())
+                    .append(" dueño='").append(r.owner()).append("' distancia=").append(r.distance()).append(" huecos=").append(r.capacity())
+                    .append(" próximo=").append(r.next()).append(" huevos=").append(r.eggs().size()).append(" pokémon=");
+            r.mons().forEach(m -> out.append(m.species()).append(m.shiny() ? "*" : "").append("(").append(m.gender()).append(",")
+                    .append(m.level()).append(") "));
+        }
+        log(out.toString());
+    }
+
     private void scriptPlanner() {
         then(0, () -> {
             cmd("gamemode creative");

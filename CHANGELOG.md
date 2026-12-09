@@ -1,7 +1,13 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 43**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 44**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Ranchos en el CobbleCentro** (ver «Ranchos» en `docs/COBBLEVERSE.md`)
+- Nueva pestaña **Ranchos**: vincula hasta 8 pastos mirándolos y sigue desde el CariPhone sus Pokémon y su estado (criando, lleno, parado, descargado).
+- Con **Cobbreeding**: cuántos huevos hay, **cuánto falta para el siguiente** (cuenta atrás en directo) y, con los huevos sin cifrar, sus datos (naturaleza, habilidad, IV, variocolor, eclosión).
+- Sacar un huevo al inventario o tirarlo desde el teléfono. Los Pokémon del rancho no se tocan.
+- Los ranchos lejanos se ven igual: los de esta sesión con su reloj aproximado y, tras reiniciar, sus huevos leídos del disco.
 
 **Recogebonguris** (ver «Recogebonguris» en `docs/COBBLEVERSE.md`)
 - Herramienta nueva: clic derecho en un bonguri o en las hojas de su árbol y coge al inventario **todos los bonguris maduros hasta a 6 bloques** (máx. 64 por clic); agachado, solo ese.
