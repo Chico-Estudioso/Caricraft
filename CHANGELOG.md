@@ -3,6 +3,12 @@
 ## Unreleased
 **Protocolo 40**: hay que actualizar el servidor y todos los clientes a la vez.
 
+**Noches de desafío del Infierno y del Fin que se pueden ganar** (ver «Categorías» en `docs/CHALLENGE.md`)
+- **Tope a la armadura de los mobs:** su armadura, la Protección y la Resistencia juntas ya no quitan más del **40 %** del golpe de un jugador (Superficie e Infierno) ni del **50 %** (Fin). Antes, con diamante, Protección III y Resistencia, quitaban el 85 %: un zombi del Infierno de nivel 10 pedía **30 espadazos** de diamante con Filo III; ahora, **6**. A nivel 20, 9 (antes 66).
+- **Menos vida en el Infierno y el Fin:** Infierno 1,2 × 1,03^nivel con tope ×4 (antes 1,3 × 1,045^nivel y ×6); Fin 1,4 × 1,035^nivel con tope ×5 (antes 1,6 × 1,05^nivel y ×8). El equipo, los efectos, el daño y los Carins no cambian.
+- El tope cuenta para espadas, flechas y Espinas del jugador; los Pokémon siguen con sus reglas.
+- La configuración pasa a la **versión 7**: el Infierno y el Fin que seguían con los valores por defecto se actualizan solos; lo que el administrador hubiera cambiado se respeta. Claves nuevas: `challenge.overworldMaxReduction` y `maxReduction` en `nether` y `end` (1 = sin tope).
+
 **CobbleCentro: vender desde el PC y precio por nivel, IV y EV** (ver «Vender Pokémon por CobbleDollars» en `docs/COBBLEVERSE.md`)
 - La pestaña **Vender** tiene dos vistas, **Equipo** y **PC**, con las cajas del PC una a una. Se tocan los Pokémon para **marcarlos** (en el equipo y en varias cajas) y se venden todos juntos con «Vender N · ₽X» (dos toques para confirmar). Arriba se ve cuántos hay marcados y cuánto se cobra.
 - **Precio nuevo:** nivel, IV y EV cuentan un tercio cada uno sobre `sellMaxPrice` (₽5.000 por un común de nivel 100 con todo al máximo), por la rareza de la especie y por variocolor. Un nivel 100 sin IV ni EV vale un tercio (₽1.670). **Los EV solo cuentan si suman más de 200**, así que uno recién capturado se vende por su nivel y sus IV.

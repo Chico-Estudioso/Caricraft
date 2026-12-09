@@ -10,9 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Infusor mecánico y Pokémon del desafío: crítico, daño contra el desafío, flechas, daño a los Pokémon y perforación de
- * armadura y de protección. La perforación envuelve los métodos de Minecraft para comparar el daño de antes y de después
- * (Minecraft reescribe el valor dentro del método).
+ * Infusor mecánico y Pokémon del desafío: crítico, daño contra el desafío, flechas, daño a los Pokémon, perforación de
+ * armadura y de protección y tope a lo que la armadura de los mobs del desafío quita del golpe de un jugador. La
+ * perforación envuelve los métodos de Minecraft para comparar el daño de antes y de después (Minecraft reescribe el valor
+ * dentro del método).
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMechMixin {
@@ -23,6 +24,7 @@ public abstract class LivingEntityMechMixin {
 
     @WrapMethod(method = "getDamageAfterArmorAbsorb")
     private float caricraft$mechPierce(DamageSource source, float damage, Operation<Float> original) {
+        MechCombat.beforeArmor((LivingEntity) (Object) this, damage);
         float after = original.call(source, damage);
         return MechCombat.pierce((LivingEntity) (Object) this, source, damage, after);
     }
@@ -30,6 +32,6 @@ public abstract class LivingEntityMechMixin {
     @WrapMethod(method = "getDamageAfterMagicAbsorb")
     private float caricraft$pokemonPierceMagic(DamageSource source, float damage, Operation<Float> original) {
         float after = original.call(source, damage);
-        return MechCombat.pierceMagic(damage, after);
+        return MechCombat.challengeFloor((LivingEntity) (Object) this, source, MechCombat.pierceMagic(damage, after));
     }
 }

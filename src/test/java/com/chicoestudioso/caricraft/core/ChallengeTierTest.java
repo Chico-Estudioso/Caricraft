@@ -68,9 +68,10 @@ class ChallengeTierTest {
         // Crecimiento exponencial: cada nivel multiplica la vida por healthGrowth (mientras no toca el tope).
         assertEquals(growth, service.scaling(ChallengeTier.NETHER, 11).healthFactor()
                 / service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
-        assertEquals(1.3 * Math.pow(1.045, 10), service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
-        // Topes de vida: ×6 en el Infierno y ×8 en el Fin (antes ×20).
-        assertEquals(6, service.scaling(ChallengeTier.NETHER, 80).healthFactor(), 1e-9);
+        assertEquals(1.2 * Math.pow(1.03, 10), service.scaling(ChallengeTier.NETHER, 10).healthFactor(), 1e-9);
+        // Topes de vida: ×4 en el Infierno y ×5 en el Fin (antes ×6 y ×8, y antes aún ×20).
+        assertEquals(4, service.scaling(ChallengeTier.NETHER, 80).healthFactor(), 1e-9);
+        assertEquals(5, service.scaling(ChallengeTier.END, 80).healthFactor(), 1e-9);
         // El Fin a nivel alto llega al tope.
         assertEquals(f.config.challenge.end.maxHealthFactor, service.scaling(ChallengeTier.END, 40).healthFactor(), 1e-9);
         // Absorción: Infierno cada 12 niveles, Fin cada 8.
@@ -82,6 +83,27 @@ class ChallengeTierTest {
         assertTrue(service.eliteChance(10, ChallengeTier.NETHER) > service.eliteChance(10, ChallengeTier.OVERWORLD));
         assertTrue(service.hordeChance(10, ChallengeTier.END, false) > service.hordeChance(10, ChallengeTier.OVERWORLD, false));
         assertEquals(0, service.hordeChance(10, ChallengeTier.END, true));
+    }
+
+    @Test
+    void armorProtectionAndResistanceNeverStopMoreThanTheTierCap() {
+        TestFixture f = fixture();
+        ChallengeService service = f.core.challenge();
+        assertEquals(0.4, service.scaling(ChallengeTier.OVERWORLD, 10).maxReduction(), 1e-9);
+        assertEquals(0.4, service.scaling(ChallengeTier.NETHER, 10).maxReduction(), 1e-9);
+        assertEquals(0.5, service.scaling(ChallengeTier.END, 10).maxReduction(), 1e-9);
+        // Diamante, Protección III y Resistencia quitaban el 85 % de un espadazo de 9: quedaba 1,35. Ahora, al menos el 60 %.
+        assertEquals(5.4F, ChallengeScaling.floor(9F, 1.35F, 0.4), 1e-6);
+        // Si ya quita menos que el tope, se queda igual.
+        assertEquals(8F, ChallengeScaling.floor(9F, 8F, 0.4), 1e-6);
+        // Sin tope (1) o valores raros, como en Minecraft.
+        assertEquals(1.35F, ChallengeScaling.floor(9F, 1.35F, 1), 1e-6);
+        assertEquals(1.35F, ChallengeScaling.floor(9F, 1.35F, Double.NaN), 1e-6);
+        assertEquals(0F, ChallengeScaling.floor(0F, 0F, 0.4), 1e-6);
+        assertEquals(9F, ChallengeScaling.floor(9F, 1F, -1), 1e-6, "un tope negativo no deja quitar nada");
+        // Un zombi del Infierno de nivel 10 (32 de vida) cae en 6 espadazos de diamante con Filo III (antes 30).
+        double health = 20 * service.scaling(ChallengeTier.NETHER, 10).healthFactor();
+        assertEquals(6, (int) Math.ceil(health / ChallengeScaling.floor(9F, 1.35F, 0.4)));
     }
 
     @Test

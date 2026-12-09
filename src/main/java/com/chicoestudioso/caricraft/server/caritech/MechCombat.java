@@ -246,6 +246,31 @@ public final class MechCombat {
         return pierce <= 0 ? afterArmor : (float) (afterArmor + (raw - afterArmor) * pierce);
     }
 
+    /** Mob que está recibiendo daño ahora y su golpe antes de la armadura (para el tope de reducción del desafío). */
+    private static final ThreadLocal<LivingEntity> ARMOR_TARGET = new ThreadLocal<>();
+    private static final ThreadLocal<Float> ARMOR_RAW = ThreadLocal.withInitial(() -> 0F);
+
+    /** Antes de la armadura: apunta el golpe entero (Minecraft lo reescribe dentro de cada paso). */
+    public static void beforeArmor(LivingEntity target, float raw) {
+        ARMOR_TARGET.set(target);
+        ARMOR_RAW.set(raw);
+    }
+
+    /**
+     * Tras la armadura, la Protección y la Resistencia de un mob del desafío: el golpe de un jugador hace al menos lo que
+     * marca su tope ({@link com.chicoestudioso.caricraft.core.challenge.ChallengeScaling#floor}). Con diamante, Protección III
+     * y Resistencia se quitaba el 85 % y un zombi del Infierno pedía 30 espadazos.
+     */
+    public static float challengeFloor(LivingEntity target, DamageSource source, float afterMagic) {
+        LivingEntity armored = ARMOR_TARGET.get();
+        ARMOR_TARGET.remove();
+        if (armored != target || target.level().isClientSide() || !(source.getEntity() instanceof net.minecraft.world.entity.player.Player)) {
+            return afterMagic;
+        }
+        double cap = com.chicoestudioso.caricraft.server.challenge.ChallengeGear.guard(target);
+        return cap >= 1 ? afterMagic : com.chicoestudioso.caricraft.core.challenge.ChallengeScaling.floor(ARMOR_RAW.get(), afterMagic, cap);
+    }
+
     /** Pokémon del desafío: también ignoran parte de la protección de los encantamientos y de Resistencia. */
     public static float pierceMagic(float raw, float afterMagic) {
         double pokemon = POKEMON_PIERCE.get();
