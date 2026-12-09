@@ -11,7 +11,11 @@ import java.util.Map;
  * agua, {@code log} troncos, {@code stone} piedra, {@code chest} cofres, {@code barrel} barriles, {@code sign} carteles,
  * {@code lectern} atriles, {@code gold} bloques de oro, {@code bell} campanas, {@code crafting} mesas de trabajo,
  * {@code mill} molinos de Caritech, {@code pasture} rediles de Cobblemon, {@code fletching} mesas de flechas,
- * {@code apricorn} bonguris y {@code club} terminales del club.
+ * {@code apricorn} bonguris, {@code apricorn_tree} árboles de bonguri (la base de su tronco) y {@code club} terminales del
+ * club.
+ *
+ * <p>Algunas tienen un <b>máximo</b> de capacidad por tamaño ({@link #capacityCap(int)}): lo que pasa no cuenta y el vecino
+ * solo trabaja en lo más cercano al centro hasta ampliarla. Ver {@link BuildingPlan}.
  */
 public enum BuildingType {
     /** Cementerio: donde se colocan las lápidas para revivir a los aldeanos. */
@@ -33,7 +37,7 @@ public enum BuildingType {
     /** CobbleCari: puesto de caza. */
     HUNTING_POST("hunting_post", 5, Profession.HUNTER, "fletching", needs("fletching", 1, "chest", 1)),
     /** CobbleCari: bonguriera (árboles de bonguri). */
-    APRICORN_GROVE("apricorn_grove", 7, Profession.APRICORN, "apricorn", needs("apricorn", 4, "chest", 1)),
+    APRICORN_GROVE("apricorn_grove", 7, Profession.APRICORN, "apricorn_tree", needs("apricorn", 4, "chest", 1)),
     /**
      * Casino con el club de entrenadores Pokémon: hace falta CobbleCari, Caritech y la aldea a buen nivel. Pide el terminal
      * del club (que tiene que tener energía siempre), luz y un cartel.
@@ -91,6 +95,21 @@ public enum BuildingType {
 
     public Map<String, Integer> needs() {
         return needs;
+    }
+
+    /**
+     * Máximo de su capacidad con ese tamaño, o {@code -1} si no tiene: la granja cuenta hasta 80 de tierra de cultivo por
+     * tamaño (un campo de 9×9 con su agua cabe en el tamaño 1), la bonguriera 8 árboles de bonguri por tamaño y la
+     * guardería 2 rediles por tamaño.
+     */
+    public int capacityCap(int size) {
+        int s = Math.max(1, Math.min(MAX_SIZE, size));
+        return switch (this) {
+            case FARM -> 80 * s;
+            case APRICORN_GROVE -> 8 * s;
+            case NURSERY -> 2 * s;
+            default -> -1;
+        };
     }
 
     /** Si hace falta CobbleCari (Cobblemon) para declararla. */

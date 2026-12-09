@@ -185,7 +185,7 @@ Cuando la aldea no está cargada (no hay nadie cerca), los trabajadores **siguen
 |---|---|---|---|
 | Casa | — (camas) | 1 cama, 1 puerta y 1 luz (5) | Camas |
 | Cementerio | — (revivir) | 9 de tierra al aire, 4 vallas y 1 luz (6) | Tierra |
-| Granja | Granjero | 9 de cultivo, 1 de agua y 1 cofre (6) | Tierra de cultivo |
+| Granja | Granjero | 9 de cultivo, 1 de agua y 1 cofre (6) | Tierra de cultivo (máx. 80 por tamaño) |
 | Aserradero | Leñador | 1 mesa de trabajo, 1 cofre y 4 troncos (8) | Troncos |
 | Muelle | Pescador | 12 de agua y 1 cofre (6) | Agua |
 | Mina | Minero | 30 de piedra natural, 1 luz y 1 cofre (6) | Piedra |
@@ -195,14 +195,24 @@ Cuando la aldea no está cargada (no hay nadie cerca), los trabajadores **siguen
 | **Banco** | Banquero | 1 atril, 1 bloque de oro y 1 cofre (5) | Oro |
 | Molino | Molinero | 1 molino de Caritech (5) | Molinos |
 | Almacén | Recolector | 2 cofres y 1 barril (5) | Cofres |
-| Guardería (CobbleCari) | Cuidador | 1 redil de Cobblemon y 4 vallas (7) | Rediles |
+| Guardería (CobbleCari) | Cuidador | 1 redil de Cobblemon y 4 vallas (7) | Rediles (máx. 2 por tamaño) |
 | Puesto de caza (CobbleCari) | Cazador | 1 mesa de flechas y 1 cofre (5) | Mesas de flechas |
-| Bonguriera (CobbleCari) | Bongurero | 4 bonguris en sus árboles y 1 cofre (7) | Bonguris |
+| Bonguriera (CobbleCari) | Bongurero | 4 bonguris en sus árboles y 1 cofre (7) | Árboles de bonguri (máx. 8 por tamaño) |
 | **Casino** (CobbleCari + Caritech, aldea nivel 3) | Crupier | 1 terminal del club (con energía siempre), 4 luces y 1 cartel (7) | Luces |
 
-- **Declarar:** en la app **Cari & Company → Edificios**, ponte en el centro y pulsa su tipo. Si falta algo, el aviso dice qué pide y cuánto hay ahora. La del cementerio también sigue en la app Aldea → Defensa.
+- **Declarar:** con el **planificador** (abajo), en la app **Aldea → Obras** o **Cari & Company → Edificios** (son la misma pantalla).
 - **Ampliar:** cada construcción se puede ampliar hasta el **tamaño 4**; cada tamaño suma **2 bloques de radio** y cuesta **150 Carins por tamaño** (150, 300 y 450). Más zona es más trabajo: una bonguriera ampliada con más árboles da más bonguris; una granja más grande, más cosecha.
+- **Máximo de capacidad:** la granja cuenta hasta **80 de tierra de cultivo** por tamaño (un campo de 9×9 con su agua cabe en el tamaño 1), la bonguriera **8 árboles de bonguri** por tamaño y la guardería **2 rediles** por tamaño. Lo que pasa del máximo no cuenta y el vecino trabaja solo en lo más cercano al centro (por anillos: se queda con los anillos alrededor del centro que caben enteros; al bongurero se le suman 2 bloques porque los bonguris cuelgan alrededor del tronco). Ampliar sube el máximo. Las demás no tienen máximo: su radio es el límite.
 - Cada día se vuelven a comprobar (si su zona está cargada) y se recalcula la capacidad. Si ya no cumplen, quedan **en ruinas**.
+
+### Planificador
+En **Aldea → Obras** (también antes de inaugurarla) o **Cari & Company → Edificios**:
+- **Planificar una construcción:** pulsa su tipo. Se abre su tarjeta con cada requisito (✔/✘, lo que hay y lo que pide) y **dónde está lo más cercano** de cada uno visto desde donde estás («a 5 m al NE ↑2»), la capacidad con su máximo y si se puede declarar o qué lo impide (fuera de la aldea, zona sin cargar…).
+- **En el mundo:** el contorno de la zona (verde si cumple, amarillo si falta algo), el centro en blanco y los bloques que cuentan con el color de su requisito, **a través de las paredes**. Lo que sobra del máximo sale en **naranja**, con otro contorno hasta donde cuenta. De los grupos de muchos bloques (piedra, agua, tierra, troncos) solo se marcan mientras faltan.
+- **HUD:** con el CariPhone cerrado, la lista corta arriba a la izquierda (se actualiza cada medio segundo).
+- **Centro:** va contigo hasta que pulsas **Fijar centro**; con el centro fijado puedes alejarte y **Declarar** desde cualquier sitio mientras esa zona esté cargada. **Que me siga** lo suelta otra vez. Si ya hay una del mismo tipo con el centro en la zona, avisa de que la sustituye (vuelve al tamaño 1).
+- **Declaradas:** **Ver** abre su zona y su lista; **Comprobar** la vuelve a mirar ya (si cumple, deja de estar en ruinas sin esperar al día siguiente) y **Ampliar** como siempre.
+- **Cerrar** quita el plan; también se cierra al salir del servidor. El servidor mira la zona y decide todo: el cliente solo enseña lo que le llega.
 - Si hay varias del mismo tipo, cada vecino trabaja en la más cercana.
 
 ### Herramientas
@@ -221,7 +231,7 @@ La app de gestión de la aldea (sección Dúo del CariPhone):
   - **Casa:** las camas de las casas declaradas (libre, suya o de otro).
   - **Convocar:** lo trae a tu lado (si está en la misma dimensión, cargado y sano).
   - **Equipo:** abre su cofre de equipo (armadura, arma, herramienta y flechas).
-- **Edificios:** las declaradas con su tamaño, radio, capacidad y cuántos trabajan en ellas, el botón **Ampliar** y la lista de tipos para **declarar aquí**.
+- **Edificios:** el planificador (ver «Planificador»): las declaradas con su tamaño, radio, capacidad (con su máximo) y cuántos trabajan en ellas, **Ver** y **Ampliar**, y la lista de tipos para **planificar**.
 
 | Vecinos | Edificios |
 |---|---|
@@ -568,7 +578,7 @@ Se guardan los 60 últimos mensajes de cada conversación. El servidor decide to
   - Java puro con tests (`CompanyServiceTest`, `CompanyLifeTest`, `RecruitCommerceTest`).
 - `server/company/ModMaterialScan`: busca los minerales en las etiquetas `c:` al arrancar y con cada `/reload`.
 - `entity/CompanionEntity` y `CompanionGoals`: la entidad (niños más pequeños con `isBaby`) y su IA: seguir, trabajar, minar, vender, atender el banco, guardar en el cofre, volver a la aldea y defender.
-- Defensa y construcciones: `core/company/DefenseRules`, `TownDefense`, `Building` (tamaño, capacidad y coste de ampliar) y `BuildingType` (requisitos, radio, capacidad y oficio de cada construcción), con `VillageDefenseTest`; `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
+- Defensa y construcciones: `core/company/DefenseRules`, `TownDefense`, `Building` (tamaño, capacidad, alcance y coste de ampliar), `BuildingType` (requisitos, radio, capacidad con su máximo y oficio de cada construcción) y `BuildingPlan` (lista de requisitos, anillos del máximo y rumbo), con `VillageDefenseTest` y `BuildingPlanTest`; `server/company/BuildingSurvey` (lo que hay en la zona) y `BuildingPlanner` (el planificador, `TownPlanPayload`); `client/company/TownPlanClient` (zona, bloques y HUD) y `client/phone/PlanPages`; `entity/CompanionDefense` (huir, disparar, quedarse) y `CompanionEquipment` (el cofre del equipo); `block/TombstoneBlock` y su entidad; `server/company/VillageDefense` (oleadas, lápidas, revivir, construcciones y curar).
 - `item/WeddingRingItem` y `BabyItem`: anillo (grabado tras la boda) y bebés.
 - `server/company/CompanyManager`: une entidades y fichas, acciones del móvil, `/marry`, cierre diario, charlas del grupo, respuestas con retraso y la vista de las apps.
 - `client/company`: `CompanionScreen` (pantalla de interacción), `CompanionSkins` (skins por capas, también de los oficios nuevos e hijos que se parecen a su padre o madre) y `CompanionRenderer`.

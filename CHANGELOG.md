@@ -1,7 +1,14 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 42**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 43**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Planificador de construcciones de la aldea** (ver «Planificador» en `docs/COMPANY.md`)
+- Nueva pestaña **Obras** en la app Aldea (la misma que **Edificios** en Cari & Company; también antes de inaugurarla): eliges el tipo y ves **lo que pide, cuánto hay de cada cosa y dónde está lo más cercano** («a 5 m al NE ↑2»), en vivo.
+- En el mundo se ve **la zona** y **los bloques que cuentan**, cada requisito con su color y **a través de las paredes**; con el CariPhone cerrado, una lista corta arriba a la izquierda.
+- El centro va contigo hasta que lo **fijas**; con el centro fijado se **declara desde cualquier sitio** mientras la zona esté cargada. Avisa si sustituiría a otra del mismo tipo.
+- **Ver** una construcción declarada enseña su zona y su lista; **Comprobar** la vuelve a mirar al momento (para arreglar las que están en ruinas sin esperar al día siguiente).
+- **Máximo de capacidad por tamaño**: granja 80 de cultivo, bonguriera 8 árboles de bonguri y guardería 2 rediles por tamaño. Lo que sobra sale en naranja y no cuenta: el vecino trabaja solo en lo más cercano al centro hasta que la amplíes. La bonguriera mide ahora su capacidad en **árboles** (antes en bonguris).
 
 **Ascensor** (ver `docs/ELEVATOR.md`)
 - **Salta** encima para subir al siguiente ascensor del mismo color que haya arriba (manteniendo el salto sigue subiendo); **agáchate** para bajar al de abajo. Puede haber suelos en medio; el destino necesita dos bloques libres encima.

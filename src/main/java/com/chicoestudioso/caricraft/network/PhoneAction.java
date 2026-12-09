@@ -247,7 +247,12 @@ public enum PhoneAction {
     /** CobbleCentro, Vender: quita todas las marcas. */
     CV_SELL_CLEAR,
     /** CobbleCentro, Vender: vende todos los marcados. */
-    CV_SELL_MARKED;
+    CV_SELL_MARKED,
+    /**
+     * Aldea, planificador de construcciones. arg1 = start (arg2 = tipo), view (arg2 = clave de una declarada), fix, follow,
+     * check, declare o stop.
+     */
+    TOWN_PLAN;
 
     private static final PhoneAction[] VALUES = values();
 

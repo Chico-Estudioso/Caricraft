@@ -11,15 +11,15 @@ import java.util.List;
 /**
  * App Aldea: el gobierno de la aldea del dúo. Se inaugura (y quien lo hace es el alcalde), sube de nivel con vecinos y
  * casas, cobra impuestos sobre los sueldos de los trabajadores, el comerciante vende lo que sobra y, con un banquero,
- * abre la sucursal del banco con préstamos en Carins.
+ * abre la sucursal del banco con préstamos en Carins. En Obras está el planificador de construcciones ({@link PlanPages}).
  */
 final class VillagePages {
     static final int PURPLE = 0xFF6A4C93;
     private static final int GOLD = 0xFFE9C46A;
     private static final int BUTTON_H = 13;
     private static final int GAP = 3;
-    private static final List<String> TABS = List.of("summary", "commerce", "defense", "bank", "jobs");
-    private static final List<String> TABS_WAGES = List.of("summary", "commerce", "defense", "taxes", "bank", "jobs");
+    private static final List<String> TABS = List.of("summary", "builds", "commerce", "defense", "bank", "jobs");
+    private static final List<String> TABS_WAGES = List.of("summary", "builds", "commerce", "defense", "taxes", "bank", "jobs");
 
     private VillagePages() {
     }
@@ -42,6 +42,13 @@ final class VillagePages {
             ui.wrapped(text, x + 24, y + 4, w - 30, t.text());
             y += Math.max(24, h) + 4;
             y += ui.wrapped(Component.translatable("caricraft.town.why"), x, y, w, t.textDim());
+            if (company.village() != null && company.manage() != null) {
+                // Las casas y los puestos se pueden planificar y declarar antes de inaugurarla.
+                y += 6;
+                ui.text(Component.translatable("caricraft.town.tab.builds").withStyle(ChatFormatting.BOLD), x + 1, y, t.text());
+                y += 12;
+                y += PlanPages.builds(s, snap, company.manage(), x, y, w);
+            }
             return y - top;
         }
         // Pestañas (Tasas solo con los sueldos activados); con más de 5, en dos filas.
@@ -50,7 +57,7 @@ final class VillagePages {
         if (!tabs.contains(s.townTab)) {
             s.townTab = "summary";
         }
-        int perRow = tabs.size() > 4 ? 3 : tabs.size();
+        int perRow = tabs.size() > 6 ? 4 : tabs.size() > 4 ? 3 : tabs.size();
         int tabW = (w - GAP * (perRow - 1)) / perRow;
         for (int i = 0; i < tabs.size(); i++) {
             String tab = tabs.get(i);
@@ -64,6 +71,7 @@ final class VillagePages {
         y += ((tabs.size() + perRow - 1) / perRow) * (BUTTON_H + 2 + GAP) + 4;
         y += switch (s.townTab) {
             case "commerce" -> CommercePages.commerce(s, snap, company, town, x, y, w);
+            case "builds" -> company.manage() == null ? 0 : PlanPages.builds(s, snap, company.manage(), x, y, w);
             case "taxes" -> taxes(s, snap, company, town, x, y, w);
             case "bank" -> bank(s, snap, town, x, y, w);
             case "jobs" -> jobs(s, company, town, x, y, w);
@@ -312,7 +320,10 @@ final class VillagePages {
             y += ui.wrapped(line, x + 4, y, w - 8, b.ok() ? t.text() : t.bad()) + 2;
         }
         ui.button(x, y, w, BUTTON_H + 2, Component.translatable("caricraft.defense.declare_graveyard"), PhoneUi.Style.SECONDARY,
-                () -> s.send(PhoneAction.TOWN_BUILD, "graveyard"));
+                () -> {
+                    s.townTab = "builds";
+                    s.send(PhoneAction.TOWN_PLAN, "start", "graveyard");
+                });
         y += BUTTON_H + 5;
         y += ui.wrapped(Component.translatable("caricraft.defense.help"), x, y, w, t.textDim());
         return y - top;

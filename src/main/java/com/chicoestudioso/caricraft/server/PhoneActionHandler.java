@@ -277,6 +277,8 @@ public final class PhoneActionHandler {
                 case COMPANY_HOME -> payload.arg2().length() <= 120
                         ? com.chicoestudioso.caricraft.server.company.CompanyManager.home(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case COMPANY_SUMMON -> com.chicoestudioso.caricraft.server.company.CompanyManager.summon(mod, player, payload.arg1());
+                case TOWN_PLAN -> payload.arg1().length() <= 16 && payload.arg2().length() <= 160
+                        ? com.chicoestudioso.caricraft.server.company.BuildingPlanner.act(mod, player, payload.arg1(), payload.arg2()) : invalid();
                 case TOWN_EXPAND -> payload.arg1().length() <= 128
                         ? com.chicoestudioso.caricraft.server.company.VillageDefense.expand(mod, player, payload.arg1()) : invalid();
                 case RECRUIT_AD -> com.chicoestudioso.caricraft.server.company.Recruitment.ad(mod, player);
@@ -315,7 +317,8 @@ public final class PhoneActionHandler {
                 && (payload.action() == PhoneAction.CHAT_OPEN || payload.action() == PhoneAction.CHAT_SEND
                 || payload.action() == PhoneAction.GADGET_SET || payload.action() == PhoneAction.COMMUNAL_TAKE
                 || payload.action() == PhoneAction.CHALLENGE_RATE || payload.action() == PhoneAction.CV_PC_BOX
-                || payload.action() == PhoneAction.CV_SELL_MARK || payload.action() == PhoneAction.CV_SELL_CLEAR);
+                || payload.action() == PhoneAction.CV_SELL_MARK || payload.action() == PhoneAction.CV_SELL_CLEAR
+                || payload.action() == PhoneAction.TOWN_PLAN && !"declare".equals(payload.arg1()) && !"check".equals(payload.arg1()));
         if (result != null) {
             mod.markDirty();
             com.chicoestudioso.caricraft.core.quests.ActionStats.count(core.partyOf(uuid), result);
