@@ -41,6 +41,7 @@ public final class CaricraftClient implements ClientModInitializer {
         ClientSort.register();
         com.chicoestudioso.caricraft.client.belt.ToolBeltClient.register();
         com.chicoestudioso.caricraft.client.elevator.ElevatorClient.register();
+        com.chicoestudioso.caricraft.client.apricorn.ApricornPickerPreview.register();
         com.chicoestudioso.caricraft.client.company.TownPlanClient.register();
         com.chicoestudioso.caricraft.client.phone.CobbleRanchPages.register();
         com.chicoestudioso.caricraft.client.caritech.CaritechClient.register();

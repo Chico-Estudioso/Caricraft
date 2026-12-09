@@ -152,6 +152,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptToolBelt();
         } else if ("EL".equals(role)) {
             scriptElevator();
+        } else if ("BG".equals(role)) {
+            scriptApricornPicker();
         } else if ("PL".equals(role)) {
             scriptPlanner();
         } else if ("RB".equals(role)) {
@@ -7433,6 +7435,110 @@ public final class QaAutomation implements ClientModInitializer {
         shot("el_ascensores");
         then(10, () -> log("EL fin"));
         then(10, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * Recogebonguris: un muro de hojas de bonguri con 8 bonguris maduros cerca, 2 verdes y uno maduro lejos. Recoge la zona,
+     * luego uno agachado y, con la herramienta casi rota, comprueba que para al romperse.
+     */
+    private void scriptApricornPicker() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("gamerule randomTickSpeed 0");
+            cmd("clear @s");
+            cmd("fill 14 -61 14 40 -50 30 minecraft:air");
+            cmd("fill 14 -62 14 40 -62 30 minecraft:grass_block");
+        });
+        then(10, () -> {
+            cmd("fill 18 -60 20 30 -57 20 cobblemon:apricorn_leaves");
+            cmd("setblock 38 -58 20 cobblemon:apricorn_leaves");
+        });
+        then(5, () -> {
+            for (int x : new int[] {20, 22, 24, 26, 28}) {
+                cmd("setblock " + x + " -58 21 cobblemon:red_apricorn[facing=north,age=3]");
+            }
+            for (int x : new int[] {21, 25, 29}) {
+                cmd("setblock " + x + " -60 21 cobblemon:white_apricorn[facing=north,age=3]");
+            }
+            for (int x : new int[] {23, 27}) {
+                cmd("setblock " + x + " -60 21 cobblemon:red_apricorn[facing=north,age=1]");
+            }
+            cmd("setblock 38 -58 21 cobblemon:red_apricorn[facing=north,age=3]");
+            cmd("item replace entity @s weapon.mainhand with caricraft:apricorn_picker");
+            cmd("tp @s 24.5 -61 25.5 180 -22");
+        });
+        then(30, () -> logApricorns("inicio (8 maduros cerca, 2 verdes, 1 lejos)"));
+        shot("ap01_contorno");
+        then(5, () -> useOn(new net.minecraft.core.BlockPos(24, -58, 21)));
+        then(15, () -> logApricorns("tras recoger la zona (espera 0 maduros cerca, el lejano sigue, 8 de desgaste)"));
+        shot("ap02_recogidos");
+        then(5, () -> {
+            cmd("setblock 22 -58 21 cobblemon:red_apricorn[facing=north,age=3]");
+            cmd("setblock 24 -58 21 cobblemon:red_apricorn[facing=north,age=3]");
+        });
+        then(5, () -> Minecraft.getInstance().options.keyShift.setDown(true));
+        then(15, () -> useOn(new net.minecraft.core.BlockPos(24, -58, 21)));
+        then(15, () -> {
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            logApricorns("agachado (espera solo el de 24: queda 1 maduro cerca, desgaste 9)");
+        });
+        then(10, () -> {
+            for (int x : new int[] {20, 24, 26, 28}) {
+                cmd("setblock " + x + " -58 21 cobblemon:red_apricorn[facing=north,age=3]");
+            }
+            cmd("item replace entity @s weapon.mainhand with caricraft:apricorn_picker[damage=510]");
+        });
+        then(15, () -> logApricorns("casi rota (2 usos, 5 maduros cerca)"));
+        then(5, () -> useOn(new net.minecraft.core.BlockPos(24, -58, 21)));
+        then(15, () -> logApricorns("tras romperse (espera mano vacía y 3 maduros cerca)"));
+        then(10, () -> log("BG fin"));
+        then(10, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void useOn(net.minecraft.core.BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        var result = mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.SOUTH, pos, false));
+        log("BG clic en " + pos.toShortString() + " -> " + result + " agachado=" + mc.player.isSecondaryUseActive());
+    }
+
+    private static void logApricorns(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        var inv = mc.player.getInventory();
+        java.util.Map<String, Integer> items = new java.util.TreeMap<>();
+        for (var stack : inv.items) {
+            if (!stack.isEmpty()) {
+                items.merge(new ItemStackLike(stack).id(), stack.getCount(), Integer::sum);
+            }
+        }
+        int ripeNear = 0;
+        StringBuilder ages = new StringBuilder();
+        for (int x = 18; x <= 30; x++) {
+            for (int y = -61; y <= -56; y++) {
+                var pos = new net.minecraft.core.BlockPos(x, y, 21);
+                var state = mc.level.getBlockState(pos);
+                if (com.chicoestudioso.caricraft.item.ApricornPickerItem.isApricorn(state)) {
+                    if (com.chicoestudioso.caricraft.item.ApricornPickerItem.ripe(state)) {
+                        ripeNear++;
+                    }
+                    ages.append(x).append(',').append(y).append('=')
+                            .append(state.getProperties().stream().filter(p -> "age".equals(p.getName())).findFirst()
+                                    .map(p -> String.valueOf(state.getValue(p))).orElse("?")).append(' ');
+                }
+            }
+        }
+        var far = mc.level.getBlockState(new net.minecraft.core.BlockPos(38, -58, 21));
+        var hand = mc.player.getMainHandItem();
+        int preview = com.chicoestudioso.caricraft.item.ApricornPickerItem.targets(mc.level, new net.minecraft.core.BlockPos(24, -58, 21), false,
+                com.chicoestudioso.caricraft.core.apricorn.PickArea.MAX_PER_USE).size();
+        log("BG " + label + ": mano=" + (hand.isEmpty() ? "-" : new ItemStackLike(hand).id() + " desgaste=" + hand.getDamageValue() + "/" + hand.getMaxDamage())
+                + " enfriando=" + (!hand.isEmpty() && mc.player.getCooldowns().isOnCooldown(hand.getItem()))
+                + " maduros_cerca=" + ripeNear + " marcados=" + preview + " lejano_maduro=" + com.chicoestudioso.caricraft.item.ApricornPickerItem.ripe(far)
+                + " edades=[" + ages.toString().trim() + "] inventario=" + items);
     }
 
     /** Mantiene pulsada una tecla unos ticks (el juego la lee como si la pulsara el jugador). */

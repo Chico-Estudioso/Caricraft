@@ -9,6 +9,10 @@
 - Sacar un huevo al inventario o tirarlo desde el teléfono. Los Pokémon del rancho no se tocan.
 - Los ranchos lejanos se ven igual: los de esta sesión con su reloj aproximado y, tras reiniciar, sus huevos leídos del disco.
 
+**Recogebonguris** (ver «Recogebonguris» en `docs/COBBLEVERSE.md`)
+- Herramienta nueva: clic derecho en un bonguri o en las hojas de su árbol y coge al inventario **todos los bonguris maduros hasta a 6 bloques** (máx. 64 por clic); agachado, solo ese.
+- Recuadra antes en naranja los que va a coger. 512 usos (uno por bonguri), se repara con hierro y admite Irrompibilidad y Reparación.
+- Receta con tijeras, 2 lingotes de hierro y 2 palos (solo con Cobblemon).
 
 **Planificador de construcciones de la aldea** (ver «Planificador» en `docs/COMPANY.md`)
 - Nueva pestaña **Obras** en la app Aldea (la misma que **Edificios** en Cari & Company; también antes de inaugurarla): eliges el tipo y ves **lo que pide, cuánto hay de cada cosa y dónde está lo más cercano** («a 5 m al NE ↑2»), en vivo.

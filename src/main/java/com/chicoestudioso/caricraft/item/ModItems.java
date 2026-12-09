@@ -28,6 +28,10 @@ public final class ModItems {
     /** Bolsa para el cinturón: +1 hueco al combinarla con él en la mesa de trabajo. */
     public static final Item BELT_POUCH = new BeltPouchItem(new Item.Properties().stacksTo(16));
 
+    /** Recogebonguris: coge los bonguris maduros de alrededor al inventario (ver {@link ApricornPickerItem}). */
+    public static final Item APRICORN_PICKER = new ApricornPickerItem(new Item.Properties()
+            .durability(com.chicoestudioso.caricraft.core.apricorn.PickArea.DURABILITY));
+
     private ModItems() {
     }
 
@@ -41,13 +45,15 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("poke_ball_bag"), POKE_BALL_BAG);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("tool_belt"), TOOL_BELT);
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("belt_pouch"), BELT_POUCH);
-        // El anillo, la mochila de Poké Balls y el cinturón se fabrican; salen en la pestaña de herramientas del modo creativo.
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("apricorn_picker"), APRICORN_PICKER);
+        // El anillo, la mochila de Poké Balls, el cinturón y el Recogebonguris se fabrican; salen en la pestaña de herramientas del modo creativo.
         net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES)
                 .register(entries -> {
                     entries.accept(WEDDING_RING);
                     entries.accept(POKE_BALL_BAG);
                     entries.accept(TOOL_BELT);
                     entries.accept(BELT_POUCH);
+                    entries.accept(APRICORN_PICKER);
                 });
     }
 }
