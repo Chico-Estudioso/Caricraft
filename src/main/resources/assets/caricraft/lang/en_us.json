@@ -3304,5 +3304,10 @@
   "caricraft.tool_belt.radial.help_release": "Point at a slot and release %s",
   "caricraft.tool_belt.radial.help_click": "Click a slot, press its number, or %s to close",
   "caricraft.tool_belt.radial.empty": "(empty)",
-  "caricraft.tool_belt.radial.store": "Store your held item here"
+  "caricraft.tool_belt.radial.store": "Store your held item here",
+  "block.caricraft.elevator": "Elevator",
+  "block.caricraft.elevator.colored": "Elevator (%s)",
+  "caricraft.elevator.tooltip.jump": "Jump on it to go up to the next elevator of the same color.",
+  "caricraft.elevator.tooltip.sneak": "Sneak on it to go down to the one below.",
+  "caricraft.elevator.tooltip.color": "Right-click with a dye to change its color."
 }

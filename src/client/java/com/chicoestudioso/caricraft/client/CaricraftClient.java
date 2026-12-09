@@ -40,6 +40,7 @@ public final class CaricraftClient implements ClientModInitializer {
         com.chicoestudioso.caricraft.client.phone.MechTooltip.register();
         ClientSort.register();
         com.chicoestudioso.caricraft.client.belt.ToolBeltClient.register();
+        com.chicoestudioso.caricraft.client.elevator.ElevatorClient.register();
         com.chicoestudioso.caricraft.client.caritech.CaritechClient.register();
         com.chicoestudioso.caricraft.client.block.CompressedBlocksClient.register();
         net.minecraft.client.gui.screens.MenuScreens.register(com.chicoestudioso.caricraft.menu.ModMenus.BALL_BAG,

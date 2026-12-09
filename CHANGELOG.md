@@ -1,7 +1,13 @@
 # Changelog
 
 ## Unreleased
-**Protocolo 41**: hay que actualizar el servidor y todos los clientes a la vez.
+**Protocolo 42**: hay que actualizar el servidor y todos los clientes a la vez.
+
+**Ascensor** (ver `docs/ELEVATOR.md`)
+- **Salta** encima para subir al siguiente ascensor del mismo color que haya arriba (manteniendo el salto sigue subiendo); **agáchate** para bajar al de abajo. Puede haber suelos en medio; el destino necesita dos bloques libres encima.
+- Hasta **32 bloques** entre ascensores (`elevator.range` en la configuración).
+- **16 colores**: clic derecho con un tinte para cambiarlo; solo conecta con los de su color. Conserva el color al romperlo.
+- Receta: 8 de lana alrededor de una perla de ender.
 
 **Cinturón de herramientas** (ver `docs/TOOL_BELT.md`)
 - **Cinturón de 2 a 9 huecos** para herramientas y todo lo que no se apila, fuera del inventario. Cada **bolsa** combinada con él en la mesa de trabajo le añade un hueco sin perder lo que lleva.
