@@ -26,7 +26,7 @@ public final class CaricraftConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     public static final String FILE_NAME = "caricraft.json";
     /** Versión del formato de configuración; permite migrar valores por defecto antiguos. */
-    public static final int CURRENT_VERSION = 6;
+    public static final int CURRENT_VERSION = 7;
 
     /** Versión con la que se escribió el archivo (0 = anterior a las migraciones). */
     public int configVersion = CURRENT_VERSION;
@@ -1260,14 +1260,27 @@ public final class CaricraftConfig {
         /** Multiplica la vida de los jefes. */
         public double bossHealth;
         public double maxHealthFactor;
+        /**
+         * Parte del golpe de un jugador que pueden quitar, como mucho, la armadura, la Protección y la Resistencia del mob
+         * juntas (0,4: cada golpe hace al menos el 60 %; 1 = sin tope, como en Minecraft).
+         */
+        public double maxReduction;
 
         public TierConfig() {
-            this(1.3, 1.045, 1.1, 2, 2, 12, 0.05, 0.10, 1.5, 1.6, 6);
+            this(1.2, 1.03, 1.1, 2, 2, 12, 0.05, 0.10, 1.5, 1.6, 4, 0.4);
         }
 
         private TierConfig(double healthBase, double healthGrowth, double damage, int gearBonus, int effectBonus,
                            int absorptionEvery, double eliteBonus, double hordeBonus, double rewardMultiplier, double bossHealth,
                            double maxHealthFactor) {
+            this(healthBase, healthGrowth, damage, gearBonus, effectBonus, absorptionEvery, eliteBonus, hordeBonus, rewardMultiplier,
+                    bossHealth, maxHealthFactor, 1);
+        }
+
+        private TierConfig(double healthBase, double healthGrowth, double damage, int gearBonus, int effectBonus,
+                           int absorptionEvery, double eliteBonus, double hordeBonus, double rewardMultiplier, double bossHealth,
+                           double maxHealthFactor, double maxReduction) {
+            this.maxReduction = maxReduction;
             this.healthBase = healthBase;
             this.healthGrowth = healthGrowth;
             this.damage = damage;
@@ -1286,6 +1299,15 @@ public final class CaricraftConfig {
         }
 
         public static TierConfig end() {
+            return new TierConfig(1.4, 1.035, 1.2, 4, 4, 8, 0.08, 0.15, 2.0, 2.0, 5, 0.5);
+        }
+
+        /** Valores por defecto de la configuración v6 (antes del tope de reducción y de bajar la vida). */
+        static TierConfig v6Nether() {
+            return new TierConfig(1.3, 1.045, 1.1, 2, 2, 12, 0.05, 0.10, 1.5, 1.6, 6);
+        }
+
+        static TierConfig v6End() {
             return new TierConfig(1.6, 1.05, 1.2, 4, 4, 8, 0.08, 0.15, 2.0, 2.0, 8);
         }
 
@@ -1298,7 +1320,7 @@ public final class CaricraftConfig {
             return new TierConfig(2.4, 1.09, 1.3, 6, 8, 6, 0.10, 0.20, 2.0, 2.5, 20);
         }
 
-        /** Si sigue con todos los valores por defecto de {@code old}. */
+        /** Si sigue con todos los valores por defecto de {@code old} (sin contar {@code maxReduction}, nuevo en la v7). */
         boolean same(TierConfig old) {
             return healthBase == old.healthBase && healthGrowth == old.healthGrowth && damage == old.damage && gearBonus == old.gearBonus
                     && effectBonus == old.effectBonus && absorptionEvery == old.absorptionEvery && eliteBonus == old.eliteBonus
@@ -1322,6 +1344,7 @@ public final class CaricraftConfig {
             rewardMultiplier = valid(rewardMultiplier, 0, 10, defaults.rewardMultiplier);
             bossHealth = valid(bossHealth, 1, 10, defaults.bossHealth);
             maxHealthFactor = valid(maxHealthFactor, 1, 50, defaults.maxHealthFactor);
+            maxReduction = valid(maxReduction, 0, 1, defaults.maxReduction);
             return this;
         }
     }
@@ -1470,6 +1493,11 @@ public final class CaricraftConfig {
         public double overworldDamagePerLevel = 0.04;
         /** En la superficie, el equipo de los mobs es como mucho de hierro encantado (sin diamante ni netherita). */
         public boolean overworldIronCap = true;
+        /**
+         * En la superficie, parte del golpe de un jugador que pueden quitar, como mucho, la armadura y la Protección del mob
+         * (0,4: cada golpe hace al menos el 60 %; 1 = sin tope). En el Infierno y el Fin va en su categoría.
+         */
+        public double overworldMaxReduction = 0.4;
         /** Tras cada noche de desafío se pide al dúo que la valore y la dificultad se ajusta (ver docs/CHALLENGE.md). */
         public boolean nightRatings = true;
         /** Categoría Infierno. */
@@ -1495,6 +1523,25 @@ public final class CaricraftConfig {
                 }
                 if (pokemon.armorPierce == 0.5) {
                     pokemon.armorPierce = fresh.armorPierce;
+                }
+            }
+        }
+
+        /**
+         * v7: tope a lo que la armadura, la Protección y la Resistencia quitan del golpe de un jugador (campo nuevo: se pone el
+         * de cada categoría) y menos vida en el Infierno y el Fin si seguían con los valores por defecto de la v6.
+         */
+        void migrateNightsV7() {
+            if (nether != null) {
+                nether.maxReduction = TierConfig.nether().maxReduction;
+                if (nether.same(TierConfig.v6Nether())) {
+                    nether = TierConfig.nether();
+                }
+            }
+            if (end != null) {
+                end.maxReduction = TierConfig.end().maxReduction;
+                if (end.same(TierConfig.v6End())) {
+                    end = TierConfig.end();
                 }
             }
         }
@@ -1536,6 +1583,7 @@ public final class CaricraftConfig {
             overworldCap = clamp(overworldCap, 1, 100);
             overworldHealthPerLevel = Double.isFinite(overworldHealthPerLevel) ? Math.max(0, Math.min(1, overworldHealthPerLevel)) : 0.04;
             overworldDamagePerLevel = Double.isFinite(overworldDamagePerLevel) ? Math.max(0, Math.min(1, overworldDamagePerLevel)) : 0.04;
+            overworldMaxReduction = Double.isFinite(overworldMaxReduction) ? Math.max(0, Math.min(1, overworldMaxReduction)) : 0.4;
             nether = (nether == null ? TierConfig.nether() : nether).validate(TierConfig.nether());
             end = (end == null ? TierConfig.end() : end).validate(TierConfig.end());
             if (mobs == null) {
@@ -1633,6 +1681,12 @@ public final class CaricraftConfig {
             // lo que seguía con el valor por defecto antiguo.
             challenge.migrateNightsV6();
             LOGGER.info("Configuración de Caricraft Mod migrada a la versión 6 (noches de desafío más suaves).");
+        }
+        if (configVersion < 7 && challenge != null) {
+            // v7: los mobs del Infierno y el Fin se pueden matar. Tope a lo que quitan su armadura, Protección y Resistencia del
+            // golpe del jugador y menos vida. Solo cambia lo que seguía con el valor por defecto de la v6.
+            challenge.migrateNightsV7();
+            LOGGER.info("Configuración de Caricraft Mod migrada a la versión 7 (mobs del Infierno y del Fin matables).");
         }
         configVersion = CURRENT_VERSION;
         return this;

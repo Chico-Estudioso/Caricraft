@@ -154,6 +154,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptCaritech6();
         } else if ("PS".equals(role)) {
             scriptPcSell();
+        } else if ("CH".equals(role)) {
+            scriptChallengeArmor();
         } else {
             scriptB();
         }
@@ -708,6 +710,59 @@ public final class QaAutomation implements ClientModInitializer {
     }
 
     /** Vender desde el PC del CobbleCentro: marcar en el equipo y en una caja, vender todo junto y la mejora «Más ventas» (rol PS). */
+    /**
+     * Tope a la armadura del desafío: el mismo zombi (diamante con Protección III y Resistencia I) con la etiqueta de tope
+     * del 40 % y sin ella, y un espadazo de diamante con Filo III a cada uno. Con tope debe perder ~5,4; sin él, ~1,1.
+     */
+    private void scriptChallengeArmor() {
+        then(0, () -> {
+            cmd("gamemode creative");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("difficulty normal");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("tp @s 0 -60 0 0 10");
+            cmd("item replace entity @s weapon.mainhand with minecraft:diamond_sword[enchantments={levels:{\"minecraft:sharpness\":3}}]");
+        });
+        for (String tag : new String[]{"caricraft_guard_40", "qa_sin_tope"}) {
+            then(40, () -> {
+                cmd("kill @e[tag=qa_ch]");
+                StringBuilder armor = new StringBuilder();
+                for (String piece : new String[]{"boots", "leggings", "chestplate", "helmet"}) {
+                    armor.append(armor.isEmpty() ? "" : ",").append("{id:\"minecraft:diamond_").append(piece)
+                            .append("\",count:1,components:{\"minecraft:enchantments\":{levels:{\"minecraft:protection\":3}}}}");
+                }
+                // Aldeano: los zombis solo pueden existir cerca de un dúo en noche de desafío (filtro del Desafío).
+                cmd("summon minecraft:villager 0 -60 3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,CustomName:'\"QA " + tag
+                        + "\"',Health:200f,Tags:[\"qa_ch\",\"" + tag
+                        + "\"],attributes:[{id:\"minecraft:generic.max_health\",base:200d}],ArmorItems:[" + armor
+                        + "],active_effects:[{id:\"minecraft:resistance\",amplifier:0b,duration:-1,show_particles:0b}]}");
+            });
+            then(2, () -> {
+                cmd("execute if entity @e[tag=" + tag + "]");
+                cmd("data get entity @e[tag=" + tag + ",limit=1] Health");
+            });
+            then(10, () -> {
+                cmd("execute if entity @e[tag=" + tag + "]");
+                cmd("data get entity @e[tag=" + tag + ",limit=1] Health");
+                // Golpe de jugador de 9 de daño (espada de diamante con Afilado III), atribuido al jugador.
+                cmd("damage @e[tag=" + tag + ",limit=1] 9 minecraft:player_attack by @s");
+            });
+            then(5, () -> {
+                cmd("data get entity @e[tag=" + tag + ",limit=1] Health");
+                Minecraft mc = Minecraft.getInstance();
+                for (net.minecraft.world.entity.LivingEntity z : mc.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        mc.player.getBoundingBox().inflate(8), e -> e != mc.player)) {
+                    log("CH " + tag + " " + z.getType().getDescriptionId() + " vida=" + z.getHealth() + " armadura=" + z.getArmorValue());
+                }
+            });
+            shot("ch_" + tag);
+        }
+        then(20, () -> log("CH fin"));
+        then(10, () -> Minecraft.getInstance().stop());
+    }
+
     private void scriptPcSell() {
         then(0, () -> {
             cmd("gamemode creative");

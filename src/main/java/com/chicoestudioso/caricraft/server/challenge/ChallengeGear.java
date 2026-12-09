@@ -31,6 +31,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
  * sin Fuerza, Resistencia ni Regeneración. Ver la tabla en docs/CHALLENGE.md.
  */
 public final class ChallengeGear {
+    /**
+     * Etiqueta con el tope de reducción del mob en % ({@code caricraft_guard_40}): la lee {@code MechCombat} al recibir el
+     * golpe de un jugador. Sin ella (o con 100), como en Minecraft.
+     */
+    public static final String GUARD_TAG_PREFIX = "caricraft_guard_";
     private static final float DROP_CHANCE = 0.04f;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
@@ -44,7 +49,7 @@ public final class ChallengeGear {
         CaricraftServer mod = CaricraftServer.get();
         ChallengeScaling scaling = mod != null ? mod.core().challenge().scaling(ChallengeTier.OVERWORLD, level)
                 : new ChallengeScaling(ChallengeTier.OVERWORLD, Math.max(1, level), 1 + 0.04 * Math.max(1, level),
-                1 + 0.04 * Math.max(1, level), Math.max(1, level), Math.max(1, level), 0, false);
+                1 + 0.04 * Math.max(1, level), Math.max(1, level), Math.max(1, level), 0, false, 0.4);
         apply(mob, scaling, random);
     }
 
@@ -60,6 +65,7 @@ public final class ChallengeGear {
         boolean ironCap = scaling.tier() == com.chicoestudioso.caricraft.core.challenge.ChallengeTier.OVERWORLD
                 && (modNow == null || modNow.core().config().challenge.overworldIronCap);
         mob.setCanPickUpLoot(false);
+        guard(mob, scaling.maxReduction());
         modifier(mob, Attributes.MAX_HEALTH, "challenge_health", scaling.healthFactor() - 1);
         // El daño extra va sobre el daño propio del mob (sumado), no multiplicado: antes multiplicaba también el arma y la
         // Fuerza, y un zombi con hacha de hierro llegaba a quitar más de 30 de un golpe.
@@ -263,5 +269,31 @@ public final class ChallengeGear {
             instance.addPermanentModifier(new AttributeModifier(CaricraftConstants.id(name), amount,
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
+    }
+
+    /** Marca el tope de reducción del mob (ver {@link #GUARD_TAG_PREFIX}); sustituye al que tuviera. */
+    static void guard(Mob mob, double maxReduction) {
+        for (String tag : java.util.List.copyOf(mob.getTags())) {
+            if (tag.startsWith(GUARD_TAG_PREFIX)) {
+                mob.removeTag(tag);
+            }
+        }
+        if (Double.isFinite(maxReduction) && maxReduction < 1) {
+            mob.addTag(GUARD_TAG_PREFIX + Math.max(0, (int) Math.round(maxReduction * 100)));
+        }
+    }
+
+    /** Tope de reducción de un mob del desafío (0,4 = 40 %), o 1 si no tiene (como en Minecraft). */
+    public static double guard(net.minecraft.world.entity.LivingEntity entity) {
+        for (String tag : entity.getTags()) {
+            if (tag.startsWith(GUARD_TAG_PREFIX)) {
+                try {
+                    return Math.max(0, Math.min(100, Integer.parseInt(tag.substring(GUARD_TAG_PREFIX.length())))) / 100.0;
+                } catch (NumberFormatException e) {
+                    return 1;
+                }
+            }
+        }
+        return 1;
     }
 }
