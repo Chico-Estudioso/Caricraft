@@ -62,10 +62,13 @@ class CaricraftConfigTest {
                 + "\"maxHealthFactor\": 20},"
                 + "\"pokemon\": {\"damageMultiplier\": 1.0, \"scaleShare\": 0.7, \"armorPierce\": 0.6}}}");
         CaricraftConfig config = CaricraftConfig.loadOrCreate(dir);
-        assertEquals(1.3, config.challenge.nether.healthBase);
-        assertEquals(1.045, config.challenge.nether.healthGrowth);
-        assertEquals(6, config.challenge.nether.maxHealthFactor);
+        // Pasa por la v6 y la v7: acaba con los valores de ahora.
+        assertEquals(1.2, config.challenge.nether.healthBase);
+        assertEquals(1.03, config.challenge.nether.healthGrowth);
+        assertEquals(4, config.challenge.nether.maxHealthFactor);
+        assertEquals(0.4, config.challenge.nether.maxReduction);
         assertEquals(3.0, config.challenge.end.healthBase, "lo ajustado a mano se respeta");
+        assertEquals(0.5, config.challenge.end.maxReduction, "el tope nuevo llega aunque el bloque esté tocado");
         assertEquals(20, config.challenge.end.maxHealthFactor, "el bloque tocado se deja entero");
         assertEquals(0.4, config.challenge.pokemon.damageMultiplier);
         assertEquals(0.5, config.challenge.pokemon.scaleShare);
@@ -73,6 +76,32 @@ class CaricraftConfigTest {
         // Lo nuevo llega con su valor por defecto.
         assertEquals(0.2, config.challenge.pokemon.maxHitShare);
         assertEquals(0.04, config.challenge.overworldHealthPerLevel);
+    }
+
+    @Test
+    void version7MakesNetherAndEndMobsKillableKeepingWhatTheAdminChanged(@TempDir Path dir) throws IOException {
+        // Un servidor con la v6: el Infierno con sus valores por defecto y el Fin tocado a mano.
+        Files.writeString(dir.resolve(CaricraftConfig.FILE_NAME), "{\"configVersion\": 6, \"challenge\": {"
+                + "\"nether\": {\"healthBase\": 1.3, \"healthGrowth\": 1.045, \"damage\": 1.1, \"gearBonus\": 2, \"effectBonus\": 2, "
+                + "\"absorptionEvery\": 12, \"eliteBonus\": 0.05, \"hordeBonus\": 0.10, \"rewardMultiplier\": 1.5, \"bossHealth\": 1.6, "
+                + "\"maxHealthFactor\": 6},"
+                + "\"end\": {\"healthBase\": 1.6, \"healthGrowth\": 1.05, \"damage\": 1.2, \"gearBonus\": 4, \"effectBonus\": 4, "
+                + "\"absorptionEvery\": 8, \"eliteBonus\": 0.08, \"hordeBonus\": 0.15, \"rewardMultiplier\": 2.0, \"bossHealth\": 2.0, "
+                + "\"maxHealthFactor\": 10}}}");
+        CaricraftConfig config = CaricraftConfig.loadOrCreate(dir);
+        assertEquals(CaricraftConfig.CURRENT_VERSION, config.configVersion);
+        assertEquals(1.2, config.challenge.nether.healthBase);
+        assertEquals(1.03, config.challenge.nether.healthGrowth);
+        assertEquals(4, config.challenge.nether.maxHealthFactor);
+        assertEquals(0.4, config.challenge.nether.maxReduction);
+        assertEquals(1.6, config.challenge.end.healthBase, "lo ajustado a mano se respeta");
+        assertEquals(10, config.challenge.end.maxHealthFactor, "lo ajustado a mano se respeta");
+        assertEquals(0.5, config.challenge.end.maxReduction, "el tope es nuevo: llega con el del Fin");
+        assertEquals(0.4, config.challenge.overworldMaxReduction);
+        // Una vez en la v7, el tope que ponga el administrador se respeta (1 = sin tope).
+        config.challenge.end.maxReduction = 1;
+        config.save(dir);
+        assertEquals(1, CaricraftConfig.loadOrCreate(dir).challenge.end.maxReduction);
     }
 
     @Test

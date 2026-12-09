@@ -147,24 +147,37 @@ El desafío tiene tres categorías. **Sube para siempre** la primera vez que alg
 
 | | Superficie | Infierno | Fin |
 |---|---|---|---|
-| Vida de los mobs | +4 % por nivel (en línea recta) | **1,3 × 1,045^nivel** (tope ×6) | **1,6 × 1,05^nivel** (tope ×8) |
+| Vida de los mobs | +4 % por nivel (en línea recta) | **1,2 × 1,03^nivel** (tope ×4) | **1,4 × 1,035^nivel** (tope ×5) |
 | Daño propio | +4 % por nivel | (1 + 5 % por nivel) × 1,1 | (1 + 5 % por nivel) × 1,2 |
 | Techo de fuerza | nivel 15 (el nivel sigue subiendo, pero los mobs no) | sin techo | sin techo |
 | Equipo y efectos | los de su nivel, como mucho hierro | 2 niveles por delante | 4 niveles por delante |
 | Extra | — | Resistencia al fuego; Absorción cada 12 niveles | Resistencia al fuego; Absorción cada 8 niveles |
+| Lo que su armadura, Protección y Resistencia quitan, como mucho, a tu golpe | 40 % | 40 % | 50 % |
 | Élites / hordas | normal | +5 % / +10 % | +8 % / +15 % |
 | Carins | ×1 | ×1,5 | ×2 |
 | Vida de los jefes | ×1 | ×1,6 | ×2 (máx. 1.024) |
 
-Ejemplos con un zombi (20 de vida); entre paréntesis, lo que tenía antes del reajuste:
+Ejemplos con un zombi (20 de vida); entre paréntesis, lo que tenía con la configuración v6:
 
 | Nivel | Superficie | Infierno | Fin |
 |---|---|---|---|
-| 5 | 24 (32) | 32 (45) | 41 (74) |
-| 10 | 28 (44) | 40 (63) | 52 (114) |
-| 15 | 32, techo (56) | 50 (88) | 67 (175) |
-| 20 | 32, techo (56) | 63 (124) | 85 (269) |
-| 30 | 32, techo (56) | 97 (244) | 138 (400) |
+| 5 | 24 | 28 (32) | 33 (41) |
+| 10 | 28 | 32 (40) | 39 (52) |
+| 15 | 32, techo | 37 (50) | 47 (67) |
+| 20 | 32, techo | 43 (63) | 56 (85) |
+| 30 | 32, techo | 58 (97) | 79 (138) |
+
+Espadazos para tumbar a ese zombi (con su Absorción), sin críticos; entre paréntesis, los de la configuración v6:
+
+| Nivel | Infierno, espada de diamante con Filo III | Fin, espada de netherita con Filo V |
+|---|---|---|
+| 5 | 6 (7) | 7 (9) |
+| 10 | 6 (30) | 8 (32) |
+| 15 | 8 (51) | 10 (50) |
+| 20 | 9 (66) | 12 (71) |
+| 30 | 13 (104) | 17 (115) |
+
+**Tope a la armadura (configuración v7).** En el Infierno, un mob con diamante, Protección III y Resistencia I quitaba el **85 %** de cada espadazo: un zombi de nivel 10 pedía 30 golpes y las noches eran casi imposibles. Ahora la armadura, la Protección y la Resistencia de los mobs del desafío **juntas** no pueden quitar más del **40 %** del golpe de un jugador en la Superficie y el Infierno, ni más del **50 %** en el Fin (`overworldMaxReduction` y `maxReduction` de cada categoría; 1 = sin tope, como en Minecraft). Cuenta para espadas, flechas y Espinas del jugador, no para los Pokémon (tienen sus propias reglas, más abajo). Además, la vida del Infierno y del Fin crece más despacio y con un tope más bajo. Los servidores que seguían con los valores por defecto de la v6 se actualizan solos; lo que el administrador hubiera cambiado se respeta.
 
 **Reajuste de las noches (configuración v6).** Los mobs aguantaban demasiado (15 espadazos con Filo V en la Superficie) y los de hacha mataban de un golpe: la vida, la armadura y la Resistencia se sumaban, y el daño extra multiplicaba también el arma. Ahora todo es mucho más suave y los Pokémon ayudan sin hacer el trabajo del jugador (ver más abajo). Los servidores que seguían con los valores por defecto antiguos se actualizan solos; lo que el administrador hubiera cambiado se respeta.
 
@@ -172,7 +185,7 @@ Ejemplos con un zombi (20 de vida); entre paréntesis, lo que tenía antes del r
 
 Si dos dúos en desafío están cerca, los mobs salen con la categoría más alta. Al vincular un dúo se queda la categoría más alta de los dos, y al separarlo cada uno conserva la suya.
 
-Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap`, `overworldHealthPerLevel` y `overworldDamagePerLevel` (0,04 y 0,04: vida y daño extra por nivel en la Superficie) y los bloques `nether` y `end` (`healthBase`, `healthGrowth`, `damage`, `gearBonus`, `effectBonus`, `absorptionEvery`, `eliteBonus`, `hordeBonus`, `rewardMultiplier`, `bossHealth`, `maxHealthFactor`). Comandos: `/caricraft desafio categoria superficie|infierno|fin` y `/caricraft desafio gracia <días pasados>` (nivel 2).
+Configuración en `challenge`: `tiers` (activar), `graceDays`, `overworldCap`, `overworldHealthPerLevel` y `overworldDamagePerLevel` (0,04 y 0,04: vida y daño extra por nivel en la Superficie), `overworldMaxReduction` (0,4) y los bloques `nether` y `end` (`healthBase`, `healthGrowth`, `damage`, `gearBonus`, `effectBonus`, `absorptionEvery`, `eliteBonus`, `hordeBonus`, `rewardMultiplier`, `bossHealth`, `maxHealthFactor`, `maxReduction`). Comandos: `/caricraft desafio categoria superficie|infierno|fin` y `/caricraft desafio gracia <días pasados>` (nivel 2).
 
 ## Jefes del desafío
 ![El Rey Zombi con su barra de jefe](img/desafio_jefe.png)

@@ -349,7 +349,8 @@ public final class ChallengeService {
      * {@code overworldDamagePerLevel} de daño por nivel, +4 % cada uno) hasta {@code overworldCap}. En el Infierno y el Fin la
      * vida crece de forma exponencial ({@code healthBase × healthGrowth^nivel}, con tope), el equipo y los efectos van
      * algunos niveles por delante y hay Absorción y resistencia al fuego. El daño extra es siempre sobre el daño propio del
-     * mob: no multiplica el arma ni los efectos.
+     * mob: no multiplica el arma ni los efectos. Su armadura, la Protección y la Resistencia juntas no quitan más de
+     * {@code maxReduction} del golpe de un jugador (antes llegaban al 85 % en el Infierno y hacían falta 30 espadazos).
      */
     public ChallengeScaling scaling(ChallengeTier tier, int mobLevel) {
         int level = Math.max(1, mobLevel);
@@ -357,12 +358,13 @@ public final class ChallengeService {
         if (t == null) {
             int capped = config.challenge.tiers ? Math.min(level, config.challenge.overworldCap) : level;
             return new ChallengeScaling(ChallengeTier.OVERWORLD, capped, 1 + config.challenge.overworldHealthPerLevel * capped,
-                    1 + config.challenge.overworldDamagePerLevel * capped, capped, capped, 0, false);
+                    1 + config.challenge.overworldDamagePerLevel * capped, capped, capped, 0, false, config.challenge.overworldMaxReduction);
         }
         double health = Math.min(t.maxHealthFactor, t.healthBase * Math.pow(t.healthGrowth, level));
         double damage = (1 + TIER_DAMAGE_PER_LEVEL * level) * t.damage;
         int absorption = t.absorptionEvery > 0 ? Math.min(10, level / t.absorptionEvery) : 0;
-        return new ChallengeScaling(tier, level, health, damage, level + t.gearBonus, level + t.effectBonus, absorption, true);
+        return new ChallengeScaling(tier, level, health, damage, level + t.gearBonus, level + t.effectBonus, absorption, true,
+                t.maxReduction);
     }
 
     /** Multiplicador de los Carins del desafío en la categoría del grupo. */

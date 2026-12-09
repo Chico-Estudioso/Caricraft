@@ -11,6 +11,12 @@
 - Al morir sin `keepInventory`, el cinturón puesto cae con todo lo que lleva (las lápidas lo recogen).
 - Etiquetas `caricraft:tool_belt_allowed` y `caricraft:tool_belt_denied` para que los servidores decidan qué cabe.
 
+**Noches de desafío del Infierno y del Fin que se pueden ganar** (ver «Categorías» en `docs/CHALLENGE.md`)
+- **Tope a la armadura de los mobs:** su armadura, la Protección y la Resistencia juntas ya no quitan más del **40 %** del golpe de un jugador (Superficie e Infierno) ni del **50 %** (Fin). Antes, con diamante, Protección III y Resistencia, quitaban el 85 %: un zombi del Infierno de nivel 10 pedía **30 espadazos** de diamante con Filo III; ahora, **6**. A nivel 20, 9 (antes 66).
+- **Menos vida en el Infierno y el Fin:** Infierno 1,2 × 1,03^nivel con tope ×4 (antes 1,3 × 1,045^nivel y ×6); Fin 1,4 × 1,035^nivel con tope ×5 (antes 1,6 × 1,05^nivel y ×8). El equipo, los efectos, el daño y los Carins no cambian.
+- El tope cuenta para espadas, flechas y Espinas del jugador; los Pokémon siguen con sus reglas.
+- La configuración pasa a la **versión 7**: el Infierno y el Fin que seguían con los valores por defecto se actualizan solos; lo que el administrador hubiera cambiado se respeta. Claves nuevas: `challenge.overworldMaxReduction` y `maxReduction` en `nether` y `end` (1 = sin tope).
+
 **Arreglo del reclutamiento: los candidatos ya no se quedan atascados** (ver «Cómo responde» en `docs/COMPANY.md`)
 - **«Alojamiento» no contaba como casa.** Tampoco los plurales («casas», «camas», «trabajos») ni «trabajar», «habitaciones»… Así, «tengo trabajo y alojamiento» solo sumaba el trabajo y el interés se quedaba en 50. Ahora las palabras valen en singular y en plural, hay muchas más («alojamiento», «vivir», «empleo», «protegido», «prospera», «cultivos», «agua»…) y cuentan las que usan ellos mismos en sus pistas.
 - **Repetir ya no es un callejón sin salida.** Antes contestaba «Eso ya me lo contaste. ¿Algo más?» sin decir nada más. Ahora te dice lo que le importa y aún no le has contado (y lo apunta en el tablón), o qué otro tema puede sumar. Cuando le hablas de algo que no le importa tanto, también te dice qué es lo que de verdad le importa.
