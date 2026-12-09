@@ -145,6 +145,9 @@ public final class ModBlocks {
 
     public static final CommunalChestBlock COMMUNAL_CHEST = new CommunalChestBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
             .strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
+    /** Ascensor: saltar sube al siguiente del mismo color, agacharse baja. Ver docs/ELEVATOR.md. */
+    public static final ElevatorBlock ELEVATOR = new ElevatorBlock(BlockBehaviour.Properties.of()
+            .mapColor(state -> state.getValue(ElevatorBlock.COLOR).getMapColor()).strength(0.8F).sound(SoundType.WOOL).ignitedByLava());
 
     private ModBlocks() {
     }
@@ -203,6 +206,15 @@ public final class ModBlocks {
         Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("communal_chest"), communal);
         net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
                 .register(entries -> entries.accept(communal));
+        Registry.register(BuiltInRegistries.BLOCK, CaricraftConstants.id("elevator"), ELEVATOR);
+        Registry.register(BuiltInRegistries.ITEM, CaricraftConstants.id("elevator"),
+                new com.chicoestudioso.caricraft.item.ElevatorBlockItem(ELEVATOR, new Item.Properties()));
+        net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(net.minecraft.world.item.CreativeModeTabs.FUNCTIONAL_BLOCKS)
+                .register(entries -> {
+                    for (net.minecraft.world.item.DyeColor color : net.minecraft.world.item.DyeColor.values()) {
+                        entries.accept(ElevatorBlock.stack(ELEVATOR, color));
+                    }
+                });
     }
 
     private static void reg(String id, Block block) {

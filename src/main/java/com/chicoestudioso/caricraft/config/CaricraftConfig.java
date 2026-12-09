@@ -97,6 +97,8 @@ public final class CaricraftConfig {
     public RefillConfig refill = new RefillConfig();
     /** Mochila de Poké Balls: si las Poké Balls que se recogen del suelo entran solas en ella. */
     public BallBagConfig ballBag = new BallBagConfig();
+    /** Ascensor: hasta cuántos bloques busca otro ascensor. Ver docs/ELEVATOR.md. */
+    public ElevatorConfig elevator = new ElevatorConfig();
     /** Tienda Élite (app de pago). Su precio se cambia en {@code prices} con la clave {@code elite}. */
     public EliteConfig elite = new EliteConfig();
     /** Papelera del inventario: tirar objetos y cobrar un poco por la basura típica (ver docs/TRASH.md). */
@@ -798,6 +800,18 @@ public final class CaricraftConfig {
          * Poké Balls que lleve el jugador. Con {@code false}, van al inventario como siempre.
          */
         public boolean autoPickup = true;
+    }
+
+    public static final class ElevatorConfig {
+        /** Si los ascensores funcionan (con {@code false} son bloques normales). */
+        public boolean enabled = true;
+        /** Bloques como mucho entre dos ascensores (2-256). */
+        public int range = 32;
+
+        ElevatorConfig validate() {
+            range = com.chicoestudioso.caricraft.core.elevator.ElevatorRules.clampRange(range);
+            return this;
+        }
     }
 
     public static final class RefillConfig {
@@ -1744,6 +1758,10 @@ public final class CaricraftConfig {
         if (ballBag == null) {
             ballBag = new BallBagConfig();
         }
+        if (elevator == null) {
+            elevator = new ElevatorConfig();
+        }
+        elevator.validate();
         if (graves == null) {
             graves = new GravesConfig();
         }

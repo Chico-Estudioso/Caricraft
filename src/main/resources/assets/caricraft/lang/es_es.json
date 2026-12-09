@@ -3343,5 +3343,10 @@
   "caricraft.tool_belt.radial.help_release": "Señala un hueco y suelta %s",
   "caricraft.tool_belt.radial.help_click": "Clic en un hueco, su número, o %s para cerrar",
   "caricraft.tool_belt.radial.empty": "(vacío)",
-  "caricraft.tool_belt.radial.store": "Guardar lo de la mano aquí"
+  "caricraft.tool_belt.radial.store": "Guardar lo de la mano aquí",
+  "block.caricraft.elevator": "Ascensor",
+  "block.caricraft.elevator.colored": "Ascensor (%s)",
+  "caricraft.elevator.tooltip.jump": "Salta encima para subir al siguiente ascensor del mismo color.",
+  "caricraft.elevator.tooltip.sneak": "Agáchate encima para bajar al de abajo.",
+  "caricraft.elevator.tooltip.color": "Clic derecho con un tinte para cambiarle el color."
 }

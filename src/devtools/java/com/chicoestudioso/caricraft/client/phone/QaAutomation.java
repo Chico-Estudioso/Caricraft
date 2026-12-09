@@ -150,6 +150,8 @@ public final class QaAutomation implements ClientModInitializer {
             scriptBallBag();
         } else if ("TB".equals(role)) {
             scriptToolBelt();
+        } else if ("EL".equals(role)) {
+            scriptElevator();
         } else if ("RN".equals(role)) {
             scriptRanchCollector();
         } else if ("C6".equals(role)) {
@@ -7115,6 +7117,89 @@ public final class QaAutomation implements ClientModInitializer {
         });
         then(10, () -> log("TB fin"));
         then(10, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * Ascensor: blancos en y=-61, -53 (con un suelo de piedra en medio), -43 (sin sitio encima) y -38, y uno rojo en -48.
+     * Saltar sube de -61 a -53 y de -53 a -38 (se salta el rojo y el que no tiene sitio); agacharse baja de -38 a -53.
+     * Después: tinte rojo con clic derecho, objeto que suelta al romperlo (con su color) y captura.
+     */
+    private void scriptElevator() {
+        then(0, () -> {
+            cmd("gamemode survival");
+            cmd("time set 6000");
+            cmd("gamerule doDaylightCycle false");
+            cmd("gamerule doMobSpawning false");
+            cmd("gamerule doPokemonSpawning false");
+            cmd("clear @s");
+            cmd("fill -3 -61 -3 8 -30 8 minecraft:air");
+            cmd("fill -3 -62 -3 8 -62 8 minecraft:stone");
+        });
+        then(10, () -> {
+            cmd("setblock 2 -61 2 caricraft:elevator");
+            cmd("setblock 2 -57 2 minecraft:stone");
+            cmd("setblock 2 -53 2 caricraft:elevator");
+            cmd("setblock 2 -48 2 caricraft:elevator[color=red]");
+            cmd("setblock 2 -43 2 caricraft:elevator");
+            cmd("setblock 2 -42 2 minecraft:stone");
+            cmd("setblock 2 -38 2 caricraft:elevator");
+            cmd("setblock 4 -61 2 caricraft:elevator[color=lime]");
+            cmd("setblock 5 -61 2 caricraft:elevator[color=light_blue]");
+            cmd("setblock 6 -61 2 caricraft:elevator[color=purple]");
+            cmd("tp @s 2.5 -60 2.5 0 0");
+        });
+        then(30, () -> logElevator("inicio (espera y=-60)"));
+        pressFor(() -> Minecraft.getInstance().options.keyJump, 3);
+        then(20, () -> logElevator("tras saltar (espera y=-52)"));
+        pressFor(() -> Minecraft.getInstance().options.keyJump, 3);
+        then(20, () -> logElevator("tras saltar otra vez (espera y=-37: se salta el rojo y el que no tiene sitio)"));
+        then(10, () -> logElevator("sin moverse"));
+        pressFor(() -> Minecraft.getInstance().options.keyShift, 3);
+        then(20, () -> logElevator("tras agacharse (espera y=-52)"));
+        pressFor(() -> Minecraft.getInstance().options.keyShift, 3);
+        then(20, () -> logElevator("tras agacharse otra vez (espera y=-60)"));
+        then(5, () -> cmd("item replace entity @s weapon.mainhand with minecraft:red_dye 2"));
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(4, -61, 2);
+            mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(pos).add(0, 0.5, 0), net.minecraft.core.Direction.UP, pos, false));
+        });
+        then(10, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            var state = mc.level.getBlockState(new net.minecraft.core.BlockPos(4, -61, 2));
+            log("EL tinte: color=" + state.getValue(com.chicoestudioso.caricraft.block.ElevatorBlock.COLOR)
+                    + " tintes que quedan=" + mc.player.getMainHandItem().getCount());
+        });
+        then(5, () -> cmd("setblock 4 -61 2 minecraft:air destroy"));
+        then(20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            StringBuilder drops = new StringBuilder();
+            for (net.minecraft.world.entity.item.ItemEntity item : mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    mc.player.getBoundingBox().inflate(16))) {
+                drops.append(item.getItem().getHoverName().getString()).append(" color=")
+                        .append(com.chicoestudioso.caricraft.block.ElevatorBlock.colorOf(item.getItem())).append("; ");
+            }
+            log("EL al romperlo suelta: " + drops);
+        });
+        then(5, () -> {
+            cmd("setblock 4 -61 2 caricraft:elevator[color=red]");
+            cmd("tp @s 4.5 -60 -2.5 0 35");
+        });
+        shot("el_ascensores");
+        then(10, () -> log("EL fin"));
+        then(10, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Mantiene pulsada una tecla unos ticks (el juego la lee como si la pulsara el jugador). */
+    private void pressFor(java.util.function.Supplier<net.minecraft.client.KeyMapping> key, int ticks) {
+        then(2, () -> key.get().setDown(true));
+        then(ticks, () -> key.get().setDown(false));
+    }
+
+    private static void logElevator(String label) {
+        Minecraft mc = Minecraft.getInstance();
+        log(String.format(java.util.Locale.ROOT, "EL %s: y=%.2f suelo=%s", label, mc.player.getY(), mc.player.onGround()));
     }
 
     private static void logBelt(String label) {
